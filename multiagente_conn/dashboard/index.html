@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONN-CURE — Dashboard de Investigación</title>
+<style>
+  :root {
+    --azul:   #1a237e; --azul-c: #3949ab; --verde: #2e7d32; --verde-c: #4caf50;
+    --rojo:   #b71c1c; --naranja: #e65100; --gris:  #f5f5f5; --borde: #e0e0e0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; }
+
+  header {
+    background: var(--azul); color: white; padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { font-size: 1.5rem; letter-spacing: 1px; }
+  header .sub { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+  .last-update { font-size: 0.78rem; opacity: 0.7; }
+
+  .grid { display: grid; gap: 20px; padding: 24px 32px; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+
+  .card {
+    background: white; border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid var(--borde);
+  }
+  .card h2 { font-size: 0.9rem; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .card .valor { font-size: 2.4rem; font-weight: 700; color: var(--azul); line-height: 1; }
+  .card .sub { font-size: 0.8rem; color: #888; margin-top: 4px; }
+
+  /* Barra de fase */
+  .fase-card { background: white; border-radius: 10px; padding: 24px 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .fase-titulo { font-size: 1.8rem; font-weight: 700; color: var(--naranja); }
+  .fase-desc { color: #555; margin: 6px 0 16px; }
+  .barra-outer { background: #e0e0e0; border-radius: 20px; height: 24px; overflow: hidden; }
+  .barra-inner { background: linear-gradient(90deg, var(--verde-c), var(--naranja)); height: 100%;
+                 border-radius: 20px; transition: width 0.8s ease; display: flex; align-items: center;
+                 padding-left: 12px; color: white; font-size: 0.8rem; font-weight: 600; }
+  .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+  .pipe-step {
+    text-align: center; padding: 10px 4px; border-radius: 8px; font-size: 0.72rem;
+    border: 2px solid var(--borde);
+  }
+  .pipe-step.done { background: var(--verde); color: white; border-color: var(--verde); }
+  .pipe-step.active { background: var(--naranja); color: white; border-color: var(--naranja); animation: pulsar 2s infinite; }
+  .pipe-step.pending { background: #fafafa; color: #aaa; }
+  @keyframes pulsar { 0%,100% { opacity:1 } 50% { opacity:0.6 } }
+
+  /* Hallazgos */
+  .hallazgo { border-left: 4px solid var(--azul-c); padding: 8px 12px; margin-bottom: 10px;
+              background: #f8f9ff; border-radius: 0 6px 6px 0; }
+  .hallazgo .tipo { font-size: 0.72rem; font-weight: 700; color: var(--azul-c); text-transform: uppercase; }
+  .hallazgo .desc { font-size: 0.85rem; color: #333; margin-top: 2px; }
+  .hallazgo .fuente { font-size: 0.72rem; color: #888; margin-top: 2px; }
+  .tipo-EVIDENCIA_CLINICA { border-color: var(--verde); }
+  .tipo-EVIDENCIA_CLINICA .tipo { color: var(--verde); }
+  .tipo-GENOMICA_REAL { border-color: #7b1fa2; }
+  .tipo-GENOMICA_REAL .tipo { color: #7b1fa2; }
+
+  /* Vacuna candidata */
+  .vacuna-card { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: white;
+                 border-radius: 10px; padding: 24px; box-shadow: 0 4px 16px rgba(26,35,126,0.3); }
+  .vacuna-card h2 { color: rgba(255,255,255,0.8); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+  .score-grande { font-size: 3rem; font-weight: 700; color: #80cbc4; line-height: 1; }
+  .score-barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .score-item { text-align: center; background: rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; }
+  .score-item .val { font-size: 1.2rem; font-weight: 700; }
+  .score-item .lbl { font-size: 0.68rem; opacity: 0.7; margin-top: 2px; }
+
+  /* Costo */
+  .costo-tabla { width: 100%; border-collapse: collapse; }
+  .costo-tabla td, .costo-tabla th { padding: 6px 10px; font-size: 0.82rem; }
+  .costo-tabla th { background: var(--gris); color: #555; text-transform: uppercase; font-size: 0.72rem; }
+  .costo-tabla tr:nth-child(even) { background: #fafafa; }
+
+  /* Timeline */
+  .timeline { border-left: 2px solid var(--borde); padding-left: 20px; }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -26px; top: 4px;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--azul-c);
+  }
+  .tl-item.error::before { background: var(--rojo); }
+  .tl-item .tl-titulo { font-size: 0.85rem; font-weight: 600; }
+  .tl-item .tl-sub { font-size: 0.75rem; color: #888; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem;
+           font-weight: 600; margin-right: 4px; }
+  .badge-azul  { background: #e3f2fd; color: #1565c0; }
+  .badge-verde { background: #e8f5e9; color: var(--verde); }
+  .badge-rojo  { background: #ffebee; color: var(--rojo); }
+  .badge-morado{ background: #f3e5f5; color: #6a1b9a; }
+
+  .tag-dataset { background: #e8eaf6; color: var(--azul-c); font-size: 0.72rem;
+                 padding: 2px 8px; border-radius: 4px; display: inline-block; margin: 2px; }
+
+  /* ── Panel de Dependencias ── */
+  .dep-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--azul-c); color: white; border: none;
+    padding: 10px 22px; border-radius: 8px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
+  }
+  .dep-btn:hover { background: var(--azul); }
+  .dep-btn:disabled { background: #90a4ae; cursor: wait; }
+  .dep-spinner { display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.4); border-top-color: white;
+    border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .dep-aviso { font-size: 0.78rem; color: #666; margin: 6px 0 0 4px; }
+
+  .dep-section-title {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: #888; margin: 16px 0 8px;
+  }
+  .dep-grid { display: grid; gap: 10px; }
+  .dep-grid-ai     { grid-template-columns: repeat(4,1fr); }
+  .dep-grid-research { grid-template-columns: repeat(3,1fr); }
+  @media (max-width:1000px) { .dep-grid-ai { grid-template-columns: repeat(2,1fr); }
+                               .dep-grid-research { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width:600px)  { .dep-grid-ai,.dep-grid-research { grid-template-columns: 1fr; } }
+
+  .dep-card {
+    border-radius: 8px; padding: 12px 14px;
+    border: 2px solid var(--borde); background: #fff;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .dep-card.verde    { border-color: #43a047; background: #f1f8e9; }
+  .dep-card.amarillo { border-color: #fb8c00; background: #fff8e1; }
+  .dep-card.rojo     { border-color: #e53935; background: #ffebee; }
+  .dep-card.gris     { border-color: #bdbdbd; background: #fafafa; }
+
+  .dep-header { display: flex; align-items: center; gap: 8px; }
+  .dep-luz {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+  }
+  .verde    .dep-luz { background: #43a047; box-shadow: 0 0 6px #43a047; }
+  .amarillo .dep-luz { background: #fb8c00; box-shadow: 0 0 6px #fb8c00;
+                       animation: parpadeo 1.5s infinite; }
+  .rojo     .dep-luz { background: #e53935; box-shadow: 0 0 6px #e53935;
+                       animation: parpadeo 1s infinite; }
+  .gris     .dep-luz { background: #bdbdbd; }
+  @keyframes parpadeo { 0%,100% { opacity:1 } 50% { opacity:0.35 } }
+
+  .dep-nombre { font-size: 0.8rem; font-weight: 700; color: #333; }
+  .dep-uso    { font-size: 0.7rem; color: #888; margin-top: -2px; }
+  .dep-titulo { font-size: 0.78rem; font-weight: 600; }
+  .verde    .dep-titulo { color: #2e7d32; }
+  .amarillo .dep-titulo { color: #e65100; }
+  .rojo     .dep-titulo { color: #b71c1c; }
+  .gris     .dep-titulo { color: #757575; }
+
+  .dep-balance { font-size: 0.72rem; color: #1a6b2a; font-weight: 600;
+                 background: #e8f5e9; padding: 2px 6px; border-radius: 4px;
+                 display: inline-block; margin-top: 1px; }
+  .dep-accion { font-size: 0.71rem; color: #555; line-height: 1.4; margin-top: 2px; }
+  .dep-accion.urgente { font-weight: 700; color: #b71c1c; }
+  .dep-accion.esperar { color: #e65100; }
+  .dep-lat { font-size: 0.68rem; color: #aaa; text-align: right; margin-top: auto; }
+
+  .dep-resumen {
+    margin-top: 14px; padding: 8px 14px; border-radius: 6px;
+    background: #f5f5f5; font-size: 0.78rem; color: #555;
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .dep-ts { font-size: 0.7rem; color: #aaa; }
+
+  /* Semáforos heredados (mantener por compatibilidad) */
+  .semaforos-grid { display: none; }  /* ocultar panel viejo */
+
+  footer { text-align: center; padding: 24px; color: #aaa; font-size: 0.78rem; border-top: 1px solid var(--borde); }
+
+  @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px)  { .grid-4,.grid-3,.grid-2 { grid-template-columns: 1fr; }
+                                .pipeline { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔬 CONN-CURE — Dashboard de Investigación</h1>
+    <div class="sub">Sistema Multi-Agente IA · Adenoma Productor de Aldosterona · Síndrome de Conn</div>
+  </div>
+  <div class="last-update">Actualizado: <span id="ts-update">—</span></div>
+</header>
+
+<!-- FASE Y PROGRESO -->
+<div style="padding:24px 32px 0">
+  <div class="fase-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="fase-titulo">FASE <span id="num-fase">—</span> DE 6</div>
+        <div class="fase-desc" id="fase-simple">Cargando estado...</div>
+        <div style="font-size:0.8rem;color:#888" id="fase-tecnica">—</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:2rem;font-weight:700;color:var(--naranja)" id="avance-pct">—%</div>
+        <div style="font-size:0.8rem;color:#888">Avance del pipeline</div>
+      </div>
+    </div>
+    <div class="barra-outer" style="margin-top:16px">
+      <div class="barra-inner" id="barra-prog" style="width:0%">0%</div>
+    </div>
+    <div class="pipeline" style="margin-top:20px">
+      <div class="pipe-step done">1<br>In Silico</div>
+      <div class="pipe-step active" id="pipe2">2<br>Hipótesis</div>
+      <div class="pipe-step pending">3<br>In Vitro</div>
+      <div class="pipe-step pending">4<br>In Vivo</div>
+      <div class="pipe-step pending">5<br>Ensayo Clínico</div>
+      <div class="pipe-step pending">6<br>Aprobación</div>
+    </div>
+  </div>
+</div>
+
+<!-- MÉTRICAS PRINCIPALES -->
+<div class="grid grid-4" style="padding-top:20px">
+  <div class="card">
+    <h2>Hallazgos Acumulados</h2>
+    <div class="valor" id="total-hallazgos">—</div>
+    <div class="sub">desde el inicio del proyecto</div>
+  </div>
+  <div class="card">
+    <h2>Ciclos Completados</h2>
+    <div class="valor" id="total-ciclos">—</div>
+    <div class="sub">ciclo actual: <span id="ciclo-actual">—</span></div>
+  </div>
+  <div class="card">
+    <h2>Queries Únicas</h2>
+    <div class="valor" id="total-queries">—</div>
+    <div class="sub">búsquedas no repetidas</div>
+  </div>
+  <div class="card">
+    <h2>Gasto Acumulado</h2>
+    <div class="valor" id="gasto-usd" style="color:var(--verde)">—</div>
+    <div class="sub">USD estimado (tracker local)</div>
+  </div>
+</div>
+
+<!-- VACUNA CANDIDATA + HALLAZGOS RECIENTES -->
+<div class="grid grid-2" style="padding-top:0">
+
+  <!-- Mejor candidato de vacuna -->
+  <div class="vacuna-card">
+    <h2>🧬 Mejor Candidato de Vacuna mRNA</h2>
+    <div id="vacuna-id" style="font-size:1rem;opacity:0.8;margin:8px 0">Cargando...</div>
+    <div class="score-grande" id="vacuna-score">—</div>
+    <div style="font-size:0.8rem;opacity:0.7;margin-top:4px">Score de inmunogenicidad</div>
+    <div class="score-barra" id="score-barra">
+      <div class="score-item"><div class="val" id="sc-mhc">—</div><div class="lbl">MHC Afinidad</div></div>
+      <div class="score-item"><div class="val" id="sc-pop">—</div><div class="lbl">Cobertura Pob.</div></div>
+      <div class="score-item"><div class="val" id="sc-ant">—</div><div class="lbl">Antigenicidad</div></div>
+      <div class="score-item"><div class="val" id="sc-est">—</div><div class="lbl">Estabilidad</div></div>
+    </div>
+    <div style="margin-top:16px;font-size:0.8rem;opacity:0.8" id="vacuna-genes">Genes cubiertos: —</div>
+    <div style="margin-top:8px;font-size:0.78rem;opacity:0.7" id="vacuna-interp">—</div>
+  </div>
+
+  <!-- Hallazgos recientes -->
+  <div class="card">
+    <h2>🔍 Hallazgos Más Recientes</h2>
+    <div id="lista-hallazgos" style="margin-top:12px;max-height:300px;overflow-y:auto">
+      <div style="color:#aaa;font-size:0.85rem">Cargando hallazgos...</div>
+    </div>
+  </div>
+</div>
+
+<!-- DATASETS GENÓMICOS + TIMELINE -->
+<div class="grid grid-2">
+
+  <!-- Datasets procesados -->
+  <div class="card">
+    <h2>📊 Datasets Genómicos</h2>
+    <div id="datasets-lista" style="margin-top:12px">
+      <div style="color:#aaa;font-size:0.85rem">Cargando datasets...</div>
+    </div>
+    <div style="margin-top:16px">
+      <h2 style="margin-bottom:8px">Mutaciones Driver Analizadas</h2>
+      <div id="mutaciones-tabla"></div>
+    </div>
+  </div>
+
+  <!-- Timeline de ciclos -->
+  <div class="card">
+    <h2>📅 Timeline de Ciclos</h2>
+    <div class="timeline" id="timeline" style="margin-top:16px">
+      <div style="color:#aaa;font-size:0.85rem">Cargando historial...</div>
+    </div>
+  </div>
+</div>
+
+<!-- COSTO POR MODELO -->
+<div class="grid grid-2">
+  <div class="card">
+    <h2>💰 Tracker de Costos API</h2>
+
+    <!-- Barra de presupuesto -->
+    <div id="presupuesto-panel" style="margin:12px 0 14px;display:none">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px">
+        <span>Gastado: <strong id="pres-gastado">—</strong></span>
+        <span id="pres-pct-txt" style="font-weight:700">—%</span>
+        <span>Restante estimado: <strong id="pres-restante">—</strong></span>
+      </div>
+      <div style="height:10px;background:#e0e0e0;border-radius:5px;overflow:hidden">
+        <div id="pres-barra" style="height:100%;width:0%;border-radius:5px;transition:width 0.5s;background:#4caf50"></div>
+      </div>
+      <div style="font-size:0.68rem;color:#aaa;margin-top:3px">
+        Presupuesto configurado: <span id="pres-total">—</span>
+        · Tokens reales: <span id="pres-tokens">—</span>
+      </div>
+    </div>
+
+    <table class="costo-tabla">
+      <tr><th>Proveedor</th><th>Llamadas</th><th>Tokens</th><th>Costo USD</th></tr>
+      <tbody id="gasto-por-proveedor"><tr><td colspan="4" style="color:#aaa;font-size:0.8rem">Sin datos aún</td></tr></tbody>
+      <tr style="font-weight:700;border-top:2px solid #e0e0e0">
+        <td>TOTAL</td>
+        <td id="calls-total">—</td>
+        <td id="tokens-total">—</td>
+        <td id="cost-total">—</td>
+      </tr>
+    </table>
+    <div style="margin-top:10px;font-size:0.74rem;color:#888;line-height:1.5">
+      Tokens de Claude: <strong>exactos</strong> (API devuelve conteo real) ·
+      Otros proveedores: estimado por caracteres<br>
+      Saldo real Anthropic → <a href="https://console.anthropic.com/settings/billing" target="_blank">console.anthropic.com</a> ·
+      DeepSeek → usa botón <em>Verificar Dependencias</em>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Hipótesis Activas</h2>
+    <div id="hipotesis-lista" style="margin-top:12px;font-size:0.85rem;max-height:200px;overflow-y:auto">
+      <div style="color:#aaa">Cargando...</div>
+    </div>
+    <div style="margin-top:16px">
+      <h2 style="margin-bottom:8px">Estrategia Principal</h2>
+      <div style="font-size:0.85rem;color:#333;line-height:1.5">
+        <span class="badge badge-azul">Vacuna ARNm</span>
+        <span class="badge badge-verde">Baxdrostat</span>
+        <span class="badge badge-morado">Pembrolizumab</span><br>
+        <div style="margin-top:8px">KCNJ5-G151R + CYP11B2 multi-epítopo · LNP adrenal · HLA-A*02:01</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL DE DEPENDENCIAS -->
+<div style="padding: 0 32px 20px">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2>🔍 Verificar Dependencias</h2>
+        <div style="font-size:0.76rem;color:#888;margin-top:3px">
+          APIs de IA + Endpoints de investigación · Detecta falta de dinero vs límite gratuito
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="dep-btn" id="btn-verificar" onclick="verificarDependencias()">
+          <span id="btn-ico">🔍</span> Verificar ahora
+        </button>
+        <span class="dep-aviso" id="dep-aviso">Tarda ~12 segundos · No consume tokens</span>
+      </div>
+    </div>
+
+    <div id="dep-panel">
+      <!-- Resultado inicial vacío — el botón lo llena -->
+      <div style="margin-top:20px;font-size:0.82rem;color:#aaa;text-align:center;padding:20px 0">
+        Presiona <strong>Verificar ahora</strong> para comprobar el estado de todas las dependencias.
+        <br>Funciona aunque el sistema esté procesando — no interfiere.
+      </div>
+    </div>
+
+    <div id="dep-alerta" style="margin-top:10px;font-size:0.8rem;color:#b71c1c;display:none">
+      ⛔ <strong>ACCIÓN REQUERIDA</strong> — Una o más APIs sin créditos. Ver tarjetas rojas.
+    </div>
+  </div>
+</div>
+
+<footer>
+  CONN-CURE Multi-Agent Research Platform · Objetivo: Vacuna mRNA para Adenoma Productor de Aldosterona (Síndrome de Conn)<br>
+  Los datos se actualizan automáticamente al abrir este archivo · No requiere servidor
+</footer>
+
+<script>
+// ─── Carga de archivos JSON relativos ──────────────────────────────────────
+
+async function cargarJSON(ruta) {
+  try {
+    const r = await fetch(ruta + '?t=' + Date.now());
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+function fmt(n, dec=2) {
+  if (n === null || n === undefined) return '—';
+  return typeof n === 'number' ? n.toFixed(dec) : n;
+}
+
+// ─── Estado Global ──────────────────────────────────────────────────────────
+
+async function cargarEstadoGlobal() {
+  const d = await cargarJSON('../results/estado_global.json');
+  if (!d) return;
+
+  const pct = d.probabilidad_exito_pct || 0;
+  const fase = pct < 15 ? 1 : pct < 35 ? 2 : pct < 55 ? 3 : pct < 75 ? 4 : pct < 90 ? 5 : 6;
+
+  document.getElementById('num-fase').textContent = fase;
+  document.getElementById('avance-pct').textContent = fmt(pct, 0) + '%';
+  document.getElementById('fase-simple').textContent = d.fase_simple || '—';
+  document.getElementById('fase-tecnica').textContent = d.fase_actual || '—';
+  document.getElementById('barra-prog').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('barra-prog').textContent = fmt(pct, 0) + '%';
+  document.getElementById('total-hallazgos').textContent = d.hallazgos_acumulados_total || 0;
+  document.getElementById('total-ciclos').textContent = d.total_ciclos_completados || 0;
+  document.getElementById('ciclo-actual').textContent = d.ciclo_actual || '—';
+
+  const ts = d.ultima_actualizacion ? new Date(d.ultima_actualizacion).toLocaleString('es-ES') : '—';
+  document.getElementById('ts-update').textContent = ts;
+
+  // Pipeline visual
+  for (let i = 2; i <= 6; i++) {
+    const el = document.getElementById('pipe' + i);
+    if (!el) continue;
+    if (i < fase) { el.className = 'pipe-step done'; }
+    else if (i === fase) { el.className = 'pipe-step active'; }
+    else { el.className = 'pipe-step pending'; }
+  }
+
+  // Timeline
+  const hist = d.resumen_ciclos_anteriores || '';
+  const lineas = hist.split('\n').filter(l => l.startsWith('Ciclo #') || l.includes('$'));
+  const tl = document.getElementById('timeline');
+  if (lineas.length) {
+    tl.innerHTML = lineas.map(l => `
+      <div class="tl-item">
+        <div class="tl-titulo">${l.split('|')[0].trim()}</div>
+        <div class="tl-sub">${l.split('|').slice(1).join('|').trim()}</div>
+      </div>`).reverse().join('');
+  }
+}
+
+// ─── Gasto Acumulado ────────────────────────────────────────────────────────
+
+async function cargarGasto() {
+  const d = await cargarJSON('../results/gasto_acumulado.json');
+  if (!d) return;
+
+  const costo      = d.costo_usd || 0;
+  const llamadas   = d.llamadas  || 0;
+  const tokensIn   = d.tokens_entrada || 0;
+  const tokensOut  = d.tokens_salida  || 0;
+  const tokensTotal = tokensIn + tokensOut;
+
+  // Totales
+  if (document.getElementById('gasto-usd'))
+    document.getElementById('gasto-usd').textContent = '$' + fmt(costo, 3);
+  document.getElementById('calls-total').textContent  = llamadas;
+  document.getElementById('tokens-total').textContent = tokensTotal > 0
+    ? (tokensTotal >= 1_000_000
+        ? (tokensTotal/1_000_000).toFixed(2) + 'M'
+        : (tokensTotal/1_000).toFixed(0) + 'k')
+    : '—';
+  document.getElementById('cost-total').textContent = '$' + fmt(costo, 4);
+
+  // Tabla por proveedor
+  const proveedores = d.por_proveedor || {};
+  const filas = Object.entries(proveedores).map(([nombre, info]) => {
+    const tIn  = info.tokens_entrada || 0;
+    const tOut = info.tokens_salida  || 0;
+    const tTot = tIn + tOut;
+    const tStr = tTot > 0 ? ((tTot/1000).toFixed(0) + 'k') : '—';
+    const fuente = info.fuente_tokens === 'real' ? '✓' : '~';
+    return `<tr>
+      <td>${nombre} <span style="font-size:0.65rem;color:#aaa" title="${fuente==='✓'?'Tokens exactos de la API':'Tokens estimados'}">${fuente}</span></td>
+      <td>${info.llamadas || 0}</td>
+      <td>${tStr}</td>
+      <td>$${fmt(info.costo_usd, 4)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('gasto-por-proveedor').innerHTML =
+    filas || '<tr><td colspan="4" style="color:#aaa;font-size:0.8rem">Sin datos aún</td></tr>';
+
+  // Barra de presupuesto (solo si está configurado)
+  const presupuesto = d.presupuesto_usd || 0;
+  const panel = document.getElementById('presupuesto-panel');
+  if (presupuesto > 0) {
+    panel.style.display = 'block';
+    const restante = d.restante_est_usd ?? (presupuesto - costo);
+    const pct      = d.pct_usado ?? Math.min(100, (costo / presupuesto) * 100);
+
+    document.getElementById('pres-gastado').textContent   = '$' + fmt(costo, 3);
+    document.getElementById('pres-restante').textContent  = '$' + fmt(restante, 3);
+    document.getElementById('pres-pct-txt').textContent   = fmt(pct, 1) + '% usado';
+    document.getElementById('pres-total').textContent     = '$' + fmt(presupuesto, 2);
+    document.getElementById('pres-tokens').textContent    = tokensTotal > 0
+      ? `${(tokensIn/1000).toFixed(0)}k entrada + ${(tokensOut/1000).toFixed(0)}k salida`
+      : 'esperando primera llamada';
+
+    const barra = document.getElementById('pres-barra');
+    barra.style.width = Math.min(100, pct) + '%';
+    barra.style.background = pct < 60 ? '#4caf50' : pct < 85 ? '#fb8c00' : '#e53935';
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+// ─── Hallazgos Recientes ────────────────────────────────────────────────────
+
+async function cargarHallazgos() {
+  // Buscar el estado más reciente
+  const estado = await cargarJSON('../results/estado_global.json');
+  const ciclo = estado ? (estado.ciclo_actual - 1) : 7;
+
+  let hallazgos = [];
+  for (let c = ciclo; c >= Math.max(1, ciclo - 3); c--) {
+    const cicloStr = String(c).padStart(4, '0');
+    const d = await cargarJSON(`../results/sesiones/estado_ciclo_${cicloStr}.json`);
+    if (d && d.hallazgos) hallazgos = hallazgos.concat(d.hallazgos);
+    if (hallazgos.length >= 10) break;
+  }
+
+  const container = document.getElementById('lista-hallazgos');
+  if (!hallazgos.length) {
+    container.innerHTML = '<div style="color:#aaa;font-size:0.85rem">Sin hallazgos en ciclos recientes</div>';
+    return;
+  }
+
+  container.innerHTML = hallazgos.slice(0, 10).map(h => `
+    <div class="hallazgo tipo-${(h.tipo||'').replace(/[^A-Z_]/g,'')}">
+      <div class="tipo">${h.tipo || 'hallazgo'}</div>
+      <div class="desc">${(h.descripcion || '').slice(0, 160)}</div>
+      <div class="fuente">${h.agente || ''} · ${h.timestamp ? new Date(h.timestamp).toLocaleDateString('es-ES') : ''}</div>
+    </div>`).join('');
+}
+
+// ─── Memoria Persistente ────────────────────────────────────────────────────
+
+async function cargarMemoria() {
+  const d = await cargarJSON('../results/memoria/estado_memoria.json');
+  if (!d) return;
+
+  document.getElementById('total-queries').textContent =
+    Object.keys(d.queries_ejecutadas || {}).length;
+
+  const hip = d.hipotesis_activas || [];
+  document.getElementById('hipotesis-lista').innerHTML = hip.length
+    ? hip.map(h => `<div style="padding:4px 0;border-bottom:1px solid #f0f0f0">• ${h.slice(0,120)}</div>`).join('')
+    : '<div style="color:#aaa">Sin hipótesis activas registradas</div>';
+}
+
+// ─── Vacuna Candidata ───────────────────────────────────────────────────────
+
+async function cargarVacuna() {
+  const d = await cargarJSON('../results/vaccine_candidates/mejor_candidato_actual.json');
+  if (!d) {
+    document.getElementById('vacuna-id').textContent = 'Sin candidato calculado aún';
+    return;
+  }
+
+  const sc = d.scoring || {};
+  document.getElementById('vacuna-id').textContent = d.candidato_id || '—';
+  document.getElementById('vacuna-score').textContent = fmt(sc.score_final, 4);
+  document.getElementById('sc-mhc').textContent = fmt(sc.score_mhc_affinity, 3);
+  document.getElementById('sc-pop').textContent = fmt(sc.score_pop_coverage, 3);
+  document.getElementById('sc-ant').textContent = fmt(sc.score_antigenicidad, 3);
+  document.getElementById('sc-est').textContent = fmt(sc.score_estabilidad, 3);
+  document.getElementById('vacuna-genes').textContent =
+    'Genes: ' + (d.cassette?.genes_cubiertos || []).join(', ');
+  document.getElementById('vacuna-interp').textContent = sc.interpretacion || '';
+}
+
+// ─── Datasets Genómicos ─────────────────────────────────────────────────────
+
+async function cargarDatasets() {
+  const d = await cargarJSON('../results/genomics/mutation_frequency_analysis.json');
+  if (!d) return;
+
+  // Datasets GEO
+  const geo = d.datasets_geo || {};
+  const dsEl = document.getElementById('datasets-lista');
+  dsEl.innerHTML = Object.entries(geo).map(([acc, info]) => `
+    <span class="tag-dataset">${acc}</span>
+    <span style="font-size:0.75rem;color:#666">${(info.title || info.descripcion_local || '').slice(0,50)}</span>
+    <br style="margin:2px">`).join('');
+
+  // Mutaciones
+  const muts = d.mutaciones_driver || {};
+  const mutEl = document.getElementById('mutaciones-tabla');
+  const rows = Object.entries(muts).slice(0,6).map(([id, info]) => {
+    const color = info.relevancia_vacuna === 'ALTA' ? 'badge-verde'
+                : info.relevancia_vacuna === 'MEDIA' ? 'badge-azul' : 'badge-rojo';
+    return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:0.78rem">
+      <span>${id.replace('_',' ')}</span>
+      <span class="badge ${color}">${info.relevancia_vacuna}</span>
+      <span>${(info.freq_literatura*100).toFixed(0)}%</span>
+    </div>`;
+  }).join('');
+  mutEl.innerHTML = rows || '<div style="color:#aaa;font-size:0.82rem">Sin datos de frecuencia aún</div>';
+}
+
+// ─── Verificar Dependencias (botón manual) ──────────────────────────────────
+
+const HEALTH_API = 'http://127.0.0.1:5050';
+
+const _BILLING_URLS = {
+  claude:   'https://console.anthropic.com/settings/billing',
+  gemini:   'https://console.cloud.google.com/billing',
+  deepseek: 'https://platform.deepseek.com',
+  openai:   'https://platform.openai.com/account/billing',
+};
+
+function _renderDepCard(r) {
+  const sem  = r.semaforo || 'gris';
+  const lat  = r.latencia_ms != null ? `${r.latencia_ms}ms` : '';
+
+  // Distinción visual: pago vs límite gratuito (solo para rojos/amarillos)
+  let tipoLabel = '';
+  let accionClass = '';
+  if (r.tipo_fallo === 'pago') {
+    tipoLabel   = '💳 Falta dinero — recargar';
+    accionClass = 'urgente';
+  } else if (r.tipo_fallo === 'limite_gratuito') {
+    tipoLabel   = '⏱ Límite gratuito/rate limit — esperar';
+    accionClass = 'esperar';
+  } else if (r.tipo_fallo === 'clave_invalida') {
+    tipoLabel   = '🔑 Clave inválida — revisar config';
+    accionClass = 'urgente';
+  } else if (r.tipo_fallo === 'timeout') {
+    tipoLabel   = '⏰ Timeout — sin respuesta';
+    accionClass = 'esperar';
+  }
+
+  const accionHTML = r.accion ? (() => {
+    const billingUrl = _BILLING_URLS[r.id];
+    const textoAccion = billingUrl && r.tipo_fallo === 'pago'
+      ? `<a href="${billingUrl}" target="_blank" style="color:inherit">${r.accion}</a>`
+      : r.accion;
+    return `<div class="dep-accion ${accionClass}">→ ${textoAccion}</div>`;
+  })() : '';
+
+  const balanceHTML = r.balance
+    ? `<div class="dep-balance">💵 ${r.balance}</div>` : '';
+
+  const usoHTML = r.uso
+    ? `<div class="dep-uso">${r.uso}</div>` : '';
+
+  const tipoHTML = tipoLabel && sem !== 'verde' && sem !== 'gris'
+    ? `<div style="font-size:0.69rem;font-weight:700;margin-top:2px;color:${sem==='rojo'?'#b71c1c':'#e65100'}">${tipoLabel}</div>` : '';
+
+  return `
+    <div class="dep-card ${sem}">
+      <div class="dep-header">
+        <div class="dep-luz"></div>
+        <div class="dep-nombre">${r.nombre}</div>
+      </div>
+      ${usoHTML}
+      <div class="dep-titulo">${r.titulo}</div>
+      ${tipoHTML}
+      ${balanceHTML}
+      ${accionHTML}
+      ${lat ? `<div class="dep-lat">${lat}</div>` : ''}
+    </div>`;
+}
+
+async function verificarDependencias() {
+  const btn   = document.getElementById('btn-verificar');
+  const ico   = document.getElementById('btn-ico');
+  const aviso = document.getElementById('dep-aviso');
+  const panel = document.getElementById('dep-panel');
+
+  btn.disabled = true;
+  ico.innerHTML = '<span class="dep-spinner"></span>';
+  aviso.textContent = 'Verificando... (~12 segundos)';
+
+  let data = null;
+  try {
+    const r = await fetch(`${HEALTH_API}/check`, { signal: AbortSignal.timeout(30000) });
+    data = await r.json();
+  } catch(e) {
+    // Servidor no está corriendo (sistema apagado) → leer api_status.json de cache
+    const cached = await cargarJSON('../results/api_status.json');
+    if (cached) {
+      panel.innerHTML = `
+        <div style="margin-top:12px;padding:10px 14px;background:#fff8e1;border-radius:6px;font-size:0.78rem;color:#e65100;border:1px solid #fb8c00">
+          ⚠ El sistema no está corriendo (puerto 5050 no responde). Mostrando último estado guardado.
+        </div>
+        <div class="dep-section-title" style="margin-top:14px">Estado guardado (puede estar desactualizado)</div>
+        <div class="dep-grid dep-grid-ai">
+          ${Object.entries(cached).map(([k, v]) => _renderDepCard({...v, id: k, nombre: v.titulo?.split('·')[0]?.trim() || k, tipo: 'ai', tipo_fallo: v.semaforo === 'rojo' ? 'pago' : 'red'})).join('')}
+        </div>`;
+    } else {
+      panel.innerHTML = `
+        <div style="margin-top:12px;padding:10px 14px;background:#ffebee;border-radius:6px;font-size:0.8rem;color:#b71c1c;border:1px solid #e53935">
+          ⛔ No se pudo conectar al servidor de health check (puerto 5050).<br>
+          Inicia el sistema con <code>python main.py --continuo</code> y vuelve a intentarlo.
+        </div>`;
+    }
+    btn.disabled = false;
+    ico.textContent = '🔍';
+    aviso.textContent = 'No conectado — inicia el sistema';
+    return;
+  }
+
+  // Separar por tipo
+  const ais      = (data.resultados || []).filter(r => r.tipo === 'ai');
+  const research = (data.resultados || []).filter(r => r.tipo === 'research');
+  const hayRojos = (data.resultados || []).some(r => r.semaforo === 'rojo');
+
+  const ts = data.timestamp ? new Date(data.timestamp).toLocaleTimeString('es-ES') : '';
+
+  panel.innerHTML = `
+    <div class="dep-section-title">Proveedores de IA</div>
+    <div class="dep-grid dep-grid-ai">${ais.map(_renderDepCard).join('')}</div>
+
+    <div class="dep-section-title">Endpoints de Investigación</div>
+    <div class="dep-grid dep-grid-research">${research.map(_renderDepCard).join('')}</div>
+
+    <div class="dep-resumen">
+      <span>✓ ${data.resumen?.verde ?? 0} operativos</span>
+      <span>~ ${data.resumen?.amarillo ?? 0} degradados</span>
+      <span>✗ ${data.resumen?.rojo ?? 0} fallos</span>
+      <span>— ${data.resumen?.gris ?? 0} no configurados</span>
+      ${ts ? `<span class="dep-ts">Verificado: ${ts}</span>` : ''}
+    </div>`;
+
+  document.getElementById('dep-alerta').style.display = hayRojos ? 'block' : 'none';
+
+  btn.disabled = false;
+  ico.textContent = '🔍';
+  aviso.textContent = `Última verificación: ${ts || 'ahora'} · No consume tokens`;
+}
+
+// ─── Semáforos desde cache (carga instantánea al abrir) ─────────────────────
+
+async function cargarSemaforosCache() {
+  // Lee api_status.json (escrito por el router y el health checker)
+  // Sin llamadas de red, sin espera — solo muestra el último estado conocido
+  const d = await cargarJSON('../results/api_status.json');
+  const panel = document.getElementById('dep-panel');
+  const aviso = document.getElementById('dep-aviso');
+
+  if (!d || Object.keys(d).length === 0) {
+    // Sin datos aún — mantener mensaje de bienvenida
+    return;
+  }
+
+  // Convertir api_status.json al formato de dep-card
+  const proveedores = ['claude', 'gemini', 'deepseek', 'openai'];
+  const nombres = { claude:'Claude (Anthropic)', gemini:'Gemini (Google)', deepseek:'DeepSeek', openai:'OpenAI' };
+  const ais = proveedores
+    .filter(p => d[p])
+    .map(p => ({
+      id:         p,
+      nombre:     nombres[p] || p,
+      tipo:       'ai',
+      semaforo:   d[p].semaforo  || 'gris',
+      titulo:     (d[p].titulo   || '').replace(/^[^·]+·\s*/, ''),
+      accion:     d[p].accion    || '',
+      tipo_fallo: d[p].semaforo === 'rojo' ? 'pago' : (d[p].semaforo === 'amarillo' ? 'limite_gratuito' : 'ok'),
+      balance:    '',
+      latencia_ms: null,
+    }));
+
+  if (ais.length === 0) return;
+
+  const hayRojos = ais.some(r => r.semaforo === 'rojo');
+  const ts = d[Object.keys(d)[0]]?.chequeado_en
+    ? new Date(d[Object.keys(d)[0]].chequeado_en).toLocaleTimeString('es-ES')
+    : '';
+
+  panel.innerHTML = `
+    <div class="dep-section-title">Proveedores de IA <span style="font-weight:400;color:#aaa;font-size:0.65rem">(último estado guardado${ts ? ' · ' + ts : ''} · presiona Verificar para actualizar)</span></div>
+    <div class="dep-grid dep-grid-ai">${ais.map(_renderDepCard).join('')}</div>
+    <div style="margin-top:10px;font-size:0.75rem;color:#aaa">
+      Endpoints de investigación: presiona <strong>Verificar ahora</strong> para comprobar
+    </div>`;
+
+  document.getElementById('dep-alerta').style.display = hayRojos ? 'block' : 'none';
+  if (ts) aviso.textContent = `Estado guardado: ${ts} · Verificar para actualizar`;
+}
+
+// ─── Inicializar ────────────────────────────────────────────────────────────
+
+async function init() {
+  await Promise.all([
+    cargarEstadoGlobal(),
+    cargarGasto(),
+    cargarHallazgos(),
+    cargarMemoria(),
+    cargarVacuna(),
+    cargarDatasets(),
+    cargarSemaforosCache(),   // semáforos desde api_status.json — instantáneo
+  ]);
+}
+
+init();
+// Datos completos: refrescar cada 5 minutos
+setInterval(init, 300_000);
+</script>
+</body>
+</html>

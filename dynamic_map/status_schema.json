@@ -1,0 +1,72 @@
+{
+  "_schema_version": "1.0",
+  "_description": "Schema del archivo dynamic_status.json que escribe status_builder.py. Es leído por la pestaña Cure Discovery Map del GUI y por los exportadores de reportes.",
+  "schema": {
+    "project": "string (siempre 'CONN-CURE v2')",
+    "cycle": "integer (último ciclo del pipeline core de multiagente_conn)",
+    "last_update": "ISO datetime string",
+    "overall_readiness_index": "float 0-100 (promedio ponderado entre branches enabled)",
+    "best_current_route": "string (route_id de la mejor ruta actual)",
+    "most_universal_route": "string (route_id de la ruta más mutation-independent + HLA-independent)",
+    "best_localization_route": "string (route_id, generalmente imaging_tracers o theranostics)",
+    "most_mature_therapeutic_route": "string (route_id)",
+    "most_critical_blocker": "string (descripción del blocker más urgente entre todas las branches)",
+    "next_cycle_objective": "string",
+    "routes": [
+      {
+        "route_id": "string",
+        "route_name": "string",
+        "status": "string (de GateStatus.ALL o estado de la ruta)",
+        "maturity_level": "string (de MaturityLevel)",
+        "readiness_score": "float 0-100",
+        "candidate_counts": {
+          "generated": "integer",
+          "primary": "integer",
+          "reserve": "integer",
+          "documented": "integer",
+          "excluded": "integer"
+        },
+        "safety": {
+          "green": "integer",
+          "amber": "integer",
+          "red": "integer",
+          "black": "integer"
+        },
+        "best_candidate": "string (candidate_id)",
+        "main_blocker": "string",
+        "next_action": "string",
+        "last_change": "ISO datetime",
+        "evidence_completeness": "float 0-100",
+        "validation_requirement": "string"
+      }
+    ],
+    "laboratory_ready_portfolio": {
+      "peptide_hla": "object (primary/reserve/documented counts)",
+      "apa_immunopeptidome_signature": "object",
+      "universal_targets": "object",
+      "imaging_tracers": "object",
+      "theranostic_pairs": "object",
+      "delivery_vehicles": "object",
+      "silencing_targets": "object"
+    },
+    "changes_since_last_run": {
+      "new_candidates": "list of candidate_id",
+      "promoted": "list",
+      "demoted": "list",
+      "excluded": "list",
+      "score_changes": "list of {candidate_id, old_score, new_score}",
+      "new_blockers": "list",
+      "resolved_blockers": "list",
+      "branches_advanced": "list of route_id",
+      "branches_stalled": "list of route_id"
+    },
+    "expert_feedback_integration": {
+      "latest_feedback_summary": "string",
+      "assumptions_weakened": "list",
+      "gates_added": "list",
+      "routes_promoted": "list of route_id",
+      "routes_demoted": "list of route_id",
+      "candidate_status_changes": "list"
+    }
+  }
+}

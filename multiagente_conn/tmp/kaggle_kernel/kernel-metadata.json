@@ -1,0 +1,13 @@
+{
+  "id": "christianzf/conn-cure-openmm-20260518-224516",
+  "title": "conn-cure-openmm-20260518-224516",
+  "code_file": "openmm_sim.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

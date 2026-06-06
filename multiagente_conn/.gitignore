@@ -1,0 +1,24 @@
+# Keys y secretos — NUNCA subir a Git
+.env
+*.env
+kaggle.json
+~/.kaggle/
+*.key
+*.pem
+*.p12
+
+# Resultados generados (pueden ser grandes)
+results/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+
+# Temporales
+*.tmp
+*.bak

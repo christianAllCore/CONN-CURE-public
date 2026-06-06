@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "version": "v1.0",
+    "generated": "2026-06-01",
+    "purpose": "Expanded driver mutation set for epitope_expander.py - candidate pool expansion without affecting baseline pipeline outputs",
+    "usage_notes": "This file is a CANDIDATE INPUT only. It is NOT read automatically by any current tool. To use, modify epitope_expander.py DRIVER_MUTATIONS list (or load this JSON) and re-run. Original DRIVER_MUTATIONS in epitope_expander.py remains untouched.",
+    "baseline_already_in_pipeline": [
+      "KCNJ5/G151R", "KCNJ5/L168R",
+      "CACNA1D/S410L", "CACNA1D/F747L",
+      "ATP1A1/L104R", "ATP1A1/V332G"
+    ],
+    "expansion_added": {
+      "KCNJ5_extra": 6,
+      "CACNA1D_extra": 5,
+      "ATP1A1_extra": 4,
+      "ATP2B3_new_gene": 3,
+      "CTNNB1_new_gene": 4
+    },
+    "total_expanded": 28,
+    "total_added_vs_baseline": 22,
+    "literature_references": [
+      "Choi et al. 2011 Science (KCNJ5 G151R, L168R)",
+      "Azizan et al. 2013 Nat Genet (CACNA1D G403D, P1336R; ATP1A1 L104R)",
+      "Beuschlein et al. 2013 Nat Genet (ATP1A1 mutations)",
+      "Scholl et al. 2013 Nat Genet (CACNA1D, ATP2B3)",
+      "Akerstrom et al. 2014 PLoS One (KCNJ5 spectrum)",
+      "Fernandes-Rosa et al. 2014 Hypertension (mutation spectrum review)",
+      "Akerstrom et al. 2016 Sci Rep (CTNNB1 in APA)"
+    ],
+    "warning": "Verify each position against current UniProt entries before processing. Positions are 1-indexed (mature protein numbering). For deletions (ATP2B3), special handling required - mark for manual processing."
+  },
+
+  "driver_mutations": [
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "G151R",
+      "position": 151,
+      "wt": "G",
+      "mut": "R",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~30-40%",
+      "notes": "Most common KCNJ5 mutation. Already in pipeline."
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "L168R",
+      "position": 168,
+      "wt": "L",
+      "mut": "R",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~10-15%",
+      "notes": "Second most common KCNJ5. Already in pipeline."
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "T158A",
+      "position": 158,
+      "wt": "T",
+      "mut": "A",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Reported in Akerstrom 2014 PLoS One"
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "E145Q",
+      "position": 145,
+      "wt": "E",
+      "mut": "Q",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Selectivity filter region, alters K+ permeability"
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "I157S",
+      "position": 157,
+      "wt": "I",
+      "mut": "S",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Selectivity filter region. Verify exact position in UniProt."
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "G151E",
+      "position": 151,
+      "wt": "G",
+      "mut": "E",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Same position as G151R but different substitution"
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "W126R",
+      "position": 126,
+      "wt": "W",
+      "mut": "R",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Pore region. Verify position."
+    },
+    {
+      "gen": "KCNJ5",
+      "uniprot": "P48544",
+      "mutation": "T148I",
+      "position": 148,
+      "wt": "T",
+      "mut": "I",
+      "status": "expansion_new_unverified",
+      "frequency_in_APA": "rare",
+      "notes": "Verify in literature. May not exist as reported - check before processing."
+    },
+
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "S410L",
+      "position": 410,
+      "wt": "S",
+      "mut": "L",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~5%",
+      "notes": "Already in pipeline."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "F747L",
+      "position": 747,
+      "wt": "F",
+      "mut": "L",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~5%",
+      "notes": "Already in pipeline."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "G403D",
+      "position": 403,
+      "wt": "G",
+      "mut": "D",
+      "status": "expansion_new",
+      "frequency_in_APA": "~3-4%",
+      "notes": "Reported in Azizan 2013 Nat Genet. Pore-lining residue."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "P1336R",
+      "position": 1336,
+      "wt": "P",
+      "mut": "R",
+      "status": "expansion_new",
+      "frequency_in_APA": "~2%",
+      "notes": "Azizan 2013. C-terminal regulatory region."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "V401L",
+      "position": 401,
+      "wt": "V",
+      "mut": "L",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Near S410L position. Verify."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "I750M",
+      "position": 750,
+      "wt": "I",
+      "mut": "M",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Near F747L. Verify exact position."
+    },
+    {
+      "gen": "CACNA1D",
+      "uniprot": "Q01668",
+      "mutation": "V1153A",
+      "position": 1153,
+      "wt": "V",
+      "mut": "A",
+      "status": "expansion_new_unverified",
+      "frequency_in_APA": "rare",
+      "notes": "VERIFY before processing - position uncertain"
+    },
+
+    {
+      "gen": "ATP1A1",
+      "uniprot": "P05023",
+      "mutation": "L104R",
+      "position": 104,
+      "wt": "L",
+      "mut": "R",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~3-5%",
+      "notes": "Already in pipeline. Most common ATP1A1."
+    },
+    {
+      "gen": "ATP1A1",
+      "uniprot": "P05023",
+      "mutation": "V332G",
+      "position": 332,
+      "wt": "V",
+      "mut": "G",
+      "status": "baseline_existing",
+      "frequency_in_APA": "~2%",
+      "notes": "Already in pipeline."
+    },
+    {
+      "gen": "ATP1A1",
+      "uniprot": "P05023",
+      "mutation": "G99R",
+      "position": 99,
+      "wt": "G",
+      "mut": "R",
+      "status": "expansion_new",
+      "frequency_in_APA": "~1-2%",
+      "notes": "Beuschlein 2013 Nat Genet. M1-M2 helix."
+    },
+    {
+      "gen": "ATP1A1",
+      "uniprot": "P05023",
+      "mutation": "F100L",
+      "position": 100,
+      "wt": "F",
+      "mut": "L",
+      "status": "expansion_new",
+      "frequency_in_APA": "rare",
+      "notes": "Adjacent to G99R and L104R cluster"
+    },
+    {
+      "gen": "ATP1A1",
+      "uniprot": "P05023",
+      "mutation": "M102L",
+      "position": 102,
+      "wt": "M",
+      "mut": "L",
+      "status": "expansion_new_unverified",
+      "frequency_in_APA": "rare",
+      "notes": "VERIFY position in UniProt before processing"
+    },
+
+    {
+      "gen": "ATP2B3",
+      "uniprot": "Q16720",
+      "mutation": "L425R",
+      "position": 425,
+      "wt": "L",
+      "mut": "R",
+      "status": "expansion_new_gene",
+      "frequency_in_APA": "~1-2%",
+      "notes": "First ATP2B3 mutation added to pipeline. Scholl 2013."
+    },
+    {
+      "gen": "ATP2B3",
+      "uniprot": "Q16720",
+      "mutation": "V426G",
+      "position": 426,
+      "wt": "V",
+      "mut": "G",
+      "status": "expansion_new_gene",
+      "frequency_in_APA": "rare",
+      "notes": "Single substitution. Note: original publications report L425_V426del deletion - special handling required for deletions"
+    },
+    {
+      "gen": "ATP2B3",
+      "uniprot": "Q16720",
+      "mutation": "L425_V426del",
+      "position": 425,
+      "wt": "LV",
+      "mut": "",
+      "status": "expansion_new_gene_DELETION",
+      "frequency_in_APA": "~1-2%",
+      "notes": "DELETION mutation - REQUIRES SPECIAL HANDLING. Current epitope_expander assumes single substitutions. Skip until deletion handling added, OR process manually."
+    },
+
+    {
+      "gen": "CTNNB1",
+      "uniprot": "P35222",
+      "mutation": "S45F",
+      "position": 45,
+      "wt": "S",
+      "mut": "F",
+      "status": "expansion_new_gene",
+      "frequency_in_APA": "rare (~1%)",
+      "notes": "First CTNNB1 mutation added. Akerstrom 2016 Sci Rep. GSK3-beta phosphorylation site."
+    },
+    {
+      "gen": "CTNNB1",
+      "uniprot": "P35222",
+      "mutation": "S45P",
+      "position": 45,
+      "wt": "S",
+      "mut": "P",
+      "status": "expansion_new_gene",
+      "frequency_in_APA": "rare",
+      "notes": "Same residue as S45F, different substitution"
+    },
+    {
+      "gen": "CTNNB1",
+      "uniprot": "P35222",
+      "mutation": "T41A",
+      "position": 41,
+      "wt": "T",
+      "mut": "A",
+      "status": "expansion_new_gene",
+      "frequency_in_APA": "rare",
+      "notes": "Phosphorylation site, hotspot in colon cancer but reported in some APAs"
+    },
+    {
+      "gen": "CTNNB1",
+      "uniprot": "P35222",
+      "mutation": "D32H",
+      "position": 32,
+      "wt": "D",
+      "mut": "H",
+      "status": "expansion_new_gene_unverified",
+      "frequency_in_APA": "very rare",
+      "notes": "VERIFY in literature before processing"
+    }
+  ],
+
+  "next_steps_documentation": {
+    "estimated_candidates_after_expansion": "150-300 (vs ~3 baseline)",
+    "estimated_pipeline_runtime": "~50-90 min total (BLAST EBI dominant)",
+    "execution_path": [
+      "1. Backup current results/sesiones/ folder (DONE per user)",
+      "2. Review this JSON, mark 'expansion_new_unverified' mutations - either VERIFY in UniProt or REMOVE",
+      "3. Decide: load JSON via custom loader OR edit DRIVER_MUTATIONS in epitope_expander.py manually",
+      "4. Run epitope_expander.py with expanded set",
+      "5. Run subsequent pipeline (NetMHCpan, BLAST, etc.) - each produces NEW timestamped JSON",
+      "6. Old JSONs preserved untouched in results/sesiones/",
+      "7. Molecular Atlas Panel auto-displays latest results"
+    ],
+    "rollback_plan": "If expansion produces unexpected results, original baseline JSONs untouched in results/sesiones/. Simply ignore new timestamped files."
+  }
+}

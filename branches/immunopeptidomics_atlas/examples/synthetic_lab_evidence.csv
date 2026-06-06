@@ -1,0 +1,2 @@
+sample_id,patient_id_anonymized,tissue_type,CYP11B2_status,HLA_type,gene_mutation,peptide_sequence,source_protein,uniprot_id,hla_class,hla_allele,ms_confidence,spectral_count,intensity,dataset_id,detected_in_APA,detected_in_normal_adrenal,notes
+SYN_SAMPLE_001,SYN_PATIENT_001,APA,positive,HLA-A*02:01,SYN-MUT-1,ALYSMNPQR,Synthetic CACNA1D context,P00001,MHC-I,HLA-A*02:01,synthetic-high,3,1000,SYN_FUTURE,false,false,synthetic example only

@@ -1,0 +1,332 @@
+{
+  "project": "CONN-CURE v2",
+  "cycle": 28,
+  "last_update": "2026-06-06T08:40:31",
+  "overall_readiness_index": 9.1,
+  "best_current_route": "peptide_hla",
+  "most_universal_route": "universal_targets",
+  "best_localization_route": "imaging_tracers",
+  "most_mature_therapeutic_route": "peptide_hla",
+  "most_critical_blocker": "APA-specific HLA immunopeptidomics evidence remains unavailable or not loaded; atlas-supported signatures are hypothesis-generating.",
+  "next_cycle_objective": "FASE 3: import public atlas tables and run APA differential immunopeptidome signature scoring without touching pipeline core.",
+  "routes": [
+    {
+      "route_id": "peptide_hla",
+      "route_name": "Peptide-HLA / Neoantigen Route",
+      "status": "DATA_AVAILABLE",
+      "maturity_level": "exploratory_high_difficulty",
+      "readiness_score": 67.6,
+      "candidate_counts": {
+        "generated": 8,
+        "primary": 3,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "FLAMAVDNL",
+      "main_blocker": "Natural HLA presentation in APA tissue not yet demonstrated (per expert feedback Gomez-Sanchez 2026-06-04).",
+      "next_action": "Seek immunopeptidomics feasibility review (Purcell, Walz, Stevanovic, Caron, Rammensee, Admon).",
+      "last_change": "2026-06-04T18:36:58",
+      "evidence_completeness": 40.0,
+      "validation_requirement": "Immunopeptidomics on APA/adrenal model"
+    },
+    {
+      "route_id": "apa_immunopeptidome_signature",
+      "route_name": "APA Immunopeptidome Signature",
+      "status": "DATA_AVAILABLE",
+      "maturity_level": "scaffold_with_synthetic_smoke_test",
+      "readiness_score": 47.6,
+      "candidate_counts": {
+        "generated": 3,
+        "primary": 0,
+        "reserve": 2,
+        "documented": 3,
+        "excluded": 1
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 1,
+        "black": 0
+      },
+      "best_candidate": "SYN_APA_003",
+      "main_blocker": "DATA_GAP_APA_SPECIFIC_IMMUNOPEPTIDOMICS",
+      "next_action": "Import public atlas references and, if available, anonymized APA/CYP11B2+ immunopeptidomics evidence; keep all conclusions hypothesis-generating.",
+      "last_change": "2026-06-06T08:40:14",
+      "evidence_completeness": 35.0,
+      "validation_requirement": "Natural presentation in APA tissue requires immunopeptidomics evidence"
+    },
+    {
+      "route_id": "universal_targets",
+      "route_name": "Universal APA Target Discovery",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "imaging_tracers",
+      "route_name": "Low-Cost Molecular Localization",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "theranostics",
+      "route_name": "Theranostic Route",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "targeted_delivery",
+      "route_name": "Targeted Delivery",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "functional_silencing",
+      "route_name": "Functional Silencing / Neutralization",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "apa_normal_safety_gate",
+      "route_name": "APA vs Normal Adrenal Safety (transversal)",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    },
+    {
+      "route_id": "experimental_feasibility",
+      "route_name": "Experimental Feasibility",
+      "status": "NOT_STARTED",
+      "maturity_level": "not_started",
+      "readiness_score": 0.0,
+      "candidate_counts": {
+        "generated": 0,
+        "primary": 0,
+        "reserve": 0,
+        "documented": 0,
+        "excluded": 0
+      },
+      "safety": {
+        "green": 0,
+        "amber": 0,
+        "red": 0,
+        "black": 0
+      },
+      "best_candidate": "",
+      "main_blocker": "",
+      "next_action": "",
+      "last_change": "",
+      "evidence_completeness": 0.0,
+      "validation_requirement": ""
+    }
+  ],
+  "laboratory_ready_portfolio": {
+    "peptide_hla": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "apa_immunopeptidome_signature": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "universal_targets": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "imaging_tracers": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "theranostic_pairs": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "delivery_vehicles": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
+    "silencing_targets": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    }
+  },
+  "changes_since_last_run": {
+    "new_candidates": [],
+    "promoted": [],
+    "demoted": [],
+    "excluded": [],
+    "score_changes": [],
+    "new_blockers": [],
+    "resolved_blockers": [],
+    "branches_advanced": [],
+    "branches_stalled": []
+  },
+  "expert_feedback_integration": {
+    "latest_feedback_summary": "Adrenal biology expert (Gomez-Sanchez 2026-06-04) raised concern that natural antigen availability, immune recognition, and single amino-acid discriminability in APA are not demonstrated; validation would be technically difficult and expensive.",
+    "assumptions_weakened": [
+      "APA mutant proteins reach antigen-processing machinery",
+      "Single amino-acid mutation is discriminable by T-cells"
+    ],
+    "gates_added": [
+      "antigen_presentation_safety",
+      "single_aa_discriminability_safety",
+      "apa_tissue_feasibility_safety"
+    ],
+    "routes_promoted": [
+      "universal_targets",
+      "imaging_tracers",
+      "theranostics",
+      "targeted_delivery"
+    ],
+    "routes_demoted": [
+      "peptide_hla"
+    ],
+    "candidate_status_changes": []
+  }
+}

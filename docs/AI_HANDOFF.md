@@ -1,0 +1,1375 @@
+# AI_HANDOFF.md — Bitácora "pase de turno" entre IAs
+
+> Cada sesión añade una entrada al final. NO borrar entradas viejas
+> (sirven para entender la evolución).
+> Si una entrada es muy larga, resumir en 1-2 líneas y mover el detalle
+> a un archivo aparte.
+
+---
+
+## 2026-06-06 - Sesion Codex (guia visual dentro del mapa)
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CODEX_SOLO`.
+
+### Motivo
+El usuario compartio referencias de infografias y explico que el software no
+debe depender de que el usuario entienda menus tecnicos. La experiencia debe
+guiar a una persona no experta directamente dentro del mapa.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Agrega `GUIA VISUAL - usa el mapa sin saber los menus`.
+  - La guia resume el uso en 4 pasos: leer flujo, pasar mouse, hacer click,
+    usar boton recomendado.
+  - Agrega leyenda de estados en el mapa cuando hay altura suficiente.
+  - Cambia etiquetas:
+    - `Blancos APA` -> `Blancos comunes`.
+    - `APA vs adrenal` -> `Filtro safety`.
+    - `Peptido-HLA` queda como `paso base`.
+    - `Firma APA` queda marcada como `despues de HLA`.
+  - Reafirma que `Firma APA` depende de `Peptido-HLA + atlas`.
+- `tests/test_gui_design_contract.py`:
+  - Nuevo contrato para exigir la guia visual.
+  - Contrato para las etiquetas mas comprensibles.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py tests\test_gui_design_contract.py` OK.
+- `python -m pytest tests\test_gui_design_contract.py -q` OK, 8 tests.
+- `python -m pytest tests -q` OK, 12 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_guided_visual_map/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+---
+
+## 2026-06-06 - Sesion Codex (menus agrupados + hover explicativo)
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CODEX_SOLO`.
+
+### Motivo
+El usuario aclaro que los menus superiores debian ser desplegables reales por
+grupo, no una lista plana con encabezados deshabilitados. Tambien pidio que el
+mapa explique cualquier elemento al pasar el mouse, que se quite el medallon
+central que hacia ruido y que se vea mejor la dependencia entre rutas, en
+especial `Peptido-HLA -> Firma APA`.
+
+### Cambios realizados
+- `gui/main_window.py`:
+  - Agrega `_new_menu()` con fuente `Segoe UI Emoji`.
+  - Agrega `_add_menu_group()`.
+  - Reorganiza `Ejecucion`, `Analisis`, `Validacion inmunologica` y
+    `Seguridad` como cascadas desplegables.
+  - `Validacion inmunologica` ahora tiene submenus reales:
+    `Asistente Maestro`, `Binding & Stability`, `Inmunogenicidad`,
+    `Evidencia experimental`, `Seguridad biologica`, `Cobertura HLA`,
+    `Estructura`, `Modelos experimentales`, `Pipeline integrado`.
+- `gui/discovery_map_panel.py`:
+  - Quita el medallon central del mapa principal.
+  - Agrega hover-card en etapas y rutas.
+  - La ruta muestra resumen sin entrar: significado, estado, candidatos,
+    bloqueo, dependencia y accion.
+  - Agrega dependencias visuales discretas:
+    `Peptido-HLA -> Firma APA`, `Localizacion -> Entrega`,
+    `Blancos APA -> APA vs adrenal`.
+  - Explicita que `Firma APA` depende primero de `Peptido-HLA + atlas`.
+- `tests/test_gui_design_contract.py`:
+  - Contrato para menus agrupados.
+  - Contrato para hover/dependencias del mapa.
+  - Contrato para no volver a dibujar el medallon central en el flujo.
+
+### Verificacion
+- `python -m pytest tests\test_gui_design_contract.py -q` OK, 8 tests.
+- `python -m pytest tests -q` OK, 12 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_grouped_menus_hover_map/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+---
+
+## 2026-06-06 - Sesion Codex (pantallas de ruta accionables)
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CODEX_SOLO`.
+
+### Motivo
+El usuario reporto que al hacer click en una ruta parecia que solo aparecia
+una imagen/proceso decorativo y no se entendia que accion tomar. Tambien senalo
+textos montados entre iconos en el flujo principal y una salida cortada hacia
+el borde derecho.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Agrega `_flow_route_layout()` para calcular posiciones de rutas por etapa.
+  - Aumenta separacion vertical de rutas y oculta el medallon APA central en
+    alturas compactas para que no pise textos.
+  - Renombra la pantalla anterior como `_draw_route_screen_legacy()`.
+  - Nueva `_draw_route_screen()`:
+    - flujo Entrada -> Evidencia -> Bloqueo -> Salida;
+    - panel `DECISION DE LA RUTA`;
+    - texto de significado de la ruta;
+    - bloqueo actual;
+    - accion segura;
+    - botones reales: abrir modulo recomendado, actualizar mapa, volver al
+      flujo.
+  - Agrega mapeo de rutas a modulos GUI existentes (`analysis`, `risk`,
+    `experts`) sin tocar pipeline core.
+- `tests/test_gui_design_contract.py`:
+  - Nuevo contrato para no solapar icono/texto/estado en el flujo.
+  - Nuevo contrato para asegurar que la pantalla de ruta contiene panel de
+    decision y botones accionables.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py tests\test_gui_design_contract.py` OK.
+- `python -m pytest tests\test_gui_design_contract.py -q` OK, 7 tests.
+- `python -m pytest tests -q` OK, 11 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_route_action_screens/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+---
+
+## 2026-06-06 - Sesion Codex (submenus en menubar superior)
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CODEX_SOLO`.
+
+### Motivo
+El usuario aclaro que los submenus desplegables no debian vivir como cajones
+visibles dentro de las pantallas. Deben observarse en el menu superior de la
+aplicacion, para que el lienzo/mapa y las pantallas de proceso no queden
+cargadas.
+
+### Cambios realizados
+- `gui/main_window.py`:
+  - Agrega menu superior `Navegacion`.
+  - Incluye Mapa APA v2, Inicio, etapas 0-4 y Ayuda.
+  - Convierte los subniveles en desplegables superiores:
+    - Etapa 1 / Como funciona / Tour, Flujo, Botones, Innovacion, Prompt,
+      Diagrama visual.
+    - Etapa 3 / Expertos / Feedback Tracker, Biological Models,
+      Experimental Roadmap.
+  - Agrega helpers de seleccion para Inicio, Ayuda, subtab interna de
+    `DiscoveryExplainerPanel` y subtab interna de `ExpertsPanel`.
+- `gui/drawer_notebook.py`:
+  - Reescrito de forma conservadora con la misma API base.
+  - Agrega `navigation_visible`; cuando es `False`, conserva el
+    `ttk.Notebook` oculto pero no dibuja rail, drawer ni botones.
+- `gui/etapa_wrapper.py`, `gui/discovery_explainer_panel.py`,
+  `gui/experts_panel.py`:
+  - Pasan `navigation_visible=False` y `start_open=False`.
+  - `DiscoveryExplainerPanel` y `ExpertsPanel` exponen `select_tab()` para que
+    el menubar superior controle el tercer nivel.
+- `gui/i18n.py`:
+  - Agrega `menu_navigation` en ES/EN.
+- `tests/test_gui_design_contract.py`:
+  - Actualiza contrato de diseno para asegurar que los submenus visibles estan
+    arriba, no dentro del contenido.
+
+### Verificacion
+- `python -m py_compile gui\drawer_notebook.py gui\etapa_wrapper.py gui\discovery_explainer_panel.py gui\experts_panel.py gui\main_window.py gui\i18n.py tests\test_gui_design_contract.py` OK.
+- `python -m pytest tests -q` OK, 10 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_top_menubar_submenus/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+---
+
+## 2026-06-06 - Sesion Codex (flujo APA simplificado + revision Agente 8)
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CODEX_SOLO`. Hay una entrada previa en
+`AI_CURRENT_TASK.md` que menciona `CLAUDE_SOLO`, pero se respeto
+`AI_CONTROL.md` como fuente nueva de verdad.
+
+### Motivo
+El usuario compartio revision de Gemini y pidio corregir dos problemas:
+- Agente 8 tiene riesgo de sobreclaim: lenguaje de "cura", "Nobel",
+  "Pre-IND" y falta de gate de inmunopeptidomica/HLA ligandome.
+- Mapa APA v2 seguia pesado: cajas/islas, botones dentro del infograma,
+  textos en ingles, solapes y falta de flujo real.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - La pantalla principal ahora dibuja `FLUJO APA v2`.
+  - Quita del infograma principal botones internos, brujula, leyenda y cajas.
+  - Las rutas se muestran como iconos + texto breve en espanol.
+  - Flujo izquierda -> derecha:
+    `PREDICCION -> ATLAS -> LOCALIZACION -> SEGURIDAD -> REVISION`.
+  - Click en icono abre `PROCESO DE RUTA`, no ficha densa de snapshot.
+- `tests/test_gui_design_contract.py`:
+  - Agrega tests para impedir regreso a cajas, controles internos, route_frame
+    en mapa principal o pantalla de ruta densa.
+- `multiagente_conn/agents/agent8_director.py`:
+  - Solo lectura. Confirmado que contiene lenguaje de sobreclaim.
+  - No se modifico por regla dura de `multiagente_conn/`.
+
+### Recomendacion Agente 8
+No atribuir identidad de cientifico real. Si el usuario autoriza tocar
+`multiagente_conn/agents/agent8_director.py`, cambiarlo a rol de
+`Director de Validacion Translacional e Inmunopeptidomica`, con gate:
+ningun peptido-HLA se considera validado sin evidencia de presentacion natural
+en APA/CYP11B2+; usar `REQUIRES_APA_IMMUNOPEPTIDOMICS` para candidatos sin esa
+evidencia.
+
+### Verificacion
+- `python -m pytest tests -q` OK, 10 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python -m py_compile gui\discovery_map_panel.py tests\test_gui_design_contract.py` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_flow_infographic_simplify/`
+
+---
+
+## 2026-06-06 - Sesion Claude (simplificacion del control IA a 1 variable)
+
+### Motivo
+El usuario pidió simplificar drásticamente el control de IAs. El sistema
+previo (`AI_LOCK.md` con `MODO + AGENTE_ACTIVO + AGENTE_PAUSADO`,
+`DUAL_AGENT`, `SINGLE_AGENT`, prompts de cambio, etc.) era "demasiado
+mezclado". Solución: **una sola variable `AI_MODE` en un solo archivo
+`docs/AI_CONTROL.md`**.
+
+### Modo durante esta sesión
+`AI_MODE = CLAUDE_SOLO` (Codex sin tokens, Claude continúa).
+
+### Cambios realizados
+- Nuevo `docs/AI_CONTROL.md`:
+  - Variable principal: `AI_MODE = CLAUDE_SOLO` (estado actual).
+  - 7 valores permitidos con interpretación detallada:
+    - `CODEX_SOLO`
+    - `CLAUDE_SOLO`
+    - `CODEX_LEAD_CLAUDE_REVIEW`
+    - `CLAUDE_LEAD_CODEX_REVIEW`
+    - `PARALLEL_SPLIT`
+    - `SYNC_ONLY`
+    - `GEMINI_REVIEW_ONLY`
+  - Política `AUTO_CONTINUE`: no preguntar "¿continúo?" salvo riesgo
+    real. Condiciones explícitas de continuar / detener.
+  - Zonas protegidas listadas.
+  - Tabla de operación diaria del usuario (situación → variable).
+  - Historial de cambios de modo al final.
+- `AGENTS.md`: nueva sección "Control de modo IA" apuntando a
+  `AI_CONTROL.md`. Sección "Revisores externos" simplificada para
+  referir al mismo lugar.
+- `CLAUDE.md`: nueva sección al inicio con los 7 modos y qué debe hacer
+  Claude en cada uno.
+- `docs/AI_LOCK.md`: marcado como **DEPRECATED** en el header. Apunta a
+  `AI_CONTROL.md` como fuente de verdad. Contenido histórico se
+  conserva.
+- `docs/AI_CURRENT_TASK.md`: entrada nueva.
+- `docs/AI_HANDOFF.md`: esta entrada.
+
+### Archivos NO tocados
+- `multiagente_conn/`
+- `gui/`, `branches/`, `dynamic_map/`, `safety_gates/`, `assets/`
+- `tests/`
+- Trabajo en curso de Codex (Mapa APA v2, immunopeptidome_signature,
+  drawer N2/N3) — todo intacto
+
+### Tarea identificada y postergada
+Originalmente Claude planeaba agregar tests unitarios para los 3
+safety_gates nuevos (`antigen_presentation_safety`,
+`single_aa_discriminability_safety`, `apa_tissue_feasibility_safety`).
+El usuario interrumpió pidiendo simplificar el control primero. Los
+tests quedan identificados como siguiente paso técnico seguro, postpuesto
+para próxima sesión.
+
+### Verificación
+- 1 archivo nuevo + 4 modificados con backup previo en
+  `backups/light_patch_backup_20260606_ai_control_simplification/`.
+- AI_CONTROL.md legible, variable `AI_MODE` clara.
+- multiagente_conn/ NO tocado (regla dura).
+
+### Operación diaria del usuario a partir de ahora
+Para cambiar de modo basta editar la línea `AI_MODE = ...` en
+`docs/AI_CONTROL.md`. Ya no hay que pedir prompts largos.
+
+| Situación | Acción del usuario |
+|---|---|
+| Codex sin tokens | `AI_MODE = CLAUDE_SOLO` |
+| Claude sin tokens | `AI_MODE = CODEX_SOLO` |
+| Trabajo en paralelo | `AI_MODE = PARALLEL_SPLIT` |
+| Una IA vuelve | `AI_MODE = SYNC_ONLY` (esa IA sincroniza) |
+| Pasar a Gemini revisar | `AI_MODE = GEMINI_REVIEW_ONLY` |
+
+### Prompt mínimo desde ahora para cualquier IA
+> Lee `AGENTS.md`, `CLAUDE.md` si aplica, y `docs/AI_CONTROL.md`.
+> Actúa según `AI_MODE`. Continúa sin preguntar "¿continúo?" salvo
+> riesgo real.
+
+### Siguiente paso seguro
+- Pendientes humanos siguen iguales (Gomez-Sanchez, pasaporte, USPTO,
+  upgrade `.ots`).
+- Próximo trabajo técnico recomendado: tests para los 3 safety_gates
+  nuevos (cuando el usuario lo pida).
+- Estado de salida: `AI_MODE = CLAUDE_SOLO`. Si Codex vuelve, el usuario
+  cambia a `SYNC_ONLY` para que Codex se ponga al día primero.
+
+---
+
+## 2026-06-06 - Sesion Claude (Gemini integrado como revisor externo)
+
+### Motivo
+El usuario quiso integrar a Gemini (versión gratuita) como abogado del
+diablo / ojo crítico externo, sin poder de decisión sobre el proyecto.
+GPT le había sugerido una arquitectura y reglas; Claude implementó la
+política en docs.
+
+### Modo
+Cambio temporal a `MODO: DUAL_AGENT`:
+- `CODEX: IMPLEMENTACION` (pausado en esta tarea)
+- `CLAUDE: AUDITORIA_DOCS` (activo solo para entrega de docs)
+
+Al cierre de sesión, vuelve a `MODO: SINGLE_AGENT` con `AGENTE_ACTIVO:
+CODEX`, `AGENTE_PAUSADO: CLAUDE`.
+
+### Cambios realizados
+- Nuevo `docs/AI_REVIEWERS.md`:
+  - Jerarquía: Codex/Claude = motores principales; Gemini = revisor
+    externo de bajo poder decisional.
+  - Lista explícita de qué NO recibe Gemini (secuencias, IC50, scores,
+    nombres reales de expertos, credenciales, contenido confidencial).
+  - Lista de qué SÍ puede recibir Gemini (resúmenes, planes,
+    arquitectura general, fragmentos sanitizados, listas de riesgos).
+  - Regla de decisión: toda observación de Gemini pasa por Codex o
+    Claude antes de aplicarse; usuario decide cambios importantes.
+  - Cuándo usar Gemini y cuándo no.
+- Nuevo `docs/prompts/gemini_critic_master.md`:
+  - Prompt completo listo para pegar a Gemini.
+  - Formato de salida estructurado en 8 secciones.
+  - 3 variantes: revisar plan de fase, revisar comunicación con
+    experto, revisar arquitectura nueva.
+- Nuevo `docs/prompts/codex_claude_filter.md`:
+  - Prompt para que Codex o Claude clasifiquen cada observación de
+    Gemini en 5 categorías (correcta y accionable / correcta pero no
+    prioritaria / dudosa / incorrecta / riesgosa).
+  - Verificación obligatoria contra `AI_DECISIONS.md`.
+- Nuevo `docs/prompts/sanitization_checklist.md`:
+  - 6 bloques de verificación: datos científicos, outreach, IP/legal,
+    credenciales, código sensible, datos médicos personales.
+  - Tabla de reemplazos (FLAMAVDNL → `<PEPTIDE_LEAD>`, etc.).
+  - 6 casillas finales para verificar antes de pegar a Gemini.
+- Modificado `AGENTS.md`: nueva sección "Revisores externos (Gemini)"
+  con resumen rápido + apuntador a `docs/AI_REVIEWERS.md`.
+- Modificado `docs/AI_LOCK.md`: bloque "Revisores externos" definiendo
+  que Gemini NUNCA puede ser `AGENTE_ACTIVO` ni `AGENTE_PAUSADO`.
+- Modificado `docs/AI_CURRENT_TASK.md`: entrada nueva arriba.
+- Modificado `docs/AI_HANDOFF.md`: esta entrada.
+
+### Archivos NO tocados
+- `multiagente_conn/` (regla dura)
+- `gui/`, `branches/`, `dynamic_map/`, `safety_gates/`, `assets/`,
+  `tests/` (esta tarea era solo política/docs)
+- Archivos `.ots`, PDFs firmados, IP_REGISTROS
+- Trabajo en curso de Codex (Mapa APA v2, immunopeptidome_signature,
+  drawer_notebook con escalón N2/N3) — todo intacto
+
+### Verificación
+- 4 archivos nuevos creados y legibles
+- 4 archivos modificados con cambios mínimos
+- Backup liviano completo:
+  `backups/light_patch_backup_20260606_gemini_reviewer/`
+  con copia de los 4 archivos que se modificaron (AGENTS.md, AI_LOCK.md,
+  AI_CURRENT_TASK.md, AI_HANDOFF.md)
+
+### Siguiente paso seguro
+- Estado de cierre: `MODO: SINGLE_AGENT`, `AGENTE_ACTIVO: CODEX`,
+  `AGENTE_PAUSADO: CLAUDE`.
+- Codex puede retomar inmediatamente la validación visual del Mapa APA
+  v2 / FASE 3 / escalón N2/N3 cuando el usuario abra `INICIAR_GUI.bat`.
+- Cuando el usuario quiera usar Gemini, sigue los 3 prompts en
+  `docs/prompts/`.
+- Pendientes humanos siguen iguales: enviar respuesta a Gomez-Sanchez,
+  pasaporte, USPTO, upgrade `.ots` blockchain.
+
+### Riesgo / sesgo a evitar en la próxima sesión
+Si Codex o Claude reciben una crítica de Gemini y se la "compran"
+demasiado rápido, pueden empujar cambios que violen
+`AI_DECISIONS.md`. Mitigación ya cableada en `codex_claude_filter.md`:
+verificación obligatoria contra `AI_DECISIONS.md` antes de marcar
+"Correcta y accionable".
+
+---
+
+## 2026-06-06 - Sesion Codex (mapa como flujo sin cajas + revision Agente 8)
+
+### Motivo
+El usuario reporto que el infograma seguia pesado, con imagenes/cajas
+superpuestas, botones dentro del mapa, textos en ingles y sin expresar que va
+primero. Tambien compartio una critica de Gemini sobre el Agente 8: demasiado
+orientado a "cura"/"Nobel"/"Pre-IND" y con falta de criterio fuerte de
+inmunopeptidomica HLA.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - La pantalla principal del mapa ahora dibuja `FLUJO APA v2`, no un mapa de
+    cajas.
+  - Quita del infograma los botones internos `< INICIO`, `RELOAD`, `REFRESH`,
+    `FOCUS MAP`, la brujula y la leyenda.
+  - Las rutas ya no se muestran como cajas/islas; ahora son iconos con texto
+    breve en espanol agrupados por etapa.
+  - El flujo principal es izquierda -> derecha:
+    `PREDICCION -> ATLAS -> LOCALIZACION -> SEGURIDAD -> REVISION`.
+  - Las etiquetas de ruta se controlan con `ROUTE_FLOW_LABELS_ES` para evitar
+    nombres ingleses del registry en la vista principal.
+  - La pantalla al hacer click en una ruta ahora se presenta como `PROCESO DE
+    RUTA` con pasos, no como ficha densa de informacion.
+- `tests/test_gui_design_contract.py`:
+  - Agrega contratos para impedir que el mapa principal vuelva a cajas,
+    botones internos, brujula o route_frame.
+  - Agrega contrato para que la pantalla de ruta sea proceso y no panel denso.
+- Revision read-only de `multiagente_conn/agents/agent8_director.py`:
+  - Confirmado que contiene lenguaje de "Director Cientifico Supremo",
+    "Nobel-level Thinking", "cura", "Pre-IND" y criterios fuertes de
+    eliminacion/regresion.
+  - No se modifico porque `multiagente_conn/` es zona protegida.
+
+### Criterio recomendado para Agente 8
+No atribuirle identidad de un cientifico real. Si se autoriza tocar
+`multiagente_conn/`, cambiarlo a un rol tipo:
+`Director de Validacion Translacional e Inmunopeptidomica`, con reglas de
+HLA ligandome, presentacion natural, APA vs adrenal normal, safety endocrina y
+validacion experimental pendiente. Ningun candidato peptido-HLA debe llamarse
+validado sin evidencia de presentacion natural en APA/CYP11B2+.
+
+### Verificacion
+- `python -m pytest tests -q` OK, 10 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python -m py_compile gui\discovery_map_panel.py tests\test_gui_design_contract.py` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_flow_infographic_simplify/`
+
+### Pendiente seguro
+Si el usuario autoriza tocar `multiagente_conn/agents/agent8_director.py`, hacer
+un parche conservador del prompt del Agente 8: quitar sobreclaim y agregar gate
+de inmunopeptidomica APA sin cambiar comportamiento operativo fuera del texto.
+
+---
+
+## 2026-06-06 - Sesion Codex (AI_LOCK para Codex/Claude)
+
+### Motivo
+El usuario pregunto como continuar si una IA se queda sin tokens/creditos y la
+otra debe tomar el rumbo sola, y como reintegrar la IA pausada sin pisar
+cambios.
+
+### Cambios realizados
+- Nuevo `docs/AI_LOCK.md`:
+  - Define `MODO: SINGLE_AGENT`, `DUAL_AGENT_SYNC` y `DUAL_AGENT`.
+  - Marca agente activo/pausado.
+  - Define areas autorizadas y zonas bloqueadas.
+  - Obliga a la IA que vuelve a entrar primero en SOLO LECTURA / AUDITORIA.
+  - Incluye prompts para la IA que queda sola y para la IA que vuelve.
+  - Recomienda Git checkpoint si existe Git; si no, backup liviano.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `docs/AI_LOCK.md` creado y leido.
+- `git status --short` no aplica: `PA_GUI` no es repo Git.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_ai_lock_protocol/`
+
+---
+
+## 2026-06-06 - Sesion Codex (escalon jerarquico + auditoria diseño GUI)
+
+### Motivo
+El usuario pidio terminar bien el diseño: submenus en escalon segun nivel,
+fondo negro sin imagen de fondo y validacion de defectos antes de declarar
+listo.
+
+### Cambios realizados
+- `gui/drawer_notebook.py`:
+  - Agrega parametro `level`.
+  - Nivel 2 muestra `N2` sin offset.
+  - Nivel 3 muestra `N3`, agrega gutter negro lateral, marcas de escalon y
+    prefijo visual `↘️` en los items.
+- `gui/etapa_wrapper.py`:
+  - Submenus de etapa declarados como `level=2`.
+- `gui/discovery_explainer_panel.py` y `gui/experts_panel.py`:
+  - Submenus internos declarados como `level=3`.
+- `gui/discovery_map_panel.py`:
+  - Elimina `map_canvas_panel.png` del diccionario de assets UI.
+  - `Focus Map` ahora tambien configura fondo negro `#000000`.
+- Nuevo `tests/test_gui_design_contract.py`:
+  - Valida fondo negro plano sin asset de fondo.
+  - Valida 9 cajas del mapa sin solape en 6 tamanos de ventana.
+  - Valida niveles N2/N3 y escalon en DrawerNotebook.
+  - Valida que no vuelvan notebooks visibles extra.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\drawer_notebook.py gui\etapa_wrapper.py gui\discovery_explainer_panel.py gui\experts_panel.py gui\discovery_map_panel.py tests\test_gui_design_contract.py` OK.
+- `python -m pytest tests\test_gui_design_contract.py -q` OK, 4 tests.
+- `python tests\test_immunopeptidomics_atlas.py` OK, 4 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python -m pytest tests -q` OK, 8 tests.
+- Busqueda estatica final:
+  - Sin `map_canvas_panel`, `map_canvas`, colores de fondo previos ni
+    `top.configure(bg=BG)` en `discovery_map_panel.py`.
+  - Solo quedan `ttk.Notebook(` en `drawer_notebook.py` y `main_window.py`.
+  - Niveles `level=2`/`level=3` presentes.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_design_stair_audit/`
+
+### Limitacion de validacion visual
+El smoke Tk completo sigue bloqueado en este entorno por Tcl/Tk local
+(`Can't find a usable init.tcl`) antes de crear `MainWindow`. Por eso la
+validacion visual se cubrio con contratos estaticos/geometricos y tests.
+
+---
+
+## 2026-06-06 - Sesion Codex (mapa fondo negro + cajas sin solape)
+
+### Motivo
+El usuario reporto que el mapa seguia teniendo fondo con imagen/textura y que
+varias cajas/islas se montaban unas sobre otras en la altura visible de la GUI.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - El `Canvas` y el frame del mapa ahora usan fondo negro real `#000000`.
+  - `_draw_background()` ya no dibuja halos, puntos, borde ni textura.
+  - `_draw_map_watermark()` queda desactivado para que no aparezca imagen o
+    watermark de fondo.
+  - El layout entra en modo compacto antes (`h < 700`) y reparte la fila
+    inferior en slots equidistantes.
+  - Las cajas laterales y de fila inferior se redujeron en modo compacto.
+  - Se redujo el sobredibujo del PNG `route_frame` de `+26/+20` a `+8/+6`.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python tests\test_immunopeptidomics_atlas.py` OK, 4 tests.
+- Check geometrico para 1365x573: `MAP_LAYOUT_OK True`, 9 cajas sin solape
+  incluso con margen extra de 8 px.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_black_map_no_overlap/`
+
+### Siguiente paso seguro
+Abrir la GUI con `INICIAR_GUI.bat` y confirmar visualmente que el mapa queda
+negro plano y que las islas no se pisan en la ventana real del usuario.
+
+---
+
+## 2026-06-06 - Sesion Codex (submenus apilados colapsables)
+
+### Motivo
+El usuario reporto que los submenus de 2do/3er nivel seguian sintiendose como
+pestanas ruidosas, y que varios iconos parecian ASCII/corchetes en lugar de
+iconos visuales.
+
+### Cambios realizados
+- Nuevo `gui/drawer_notebook.py`:
+  - Wrapper reutilizable con `ttk.Notebook` real pero tabs ocultas.
+  - Rail lateral estrecho con iconos emoji.
+  - Cajon lateral apilado que se muestra/oculta con `☰`.
+- `gui/etapa_wrapper.py`:
+  - Reemplaza la fila de sub-pestanas por el drawer apilado para cada etapa.
+  - Conserva `sub_notebook` y `select_tab()` para no romper navegacion previa.
+- `gui/discovery_explainer_panel.py`:
+  - Su notebook interno ahora usa drawer lateral `GUIA`.
+  - El item "Diagrama de flujo (ASCII)" queda como "Diagrama de flujo".
+- `gui/experts_panel.py`:
+  - Sus tres sub-vistas internas ahora usan drawer lateral `EXPERTOS`.
+- `gui/i18n.py`:
+  - Quita prefijos `[1]`/`[2]` del menubar.
+  - Agrega keys ES/EN para tabs internos de la guia.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\drawer_notebook.py gui\etapa_wrapper.py gui\discovery_explainer_panel.py gui\experts_panel.py gui\i18n.py` OK.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python tests\test_immunopeptidomics_atlas.py` OK, 4 tests.
+- Import de `DrawerNotebook` + `i18n` OK con salida UTF-8.
+- `git status --short` no aplica: `PA_GUI` no es repo Git.
+- Smoke Tk recomendado sigue bloqueado por entorno Tcl/Tk local antes de crear
+  `MainWindow`: `TclError: Can't find a usable init.tcl`.
+
+### Error encontrado
+- Un `py_compile` fallo una vez con `WinError 5` porque se lanzo en paralelo
+  con `compileall` y ambos intentaron escribir el mismo `__pycache__`.
+  Se repitio en secuencia y quedo OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_submenu_drawers/`
+
+### Siguiente paso seguro
+Abrir la GUI desde `INICIAR_GUI.bat` y revisar visualmente si el drawer lateral
+resuelve el ruido de los subniveles. Si falta aire, ajustar ancho/padding del
+drawer, no la logica de pipeline.
+
+---
+
+## 2026-06-06 - Sesion Codex (limpieza mapa: fondo negro + flujo + retorno global)
+
+### Motivo
+El usuario reporto que las imagenes estaban algo superpuestas, el fondo tenia
+lineas ruidosas que no conectaban a nada, los flujos invadian el mapa y al
+navegar a otras pantallas no quedaba claro como regresar al mapa. Tambien pidio
+clarificar si el mapa era flujo de procesos o mapa mental.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - El fondo principal ahora es negro/limpio con solo brillo central y puntos
+    sutiles; ya no usa `map_canvas_panel.png` como wallpaper ruidoso.
+  - Agrega cinta explicita `FLUJO DEL PROCESO`:
+    `Prediccion -> Atlas -> Firma diferencial -> Safety -> Panel experto`.
+  - Las conexiones entre centro y ramas vuelven a lineas vectoriales finas,
+    no a sprites fluorescentes gigantes.
+  - Las conexiones terminan en el borde de cada isla, no en el centro del texto.
+  - Reordena la rama `apa_immunopeptidome_signature` a la fila inferior para
+    evitar que tape el nodo central.
+  - Reduce tamano de islas para disminuir solapes.
+- `assets/generated_map/route_island_frame_ai.png`:
+  - Recortado para eliminar un fragmento visual de otro asset que aparecia
+    debajo de algunas islas.
+- `gui/main_window.py`:
+  - Agrega boton global `← MAPA` en la barra superior persistente.
+  - `_select_map()` ahora fuerza la vista principal del mapa, aunque el panel
+    hubiera quedado en una rama.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+- `python tests\test_immunopeptidomics_atlas.py` OK, 4 tests.
+- `MAP_CLEANUP_OK FLUJO DEL PROCESO True`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_085233_map_flow_nav_cleanup/`
+
+---
+
+## 2026-06-06 - Sesion Codex (APA Differential Immunopeptidome Signature)
+
+### Motivo
+El usuario pidio evolucionar CONN-CURE desde una ruta principalmente
+peptido-HLA hacia una plataforma de `APA Differential Immunopeptidome
+Signature Discovery`: comparar candidatos contra atlas reales/locales,
+referencias adrenal normal, detectar patrones diferenciales y marcar
+claramente prediccion vs evidencia vs data gap.
+
+### Auditoria previa
+- Se releyeron `AGENTS.md`, `AI_CONTEXT.md`, `AI_CURRENT_TASK.md`,
+  `AI_HANDOFF.md` y `AI_DECISIONS.md`.
+- `git status --short` confirmo que `PA_GUI` no es repo Git.
+- Se creo backup liviano antes de modificar archivos existentes:
+  `backups/light_patch_backup_20260606_082449_immunopeptidomics_atlas_signature/`.
+- No se toco `multiagente_conn/`.
+
+### Cambios realizados
+- Nueva rama:
+  `branches/immunopeptidomics_atlas/`.
+- Modulos agregados:
+  - `hla_ligand_normalizer.py`: normaliza HLA, peptidos, genes, UniProt.
+  - `tissue_mapper.py`: mapea APA/APCC/adrenal normal/tejidos esenciales.
+  - `atlas_parser.py`: carga CSV/TSV sinteticos/locales.
+  - `peptide_matcher.py`: exact, near, overlap, source, wild-type matching.
+  - `source_protein_mapper.py`: soporte por gen/proteina fuente.
+  - `differential_signature.py`: features de firma diferencial.
+  - `score_engine.py`: APA Differential Ligandome Signature Score 0-100.
+  - `atlas_downloader.py`: manifiesto de fuentes, sin descarga por default.
+  - `dataset_hunter.py`: plan metadata-only para buscar datasets.
+  - `evidence_ingestion.py`: schema futuro anonimizado y privacidad.
+  - `candidate_generation.py`: ventanas computacionales desde contexto
+    suministrado; no instrucciones experimentales.
+  - `report.py`: JSON/CSV/HTML sintetico.
+- Ejemplos sinteticos:
+  - `examples/synthetic_candidates.csv`
+  - `examples/synthetic_atlas_ligands.csv`
+  - `examples/synthetic_lab_evidence.csv`
+- Reportes sinteticos generados localmente:
+  - `branches/immunopeptidomics_atlas/reports/signature_summary.json`
+  - `candidate_signature_table.csv`
+  - `atlas_match_report.html`
+- Nuevo plan:
+  `docs/IMMUNOPEPTIDOMICS_ATLAS_INTEGRATION_PLAN.md`.
+- Dynamic Map:
+  - Se agrego route registry `apa_immunopeptidome_signature`.
+  - `status_builder.py` lee el resumen local con `build_branch_status()`.
+  - `dynamic_status.json` ahora tiene 9 rutas.
+  - `gui/discovery_map_panel.py` incluye layout y PNG de ruta.
+  - Asset nuevo: `assets/generated_map/apa_immunopeptidome_signature.png`.
+- `.gitignore` actualizado para privacidad:
+  `access_token`, `kaggle.json`, `private_data/`, `patient_data/`,
+  `raw_clinical_data/`, y reports generados de la rama.
+- Tests:
+  `tests/test_immunopeptidomics_atlas.py`.
+
+### Verificacion
+- `python -m compileall -q branches\immunopeptidomics_atlas dynamic_map gui tests` OK.
+- `python tests\test_immunopeptidomics_atlas.py` OK, 4 tests.
+- `python -m branches.immunopeptidomics_atlas.report` OK.
+- `REPORT_OK 3 DATA_GAP_APA_SPECIFIC_IMMUNOPEPTIDOMICS`.
+- `DYNAMIC_STATUS_ROUTES 9`, branch `apa_immunopeptidome_signature`
+  en estado `DATA_AVAILABLE`.
+- `MAP_ROUTE_ASSET apa_immunopeptidome_signature.png`.
+- Smoke visual Tkinter no reintentado aqui; sigue documentado el bloqueo local
+  `init.tcl` de sesiones previas.
+
+### Limites importantes
+- No se descargaron atlas reales ni datasets pesados.
+- No se agregaron credenciales.
+- No hay datos reales de pacientes.
+- La rama produce priorizacion computacional y data gaps; no afirma
+  presentacion natural en APA.
+
+### Siguiente paso seguro
+Importar manualmente una tabla publica/local pequena de atlas HLA ligandome o
+metadata PRIDE/GEO y correr el mismo pipeline en modo `PUBLIC_ATLAS_ONLY`.
+
+---
+
+## 2026-06-06 - Sesion Codex (lenguaje visual completo en PNG IA)
+
+### Motivo
+El usuario pidio extender el enfoque de PNGs IA a todos los elementos
+graficos: cuadros, lineas, lienzo, filtros, nodo central, etc. La idea es
+evitar que el Canvas "pixelee" o se vea artesanal.
+
+### Cambios realizados
+- Se uso `image_gen` para crear un segundo atlas IA sin texto, sin claims
+  clinicos y con fondo chroma-key.
+- Se guardo en `assets/generated_map/route_ui_atlas_ai.png`.
+- Se recortaron PNGs transparentes:
+  - `map_canvas_panel.png` para el lienzo/fondo del mapa.
+  - `central_apa_medallion.png` para el nodo central APA.
+  - `filter_stack_ai.png` para los embudos `DATOS/SAFETY/PORTFOLIO`.
+  - `route_island_frame_ai.png` para marcos/islas de ruta y botones.
+  - `flow_cyan_ai.png`, `flow_amber_ai.png`, `flow_green_ai.png`,
+    `flow_purple_ai.png`, `flow_gray_ai.png` para lineas de flujo.
+  - `compass_medallion_ai.png` para compas/readiness.
+- `gui/discovery_map_panel.py`:
+  - Agrega `UI_ASSET_FILES` como diccionario de assets graficos.
+  - Agrega helpers `_asset_photo`, `_draw_ui_asset`, `_draw_route_frame_asset`,
+    `_draw_flow_asset`, `_flow_asset_name`, `_tint_asset`.
+  - Fondo principal ahora usa `map_canvas_panel.png`.
+  - Brújula usa `compass_medallion_ai.png`.
+  - Caminos entre nodo central y rutas usan PNGs de flujo rotados/escalados.
+  - Nodo central usa `central_apa_medallion.png`.
+  - Embudos usan `filter_stack_ai.png`.
+  - Islas de ruta y botones usan `route_island_frame_ai.png`, teñido por color
+    de ruta cuando aplica.
+  - Textos, estados, barras y zonas clicables siguen siendo Canvas porque son
+    datos dinamicos.
+  - Mantiene fallback vectorial si falta un PNG o falla la carga.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `UI_ASSETS_OK 10 8 True`.
+- Alfa transparente OK en assets principales.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_full_png_map_language/`
+
+---
+
+## 2026-06-06 - Sesion Codex (assets PNG IA para nodos del mapa)
+
+### Motivo
+El usuario indico que seguir dibujando/pixelando en Canvas no iba a dar el
+nivel visual esperado. Propuso usar imagenes PNG generadas por IA y un
+diccionario de imagenes por evento/ruta para dar dinamismo.
+
+### Cambios realizados
+- Se uso la herramienta integrada `image_gen` para generar un sprite sheet IA
+  4x2 con 8 medallones cientificos, sin texto ni claims clinicos.
+- Se guardo el atlas en:
+  `assets/generated_map/route_icon_atlas_ai.png`.
+- Se recorto el atlas en PNGs transparentes por ruta:
+  - `assets/generated_map/universal_targets.png`
+  - `assets/generated_map/apa_normal_safety_gate.png`
+  - `assets/generated_map/imaging_tracers.png`
+  - `assets/generated_map/theranostics.png`
+  - `assets/generated_map/peptide_hla.png`
+  - `assets/generated_map/targeted_delivery.png`
+  - `assets/generated_map/functional_silencing.png`
+  - `assets/generated_map/experimental_feasibility.png`
+- `gui/discovery_map_panel.py`:
+  - Agrega `ROUTE_IMAGE_FILES` como diccionario `route_id -> PNG`.
+  - Agrega cache `_photo_cache` por ruta/tamano.
+  - Carga PNGs con `PIL.ImageTk` si esta disponible.
+  - Mantiene fallback vectorial si falta un PNG o falla la carga.
+  - Usa PNGs tanto en las islas del mapa como en la pantalla dedicada de rama.
+- Se intento generar tambien un medallon central APA, pero la herramienta
+  devolvio `TooManyRequests`; queda pendiente para otra pasada.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `ASSET_MAP_OK 8 True`.
+- `PNG_COUNT 9`.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_ai_png_assets/`
+
+---
+
+## 2026-06-06 - Sesion Codex (boton claro para salir del mapa)
+
+### Motivo
+El usuario pregunto como regresar estando en el mapa. La navegacion por
+waypoints era posible, pero no era lo suficientemente obvia.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Agrega boton permanente `< INICIO` arriba a la izquierda en el mapa normal.
+  - El boton llama a la navegacion existente hacia `home`.
+  - En ventana `FOCUS MAP`, el mismo espacio muestra `CERRAR` y destruye la
+    ventana dedicada.
+  - La linea de waypoints se desplazo a la derecha para no pisarse con el boton.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `EXIT_KEYS_OK < INICIO CERRAR`.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_map_exit_button/`
+
+---
+
+## 2026-06-06 - Sesion Codex (mapa sin titulo superior + aire visual)
+
+### Motivo
+El usuario marco en captura que el titulo superior ocupaba demasiado espacio y
+que habia filtros, letras, lineas y bordes muy pegados. Pidio quitar esos
+titulos, ampliar el mapa y separar los elementos.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - La pantalla principal ya no dibuja el bloque superior de titulo/subtitulo/
+    tagline/senal; el mapa empieza mucho mas arriba.
+  - La navegacion tipo waypoint se movio arriba como elemento minimo del mapa.
+  - El compas/readiness se redujo para no invadir las rutas.
+  - El area del mapa crecio verticalmente: regiones empiezan mas arriba y usan
+    nodos mas grandes cuando hay espacio.
+  - Las islas de ruta tienen mas padding entre icono, texto, estado, borde y
+    barra de readiness.
+  - Se quito la linea diagonal decorativa que cruzaba cerca del texto en las
+    islas; ahora solo quedan trazos sutiles superior/inferior.
+  - Los embudos `DATOS -> SAFETY -> PORTFOLIO` se movieron mas hacia afuera y
+    se separaron verticalmente para no quedar pegados al tejido central.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `IMPORT_OK CONN-CURE v2 True`.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_untitled_expanded_map/`
+
+---
+
+## 2026-06-05 - Sesion Codex (pulido visual cinematic map)
+
+### Motivo
+El usuario pidio que el mapa se vea mas real, nitido, grafico y creativo:
+menos grilla plana y menos cajas; mas flujo visual tipo infografia/mapa.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Fondo redisenado con profundidad, gradiente oscuro, textura sutil,
+    halos centrales y grilla secundaria menos dominante.
+  - La navegacion interna dejo de verse como botones/pestanas blancas y ahora
+    es una linea de waypoints integrada al infograma.
+  - Los controles `RELOAD`, `REFRESH`, `FOCUS MAP` ahora son oscuros/glass,
+    para no competir con el mapa.
+  - Las rutas se conectan al nodo APA con caminos curvos multicapa, glow y
+    puntos de flujo.
+  - Las zonas de ruta son islas organicas con icono dominante, halo,
+    estado y barra de readiness; ya no leen como tarjetas cuadradas.
+  - El nodo central APA gano mas volumen visual con capas, brillos, tejido
+    ilustrado y filtros `DATOS -> SAFETY -> PORTFOLIO`.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `MAP_IMPORT_OK CONN-CURE v2 True`.
+- `STATUS_OK 8 28`.
+- `git status --short` no aplica: esta carpeta no es repo Git.
+- Smoke visual Tkinter sigue bloqueado por el problema local `init.tcl`.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_213435_cinematic_map_polish/`
+
+---
+
+## 2026-06-05 - Sesion Codex (modelo cartografico real)
+
+### Motivo
+El usuario pidio olvidar el enfoque de pestanas y pasar a algo mas orientado a
+mapa. El objetivo es que la pantalla principal se lea como cartografia
+cientifica, no como tablero de widgets.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - La pantalla principal ahora dibuja regiones organicas tipo mapa, no tarjetas.
+  - Agrega compas/leyenda y readiness compacto.
+  - Las rutas son "zonas" conectadas al nodo APA por caminos visuales.
+  - Cada zona conserva pictograma: diana, escudo+embudo, lupa, puente DX/TX,
+    delivery, silencing, HLA?, checklist.
+  - El nodo APA queda al centro con halo, tejido ilustrado y cascada de filtros.
+  - En pantallas pequeñas usa layout compacto de regiones para evitar pisarse.
+  - Click en una region abre pantalla dedicada de rama.
+- No se toco `multiagente_conn/`.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `MAP_IMPORT_OK True MAPA DE RUTAS`.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_212514_map_oriented_navigation/`
+
+---
+
+## 2026-06-05 - Sesion Codex (sin pestanas top-level + nav en infograma)
+
+### Motivo
+El usuario indico que el diseno ya no debe depender de pestanas visibles:
+el infograma debe ocupar todo el espacio y desde ahi guiar a procesos/rutas
+con enlaces internos. Tambien seguia descuadrado en pantalla.
+
+### Cambios realizados
+- `gui/main_window.py`:
+  - El `ttk.Notebook` top-level usa estilo `MapRoot.TNotebook` con tabs ocultas.
+  - `Mapa APA v2` ahora es la primera pantalla interna.
+  - `Inicio` y etapas quedan como pantallas secundarias, accesibles desde
+    enlaces del infograma o menu superior.
+  - Breadcrumb visible oculto para reducir ruido; objeto conservado para
+    compatibilidad.
+  - Nuevo callback `_navigate_from_infographic()` para navegar a:
+    home, setup, discovery, analysis, outreach, IP/notario y ayuda.
+- `gui/discovery_map_panel.py`:
+  - Agrega barra de enlaces dentro del Canvas: INICIO, SETUP, DESCUBRIMIENTO,
+    ANALISIS, OUTREACH, IP/NOTARIO, AYUDA.
+  - Agrega modo compacto automatico cuando el area es baja: rutas como nodos
+    circulares ilustrados alrededor del APA en vez de tarjetas que se pisan.
+  - Recoloca rutas grandes en bordes/fila inferior para no tapar el nodo central.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- Imports OK: `IMPORTS_OK True ANALISIS`.
+- Dynamic status OK: `STATUS_OK 8 28`.
+- Smoke Tkinter sigue bloqueado por Tcl/Tk local antes de crear ventana.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_211614_remove_tabs_map_nav/`
+
+---
+
+## 2026-06-05 - Sesion Codex (pictogramas descriptivos en mapa)
+
+### Motivo
+El usuario aclaro que un infograma no debe ser solo cuadrados: debe guiar con
+imagenes descriptivas. Sugirio embudos para representar filtros.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py` ahora dibuja pictogramas dentro del Canvas:
+  - Target/diana para `Universal APA Target Discovery`.
+  - Escudo + embudo para `APA vs Normal Adrenal Safety`.
+  - Lupa para `Low-Cost Molecular Localization`.
+  - Puente DX/TX para `Theranostic Route`.
+  - Vehiculo/capsula para `Targeted Delivery`.
+  - Onda silenciada para `Functional Silencing`.
+  - Peptido sobre HLA con `HLA?` para `Peptide-HLA`.
+  - Checklist para `Experimental Feasibility`.
+- Se agrego una cascada visual de filtros en el nodo central:
+  `DATOS -> SAFETY -> PORTFOLIO`.
+- Se corrigio el problema de altura minima que contribuia al descuadre en la
+  captura del usuario: el canvas ya usa altura real con minimo menor.
+- La pantalla dedicada de rama tambien muestra el pictograma grande de la ruta.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `VISUAL_IMPORT_OK True SAFETY`.
+- `STATUS_OK 8 28`.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_210658_visual_icons_map/`
+
+---
+
+## 2026-06-05 - Sesion Codex (redisenio fullscreen - mapa como experiencia)
+
+### Motivo
+El usuario mostro captura y explico que el mapa seguia descuadrado, feo,
+sin presencia y con demasiado ruido visual por pestanas/paneles. La expectativa
+correcta era una pantalla tipo infograma/mapa que use toda el area disponible y
+que al seleccionar una rama abra otra pantalla/proceso.
+
+### Cambios realizados
+- Se reemplazo otra vez `gui/discovery_map_panel.py`.
+- Nuevo comportamiento:
+  - El panel usa un solo `Canvas` full-screen dentro de la pestana.
+  - Ya no hay header duplicado ni panel lateral fijo.
+  - Pantalla 1: mapa/infograma completo con fondo cientifico, titulo grande,
+    bloque ANTES/AHORA, ribbon de metricas, escena central APA, rutas alrededor
+    del nodo, conexiones y barra inferior con preguntas que responde el mapa.
+  - Las rutas son clicables.
+  - Pantalla 2: vista dedicada de rama con score, snapshot, objetivo, blocker,
+    next action, validacion, badges y cambios. Incluye `< VOLVER AL MAPA`.
+  - Botones `RELOAD` y `REFRESH` estan dibujados dentro del canvas para reducir
+    ruido de widgets.
+  - Boton `FOCUS MAP` abre una ventana dedicada/maximizada del mapa sin ruido
+    de pestanas; `Esc` cierra esa ventana.
+- La data sigue viniendo de `dynamic_map/dynamic_status.json` y del route registry.
+- No se toco `multiagente_conn/`.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_205743_fullscreen_map_redesign/`
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- Imports OK: `IMPORTS_OK True True FOCUS MAP`.
+- Dynamic status OK: `STATUS_OK 8 28`.
+- Visual smoke con Tkinter sigue bloqueado por Tcl/Tk local (`init.tcl`) antes
+  de crear la ventana.
+
+### Pendiente inmediato
+Abrir `INICIAR_GUI.bat` y revisar visualmente `Mapa APA v2`. Si el entorno abre,
+lo siguiente es pulido visual fino: posiciones, tamanos, jerarquia, imagen central
+y eventualmente export HTML/PNG del infograma.
+
+---
+
+## 2026-06-05 - Sesion Codex (correccion UX - Infografia primero)
+
+### Motivo
+El usuario reviso la FASE 2 inicial y marco correctamente que el diseno se
+sentia demasiado complejo/tecnico, no como la infografia completa y detallada
+esperada por el prompt.
+
+### Cambios realizados
+- Se reemplazo `gui/discovery_map_panel.py` por una version infographic-first.
+- La primera vista ahora es una infografia en canvas con:
+  - titulo y subtitulo de mapa vivo;
+  - bloque estrategico ANTES vs AHORA;
+  - metricas globales arriba;
+  - flujo visual en 4 columnas: descubrir/distinguir, localizar, hipotesis de
+    accion selectiva, revision/factibilidad;
+  - nodo central APA;
+  - rutas clicables alimentadas por `dynamic_status.json` + route registry;
+  - strip inferior con lo que el mapa responde;
+  - panel lateral solo como detalle secundario de la rama seleccionada.
+- Se mantiene la advertencia: `Computational signal only - not biological validation.`
+- No se toco `multiagente_conn/`.
+
+### Backup previo
+- `backups/light_patch_backup_20260605_204736_infographic_redesign/`
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- `PANEL_IMPORT_OK True 52`.
+- `MAIN_IMPORT_OK True`.
+- `STATUS_OK 8 28`.
+- Smoke test Tkinter sigue bloqueado por entorno local Tcl/Tk antes de crear GUI:
+  `TclError: Can't find a usable init.tcl...`.
+
+### Siguiente paso
+Abrir `INICIAR_GUI.bat` en el entorno normal y revisar visualmente la pestana
+`Mapa APA v2`. Si abre, el siguiente pulido deberia ser estetico: ajustar
+espaciado, textos, jerarquia visual y/o generar una version HTML exportable de
+la infografia.
+
+---
+
+## 2026-06-05 - Sesion Codex (FASE 2 - Discovery Map GUI)
+
+### Objetivo
+Implementar la pestana visual de CONN-CURE v2 para leer
+`dynamic_map/dynamic_status.json` y mostrar las 8 rutas registradas sin
+tocar `multiagente_conn/` ni duplicar carpetas pesadas.
+
+### Backup previo
+- No hay repo Git en `C:\DATA_LEAD_EC\PA_GUI`.
+- Se creo backup liviano:
+  `backups/light_patch_backup_20260605_202553_phase2_discovery_map/`
+- Backup contiene solo archivos fuente/docs a modificar + manifest.
+
+### Cambios realizados
+- Nuevo `gui/discovery_map_panel.py`:
+  - Renderiza mapa visual oscuro con nodo central APA + hasta 8 tarjetas de ruta.
+  - Lee colores, prioridad y badges desde `dynamic_map/conn_cure_route_registry.json`.
+  - Lee estado real desde `dynamic_map/dynamic_status.json`.
+  - Panel lateral de detalle por ruta: status, prioridad, maturity, score,
+    counts, safety, blocker, next action, validation requirement, badges.
+  - Boton `Reload JSON` solo re-lee disco.
+  - Boton `Refresh Discovery Map` llama `dynamic_map.status_builder.write_status_to_disk()`
+    y muestra diff con `change_tracker.diff_statuses(prev, curr)`.
+  - Siempre muestra: `Computational signal only - not biological validation.`
+- `gui/main_window.py`:
+  - Importa `DiscoveryMapPanel`.
+  - Agrega pestana top-level entre Inicio y Etapa 0.
+  - Agrega helper `_select_etapa()` para que los botones antiguos no dependan
+    de indices hardcodeados tras insertar el nuevo tab.
+  - Reemplaza saltos `notebook.select(1)` por `_select_etapa("1", "console")`.
+  - Ayuda ahora selecciona siempre el ultimo tab.
+- `gui/i18n.py`:
+  - Agrega `tab_discovery_map`.
+  - Agrega strings ES/EN del Discovery Map.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py gui\main_window.py gui\i18n.py` OK.
+- Import test OK: `IMPORT_OK True True`.
+- `dynamic_map.status_builder.build_status()` OK: `STATUS_OK 8 28`.
+- Smoke test Tkinter bloqueado por entorno local Tcl/Tk antes de crear la GUI:
+  `TclError: Can't find a usable init.tcl...`.
+  Se confirmo que `init.tcl` existe en Python310, pero `tk.Tk()` y `tkinter.Tcl()`
+  fallan igual incluso fijando `TCL_LIBRARY`/`TK_LIBRARY`. No parece originado por
+  el parche.
+
+### Archivos tocados
+- `gui/discovery_map_panel.py` (nuevo)
+- `gui/main_window.py`
+- `gui/i18n.py`
+- `docs/AI_HANDOFF.md`
+- `docs/AI_CURRENT_TASK.md`
+
+### Siguiente paso seguro
+1. Abrir GUI desde el entorno habitual del usuario si Tcl/Tk funciona alli y
+   revisar visualmente la pestana `Mapa APA v2`.
+2. Si abre bien, probar `Reload JSON` y luego `Refresh Discovery Map`.
+3. Proxima fase tecnica: FASE 3, adapter/portfolio Peptide-HLA mas detallado,
+   sin modificar el comportamiento default de `multiagente_conn/`.
+
+---
+
+## 2026-06-05 — Sesión Claude (FASE 1 CONN-CURE v2 — Fundación multi-ruta)
+
+### Objetivo
+Implementar la fundación de CONN-CURE v2 según prompt arquitectónico
+del usuario: plataforma theranostic multi-ruta, preservando la rama
+Peptide-HLA existente. SIN duplicar el proyecto, SIN tocar
+multiagente_conn/, SIN tocar gui/ todavía.
+
+### Cambios realizados — TODOS son archivos NUEVOS (0 modificaciones)
+- `.gitignore` + `.env.example` (seguridad de credenciales según prompt §30-31)
+- `backups/` con README + `light_patch_backup_20260605_phase1/backup_manifest.json`
+- `branches/_common/`:
+  - `candidate_schema.py` — Dataclass universal `Candidate` con 40+ campos
+  - `safety_gate_base.py` — Base abstract `SafetyGate` + `GateResult` + `GateStatus`
+  - `score_dimensions.py` — Las 17 dimensiones canónicas
+- `branches/{peptide_hla,universal_targets,imaging_tracers,theranostics,targeted_delivery,functional_silencing}/__init__.py` — stubs para las 6 rutas
+- `dynamic_map/`:
+  - `conn_cure_route_registry.json` — 8 rutas registradas (6 branches + safety transversal + experimental feasibility) con visualization metadata, badges, priority, dependencies
+  - `route_registry.py` — Loader del registry
+  - `status_schema.json` — Schema del dynamic_status.json
+  - `status_builder.py` — Construye el JSON desde branches; Peptide-HLA bridge lee del composite_wetlab_*.csv existente
+  - `change_tracker.py` — Diff entre 2 status snapshots
+  - `route_rebalancer.py` — Historia de promociones/demociones con razones (5 eventos registrados por feedback Gomez-Sanchez)
+- `safety_gates/` con 9 módulos cubriendo los 12 gates conceptuales:
+  - human_proteome / adrenal / cyp11b1_cortisol / steroidogenic / tissue_expression / immune
+  - ⭐ 3 NUEVOS por feedback experto: antigen_presentation / single_aa_discriminability / apa_tissue_feasibility
+
+### Resultado
+- Smoke test 5/5 OK:
+  1. Imports de branches/_common ✓
+  2. route registry: 8 routes loaded ✓
+  3. 9 safety gates imported ✓
+  4. Test Candidate pasando por gates (green/amber/red/black coherente) ✓
+  5. dynamic_status.json generado con cycle=28, peptide_hla con 3 primary candidates
+- GUI sigue funcional: 7 pestañas top-level intactas
+- 31 archivos nuevos, ~62 KB total, 0 carpetas pesadas duplicadas
+
+### Estructura nueva del repo
+```
+PA_GUI/
+├── .gitignore                  ← NUEVO
+├── .env.example                ← NUEVO
+├── AGENTS.md, CLAUDE.md, docs/ ← existentes (handoff system)
+├── backups/                    ← NUEVO (light snapshots per session)
+├── branches/                   ← NUEVO (6 rutas + _common)
+│   ├── _common/               ← Candidate, SafetyGate, dimensions
+│   ├── peptide_hla/           ← stub (Fase 3)
+│   ├── universal_targets/     ← stub (Fase 4)
+│   ├── imaging_tracers/       ← stub (Fase 5)
+│   ├── theranostics/          ← stub (Fase 6)
+│   ├── targeted_delivery/     ← stub (Fase 6)
+│   └── functional_silencing/  ← stub (Fase 6)
+├── dynamic_map/                ← NUEVO (cerebro del Discovery Map)
+│   ├── conn_cure_route_registry.json
+│   ├── status_schema.json
+│   ├── dynamic_status.json    ← OUTPUT generado por status_builder
+│   ├── route_registry.py
+│   ├── status_builder.py
+│   ├── change_tracker.py
+│   └── route_rebalancer.py
+├── safety_gates/               ← NUEVO (9 módulos = 12 gates conceptuales)
+│   ├── human_proteome_safety.py
+│   ├── adrenal_safety.py
+│   ├── cyp11b1_cortisol_safety.py
+│   ├── steroidogenic_safety.py
+│   ├── tissue_expression_safety.py
+│   ├── immune_safety.py
+│   ├── antigen_presentation_safety.py        ⭐ NUEVO
+│   ├── single_aa_discriminability_safety.py  ⭐ NUEVO
+│   └── apa_tissue_feasibility_safety.py      ⭐ NUEVO
+└── (gui/, multiagente_conn/, etc. SIN MODIFICAR)
+```
+
+### Próximo paso (FASE 2)
+Pestaña 🗺️ **Cure Discovery Map** en la GUI principal:
+- Lee `dynamic_map/dynamic_status.json` cada vez que se abre
+- Render visual: nodo central APA + 8 ramas con tarjetas
+- Botones por ruta: "→ ver detalles" (abre sub-pestaña con candidatos),
+  "→ ir a Etapa 2" (para Peptide-HLA específicamente)
+- Banner con `overall_readiness_index`, `best_current_route`,
+  `most_critical_blocker`
+- Botón "Refresh Discovery Map" que re-ejecuta `status_builder`
+- Panel "What Changed Since Last Run" usando `change_tracker.diff_statuses`
+
+Estimado FASE 2: 1 panel nuevo `gui/discovery_map_panel.py` + 1 entry
+en `gui/main_window.py` + i18n keys + smoke test. ~15 archivos, no
+modifica nada existente que rompa funcionalidad.
+
+### Pendientes humanos sin completar de sesiones previas
+1. ✉️ Enviar respuesta a Gomez-Sanchez (texto listo en
+   `IP_REGISTROS/04_OUTREACH_CIENTIFICO/GOMEZ_SANCHEZ/04_respuesta_a_gomez_sanchez_2026-06-04.md`)
+2. ✈️ Pasaporte ecuatoriano renovación
+3. 🇺🇸 USPTO.gov + ID.me
+4. 🔏 GUI → Notario → Upgrade blockchain (21+ .ots pendientes)
+
+---
+
+## 2026-06-04 — Sesión Claude (refactor UX + Tour visual + respuesta Gomez-Sanchez)
+
+### Objetivo
+- Reorganizar GUI de 12 pestañas sueltas a 7 pestañas agrupadas por etapa
+- Agregar info-panels que expliquen qué hace y qué afecta cada etapa
+- Agregar StatusStrip persistente (score/ciclo/fase)
+- Agregar Breadcrumb dinámico
+- Agregar sub-pestaña "Cómo funciona" en Etapa 1 con diagrama visual interactivo
+- Procesar respuesta de Dr. Gomez-Sanchez (escepticismo técnico válido)
+
+### Cambios realizados
+- Refactor `gui/main_window.py`: 12 → 7 pestañas top-level, usando `EtapaWrapper`
+- Nuevos archivos:
+  - `gui/etapa_wrapper.py` — contenedor genérico de etapa (header + info + sub-nb)
+  - `gui/stages_panel.py` — dashboard 🧭 Inicio con 5 tarjetas de estado
+  - `gui/breadcrumb_bar.py` — "📍 Estás en: ..."
+  - `gui/status_strip.py` — barra persistente con Score · Ciclo · Tendencia · Fase
+  - `gui/risk_calibration_panel.py` — tabla con Presentation/Immunogenicity separados
+  - `gui/experts_panel.py` — 3 sub-vistas (Tracker · Models · Roadmap)
+  - `gui/timestamps_panel.py` — Notario blockchain UI
+  - `gui/discovery_explainer_panel.py` — Tour visual + ASCII + prompt + visor imagen
+- Refactor `gui/i18n.py`: ~90 keys nuevas en ES + EN para todos los componentes
+- Cada componente nuevo tiene `apply_lang()` cableado en `_apply_lang()` de MainWindow
+- `IP_REGISTROS/_TOOLS/risk_calibration/composite_scorer.py`:
+  separación Presentation (Dim 1+2 → 0-50) e Immunogenicity (Dim 3+4 → 0-50)
+- `IP_REGISTROS/04_OUTREACH_CIENTIFICO/GOMEZ_SANCHEZ/04_respuesta_a_gomez_sanchez_2026-06-04.md`:
+  respuesta cordial + reconocer puntos + cerrar
+- `IP_REGISTROS/04_OUTREACH_CIENTIFICO/_TRACKER/expert_feedback.json`:
+  status de Gomez-Sanchez → "responded_with_technical_concerns"
+
+### Resultado
+- Smoke test: `MainWindow` carga OK, 7 pestañas top-level, todos los sub-tabs OK
+- Switch ES↔EN: probado, traduce todo lo que se añadió en esta sesión
+- StatusStrip lee correctamente `estado_global.json` → "🎯 Score 97.5/100"
+- Tour visual recorta `pipeline_diagram.png` en 5 secciones con navegación
+
+### Errores encontrados y resueltos
+- `EtapaWrapper` recibía strings en lugar de keys i18n → refactor para aceptar `*_key` params
+- `BreadcrumbBar.pack(before=...)` falló porque notebook no estaba aún packed → corregido orden
+- `i18n.t(key, fallback)` no existía → creado wrapper `_t(key, fallback)` en cada panel nuevo
+- StatusStrip rendering: `winfo_width()` devolvía valor pequeño antes de layout → `update_idletasks()` antes de leer
+
+### Próximo paso para la siguiente sesión
+1. Usuario debe ENVIAR el email a Gomez-Sanchez hoy (acción humana).
+2. Mañana usuario debe ir a GUI → 🔏 Notario → "Upgrade a blockchain" para confirmar los 21 .ots.
+3. Si usuario pasa lista de 18 científicos adicionales: ejecutar
+   `IP_REGISTROS/04_OUTREACH_CIENTIFICO/_LISTOS_PARA_ENVIAR/generar_emails_listos.py`
+   con la lista nueva.
+4. Si quiere calibrar el Tour visual: ajustar `y_range` en `TOUR_STEPS`
+   de `gui/discovery_explainer_panel.py`.
+
+### Archivos a estampar en Notario (nuevos sin .ots)
+- `gui/discovery_explainer_panel.py` (si se considera trade secret)
+- `assets/diagrams/pipeline_diagram.png` (sí estampar — es output del proyecto)
+- `IP_REGISTROS/_TOOLS/risk_calibration/composite_scorer.py` (versión nueva)
+- `IP_REGISTROS/04_OUTREACH_CIENTIFICO/GOMEZ_SANCHEZ/04_respuesta_a_gomez_sanchez_2026-06-04.md`
+
+---
+
+## 2026-06-03 — Sesión Claude (Risk Calibration + Experts + Notario)
+
+### Objetivo
+Implementar el módulo Risk Calibration (4 dimensiones + composite) y la
+pestaña Expertos con feedback tracker.
+
+### Cambios realizados
+- `IP_REGISTROS/_TOOLS/risk_calibration/` con módulos:
+  - `ligand_cross_check.py` (IEDB Dim 1) — confirmó que CACNA1D/KCNJ5/ATP1A1
+    ya tienen péptidos publicados en MS data
+  - `stability_proxy.py` (Dim 2) — IC50 + anchors + hidrofobicidad
+  - `immunogenicity_calis.py` (Dim 3) — algoritmo Calis 2013 implementado local
+  - `anchor_position_scoring.py` (Dim 4) — posición de mutación en 9-mer
+  - `composite_scorer.py` — agregador 0-100
+  - `anchor_optimizer.py` — 38 variantes por lead (SOLO comparativo, no ranking)
+- Pestaña 🔏 Notario integrada al GUI (`gui/timestamps_panel.py`)
+- Wrapper SSL Windows: `IP_REGISTROS/_TOOLS/ots_manager/ots_wrap.py`
+- 21 archivos estampados en calendar servers (pendientes upgrade blockchain)
+- Paquete Gomez-Sanchez completo (referido por Grim)
+- 10 emails listos en `_LISTOS_PARA_ENVIAR/` con segmentación A/B (immunopept vs adrenal)
+
+### Resultado
+- Composite ranking funcionando: FLAMAVDNL 67.6 (lead), GVLSGEFLK 64.4, RWIGAILCF 55.4
+- Email a Gomez-Sanchez enviado por usuario (textos en GOMEZ_SANCHEZ/)
+- README maestro del proyecto creado en `IP_REGISTROS/README_PROYECTO_ESTADO.md`
+
+### Próximo paso (siguiente sesión)
+- Sesión 2026-06-04 retomó con refactor UX (entrada arriba).
+
+---
+
+## 2026-06-02 — Sesión Claude (Paquete Purcell + AlphaFold validation)
+
+### Objetivo
+- Procesar respuesta positiva de Prof. Anthony Purcell (Monash)
+- Validar 3 candidatos estructuralmente con AlphaFold
+
+### Cambios realizados
+- Archivos en `IP_REGISTROS/04_OUTREACH_CIENTIFICO/PURCELL/`:
+  - `01_email_purcell_2026-06-02.md` — historial intercambio
+  - `02_respuesta_christian_2026-06-03.md` — respuesta corta enviada
+  - `03_ONE_PAGE_PURCELL.pdf` (luego renombrado `ONE_PAGE.pdf`)
+  - `04_ABSTRACT_PURCELL.pdf` (luego renombrado `ABSTRACT.pdf`)
+  - `STRUCTURAL_ANNEX.pdf` — reserva para 2ª interacción
+- CIFs FLAMAVDNL/RWIGAILCF/GVLSGEFLK/SIETETTIRY archivados en
+  `02_CONFIDENCIAL_TRADE_SECRET/DATOS_TECNICOS_FOLD/`
+- Bitácora estructural + tabla candidate-level interna
+
+### Resultado
+- 3 candidatos pasaron AlphaFold con pLDDT > 90 y 100% interface coverage
+- Purcell respondió positivo recomendando inmunopeptidómica como next step
+
+### Próximo paso
+- Sesión 2026-06-03 continúa con Risk Calibration.

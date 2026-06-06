@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APA Differential Immunopeptidome Signature candidate",
+  "type": "object",
+  "required": [
+    "candidate_id",
+    "peptide_sequence",
+    "hla_allele",
+    "source_gene",
+    "APA_DIFFERENTIAL_LIGANDOME_SIGNATURE_SCORE",
+    "ATLAS_SUPPORTED",
+    "ADRENAL_NORMAL_RISK",
+    "REQUIRES_APA_IMMUNOPEPTIDOMICS"
+  ],
+  "properties": {
+    "candidate_id": {"type": "string"},
+    "peptide_sequence": {"type": "string"},
+    "hla_allele": {"type": "string"},
+    "source_gene": {"type": "string"},
+    "wild_type_peptide": {"type": "string"},
+    "EXACT_MATCH_ANY_ATLAS": {"type": "boolean"},
+    "EXACT_MATCH_ADRENAL_NORMAL": {"type": "boolean"},
+    "EXACT_MATCH_CANCER": {"type": "boolean"},
+    "EXACT_MATCH_SAME_HLA": {},
+    "NEAR_MATCH_SCORE": {"type": "number"},
+    "OVERLAP_SCORE": {"type": "number"},
+    "SOURCE_PROTEIN_MATCH": {"type": "boolean"},
+    "WT_PRESENT_IN_NORMAL": {"type": "boolean"},
+    "NORMAL_TISSUE_RISK": {"type": "number"},
+    "ADRENAL_NORMAL_RISK": {"type": "number"},
+    "APA_PATTERN_SUPPORTED": {"type": "boolean"},
+    "ATLAS_SUPPORTED": {"type": "boolean"},
+    "PREDICTED_ONLY": {"type": "boolean"},
+    "REQUIRES_APA_IMMUNOPEPTIDOMICS": {"type": "boolean"},
+    "APA_DIFFERENTIAL_LIGANDOME_SIGNATURE_SCORE": {"type": "number"},
+    "classification": {"type": "string"},
+    "safety_color": {"type": "string"}
+  }
+}

@@ -1,0 +1,6 @@
+dataset_id,peptide_sequence,hla_allele,tissue_type,source_gene,source_protein,uniprot_id,ms_confidence
+SYN_ATLAS_NORMAL_001,ALYSLNPQR,HLA-A*02:01,normal adrenal,CACNA1D,Synthetic CACNA1D context,P00001,medium
+SYN_ATLAS_TUMOR_001,ALYSMNPQR,HLA-A*02:01,tumor,CACNA1D,Synthetic CACNA1D context,P00001,high
+SYN_ATLAS_ADRENAL_001,KVFGHITLL,HLA-A*03:01,adrenal cortex,KCNJ5,Synthetic KCNJ5 context,P00002,medium
+SYN_ATLAS_OTHER_001,QWERTYVPA,HLA-A*24:02,kidney,ATP1A1,Synthetic ATP1A1 context,P00003,low
+SYN_ATLAS_APA_GAP_PLACEHOLDER,LMNOPQRST,HLA-B*07:02,unknown,GENE_X,Synthetic unrelated,P00004,low

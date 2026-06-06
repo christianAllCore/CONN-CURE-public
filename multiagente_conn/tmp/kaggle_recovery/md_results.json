@@ -1,0 +1,78 @@
+{
+  "peptidos_simulados": 5,
+  "aptos_vacuna": 0,
+  "ns_por_peptido": 25,
+  "metodo": "AMBER14SB + TIP3P + PME",
+  "resultados": [
+    {
+      "nombre": "peptido_1_KLVALGINL",
+      "secuencia": "KLVALGINL",
+      "delta_g_kcal_mol": -3684.47,
+      "energia_total_kcal": -33160.23,
+      "rmsd_final_nm": 17.7837,
+      "fluctuacion_rmsd_nm": 0.508,
+      "n_atomos_sistema": 8287,
+      "estable": false,
+      "apto_vacuna": false,
+      "duracion_ns": 25,
+      "temperatura_k": 310,
+      "metodo": "OpenMM Real MD — AMBER14SB + TIP3P + PME + NPT"
+    },
+    {
+      "nombre": "peptido_2_ALGINGIRL",
+      "secuencia": "ALGINGIRL",
+      "delta_g_kcal_mol": -3639.08,
+      "energia_total_kcal": -32751.71,
+      "rmsd_final_nm": 17.959,
+      "fluctuacion_rmsd_nm": 0.5293,
+      "n_atomos_sistema": 8151,
+      "estable": false,
+      "apto_vacuna": false,
+      "duracion_ns": 25,
+      "temperatura_k": 310,
+      "metodo": "OpenMM Real MD — AMBER14SB + TIP3P + PME + NPT"
+    },
+    {
+      "nombre": "peptido_3_LLDTLVTHV",
+      "secuencia": "LLDTLVTHV",
+      "delta_g_kcal_mol": -3559.02,
+      "energia_total_kcal": -32031.14,
+      "rmsd_final_nm": 17.9233,
+      "fluctuacion_rmsd_nm": 0.4979,
+      "n_atomos_sistema": 7991,
+      "estable": false,
+      "apto_vacuna": false,
+      "duracion_ns": 25,
+      "temperatura_k": 310,
+      "metodo": "OpenMM Real MD — AMBER14SB + TIP3P + PME + NPT"
+    },
+    {
+      "nombre": "peptido_4_FLVTNLVTH",
+      "secuencia": "FLVTNLVTH",
+      "delta_g_kcal_mol": -3881.83,
+      "energia_total_kcal": -34936.49,
+      "rmsd_final_nm": 18.0026,
+      "fluctuacion_rmsd_nm": 0.5426,
+      "n_atomos_sistema": 8736,
+      "estable": false,
+      "apto_vacuna": false,
+      "duracion_ns": 25,
+      "temperatura_k": 310,
+      "metodo": "OpenMM Real MD — AMBER14SB + TIP3P + PME + NPT"
+    },
+    {
+      "nombre": "peptido_5_KLAEALVNL",
+      "secuencia": "KLAEALVNL",
+      "delta_g_kcal_mol": -3780.23,
+      "energia_total_kcal": -34022.09,
+      "rmsd_final_nm": 18.0051,
+      "fluctuacion_rmsd_nm": 0.5687,
+      "n_atomos_sistema": 8482,
+      "estable": false,
+      "apto_vacuna": false,
+      "duracion_ns": 25,
+      "temperatura_k": 310,
+      "metodo": "OpenMM Real MD — AMBER14SB + TIP3P + PME + NPT"
+    }
+  ]
+}

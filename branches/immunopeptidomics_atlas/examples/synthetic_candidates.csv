@@ -1,0 +1,4 @@
+candidate_id,peptide_sequence,hla_allele,source_gene,source_protein,wild_type_peptide,mutation,prediction_support,population_coverage_support,experimental_testability
+SYN_APA_001,ALYSMNPQR,HLA-A0201,CACNA1D,Synthetic CACNA1D context,ALYSLNPQR,SYN-MUT-1,0.72,0.45,0.60
+SYN_APA_002,KVFGHITLM,A0301,KCNJ5,Synthetic KCNJ5 context,KVFGHVTLM,SYN-MUT-2,0.66,0.35,0.52
+SYN_APA_003,QWERTYIPA,HLA-A*24:02,ATP1A1,Synthetic ATP1A1 context,QWERTFIPA,SYN-MUT-3,0.58,0.30,0.48
