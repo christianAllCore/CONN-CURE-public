@@ -35,8 +35,26 @@
       "path": "docs\\V29_CANDIDATE_FACTORY_REPORT.md",
       "kind": "report",
       "note": "v29.2 markdown report"
+    },
+    {
+      "timestamp": "2026-06-07T18:43:05",
+      "path": "candidate_factory\\results\\candidate_registry.csv",
+      "kind": "candidate_registry",
+      "note": "v29.2 consolidated CSV"
+    },
+    {
+      "timestamp": "2026-06-07T18:43:05",
+      "path": "candidate_factory\\results\\candidate_portfolio.json",
+      "kind": "candidate_portfolio",
+      "note": "v29.2 consolidated JSON"
+    },
+    {
+      "timestamp": "2026-06-07T18:43:05",
+      "path": "docs\\V29_CANDIDATE_FACTORY_REPORT.md",
+      "kind": "report",
+      "note": "v29.2 markdown report"
     }
   ],
-  "last_init": "2026-06-07T18:05:00",
+  "last_init": "2026-06-07T18:43:05",
   "purpose": "Store full evidence references and summaries without destructive prompt truncation. This is not a biological validation database."
 }

@@ -4,8 +4,7 @@
   "automatic_lab_ready": 0,
   "counts": {
     "RED": 15,
-    "GREEN_COMPUTATIONAL": 1,
-    "AMBER_HYPOTHESIS": 16
+    "AMBER_HYPOTHESIS": 17
   },
   "by_modality": {
     "surface_target": 12,
@@ -86,11 +85,11 @@
       "healthy_tissue_risk": "LOW",
       "ligand_status": "not_evaluated_here",
       "evidence_level": "computational_expression_localization",
-      "main_blocker": "No critical computational blocker in this factory.",
-      "next_required_evidence": "independent expert review; protein-level APA confirmation",
-      "status": "GREEN_COMPUTATIONAL",
+      "main_blocker": "No critical computational blocker in this factory.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal steroidogenic physiology. Surface accessibility alone is not enough: unresolved agonism/antagonism/internalization and adrenal-normal signaling risk can create false GREEN status.",
+      "next_required_evidence": "independent expert review; protein-level APA confirmation; MC2R/ACTH functional risk review; adrenal normal ZF/ZG context; ligand agonism/antagonism/neutrality evidence; cortisol/steroidogenesis pathway risk review; protein-level APA vs normal adrenal confirmation.",
+      "status": "AMBER_HYPOTHESIS",
       "score": "90.0",
-      "notes": "LITERATURE/UNVERIFIED - adrenal cortex GPCR."
+      "notes": "LITERATURE/UNVERIFIED - adrenal cortex GPCR. | v29.3 functional-risk gate applied: MC2R downgraded unless endocrine signaling risk is resolved."
     },
     {
       "candidate_id": "SURF-AGTR1",
@@ -326,11 +325,11 @@
       "healthy_tissue_risk": "GREEN",
       "ligand_status": "available:literature_ligand",
       "evidence_level": "computed_from_theranostic_branch",
-      "main_blocker": "Sin bloqueo critico in silico; requiere validacion en tejido APA.",
-      "next_required_evidence": "expert review; protein/surface confirmation; independent off-target review",
+      "main_blocker": "Sin bloqueo critico in silico; requiere validacion en tejido APA.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal steroidogenic physiology. Surface accessibility alone is not enough: unresolved agonism/antagonism/internalization and adrenal-normal signaling risk can create false GREEN status.",
+      "next_required_evidence": "expert review; protein/surface confirmation; independent off-target review; MC2R/ACTH functional risk review; adrenal normal ZF/ZG context; ligand agonism/antagonism/neutrality evidence; cortisol/steroidogenesis pathway risk review; protein-level APA vs normal adrenal confirmation.",
       "status": "AMBER_HYPOTHESIS",
       "score": "74.8",
-      "notes": "imaging=AMBER; delivery=RED; readiness=MEDIUM"
+      "notes": "imaging=AMBER; delivery=RED; readiness=MEDIUM | v29.3 functional-risk gate applied: MC2R downgraded unless endocrine signaling risk is resolved."
     },
     {
       "candidate_id": "THER-LIT010",

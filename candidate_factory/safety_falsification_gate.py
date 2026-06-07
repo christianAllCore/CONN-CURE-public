@@ -1,3 +1,5 @@
+from .functional_risk_gate import apply_functional_risk_gate
+
 def falsify(candidates):
     out = []
     for c in candidates:
@@ -26,5 +28,9 @@ def falsify(candidates):
 
         c.status = status
         c.main_blocker = "; ".join(dict.fromkeys([b for b in blockers if b]))
+
+        # v29.3: target-specific functional endocrine risk downgrades.
+        c = apply_functional_risk_gate(c)
+
         out.append(c.normalize())
     return out

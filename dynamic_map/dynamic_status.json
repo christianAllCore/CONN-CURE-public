@@ -1,14 +1,14 @@
 {
   "project": "CONN-CURE v2",
   "cycle": 28,
-  "last_update": "2026-06-07T18:05:01",
+  "last_update": "2026-06-07T18:43:06",
   "overall_readiness_index": 18.9,
   "best_current_route": "theranostics",
   "most_universal_route": "universal_targets",
   "best_localization_route": "imaging_tracers",
   "most_mature_therapeutic_route": "peptide_hla",
-  "most_critical_blocker": "v29.2 portfolio generated; review RED/AMBER/GREEN_COMPUTATIONAL only. No automatic lab-ready candidate exists.",
-  "next_cycle_objective": "Review docs/V29_CANDIDATE_FACTORY_REPORT.md; refresh datasets if needed; then rerun python -m candidate_factory.portfolio_builder.",
+  "most_critical_blocker": "v29.3 portfolio generated; MC2R functional endocrine risk gate applied. Review RED/AMBER/GREEN_COMPUTATIONAL only. No automatic lab-ready candidate exists.",
+  "next_cycle_objective": "Review docs/V29_CANDIDATE_FACTORY_REPORT.md and docs/V29_3_MC2R_FUNCTIONAL_RISK_GATE.md; refresh datasets if needed; then rerun python -m candidate_factory.portfolio_builder.",
   "routes": [
     {
       "route_id": "peptide_hla",
@@ -68,7 +68,7 @@
       "best_candidate": "SYN_APA_003",
       "main_blocker": "Falta evidencia de inmunopeptidomica especifica de APA (presentacion natural). Es un hueco de datos, no un resultado.",
       "next_action": "Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.",
-      "last_change": "2026-06-07T18:05:01",
+      "last_change": "2026-06-07T18:43:06",
       "evidence_completeness": 35.0,
       "validation_requirement": "Natural presentation in APA tissue requires immunopeptidomics evidence"
     },
@@ -146,7 +146,7 @@
       "best_candidate": "LIT003",
       "main_blocker": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
       "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
-      "last_change": "2026-06-07T18:05:01",
+      "last_change": "2026-06-07T18:43:06",
       "evidence_completeness": 35.0,
       "validation_requirement": "Surface-target expression in APA vs normal adrenal + ligand binding require experimental confirmation."
     },
@@ -349,15 +349,21 @@
   },
   "v29_candidate_factory": {
     "available": true,
-    "version": "v29.2",
+    "version": "v29.3",
     "automatic_lab_ready": 0,
     "counts": {
       "RED": 15,
-      "GREEN_COMPUTATIONAL": 1,
-      "AMBER_HYPOTHESIS": 16
+      "AMBER_HYPOTHESIS": 17
     },
     "report": "docs/V29_CANDIDATE_FACTORY_REPORT.md",
     "portfolio": "candidate_factory/results/candidate_portfolio.json",
-    "interpretation": "Portfolio contains computational hypotheses only. GREEN_COMPUTATIONAL is not lab-ready."
+    "functional_risk_gate": {
+      "MC2R": {
+        "applied": true,
+        "expected_status": "AMBER_HYPOTHESIS",
+        "reason": "MC2R/ACTH adrenal steroidogenesis functional risk unresolved."
+      }
+    },
+    "interpretation": "Portfolio contains computational hypotheses only. GREEN_COMPUTATIONAL is not lab-ready. MC2R is downgraded to AMBER until functional endocrine risk is resolved."
   }
 }
