@@ -1,5 +1,41 @@
 # AI_CURRENT_TASK.md - Donde te quedaste exactamente
 
+## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): Mapa ACCIONABLE (route_guidance) + silenciamiento
+
+**Modo:** `AI_MODE = CLAUDE_SOLO`.
+
+UX patch: cada ruta es ahora ACCIONABLE (no callejon sin salida). NUEVO
+`gui/route_guidance.py` con `ROUTE_GUIDANCE` (9 rutas) + `get_guidance()`. Campos:
+titulo, etapa_actual, tipo_ruta, estado_visual, que_significa, que_falta,
+por_que_importa, como_cumplirlo (lista), accion_segura, botones, has_computational_steps.
+
+`gui/discovery_map_panel._open_process_center` integra la guia:
+- Cabecera = titulo + etapa + tipo; briefing en consola con QUE SIGNIFICA / QUE
+  FALTA / POR QUE IMPORTA / COMO CUMPLIRLO (numerado) / ACCION SEGURA.
+- Botones de paso (si hay) + botones de GUIA (open_molecular_atlas/open_risk/
+  open_outreach/open_checklist/mark_hypothesis_pending/back_to_map) con dispatcher.
+- Rutas SIN pasos (universal_targets, apa_normal_safety_gate, experimental_
+  feasibility) ya NO abren vacio: muestran compuerta + checklist + accion segura.
+- Iconos PNG en botones.
+
+Silenciamiento: ahora tiene pasos (recalcula motor teranostico) + nota (requiere
+co-blanco de superficie). imaging_tracers/targeted_delivery con guia.
+
+Lenguaje conservador (test lo verifica): sin cura/vacuna/tratamiento/terapia/
+validado/probado.
+
+Verificacion: `pytest tests -q` 52 OK (nuevo test_route_guidance, 4); py_compile OK;
+smoke OK 8; check funcional: Filtro safety abre con guia+botones (no vacio),
+teranostica con pasos+guia.
+
+No se toco `multiagente_conn/` ni scoring. Reglas #11,#12,#13 vigentes.
+
+PENDIENTE (operativo/datos, no codigo): empaquetar .gitignore+ZIP (P0 comite);
+Dimension 5 datos reales; 2do dataset APA; consolidar menu nativo vs toolbar de
+iconos (decision del usuario); responder a Arie.
+
+---
+
 ## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): A ENDURECIDO (agonista/crossfire/densidad) + reporte honesto
 
 **Modo:** `AI_MODE = CLAUDE_SOLO`.

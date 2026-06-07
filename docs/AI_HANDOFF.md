@@ -7,6 +7,26 @@
 
 ---
 
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): Mapa ACCIONABLE (route_guidance)
+
+- NUEVO `gui/route_guidance.py` (ROUTE_GUIDANCE 9 rutas + get_guidance): titulo,
+  etapa, tipo, que_significa/que_falta/por_que_importa/como_cumplirlo/accion_segura/
+  botones/has_computational_steps. Lenguaje conservador (test lo valida).
+- `_open_process_center` integra la guia: briefing (que significa/falta/por que
+  importa/como cumplirlo/accion segura) + botones de paso + botones de GUIA
+  (atlas/risk/outreach/checklist/mark_pending/back) con dispatcher + iconos PNG.
+- Rutas SIN pasos ya NO abren vacio: compuerta accionable con checklist.
+- Silenciamiento + imaging + delivery ahora con pasos/guia (recalc teranostico).
+- Verif: pytest 52 OK (test_route_guidance); py_compile/smoke OK; check funcional
+  ambos tipos de ruta.
+
+### Pendiente
+P0 operativo: .gitignore+empaquetar.py+ZIP fechado (comite). Datos: Dim5 real,
+2do dataset APA. UX: decidir consolidar menu nativo vs toolbar iconos. Responder Arie.
+multiagente_conn intacto. Reglas #11,#12,#13.
+
+---
+
 ## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): A ENDURECIDO + reporte honesto
 
 - Gates nuevos (comite): activacion funcional (agonista -> terapia RED),

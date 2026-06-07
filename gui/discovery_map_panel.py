@@ -20,6 +20,8 @@ from typing import Any
 import tkinter as tk
 from tkinter import messagebox
 
+from gui.route_guidance import get_guidance
+
 try:
     from PIL import Image, ImageTk  # type: ignore
 except Exception:
@@ -2216,19 +2218,32 @@ class DiscoveryMapPanel(tk.Frame):
             except Exception:
                 return None
 
-        tk.Label(top, text="CENTRO DE PROCESOS", bg="#0b1220", fg="#a78bfa",
-                 font=("Segoe UI", 14, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
-        header = note or (f"Ruta: {route_id}. Ejecuta los pasos y mira la salida. "
-                          "Tras correr, 'Actualizar mapa'. Senal in silico - NO validacion.")
-        tk.Label(top, text=header, bg="#0b1220", fg="#94a3b8", font=("Segoe UI", 9),
-                 wraplength=860, justify="left").pack(anchor="w", padx=14)
+        g = get_guidance(route_id)
+        tk.Label(top, text=f"\U0001F9ED  {g['titulo'].upper()}", bg="#0b1220",
+                 fg="#a78bfa", font=("Segoe UI", 14, "bold")).pack(
+                     anchor="w", padx=14, pady=(12, 0))
+        tk.Label(top, text=f"{g['etapa_actual']}  ·  {g['tipo_ruta']}",
+                 bg="#0b1220", fg="#7dd3fc", font=("Segoe UI", 9, "bold")).pack(
+                     anchor="w", padx=14)
+        tk.Label(top, text=note or "Senal in silico - NO es validacion biologica.",
+                 bg="#0b1220", fg="#94a3b8", font=("Segoe UI", 8),
+                 wraplength=860, justify="left").pack(anchor="w", padx=14, pady=(0, 4))
 
         btns = tk.Frame(top, bg="#0b1220")
         btns.pack(fill="x", padx=14, pady=8)
         out = tk.Text(top, bg="#020617", fg="#d1fae5", insertbackground="#d1fae5",
                       font=("Consolas", 9), height=18, wrap="word", relief="flat")
         out.pack(fill="both", expand=True, padx=14, pady=(0, 12))
-        out.insert("end", "Listo. Elegi un paso para ejecutar.\n")
+        briefing = (
+            f"QUE SIGNIFICA:\n  {g['que_significa']}\n\n"
+            f"QUE FALTA:\n  {g['que_falta']}\n\n"
+            f"POR QUE IMPORTA:\n  {g['por_que_importa']}\n\n"
+            "COMO CUMPLIRLO:\n"
+            + "".join(f"  {i}. {p}\n" for i, p in enumerate(g["como_cumplirlo"], 1))
+            + f"\nACCION SEGURA:\n  {g['accion_segura']}\n\n"
+            "(Elegi un boton abajo. Senal in silico - NO validacion biologica.)\n"
+        )
+        out.insert("end", briefing)
         out.configure(state="disabled")
 
         state = {"running": False}
@@ -2315,15 +2330,56 @@ class DiscoveryMapPanel(tk.Frame):
                                  font=("Segoe UI", 10, "bold"), **kw)
             return tk.Button(btns, text=text, font=("Segoe UI Emoji", 10, "bold"), **kw)
 
+        # Dispatcher de los botones de GUIA (acciones seguras / navegacion).
+        guidance_icon = {
+            "open_molecular_atlas": "analysis", "open_risk": "lab",
+            "open_outreach": "outreach", "open_checklist": "report",
+            "mark_hypothesis_pending": "help", "back_to_map": "map",
+        }
+
+        def do_action(action: str) -> None:
+            if action == "open_molecular_atlas":
+                self._navigate("analysis")
+                append("\n[nav] Abriendo Atlas Molecular...\n")
+            elif action == "open_risk":
+                self._navigate("risk")
+                append("\n[nav] Abriendo Risk Calibration...\n")
+            elif action == "open_outreach":
+                self._navigate("experts")
+                append("\n[nav] Abriendo Outreach / Expertos...\n")
+            elif action == "open_checklist":
+                append("\nCHECKLIST (como cumplirlo):\n"
+                       + "".join(f"  [ ] {p}\n" for p in g["como_cumplirlo"]))
+            elif action == "mark_hypothesis_pending":
+                self._toast("Marcado como hipotesis pendiente")
+                append("\n[estado] Ruta marcada como HIPOTESIS PENDIENTE "
+                       "(nota de estado; NO cambia el score).\n")
+            elif action == "back_to_map":
+                try:
+                    top.destroy()
+                except Exception:
+                    pass
+                self._run_action("back")
+
         if not steps:
-            tk.Label(btns, text="Esta ruta no tiene pasos computacionales en el "
-                     "motor: requiere laboratorio / experto.", bg="#0b1220",
-                     fg="#facc15", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=4)
+            tk.Label(btns, text="Sin pasos computacionales en el motor: es una "
+                     "COMPUERTA de decision. Usa el checklist / accion segura de "
+                     "abajo (no es un callejon sin salida).", bg="#0b1220",
+                     fg="#facc15", font=("Segoe UI", 9, "bold"),
+                     wraplength=840, justify="left").pack(anchor="w", pady=4)
         for step in steps:
             b = make_button(step["label"], step.get("icon", "run"),
                             lambda s=step: run(s))
             b.pack(fill="x", pady=3)
             step_buttons.append(b)
+
+        # Botones de GUIA (sin duplicar 'exec_steps', que ya son los pasos).
+        for gb in g.get("botones", []):
+            act = gb.get("action", "")
+            if act == "exec_steps":
+                continue
+            make_button(gb.get("label", act), guidance_icon.get(act, "help"),
+                        lambda a=act: do_action(a)).pack(fill="x", pady=2)
 
         report_rel = ROUTE_REPORT_HTML.get(route_id)
         if report_rel:
