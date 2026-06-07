@@ -1,5 +1,21 @@
 # AI_CURRENT_TASK.md - Donde te quedaste exactamente
 
+## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): FIX botones de ruta (layout robusto)
+
+**Modo:** `AI_MODE = CLAUDE_SOLO`.
+
+El usuario reporto que "se desaparecieron los botones" en la pantalla de ruta.
+No reproducible en repro aislada NI en MainWindow real (12 route_btn items, dentro
+del canvas). Causa probable: posicionamiento fragil (action bar fijo en `h-72`,
+panel usando `ch-72`) que en ciertas alturas de ventana caia al borde/colision.
+FIX en `_draw_route_screen` + `_draw_route_decision_panel`: barra de botones
+ANCLADA al fondo (`action_y = max(icon_y+100, h-52)`), panel con `max_bottom`
+para no colisionar nunca. Verificado: botones visibles dentro del canvas en
+alturas 520/600/675/760. Existe rebind `<Configure>` -> `_draw()` (un render viejo
+se corrige al redimensionar). pytest 52 OK, smoke OK.
+
+---
+
 ## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): Mapa ACCIONABLE (route_guidance) + silenciamiento
 
 **Modo:** `AI_MODE = CLAUDE_SOLO`.

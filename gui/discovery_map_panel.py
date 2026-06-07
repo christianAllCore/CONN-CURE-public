@@ -1924,9 +1924,17 @@ class DiscoveryMapPanel(tk.Frame):
         )
 
         self._draw_route_step_flow(250, 224, w - 390, route, meta, color)
-        panel_y = min(370, max(326, h - 230))
-        self._draw_route_decision_panel(34, panel_y, w - 68, route, meta, color)
-        self._draw_route_action_bar(34, h - 72, w - 68, route, color)
+        # Layout robusto: los BOTONES van SIEMPRE anclados al fondo (visibles en
+        # cualquier alto de ventana) y el panel se ajusta por encima sin colisionar.
+        action_y = max(icon_y + 100, h - 52)
+        max_bottom = action_y - 12
+        # El panel arranca SIEMPRE debajo del circulo del icono (radio 80) para no
+        # solaparlo, y se ajusta hacia abajo si hay espacio.
+        circle_bottom = icon_y + 80
+        panel_y = max(circle_bottom + 14, min(370, max_bottom - 176))
+        self._draw_route_decision_panel(34, panel_y, w - 68, route, meta, color,
+                                        max_bottom=max_bottom)
+        self._draw_route_action_bar(34, action_y, w - 68, route, color)
 
     def _draw_route_step_flow(self, x: int, y: int, w: int,
                               route: dict[str, Any],
@@ -1967,7 +1975,8 @@ class DiscoveryMapPanel(tk.Frame):
 
     def _draw_route_decision_panel(self, x: int, y: int, w: int,
                                    route: dict[str, Any],
-                                   meta: dict[str, Any], color: str) -> None:
+                                   meta: dict[str, Any], color: str,
+                                   max_bottom: int | None = None) -> None:
         rid = str(route.get("route_id", ""))
         counts = route.get("candidate_counts", {}) or {}
         safety = route.get("safety", {}) or {}
@@ -1977,8 +1986,11 @@ class DiscoveryMapPanel(tk.Frame):
         candidate_text = f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados"
         safety_text = f"verde {safety.get('green', 0)} | ambar {safety.get('amber', 0)} | rojo {safety.get('red', 0)}"
 
+        # El panel termina por encima de la barra de botones (max_bottom). Si no se
+        # pasa, cae al comportamiento previo. Nunca colisiona con los botones.
         ch = max(self.canvas.winfo_height(), 470)
-        panel_h = int(max(120, min(176, (ch - 72) - y - 14)))
+        limit = max_bottom if max_bottom is not None else (ch - 86)
+        panel_h = int(max(70, min(176, limit - y)))
         self.canvas.create_rectangle(x, y, x + w, y + panel_h,
                                      fill="#020617", outline="#1e3a5f", width=1)
         self.canvas.create_line(x, y, x + w, y, fill=color, width=3)
