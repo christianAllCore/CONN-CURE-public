@@ -1,17 +1,24 @@
-"""fetch_hpa.py — Human Protein Atlas -> import + report (opt-in).
+"""fetch_hpa.py — Human Protein Atlas -> cross-check/import + report (opt-in).
 
-HPA aporta dos cosas que GTEx bulk no:
-  - LOCALIZACIÓN SUBCELULAR real (mejora el filtro surfaceome),
-  - niveles de PROTEÍNA (IHC) en tejido normal, ya en vocabulario
-    Not detected/Low/Medium/High (no hace falta umbral).
+Uso principal actual:
+    python -m branches.theranostics.fetch_hpa
 
-Uso:
-    python -m branches.theranostics.fetch_hpa             # descarga si falta
-    python -m branches.theranostics.fetch_hpa --no-download
+A 2026-06, el flujo por defecto usa la API por gen de HPA como cross-check
+conservador:
+  - LOCALIZACIÓN SUBCELULAR (scml/scl; inmunofluorescencia/subcellular),
+  - RNA adrenal (rnatsm).
 
-Descarga `normal_tissue.tsv.zip` (~30MB) y `subcellular_location.tsv.zip`,
-se queda con los genes de la semilla, escribe `examples/real_targets.csv` y
-regenera la cartera. Ejecutar el script = consentimiento de red (opt-in).
+IMPORTANTE:
+  - La API activa NO es IHC completa de abundancia proteica en tejido normal.
+  - IHC / proteína in situ siguen siendo evidencia faltante o revisión manual.
+  - "unknown" en HPA NO implica "no superficie"; solo "no caracterizado".
+
+Modo legacy:
+    python -m branches.theranostics.fetch_hpa --bulk
+
+El modo --bulk intenta descargas masivas históricas (`normal_tissue.tsv.zip`
+y `subcellular_location.tsv.zip`) para integrar a `examples/real_targets.csv`
+si HPA restaura esas URLs. Ejecutar el script = consentimiento de red (opt-in).
 """
 from __future__ import annotations
 import csv

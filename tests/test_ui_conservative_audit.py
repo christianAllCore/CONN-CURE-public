@@ -23,6 +23,7 @@ from branches.theranostics.fetch_hpa import (  # noqa: E402
     plasma_membrane_flag, HPA_API, HPA_API_DISCLAIMER,
 )
 from branches.theranostics.packages import build_text  # noqa: E402
+import empaquetar  # noqa: E402
 
 
 def _tk():
@@ -130,3 +131,35 @@ def test_presentable_packages_no_therapeutic_claims():
     t = build_text()
     m = FORBIDDEN.search(t)
     assert m is None, f"PRESENTABLE_PACKAGES trae '{m.group() if m else None}'"
+
+
+# --- #7 (GPT): cierre auditable HPA/packager/titulos/rutas externas ---
+def test_fetch_hpa_docstring_does_not_claim_active_api_is_full_ihc():
+    from branches.theranostics import fetch_hpa
+    doc = (fetch_hpa.__doc__ or "").lower()
+    assert "api activa no es ihc completa" in doc
+    assert "evidencia faltante" in doc
+    assert "unknown" in doc and "no implica" in doc
+
+
+def test_packager_excludes_audit_artifacts_and_detects_sensitive_names():
+    assert "dist" in empaquetar.EXCLUDE_DIR_NAMES
+    assert ".zip" in empaquetar.EXCLUDE_SUFFIXES
+    assert ".sha256" in empaquetar.EXCLUDE_SUFFIXES
+    assert ".pdf" in empaquetar.EXCLUDE_SUFFIXES
+    assert ".cif" in empaquetar.EXCLUDE_SUFFIXES
+    assert empaquetar.looks_sensitive_name(Path(".env"))
+    assert empaquetar.looks_sensitive_name(Path("x/API_KEY.txt"))
+    assert empaquetar.looks_sensitive_name(Path("secret.pem"))
+
+
+def test_visible_public_title_uses_molecular_not_theranostic():
+    from gui import discovery_map_panel as dmp
+    assert dmp.COPY["es"]["subtitle"] == "APA MOLECULAR DISCOVERY MAP"
+    assert dmp.COPY["en"]["subtitle"] == "APA MOLECULAR DISCOVERY MAP"
+
+
+def test_external_script_missing_message_is_safe_text():
+    src = (ROOT / "gui" / "discovery_map_panel.py").read_text(encoding="utf-8")
+    assert "herramienta local no incluida en paquete auditable" in src
+    assert "[error] no existe el script" not in src

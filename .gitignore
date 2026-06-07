@@ -37,6 +37,14 @@ backups/light_patch_backup_*/
 .DS_Store
 Thumbs.db
 
+# Artefactos auditables / outputs pesados generados localmente
+# No subir ZIPs ni adjuntos generados al repo normal; usar release/respaldo auditable.
+dist/
+*.zip
+*.sha256
+*.pdf
+*.cif
+
 # Imagenes pesadas de output (los cif/pdf/zip NO van a git)
 assets/diagrams/*.png.tmp
 
@@ -57,11 +65,9 @@ branches/immunopeptidomics_atlas/reports/
 *.swo
 .claude/
 
-# En la sección de Backups, cámbialo por esto para asegurar TODA la carpeta:
 # Backups (Bloqueo total para evitar subir duplicados de código pesados)
 backups/
-.tmp.driveupload/ 
-.tmp.drivedownload/ 
-multiagente_conn/apps/ 
-desktop.ini 
-desktop.ini 
+.tmp.driveupload/
+.tmp.drivedownload/
+multiagente_conn/apps/
+desktop.ini

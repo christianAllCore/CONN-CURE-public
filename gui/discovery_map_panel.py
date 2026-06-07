@@ -259,7 +259,7 @@ def _brighten(color: str, amount: float) -> str:
 COPY = {
     "es": {
         "title": "CONN-CURE v2",
-        "subtitle": "APA THERANOSTIC DISCOVERY MAP",
+        "subtitle": "APA MOLECULAR DISCOVERY MAP",
         "tagline": "Mapa vivo para descubrir, comparar y madurar rutas computacionales hacia localizacion, targeting y revision experta.",
         "signal": "Solo senal computacional - no es validacion biologica.",
         "old": "ANTES",
@@ -331,7 +331,7 @@ COPY = {
     },
     "en": {
         "title": "CONN-CURE v2",
-        "subtitle": "APA THERANOSTIC DISCOVERY MAP",
+        "subtitle": "APA MOLECULAR DISCOVERY MAP",
         "tagline": "Living map to discover, compare and mature computational routes toward localization, targeting and expert review.",
         "signal": "Computational signal only - not biological validation.",
         "old": "BEFORE",
@@ -2290,6 +2290,14 @@ class DiscoveryMapPanel(tk.Frame):
             out.see("end")
             out.configure(state="disabled")
 
+        def _external_script_missing_message(script: Path) -> str:
+            return (
+                "\n[aviso] herramienta local no incluida en paquete auditable:\n"
+                f"  {script}\n"
+                "Este boton depende del repo hermano IP_REGISTROS en tu PC. "
+                "El ZIP auditable conserva la GUI/docs/tests, pero no incluye esa herramienta local.\n"
+            )
+
         def run(step: dict) -> None:
             if state["running"]:
                 return
@@ -2302,7 +2310,7 @@ class DiscoveryMapPanel(tk.Frame):
                 script = (project_root / step["target"]).resolve()
                 cwd = str((project_root / step.get("cwd", ".")).resolve())
                 if not script.exists():
-                    append(f"\n[error] no existe el script: {script}\n")
+                    append(_external_script_missing_message(script))
                     return
                 cmd = [sys.executable, "-u", str(script)]
                 shown = f"python {script.name}  (cwd={cwd})"

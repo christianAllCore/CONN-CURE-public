@@ -1,0 +1,67 @@
+# --- CONN-CURE v2 .gitignore ---
+
+# Credenciales — NUNCA subir
+.env
+.env.local
+*.key
+*.pem
+api_keys.json
+access_token
+kaggle.json
+private_data/
+patient_data/
+raw_clinical_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Tkinter / GUI
+*.log
+
+# Pipeline core (NO TOCAR — pesado y volátil)
+multiagente_conn/results/
+multiagente_conn/__pycache__/
+multiagente_conn/dashboard/cache/
+
+# Backups livianos (snapshots de cambios)
+backups/light_patch_backup_*/
+
+# Cachés y temporales
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Imagenes pesadas de output (los cif/pdf/zip NO van a git)
+assets/diagrams/*.png.tmp
+
+# Reports generados (se reproducen, no van a git)
+reports/html/
+reports/pdf/
+reports/json/
+reports/csv/
+!reports/.gitkeep
+branches/immunopeptidomics_atlas/reports/
+
+# OpenTimestamps proofs (van con los archivos originales en IP_REGISTROS, no en este repo)
+*.ots
+
+# IDEs y herramientas de IA
+.vscode/
+.idea/
+*.swo
+.claude/
+
+# En la sección de Backups, cámbialo por esto para asegurar TODA la carpeta:
+# Backups (Bloqueo total para evitar subir duplicados de código pesados)
+backups/
+.tmp.driveupload/ 
+.tmp.drivedownload/ 
+multiagente_conn/apps/ 
+desktop.ini 
+desktop.ini 

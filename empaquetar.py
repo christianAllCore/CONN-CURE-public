@@ -73,6 +73,9 @@ EXCLUDE_SUFFIXES = {
     ".key",
     ".pem",
     ".zip",
+    ".sha256",
+    ".pdf",
+    ".cif",
     ".ots",
 }
 
@@ -164,12 +167,46 @@ def check_required_paths() -> list[str]:
     return missing
 
 
+def looks_sensitive_name(path: Path) -> bool:
+    """Detecta nombres sensibles ANTES de aplicar exclusiones de empaquetado."""
+    name = path.name.lower()
+    rel = path.as_posix().lower()
+    return (
+        name in {n.lower() for n in EXCLUDE_FILE_NAMES}
+        or path.suffix.lower() in {".key", ".pem"}
+        or ".env" in name
+        or "secret" in rel
+        or "token" in rel
+        or "credential" in rel
+        or "api_key" in rel
+        or "apikey" in rel
+    )
+
+
+def iter_all_files_for_sensitive_scan(root: Path):
+    """Escaneo crudo: no entra en .git/dist/cache, pero sí detecta .env/key/pem."""
+    skip_dirs = {
+    ".git", "dist", "__pycache__", ".pytest_cache", ".claude", ".vscode", ".idea",
+    "multiagente_conn", "data", "backups", ".tmp.driveupload", ".tmp.drivedownload",
+}
+    for current_root, dirnames, filenames in os.walk(root, topdown=True, followlinks=False):
+        dirnames[:] = [d for d in dirnames if d not in skip_dirs]
+        current = Path(current_root)
+        for filename in filenames:
+            p = current / filename
+            try:
+                if p.is_file():
+                    yield p
+            except OSError as exc:
+                print(f"[AVISO] Sin acceso durante scan sensible; omitido: {p} ({exc})")
+
+
 def scan_sensitive_files() -> list[str]:
-    """Escanea solo rutas NO excluidas para detectar secretos que no deberían existir."""
+    """Avisa si existen archivos sensibles locales, aunque luego sean excluidos del ZIP."""
     sensitive = []
-    for p in iter_files_safe(ROOT):
+    for p in iter_all_files_for_sensitive_scan(ROOT):
         try:
-            if p.name in EXCLUDE_FILE_NAMES or p.suffix.lower() in {".key", ".pem"}:
+            if looks_sensitive_name(p):
                 sensitive.append(rel_posix(p))
         except OSError as exc:
             print(f"[AVISO] Sin acceso durante scan; omitido: {p} ({exc})")
@@ -204,7 +241,12 @@ def verify_zip(zip_path: Path) -> int:
         "private_data",
         "patient_data",
         "raw_clinical_data",
+        "multiagente_conn",
         "multiagente_conn/apps",
+        "data/",
+        ".key",
+        ".pem",
+        ".sha256",
     ]
 
     with zipfile.ZipFile(zip_path, "r") as zf:
