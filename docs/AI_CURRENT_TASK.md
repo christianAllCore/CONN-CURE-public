@@ -1,5 +1,70 @@
 # AI_CURRENT_TASK.md - Donde te quedaste exactamente
 
+## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): 3 paquetes presentables + HPA por API
+
+**Modo:** `AI_MODE = CLAUDE_SOLO`.
+
+Reencuadre (directiva GPT): dejar de forzar "candidato seguro" -> 3 paquetes
+presentables a laboratorio.
+- NUEVO `branches/theranostics/packages.py` (re-ejecutable): genera
+  `docs/PRESENTABLE_PACKAGES.md` con 3 paquetes (1 MS-inmunopeptidomica peptide-HLA;
+  2 surfaceome/proteina in-situ; 3 diagnostico-primero), cada uno con pregunta/
+  salida/estado/siguiente-evidencia + conteos en vivo. Paso en el Centro de
+  Procesos de 'experimental_feasibility'.
+- `fetch_hpa.py`: el bulk de HPA da 404; AGREGUE el camino por API por-gen
+  (funciona) -> `examples/hpa_crosscheck.csv` (subcelular proteico + adrenal RNA),
+  SIN tocar real_targets/scoring. Hallazgo: solo 3/12 plasma-membrana a nivel
+  proteina (ATP1A1/LHCGR/NCAM1); CACNA1D = nuclear membrane (no superficie);
+  CYP11B2 = mitocondria. Paso 5 en teranostica.
+- StatusStrip (GPT): "Candidatos seguros: 0 · Hipotesis presentables: si ·
+  Falta: MS / IHC / 2o dataset / Dim 5". i18n ES+EN.
+- Confirmado: config YA estricto (vital/adrenal medium=true). Gemini leyo un
+  estado viejo del repo (GitHub desync). Gemini repitio el error APA=alternative
+  polyadenylation -> NO se actuo (APA=Aldosterone-Producing Adenoma).
+
+Verificacion: py_compile OK; `pytest tests -q` 56 OK; smoke OK 8; StatusStrip y
+paso de paquetes verificados; fetch_hpa corrio en vivo (12 genes).
+
+No se toco `multiagente_conn/` ni scoring. Reglas #11,#12,#13 vigentes.
+
+---
+
+## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): AUDITORIA conservadora UX (anti-cura / anti-placebo)
+
+**Modo:** `AI_MODE = CLAUDE_SOLO`.
+
+GRAVE corregido: el StatusStrip mostraba "Fase: La cura existe — en proceso de
+aprobacion" (viene de `multiagente_conn/main.py:702`, PROTEGIDO). Solucion en capa
+GUI (sin tocar el core):
+- NUEVO `gui/conservative_language.py`: `phase_from_score()` (deriva la fase SOLO
+  del score de madurez, lenguaje conservador, nunca cura/lab/pacientes) +
+  `sanitize_text()` + `FORBIDDEN`.
+- `status_strip.py`: score relabel a "Madurez (in silico): X/100"; agrega
+  "Lab-ready: 0 · Evidencia experimental: pendiente"; la fase narrativa del
+  pipeline se IGNORA y se reemplaza por la conservadora. i18n ES+EN nuevos keys
+  (status_maturity/labready/evidence; status_phase -> "Estado:").
+- ROUTE_EXEC_ALIASES = {imaging_tracers, targeted_delivery -> theranostics}:
+  evita botones placebo; el Centro de Procesos usa los pasos del alias + aviso
+  "Esta modalidad se RECALCULA dentro de 'Ruta teranostica'".
+- `_route_state_label()`: rutas NO computacionales se ven como "compuerta ·
+  evidencia externa" / "compuerta · revision experta" (no "no iniciada 0.0/100");
+  computacional con datos pero 0 lab-ready -> "datos · sin lab-ready". Aplicado en
+  los nodos del mapa (lista + carriles).
+
+Tests (4 nuevos en test_ui_conservative_audit.py): exec_buttons_have_real_steps_or_alias,
+no_cure_language_in_visible_ui, non_computational_routes_show_gate_not_zero_score,
+status_strip_does_not_imply_experimental_success.
+
+DEUDA TECNICA (task #7): los textos de `route_guidance.py` (ES) deberian migrar a
+`i18n.py` (ES+EN) en el futuro; hoy viven inline por volumen. Documentado, no migrado.
+
+Verificacion: py_compile OK; `pytest tests -q` 56 OK; smoke OK 8; check funcional
+(StatusStrip conservador, alias imaging, nodo compuerta).
+
+No se toco `multiagente_conn/` ni scoring. Reglas #11,#12,#13 vigentes.
+
+---
+
 ## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): FIX botones de ruta (layout robusto)
 
 **Modo:** `AI_MODE = CLAUDE_SOLO`.

@@ -15,10 +15,14 @@ regenera la cartera. Ejecutar el script = consentimiento de red (opt-in).
 """
 from __future__ import annotations
 import csv
+import json
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Iterable, Optional
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from .atlas_importer import ENDPOINTS, fetch, TARGET_COLUMNS, _max_level
 from .report import analyze, write_reports
@@ -112,6 +116,99 @@ def seed_genes(path: str | Path = SEED_TARGETS) -> set[str]:
                 for r in csv.DictReader(f) if r.get("gene")}
 
 
+# --- HPA per-gene API (el bulk da 404; la API por gen SI responde a 2026-06) ---
+HPA_API = ("https://www.proteinatlas.org/api/search_download.php?"
+           "search={gene}&format=json&columns=g,scml,scl,rnatsm&compress=no")
+CROSS_OUT = EXAMPLES / "hpa_crosscheck.csv"
+CROSS_COLUMNS = ["gene", "hpa_subcellular_main", "hpa_plasma_membrane",
+                 "hpa_adrenal_rna", "hpa_note"]
+
+
+def _fetch_gene_api(gene: str, timeout: int = 25) -> Optional[dict]:
+    url = HPA_API.format(gene=quote(gene))
+    req = Request(url, headers={"User-Agent": "conn-cure-hpa/1.0"})
+    with urlopen(req, timeout=timeout) as r:
+        data = json.loads(r.read().decode("utf-8", "replace"))
+    for row in data:                       # match EXACTO de gen
+        if str(row.get("Gene", "")).upper() == gene.upper():
+            return row
+    return None
+
+
+def api_crosscheck(genes: Iterable[str]) -> list[dict]:
+    """Cross-check proteico (subcelular + adrenal RNA) por la API de HPA.
+
+    NO toca real_targets ni el scoring: produce evidencia para Dimension 5.
+    """
+    rows: list[dict] = []
+    for g in genes:
+        g = g.strip().upper()
+        if not g:
+            continue
+        try:
+            rec = _fetch_gene_api(g)
+        except Exception as exc:           # noqa: BLE001 - red puede fallar
+            rows.append({"gene": g, "hpa_subcellular_main": "",
+                         "hpa_plasma_membrane": "unknown", "hpa_adrenal_rna": "",
+                         "hpa_note": f"error: {exc}"})
+            continue
+        if not rec:
+            rows.append({"gene": g, "hpa_subcellular_main": "",
+                         "hpa_plasma_membrane": "unknown", "hpa_adrenal_rna": "",
+                         "hpa_note": "sin registro HPA"})
+            continue
+        scl = rec.get("Subcellular main location") or rec.get("Subcellular location") or []
+        if isinstance(scl, str):
+            scl = [scl]
+        scl = scl or []
+        pm = ("yes" if any("plasma membrane" in str(s).lower() for s in scl)
+              else ("no" if scl else "unknown"))
+        rna = rec.get("RNA tissue specific nTPM") or {}
+        adrenal = ""
+        if isinstance(rna, dict):
+            for k, v in rna.items():
+                if "adrenal" in str(k).lower():
+                    adrenal = str(v)
+        rows.append({
+            "gene": g,
+            "hpa_subcellular_main": "; ".join(map(str, scl)),
+            "hpa_plasma_membrane": pm,
+            "hpa_adrenal_rna": adrenal,
+            "hpa_note": "OK" if scl else "subcelular no caracterizado en HPA",
+        })
+        time.sleep(0.3)
+    return rows
+
+
+def write_crosscheck(rows: list[dict], out: Path = CROSS_OUT) -> Path:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CROSS_COLUMNS)
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+    return out
+
+
+def main_api(argv: list[str]) -> int:
+    if argv and not argv[0].startswith("-"):
+        genes = [a.upper() for a in argv]
+    else:
+        src = REAL_TARGETS if REAL_TARGETS.exists() else SEED_TARGETS
+        genes = sorted(seed_genes(src))
+    print(f"[hpa] cross-check proteico (API por gen) de {len(genes)} genes...")
+    rows = api_crosscheck(genes)
+    p = write_crosscheck(rows)
+    pm = sum(1 for r in rows if r["hpa_plasma_membrane"] == "yes")
+    print(f"[hpa] escrito: {p}")
+    print(f"[hpa] proteina en plasma-membrana (HPA): {pm}/{len(rows)}")
+    for r in rows:
+        print(f"  {r['gene']:8} membrana={r['hpa_plasma_membrane']:7} "
+              f"{r['hpa_subcellular_main'][:46]}")
+    print("[hpa] NOTA: evidencia proteica para Dimension 5; NO cambia el scoring.")
+    return 0
+
+
 def _download(download: bool) -> bool:
     DATA.mkdir(parents=True, exist_ok=True)
     targets = [(ENDPOINTS["hpa_normal_tissue_bulk"], NORMAL_ZIP),
@@ -155,4 +252,8 @@ def main(download: bool = True) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(download="--no-download" not in sys.argv))
+    # Default: cross-check proteico por API (el bulk de HPA da 404 a 2026-06).
+    # `--bulk` intenta la descarga masiva legacy (integra a real_targets).
+    if "--bulk" in sys.argv:
+        raise SystemExit(main(download="--no-download" not in sys.argv))
+    raise SystemExit(main_api([a for a in sys.argv[1:] if a != "--api"]))

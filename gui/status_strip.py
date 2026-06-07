@@ -25,6 +25,15 @@ except Exception:
             return k
     i18n = _Stub()  # type: ignore
 
+try:
+    from gui.conservative_language import phase_from_score, sanitize_text
+except Exception:  # pragma: no cover - fallback defensivo
+    def phase_from_score(score):  # type: ignore
+        return "estado in silico — pendiente de evidencia experimental"
+
+    def sanitize_text(text):  # type: ignore
+        return text
+
 
 def _t(key: str, fallback: str = "") -> str:
     try:
@@ -100,7 +109,7 @@ class StatusStrip(tk.Frame):
         sep.pack(side="left", fill="y")
 
         self._score_lbl = tk.Label(
-            self, text=_t("status_score_pending", "🎯 Score —"),
+            self, text=_t("status_maturity", "🧪 Madurez (in silico):"),
             font=("Segoe UI", 10, "bold"),
             fg="#ecf0f1", bg="#0a0d12",
         )
@@ -136,13 +145,28 @@ class StatusStrip(tk.Frame):
         )
         self._cocktail_lbl.pack(side="left", padx=(8, 6), pady=4)
 
-        # Lado derecho — fase
+        # Lado derecho — recordatorio conservador (honestidad: nada lab-ready,
+        # pero hay hipotesis presentables y se indica la evidencia que falta).
+        self._labready_lbl = tk.Label(
+            self,
+            text=f"{_t('status_labready', 'Candidatos seguros: 0')}  ·  "
+                 f"{_t('status_presentable', 'Hipótesis presentables: sí')}  ·  "
+                 f"{_t('status_next_evidence', 'Falta: MS / IHC / 2º dataset / Dim 5')}",
+            font=("Segoe UI", 9, "bold"),
+            fg="#f1c40f", bg="#0a0d12",
+        )
+        self._labready_lbl.pack(side="right", padx=(6, 14), pady=4)
+
+        self._sep4 = tk.Label(self, text="│", fg="#34495e", bg="#0a0d12")
+        self._sep4.pack(side="right")
+
+        # fase conservadora (derivada del score, NO de la narrativa del pipeline)
         self._phase_lbl = tk.Label(
             self, text="",
             font=("Segoe UI", 9, "italic"),
             fg="#85c1e9", bg="#0a0d12",
         )
-        self._phase_lbl.pack(side="right", padx=(6, 14), pady=4)
+        self._phase_lbl.pack(side="right", padx=(6, 8), pady=4)
 
     def refresh(self):
         try:
@@ -150,17 +174,19 @@ class StatusStrip(tk.Frame):
             score = estado.get("probabilidad_exito_pct")
             ciclo = estado.get("ciclo_actual")
             tend = estado.get("tendencia", "")
-            fase = (estado.get("fase_simple") or "").strip()
+            score_val = None
 
             if score is not None:
                 try:
                     score_val = float(score)
                     col = _score_color(score_val)
+                    # "Madurez del pipeline (in silico)", NO probabilidad de exito.
                     self._score_lbl.configure(
-                        text=f"{_t('status_score', '🎯 Score')} {score_val:.1f}/100",
+                        text=f"{_t('status_maturity', '🧪 Madurez (in silico):')} "
+                             f"{score_val:.1f}/100",
                         fg=col)
                 except Exception:
-                    pass
+                    score_val = None
 
             if ciclo is not None:
                 self._cycle_lbl.configure(
@@ -179,13 +205,15 @@ class StatusStrip(tk.Frame):
                     text=f"{_t('status_last_run', '📅 Última corrida:')} {age}  "
                          f"({cocktail_dt:%Y-%m-%d %H:%M})")
 
-            if fase:
-                fase_clean = fase.replace("�", "—")
-                if len(fase_clean) > 70:
-                    fase_clean = fase_clean[:67] + "..."
-                self._phase_lbl.configure(
-                    text=f"{_t('status_phase', '🛈 Fase:')} {fase_clean}")
-        except Exception as e:
+            # Fase conservadora derivada SOLO del score de madurez computacional.
+            # Se IGNORA la narrativa sobre-optimista del pipeline (fase_simple:
+            # "La cura existe...", "Probando en pacientes...") que es in silico.
+            fase_clean = sanitize_text(phase_from_score(score_val))
+            if len(fase_clean) > 78:
+                fase_clean = fase_clean[:75] + "..."
+            self._phase_lbl.configure(
+                text=f"{_t('status_phase', '🛈 Estado:')} {fase_clean}")
+        except Exception:
             # nunca crashear el strip
             pass
 
@@ -196,8 +224,12 @@ class StatusStrip(tk.Frame):
     def apply_lang(self):
         """Re-renderizar todas las labels cuando cambia idioma."""
         # Restaurar pending labels mientras refresh() recalcula
-        self._score_lbl.configure(text=_t("status_score_pending", "🎯 Score —"))
+        self._score_lbl.configure(text=_t("status_maturity", "🧪 Madurez (in silico):"))
         self._cycle_lbl.configure(text=_t("status_cycle_pending", "Ciclo —"))
         self._cocktail_lbl.configure(
             text=_t("status_last_run_pending", "📅 Última corrida: —"))
+        self._labready_lbl.configure(
+            text=f"{_t('status_labready', 'Candidatos seguros: 0')}  ·  "
+                 f"{_t('status_presentable', 'Hipótesis presentables: sí')}  ·  "
+                 f"{_t('status_next_evidence', 'Falta: MS / IHC / 2º dataset / Dim 5')}")
         self.refresh()

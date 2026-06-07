@@ -155,6 +155,11 @@ ES: dict = {
     # StatusStrip
     "status_score_pending":   "🎯 Score —",
     "status_score":           "🎯 Score",
+    "status_maturity":        "🧪 Madurez (in silico):",
+    "status_labready":        "Candidatos seguros: 0",
+    "status_presentable":     "Hipótesis presentables: sí",
+    "status_next_evidence":   "Falta: MS / IHC / 2º dataset / Dim 5",
+    "status_evidence":        "Evidencia experimental: pendiente",
     "status_cycle_pending":   "Ciclo —",
     "status_cycle":           "Ciclo",
     "status_trend":           "Tendencia",
@@ -163,7 +168,7 @@ ES: dict = {
     "status_ago_minutes":     "hace {n} min",
     "status_ago_hours":       "hace {n} h",
     "status_ago_days":        "hace {n} días",
-    "status_phase":           "🛈 Fase:",
+    "status_phase":           "🛈 Estado:",
     # Discovery Map v2
     "map_title":              "CONN-CURE v2 - Mapa APA",
     "map_subtitle":           "Solo senal computacional - no es validacion biologica.",
@@ -831,6 +836,11 @@ EN: dict = {
     # StatusStrip
     "status_score_pending":   "🎯 Score —",
     "status_score":           "🎯 Score",
+    "status_maturity":        "🧪 Maturity (in silico):",
+    "status_labready":        "Safe candidates: 0",
+    "status_presentable":     "Presentable hypotheses: yes",
+    "status_next_evidence":   "Next: MS / IHC / 2nd dataset / Dim 5",
+    "status_evidence":        "Experimental evidence: pending",
     "status_cycle_pending":   "Cycle —",
     "status_cycle":           "Cycle",
     "status_trend":           "Trend",
@@ -839,7 +849,7 @@ EN: dict = {
     "status_ago_minutes":     "{n} min ago",
     "status_ago_hours":       "{n} h ago",
     "status_ago_days":        "{n} days ago",
-    "status_phase":           "🛈 Phase:",
+    "status_phase":           "🛈 State:",
     # Discovery Map v2
     "map_title":              "CONN-CURE v2 - APA Discovery Map",
     "map_subtitle":           "Computational signal only - not biological validation.",

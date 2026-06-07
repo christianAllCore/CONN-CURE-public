@@ -1,0 +1,13 @@
+gene,hpa_subcellular_main,hpa_plasma_membrane,hpa_adrenal_rna,hpa_note
+AGTR1,Vesicles,no,,OK
+ATP1A1,Vesicles; Plasma membrane,yes,,OK
+CACNA1D,Nuclear membrane,no,,OK
+CXCR4,,unknown,,subcelular no caracterizado en HPA
+CYP11B2,Mitochondria,no,178.8,OK
+DLK1,Golgi apparatus,no,1265.2,OK
+GIPR,Vesicles,no,,OK
+HTR4,,unknown,,subcelular no caracterizado en HPA
+KCNJ5,,unknown,60.7,subcelular no caracterizado en HPA
+LHCGR,Plasma membrane,yes,,OK
+MC2R,,unknown,50.6,subcelular no caracterizado en HPA
+NCAM1,Plasma membrane,yes,,OK

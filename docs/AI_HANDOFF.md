@@ -7,6 +7,40 @@
 
 ---
 
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): 3 paquetes presentables + HPA por API
+
+- Reencuadre (GPT): no forzar "candidato seguro" -> 3 paquetes presentables.
+  NUEVO `branches/theranostics/packages.py` -> `docs/PRESENTABLE_PACKAGES.md`
+  (MS-inmunopept / surfaceome / diagnostico). Paso en 'experimental_feasibility'.
+- `fetch_hpa.py`: bulk 404; agregue API por-gen (funciona) -> hpa_crosscheck.csv
+  (proteina/subcelular), SIN tocar scoring. Solo 3/12 plasma-membrana a nivel
+  proteina; CACNA1D=nuclear membrane, CYP11B2=mitocondria. Paso 5 teranostica.
+- StatusStrip: "Candidatos seguros: 0 · Hipotesis presentables: si · Falta:
+  MS/IHC/2o dataset/Dim5". i18n ES+EN.
+- Config YA estricto (Gemini leyo GitHub viejo). Gemini repitio APA=alternative
+  polyadenylation -> ignorado (APA=Aldosterone-Producing Adenoma).
+- Verif: pytest 56 OK, smoke OK, fetch_hpa corrio en vivo (12 genes).
+- multiagente_conn intacto. Reglas #11,#12,#13.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): AUDITORIA conservadora UX (anti-cura / anti-placebo)
+
+- FIX GRAVE: StatusStrip mostraba "La cura existe — en proceso de aprobacion"
+  (origen `multiagente_conn/main.py`, PROTEGIDO). Sanitizado en capa GUI:
+  NUEVO `gui/conservative_language.py` (phase_from_score/sanitize_text/FORBIDDEN);
+  status_strip relabel "Madurez (in silico)" + "Lab-ready: 0 · Evidencia pendiente"
+  + fase derivada del score. i18n ES+EN.
+- ROUTE_EXEC_ALIASES (imaging_tracers/targeted_delivery -> theranostics): no mas
+  botones placebo; Centro de Procesos usa pasos del alias + aviso de recalculo.
+- `_route_state_label`: rutas no computacionales = "compuerta · evidencia externa"
+  (no "no iniciada 0.0/100"); computacional 0 lab-ready = "datos · sin lab-ready".
+- 4 tests nuevos (test_ui_conservative_audit.py). Verif: pytest 56 OK, smoke OK.
+- DEUDA i18n: textos de route_guidance.py deberian migrar a i18n.py (documentado).
+- multiagente_conn intacto. Reglas #11,#12,#13.
+
+---
+
 ## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): Mapa ACCIONABLE (route_guidance)
 
 - NUEVO `gui/route_guidance.py` (ROUTE_GUIDANCE 9 rutas + get_guidance): titulo,

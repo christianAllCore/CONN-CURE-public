@@ -126,7 +126,9 @@ ROUTE_EXEC_STEPS = {
          "kind": "module", "target": "branches.theranostics.geo_apa"},
         {"icon": "report", "label": "4. Regenerar cartera (report)",
          "kind": "module", "target": "branches.theranostics.report"},
-        {"icon": "lab", "label": "5. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)",
+        {"icon": "download", "label": "5. Cruzar con HPA (proteina/IHC - surfaceome)",
+         "kind": "module", "target": "branches.theranostics.fetch_hpa"},
+        {"icon": "lab", "label": "6. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)",
          "kind": "module", "target": "branches.theranostics.dimension5_adrenal",
          "args": ["--template"]},
     ],
@@ -152,6 +154,20 @@ ROUTE_EXEC_STEPS = {
          "target": "../IP_REGISTROS/_TOOLS/risk_calibration/composite_scorer.py",
          "cwd": "../IP_REGISTROS/_TOOLS/risk_calibration"},
     ],
+    # Revision experta: genera los 3 paquetes presentables a laboratorio (doc).
+    "experimental_feasibility": [
+        {"icon": "report",
+         "label": "Generar 3 paquetes presentables (MS / surfaceome / diagnostico)",
+         "kind": "module", "target": "branches.theranostics.packages"},
+    ],
+}
+
+# Rutas-modalidad que NO tienen motor propio: se RECALCULAN dentro de otra ruta.
+# Evita botones placebo: un boton 'exec_steps' siempre apunta a pasos reales
+# (propios o via alias). La ventana avisa que la modalidad se recalcula alli.
+ROUTE_EXEC_ALIASES = {
+    "imaging_tracers": "theranostics",
+    "targeted_delivery": "theranostics",
 }
 
 # Nota explicativa por ruta (cabecera del Centro de Procesos).
@@ -818,7 +834,7 @@ class DiscoveryMapPanel(tk.Frame):
                                 tags=(tag,))
         self.canvas.create_text(
             cx, cy + 91,
-            text=f"{self._status_word(str(route.get('status', '')))} · {_score(route.get('readiness_score'))}/100",
+            text=self._route_state_label(route),
             fill="#94a3b8", font=("Segoe UI", 8),
             width=lane_width, justify="center", tags=(tag,),
         )
@@ -1479,7 +1495,7 @@ class DiscoveryMapPanel(tk.Frame):
                                 fill=INK, font=("Segoe UI", 9, "bold"),
                                 width=w - 125, tags=(tag,))
         self.canvas.create_text(text_x, y + 38, anchor="nw",
-                                text=f"{self._status_word(status)} | {_score(route.get('readiness_score'))}/100",
+                                text=self._route_state_label(route, sep="|"),
                                 fill="#dbeafe", font=("Segoe UI", 8, "bold"),
                                 width=w - 110, tags=(tag,))
         counts = route.get("candidate_counts", {}) or {}
@@ -2204,6 +2220,13 @@ class DiscoveryMapPanel(tk.Frame):
         """
         steps = ROUTE_EXEC_STEPS.get(route_id, [])
         note = ROUTE_EXEC_NOTE.get(route_id, "")
+        # Modalidad sin motor propio -> usa los pasos de la ruta-alias (no placebo).
+        alias = ROUTE_EXEC_ALIASES.get(route_id)
+        if not steps and alias:
+            steps = ROUTE_EXEC_STEPS.get(alias, [])
+            alias_label = get_guidance(alias).get("titulo", alias)
+            note = (f"Esta modalidad se RECALCULA dentro de '{alias_label}'. "
+                    "Los pasos de abajo corren ese motor. " + note).strip()
         project_root = Path(__file__).resolve().parents[1]
         icons_dir = project_root / "gui" / "assets" / "icons"
         top = tk.Toplevel(self)
@@ -2460,6 +2483,28 @@ class DiscoveryMapPanel(tk.Frame):
         if value in ("RED", "BLACK", "BLOCKED", "EXCLUDED"):
             return L("blocked")
         return L("exploratory")
+
+    def _route_state_label(self, route: dict[str, Any], sep: str = "·") -> str:
+        """Etiqueta de estado CONSERVADORA y honesta para nodos de ruta.
+
+        - Ruta NO computacional -> 'compuerta · evidencia externa' (o revision
+          experta), NUNCA 'no iniciada · 0.0/100' (que parece fracaso).
+        - Computacional CON datos pero 0 lab-ready -> 'datos · sin lab-ready'
+          (bloqueo por laboratorio/evidencia), no un score que parezca exito.
+        """
+        rid = str(route.get("route_id", ""))
+        g = get_guidance(rid)
+        if not g.get("has_computational_steps", True):
+            if rid == "experimental_feasibility":
+                return f"compuerta {sep} revision experta"
+            return f"compuerta {sep} evidencia externa"
+        status = str(route.get("status", ""))
+        score = _score(route.get("readiness_score"))
+        counts = route.get("candidate_counts", {}) or {}
+        if (status.upper() in ("DATA_AVAILABLE", "GREEN", "READY_FOR_EXPERT_REVIEW")
+                and int(counts.get("primary", 0) or 0) == 0):
+            return f"datos {sep} sin lab-ready {sep} {score}/100"
+        return f"{self._status_word(status)} {sep} {score}/100"
 
     def apply_lang(self) -> None:
         self._draw()
