@@ -1,0 +1,75 @@
+{
+  "schema_version": "v29.0",
+  "project": "CONN-CURE",
+  "policy": {
+    "network_default": "offline_opt_in",
+    "lab_ready_declaration": "forbidden_automatic",
+    "purpose": "Track evidence sources used by candidate factories; do not claim biological validation."
+  },
+  "datasets": [
+    {
+      "id": "GTEX_V8_MEDIAN_TPM",
+      "label": "GTEx v8 gene median TPM",
+      "type": "normal_tissue_rna",
+      "source": "GTEx",
+      "local_path": "branches/theranostics/data/gtex_gene_median_tpm.gct.gz",
+      "derived_path": "branches/theranostics/data/gtex_matrix_seed.tsv",
+      "update_mode": "manual_opt_in",
+      "fetch_command": "python -m branches.theranostics.fetch_gtex",
+      "used_by": ["theranostics", "surface_target_factory", "safety_gate"],
+      "validation_role": "healthy tissue/off-target expression screen",
+      "limitations": "bulk tissue RNA; not protein; adrenal bulk can dilute zona-specific signal"
+    },
+    {
+      "id": "UNIPROT_SUBCELLULAR",
+      "label": "UniProt reviewed subcellular localization",
+      "type": "subcellular_location",
+      "source": "UniProt REST",
+      "local_path": "branches/theranostics/examples/real_targets.csv",
+      "update_mode": "manual_opt_in",
+      "fetch_command": "python -m branches.theranostics.fetch_uniprot",
+      "used_by": ["theranostics", "surface_target_factory"],
+      "validation_role": "surface/intracellular localization gate",
+      "limitations": "annotation-level evidence; does not prove APA cell-surface abundance"
+    },
+    {
+      "id": "GSE64957_APA_ZGZF",
+      "label": "GSE64957 APA vs zona glomerulosa/fasciculata",
+      "type": "apa_vs_normal_adrenal_rna",
+      "source": "NCBI GEO",
+      "gse": "GSE64957",
+      "gpl": "GPL10739",
+      "local_path": "branches/theranostics/data/GSE64957_series_matrix.txt.gz",
+      "derived_path": "branches/theranostics/examples/apa_geo_GSE64957.csv",
+      "update_mode": "manual_opt_in_cached",
+      "fetch_command": "python -m branches.theranostics.geo_apa",
+      "used_by": ["theranostics", "surface_target_factory"],
+      "validation_role": "same-tissue APA vs ZG/ZF differential window",
+      "limitations": "microarray/RNA; one cohort/platform; does not prove protein/surface abundance"
+    },
+    {
+      "id": "HPA_DOWNLOADS",
+      "label": "Human Protein Atlas bulk downloads / per-gene JSON",
+      "type": "protein_rna_localization_atlas",
+      "source": "Human Protein Atlas",
+      "local_path": "branches/theranostics/data/hpa/",
+      "update_mode": "planned_manual_opt_in",
+      "fetch_command": "planned: candidate_factory.dataset_fetchers.hpa",
+      "used_by": ["surface_target_factory", "evidence_registry"],
+      "validation_role": "protein/IHC/subcellular support when imported",
+      "limitations": "not all APA-specific; must not be treated as direct APA validation"
+    },
+    {
+      "id": "IMMUNOPEPTIDOMICS_MS",
+      "label": "APA immunopeptidomics / MS evidence",
+      "type": "direct_peptide_hla_evidence",
+      "source": "external_lab_or_public_ms",
+      "local_path": "data_registry/external_ms/",
+      "update_mode": "manual_external_evidence",
+      "fetch_command": "none",
+      "used_by": ["peptide_hla_factory", "safety_gate"],
+      "validation_role": "natural presentation gate for peptide-HLA",
+      "limitations": "required to move peptide-HLA beyond AMBER; absent by default"
+    }
+  ]
+}
