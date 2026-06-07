@@ -43,6 +43,11 @@ EXCLUDE_DIR_NAMES = {
     ".tmp.driveupload",
     ".tmp.drivedownload",
     "dist",
+    # core protegido: tiene la narrativa del pipeline ("cura"); NO va al paquete
+    # de auditoria conservador. Se mantiene local. (Audit = GUI/branches/docs/tests.)
+    "multiagente_conn",
+    # caches descargados (GTEx/HPA), pesados y reproducibles
+    "data",
 }
 
 EXCLUDE_FILE_NAMES = {

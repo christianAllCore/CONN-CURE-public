@@ -126,7 +126,7 @@ ROUTE_EXEC_STEPS = {
          "kind": "module", "target": "branches.theranostics.geo_apa"},
         {"icon": "report", "label": "4. Regenerar cartera (report)",
          "kind": "module", "target": "branches.theranostics.report"},
-        {"icon": "download", "label": "5. Cruzar con HPA (proteina/IHC - surfaceome)",
+        {"icon": "download", "label": "5. Cruzar con HPA (subcelular + RNA, no IHC)",
          "kind": "module", "target": "branches.theranostics.fetch_hpa"},
         {"icon": "lab", "label": "6. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)",
          "kind": "module", "target": "branches.theranostics.dimension5_adrenal",

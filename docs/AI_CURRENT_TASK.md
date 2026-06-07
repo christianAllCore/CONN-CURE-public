@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK.md - Donde te quedaste exactamente
 
+## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): auditoria fina HPA/paquetes + ZIP (P0)
+
+**Modo:** `AI_MODE = CLAUDE_SOLO`.
+
+Auditoria fina (GPT) + empaquetado (Gemini). No se toco core ni scoring.
+- `fetch_hpa.py`: corregido el lenguaje (es localizacion subcelular + RNA, NO IHC
+  completa). NUEVO `plasma_membrane_flag()` honesto: yes/no/UNKNOWN (unknown NO
+  implica 'no superficie'). Constante `HPA_API_DISCLAIMER`. main_api reporta
+  yes + unknown por separado.
+- `packages.py` + PRESENTABLE_PACKAGES.md: Paquete 1 agrega NDA/colaboracion para
+  lista a nivel de candidato; Paquete 2 suaviza "3/12" -> "plasma-membrana
+  EXPLICITA en 3/12; varios UNKNOWN, requieren UniProt/HPA manual/IHC"; Paquete 3
+  refuerza "solo localizacion/contraste, NO entrega/ablacion/silenciamiento/
+  intervencion". Texto limpio de palabras prohibidas (test lo valida).
+- 4 tests nuevos: hpa_unknown_is_not_no, hpa_crosscheck_does_not_claim_ihc,
+  packages_mentions_confidential_annex_for_ms, packages_no_therapeutic_claims.
+- `empaquetar.py` (ya existia, lo ajuste): EXCLUYE multiagente_conn (core con
+  narrativa de cura) y data/ caches. Genera dist/CONN_CURE_PA_GUI_AUDIT_2026-06-07.zip
+  (190 archivos, sin .env/secretos, con hpa_crosscheck + PRESENTABLE_PACKAGES).
+
+Verificacion: py_compile OK; `pytest tests -q` 60 OK; smoke OK 8; ZIP verificado
+(multiagente_conn=False, .env=False, hpa_crosscheck=True, PRESENTABLE=True).
+
+Reglas #11,#12,#13 vigentes. multiagente_conn intacto.
+
+---
+
 ## ULTIMO UPDATE: 2026-06-07 - Claude (CLAUDE_SOLO): 3 paquetes presentables + HPA por API
 
 **Modo:** `AI_MODE = CLAUDE_SOLO`.

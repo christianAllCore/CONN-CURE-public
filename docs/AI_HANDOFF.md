@@ -7,6 +7,24 @@
 
 ---
 
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): auditoria fina HPA/paquetes + ZIP (P0)
+
+- fetch_hpa: lenguaje corregido (subcelular + RNA, NO IHC completa);
+  plasma_membrane_flag() yes/no/UNKNOWN (unknown != no superficie); HPA_API_DISCLAIMER.
+- packages/PRESENTABLE_PACKAGES.md: Paq1 +NDA; Paq2 suaviza 3/12 (varios UNKNOWN);
+  Paq3 "solo localizacion, no intervencion". Texto sin palabras prohibidas.
+- 4 tests nuevos (hpa_unknown_is_not_no, no_ihc_claim, ms_nda, no_therapeutic). 60 OK.
+- empaquetar.py ajustado: excluye multiagente_conn (cura) + data/. ZIP creado:
+  dist/CONN_CURE_PA_GUI_AUDIT_2026-06-07.zip (190 archivos, sin .env/core).
+- Verif: pytest 60, smoke OK, ZIP verificado.
+- multiagente_conn intacto. Reglas #11,#12,#13.
+
+### Pendiente
+Datos externos: Dim5 real (Gomez-Sanchez), 2o dataset APA, MS. Responder Arie.
+El ZIP de auditoria queda en dist/ (no subir al repo; es release/respaldo).
+
+---
+
 ## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): 3 paquetes presentables + HPA por API
 
 - Reencuadre (GPT): no forzar "candidato seguro" -> 3 paquetes presentables.

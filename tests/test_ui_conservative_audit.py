@@ -19,6 +19,10 @@ from gui.discovery_map_panel import ROUTE_EXEC_STEPS, ROUTE_EXEC_ALIASES  # noqa
 from gui.conservative_language import (  # noqa: E402
     phase_from_score, sanitize_text, FORBIDDEN,
 )
+from branches.theranostics.fetch_hpa import (  # noqa: E402
+    plasma_membrane_flag, HPA_API, HPA_API_DISCLAIMER,
+)
+from branches.theranostics.packages import build_text  # noqa: E402
 
 
 def _tk():
@@ -95,3 +99,34 @@ def test_status_strip_does_not_imply_experimental_success():
         assert "presentables" in lab_txt.lower(), lab_txt
     finally:
         root.destroy()
+
+
+# --- #6 (GPT): honestidad fina de HPA y paquetes ---
+def test_hpa_unknown_is_not_no():
+    assert plasma_membrane_flag([]) == "unknown"
+    assert plasma_membrane_flag(None) == "unknown"
+    assert plasma_membrane_flag(["Nuclear membrane"]) == "no"
+    assert plasma_membrane_flag(["Mitochondria"]) == "no"
+    assert plasma_membrane_flag(["Plasma membrane"]) == "yes"
+    assert plasma_membrane_flag(["Vesicles", "Plasma membrane"]) == "yes"
+
+
+def test_hpa_crosscheck_does_not_claim_ihc_unless_columns_exist():
+    # La API pide subcelular (scml/scl) + RNA (rnatsm), NO una columna de IHC.
+    assert "scml" in HPA_API and "scl" in HPA_API and "rnatsm" in HPA_API
+    assert "not full ihc" in HPA_API_DISCLAIMER.lower()
+    # No debe afirmar IHC de proteina sin una columna real de protein expression.
+    for ihc_col in ("ab_", "prognostic", "t_RNA", "protein_array"):
+        assert ihc_col not in HPA_API
+
+
+def test_presentable_packages_mentions_confidential_annex_for_ms():
+    t = build_text()
+    assert "NDA" in t
+    assert "colabora" in t.lower() or "collaboration" in t.lower()
+
+
+def test_presentable_packages_no_therapeutic_claims():
+    t = build_text()
+    m = FORBIDDEN.search(t)
+    assert m is None, f"PRESENTABLE_PACKAGES trae '{m.group() if m else None}'"

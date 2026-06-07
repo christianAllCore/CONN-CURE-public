@@ -117,11 +117,30 @@ def seed_genes(path: str | Path = SEED_TARGETS) -> set[str]:
 
 
 # --- HPA per-gene API (el bulk da 404; la API por gen SI responde a 2026-06) ---
+# OJO: las columnas piden LOCALIZACION SUBCELULAR (scml/scl, por inmunofluorescencia)
+# + RNA tissue nTPM (rnatsm). NO es IHC de abundancia proteica en tejido normal.
 HPA_API = ("https://www.proteinatlas.org/api/search_download.php?"
            "search={gene}&format=json&columns=g,scml,scl,rnatsm&compress=no")
+HPA_API_DISCLAIMER = ("HPA API cross-check: subcellular localization + adrenal RNA; "
+                      "not full IHC protein evidence.")
 CROSS_OUT = EXAMPLES / "hpa_crosscheck.csv"
 CROSS_COLUMNS = ["gene", "hpa_subcellular_main", "hpa_plasma_membrane",
                  "hpa_adrenal_rna", "hpa_note"]
+
+
+def plasma_membrane_flag(locations) -> str:
+    """Clasifica la anotacion de membrana plasmatica de HPA de forma honesta.
+
+      yes     -> HPA anota explicitamente 'Plasma membrane'
+      no      -> HPA anota OTRA localizacion (nuclear, mitocondria, vesiculas...)
+      unknown -> HPA no caracteriza / no concluyente (NO implica 'no superficie')
+    """
+    locs = [str(s).lower() for s in (locations or []) if str(s).strip()]
+    if any("plasma membrane" in s for s in locs):
+        return "yes"
+    if locs:
+        return "no"
+    return "unknown"
 
 
 def _fetch_gene_api(gene: str, timeout: int = 25) -> Optional[dict]:
@@ -161,8 +180,7 @@ def api_crosscheck(genes: Iterable[str]) -> list[dict]:
         if isinstance(scl, str):
             scl = [scl]
         scl = scl or []
-        pm = ("yes" if any("plasma membrane" in str(s).lower() for s in scl)
-              else ("no" if scl else "unknown"))
+        pm = plasma_membrane_flag(scl)
         rna = rec.get("RNA tissue specific nTPM") or {}
         adrenal = ""
         if isinstance(rna, dict):
@@ -199,13 +217,16 @@ def main_api(argv: list[str]) -> int:
     print(f"[hpa] cross-check proteico (API por gen) de {len(genes)} genes...")
     rows = api_crosscheck(genes)
     p = write_crosscheck(rows)
-    pm = sum(1 for r in rows if r["hpa_plasma_membrane"] == "yes")
+    yes = sum(1 for r in rows if r["hpa_plasma_membrane"] == "yes")
+    unk = sum(1 for r in rows if r["hpa_plasma_membrane"] == "unknown")
     print(f"[hpa] escrito: {p}")
-    print(f"[hpa] proteina en plasma-membrana (HPA): {pm}/{len(rows)}")
+    print(f"[hpa] plasma-membrane EXPLICITA: {yes}/{len(rows)}  "
+          f"(unknown/no caracterizado: {unk} -> NO implica 'no superficie')")
     for r in rows:
         print(f"  {r['gene']:8} membrana={r['hpa_plasma_membrane']:7} "
               f"{r['hpa_subcellular_main'][:46]}")
-    print("[hpa] NOTA: evidencia proteica para Dimension 5; NO cambia el scoring.")
+    print(f"[hpa] {HPA_API_DISCLAIMER}")
+    print("[hpa] Para subcelular adicional: fetch_uniprot. NO cambia el scoring.")
     return 0
 
 
