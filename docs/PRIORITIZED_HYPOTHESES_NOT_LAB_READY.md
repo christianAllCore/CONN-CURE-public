@@ -90,6 +90,6 @@
 
 - No relajar filtros para fabricar GREEN.
 - No mezclar hipótesis diagnósticas con acción dirigida.
-- No afirmar seguridad, eficacia, uso clínico ni validación biológica.
+- No afirmar seguridad, eficacia, aplicación médica ni confirmación experimental.
 - No enviar secuencias, IC50, scores o ranking por correo abierto.
 - No tocar `multiagente_conn/` ni scoring para resolver el 0.
