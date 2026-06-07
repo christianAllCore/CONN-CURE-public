@@ -1,9 +1,9 @@
 {
-  "schema_version": "v29.0",
+  "schema_version": "v29.2",
   "project": "CONN-CURE",
   "policy": {
     "network_default": "offline_opt_in",
-    "lab_ready_declaration": "forbidden_automatic",
+    "automatic_lab_ready": 0,
     "purpose": "Track evidence sources used by candidate factories; do not claim biological validation."
   },
   "datasets": [
@@ -26,6 +26,7 @@
       "type": "subcellular_location",
       "source": "UniProt REST",
       "local_path": "branches/theranostics/examples/real_targets.csv",
+      "derived_path": "",
       "update_mode": "manual_opt_in",
       "fetch_command": "python -m branches.theranostics.fetch_uniprot",
       "used_by": ["theranostics", "surface_target_factory"],
@@ -48,16 +49,43 @@
       "limitations": "microarray/RNA; one cohort/platform; does not prove protein/surface abundance"
     },
     {
+      "id": "THERANOSTIC_BRANCH_SUMMARY",
+      "label": "Existing theranostic branch summary",
+      "type": "computed_branch_output",
+      "source": "branches/theranostics",
+      "local_path": "branches/theranostics/reports/theranostic_summary.json",
+      "derived_path": "candidate_factory/results/candidate_registry.csv",
+      "update_mode": "local",
+      "fetch_command": "python -m branches.theranostics.report",
+      "used_by": ["theranostic_factory"],
+      "validation_role": "modality-specific computed readiness and blockers",
+      "limitations": "inherits limitations of input datasets and gates"
+    },
+    {
+      "id": "RISK_CALIBRATION_COMPOSITE",
+      "label": "Existing peptide-HLA composite CSV outputs",
+      "type": "computed_branch_output",
+      "source": "risk_calibration",
+      "local_path": "C:/DATA_LEAD_EC/IP_REGISTROS/_TOOLS/risk_calibration/results/",
+      "derived_path": "candidate_factory/results/candidate_registry.csv",
+      "update_mode": "external_local",
+      "fetch_command": "manual: place composite_wetlab_*.csv in candidate_factory/input/ if needed",
+      "used_by": ["peptide_hla_factory"],
+      "validation_role": "consolidate existing peptide-HLA predictions as AMBER hypotheses",
+      "limitations": "no natural presentation proof; remains AMBER"
+    },
+    {
       "id": "HPA_DOWNLOADS",
-      "label": "Human Protein Atlas bulk downloads / per-gene JSON",
+      "label": "Human Protein Atlas downloads / per-gene JSON",
       "type": "protein_rna_localization_atlas",
       "source": "Human Protein Atlas",
       "local_path": "branches/theranostics/data/hpa/",
+      "derived_path": "",
       "update_mode": "planned_manual_opt_in",
-      "fetch_command": "planned: candidate_factory.dataset_fetchers.hpa",
+      "fetch_command": "planned/manual import",
       "used_by": ["surface_target_factory", "evidence_registry"],
       "validation_role": "protein/IHC/subcellular support when imported",
-      "limitations": "not all APA-specific; must not be treated as direct APA validation"
+      "limitations": "not direct APA validation unless APA-specific tissue evidence is available"
     },
     {
       "id": "IMMUNOPEPTIDOMICS_MS",
@@ -65,6 +93,7 @@
       "type": "direct_peptide_hla_evidence",
       "source": "external_lab_or_public_ms",
       "local_path": "data_registry/external_ms/",
+      "derived_path": "",
       "update_mode": "manual_external_evidence",
       "fetch_command": "none",
       "used_by": ["peptide_hla_factory", "safety_gate"],

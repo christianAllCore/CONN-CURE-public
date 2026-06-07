@@ -196,7 +196,7 @@ def guardar_checkpoint(ciclo: int, completados: dict, ctx: dict):
         "ciclo": ciclo,
         "ultima_actualizacion": datetime.datetime.now().isoformat(),
         "completados": {str(k): v for k, v in completados.items()},
-        "ctx": {k: v[:3000] for k, v in ctx.items()},
+        "ctx": {k: v[:30000] for k, v in ctx.items()},
     }
     CHECKPOINT_FILE.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -297,7 +297,7 @@ def ejecutar_ciclo(ciclo: int = 1, agente_solo: int = None, forzar_nuevo: bool =
 
     print("\n" + "="*70)
     print(f"  CONN-CURE CICLO #{ciclo} — {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"  Objetivo: Cura para el Adenoma del Sindrome de Conn")
+    print(f"  Objetivo: exploracion computacional de hipotesis para APA / Sindrome de Conn")
     print("="*70 + "\n")
 
     # ── Health check multi-AI al inicio del ciclo ────────────────────────────
@@ -331,7 +331,7 @@ def ejecutar_ciclo(ciclo: int = 1, agente_solo: int = None, forzar_nuevo: bool =
     if conocimiento_previo:
         prefijo_conocimiento = f"""
 === CONOCIMIENTO ACUMULADO DE CICLOS ANTERIORES (NO REPETIR, PROFUNDIZAR) ===
-{conocimiento_previo[-4000:]}
+{conocimiento_previo[-30000:]}
 === INSTRUCCION: Enfocate en lo que AUN NO SE SABE, en nuevos angulos, en validar
 hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria. ===
 
@@ -385,7 +385,7 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
             resultado = completados[str(num_agente)]
             clave_ctx = CTX_KEYS.get(num_agente, "")
             if clave_ctx and clave_ctx in ctx:
-                ctx[clave_ctx] = resultado[:8000] if resultado else ctx[clave_ctx]
+                ctx[clave_ctx] = resultado[:30000] if resultado else ctx[clave_ctx]
             continue
 
         if es_fresco and ya_completado:
@@ -422,7 +422,7 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
                         else:
                             clave = CTX_KEYS.get(n_ag, "")
                             if clave:
-                                ctx[clave] = res[:8000] if res else ""
+                                ctx[clave] = res[:30000] if res else ""
                             hallazgos_totales.extend(hallazgos)
                             completados[str(n_ag)] = res[:4000] if res else ""
                             print(f"  [OK] Agente {n_ag} (paralelo) | Hallazgos: {len(hallazgos)}")
@@ -443,41 +443,41 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
 
             if num_agente == 1:
                 resultado = agente.ejecutar()
-                ctx["literatura"] = resultado[:8000] if resultado else ""
+                ctx["literatura"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 2:
                 resultado = agente.ejecutar()
-                ctx["genomica"] = resultado[:8000] if resultado else ""
+                ctx["genomica"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 3:
                 resultado = agente.ejecutar(contexto_genomico=ctx["genomica"])
-                ctx["arnm"] = resultado[:8000] if resultado else ""
+                ctx["arnm"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 4:
                 resultado = agente.ejecutar(
                     contexto_genomico=ctx["genomica"],
                     contexto_arnm=ctx["arnm"]
                 )
-                ctx["inmunologia"] = resultado[:8000] if resultado else ""
+                ctx["inmunologia"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 5:
                 resultado = agente.ejecutar()
-                ctx["bioinformatica"] = resultado[:8000] if resultado else ""
+                ctx["bioinformatica"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 6:
                 resultado = agente.ejecutar()
-                ctx["clinico"] = resultado[:8000] if resultado else ""
+                ctx["clinico"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 7:
                 resultado = agente.ejecutar()
-                ctx["farmacologia"] = resultado[:8000] if resultado else ""
+                ctx["farmacologia"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 11:
                 resultado = agente.ejecutar(
                     contexto_inmunologia=ctx.get("inmunologia", ""),
                     contexto_bioinfo=ctx.get("bioinformatica", ""),
                 )
-                ctx["seguridad"] = resultado[:8000] if resultado else ""
+                ctx["seguridad"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 12:
                 resultado = agente.ejecutar(
@@ -485,19 +485,19 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
                     contexto_lnp=ctx.get("farmacologia", ""),
                     ciclo=ciclo,
                 )
-                ctx["farmacocinetica"] = resultado[:8000] if resultado else ""
+                ctx["farmacocinetica"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 13:
                 resultado = agente.ejecutar(
                     contexto_seguridad=ctx.get("seguridad", "") + ctx.get("inmunologia", ""),
                 )
-                ctx["selectividad_mol"] = resultado[:8000] if resultado else ""
+                ctx["selectividad_mol"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 14:
                 resultado = agente.ejecutar(
                     contexto_inmunologia=ctx.get("inmunologia", "") + ctx.get("selectividad_mol", ""),
                 )
-                ctx["tcr_repertoire"] = resultado[:8000] if resultado else ""
+                ctx["tcr_repertoire"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 15:
                 resultado = agente.ejecutar(
@@ -507,7 +507,7 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
                     contexto_selectividad=ctx.get("selectividad_mol", "") + ctx.get("tcr_repertoire", ""),
                     ciclo=ciclo,
                 )
-                ctx["lab_virtual"] = resultado[:8000] if resultado else ""
+                ctx["lab_virtual"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 8:
                 ctx["director"] = ""   # se sobreescribe al final del bloque
@@ -539,7 +539,7 @@ AGENTE 14 (REPERTORIO TCR): {ctx.get('tcr_repertoire','')[:1500]}
 AGENTE 15 (LABORATORIO VIRTUAL — DOCKING+MD+IMMSIM+BLUEPRINT): {ctx.get('lab_virtual','')[:2000]}
 """
                 resultado = agente.ejecutar(resumen_todos_agentes=resumen)
-                ctx["director"] = resultado[:8000] if resultado else ""
+                ctx["director"] = resultado[:30000] if resultado else ""
 
             elif num_agente == 9:
                 resultado = agente.ejecutar()
@@ -684,7 +684,7 @@ def evaluar_progreso(estado: dict, hallazgos_nuevos: list, resultado_director: s
         fase_simple = "Construyendo el mapa cientifico del tumor"
     elif nueva < 35:
         fase = "Fase 2/6 — Hipotesis solidas identificadas"
-        fase_simple = "Tenemos candidatos reales — necesitamos laboratorio"
+        fase_simple = "Hay hipotesis computacionales revisables — requieren evidencia externa"
     elif nueva < 55:
         fase = "Fase 3/6 — Validacion in vitro"
         fase_simple = "Probando en celulas reales del adenoma"
@@ -693,13 +693,13 @@ def evaluar_progreso(estado: dict, hallazgos_nuevos: list, resultado_director: s
         fase_simple = "Probando en modelos animales"
     elif nueva < 90:
         fase = "Fase 5/6 — Ensayo clinico humano"
-        fase_simple = "Probando en pacientes — cerca de la cura"
+        fase_simple = "Etapa clinica no alcanzada — requiere validacion externa independiente"
     elif nueva < 95:
         fase = "Fase 5.5/6 — Maxima Confianza Computacional (Grado FDA)"
-        fase_simple = "Blueprint validado fisicamente — Listo para negociar con Pharma"
+        fase_simple = "Blueprint computacional — requiere revision experta y evidencia externa"
     else:
         fase = "Fase 6/6 — Aprobacion regulatoria"
-        fase_simple = "La cura existe — en proceso de aprobacion"
+        fase_simple = "Hipotesis computacional avanzada — requiere validacion externa independiente"
 
     estado.update({
         "ciclo_actual":              ciclos + 1,

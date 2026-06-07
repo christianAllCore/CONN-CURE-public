@@ -1,0 +1,21 @@
+{
+  "schema_version": "v29.2",
+  "automatic_lab_ready": 0,
+  "groups": [
+    {
+      "id": "surfaceome_differential_group",
+      "purpose": "Find surface-accessible differential targets for review.",
+      "implemented_now": "Rule-based consolidation in candidate_factory/surface_target_factory.py"
+    },
+    {
+      "id": "peptide_hla_group",
+      "purpose": "Consolidate peptide-HLA hypotheses as AMBER until natural presentation evidence.",
+      "implemented_now": "Consolidation from existing composite_wetlab_*.csv; all remain AMBER."
+    },
+    {
+      "id": "theranostic_group",
+      "purpose": "Consolidate imaging/delivery/silencing/ablation branch outputs for review.",
+      "implemented_now": "Consolidation from branches/theranostics/reports/theranostic_summary.json."
+    }
+  ]
+}

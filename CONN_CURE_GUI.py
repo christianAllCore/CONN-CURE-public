@@ -53,6 +53,13 @@ if ROOT not in sys.path:
 
 
 # ── Lanzar ventana ────────────────────────────────────────────────────────────
+# Parche de presentacion conservadora: no cambia gates ni toca multiagente_conn/
+try:
+    from gui.brief_no_confidencial import apply_runtime_patch
+    apply_runtime_patch()
+except Exception as exc:
+    print(f"AVISO: no se pudo activar brief no confidencial: {exc}")
+
 from gui.main_window import MainWindow
 
 

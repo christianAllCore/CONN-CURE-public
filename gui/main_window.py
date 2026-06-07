@@ -40,6 +40,7 @@ from gui.breadcrumb_bar import BreadcrumbBar
 from gui.status_strip import StatusStrip
 from gui.discovery_explainer_panel import DiscoveryExplainerPanel
 from gui.discovery_map_panel import DiscoveryMapPanel
+from gui.candidate_factory_panel import CandidateFactoryPanel
 from gui.tray_manager    import TrayManager, tray_disponible
 
 BTN_COMMON = {
@@ -258,6 +259,14 @@ class MainWindow:
         self.stages_panel = StagesPanel(self.notebook, notebook_ref=self.notebook,
                                          project_dir=self.project_dir)
         self.notebook.add(self.stages_panel, text=i18n.t("tab_stages"))
+
+        # === v29.2: Candidate Factory / Evidence Portfolio ===
+        try:
+            self.candidate_factory_panel = CandidateFactoryPanel(self.notebook)
+            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos v29.2")
+        except Exception:
+            pass
+
 
         # === ETAPA 0: SETUP ===
         e0 = EtapaWrapper(
