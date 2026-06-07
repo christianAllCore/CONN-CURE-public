@@ -26,6 +26,9 @@ from branches.theranostics.packages import build_text  # noqa: E402
 import empaquetar  # noqa: E402
 
 
+PRIORITIZED_DOC = ROOT / "docs" / "PRIORITIZED_HYPOTHESES_NOT_LAB_READY.md"
+
+
 def _tk():
     import tkinter as tk
     try:
@@ -163,3 +166,38 @@ def test_external_script_missing_message_is_safe_text():
     src = (ROOT / "gui" / "discovery_map_panel.py").read_text(encoding="utf-8")
     assert "herramienta local no incluida en paquete auditable" in src
     assert "[error] no existe el script" not in src
+
+
+# --- #8: hipotesis priorizadas NO se confunden con lab-ready ---
+def test_prioritized_hypotheses_doc_exists_and_keeps_lab_ready_zero():
+    assert PRIORITIZED_DOC.exists()
+    t = PRIORITIZED_DOC.read_text(encoding="utf-8")
+    assert "Candidatos seguros / lab-ready: 0" in t
+    assert "Hipótesis priorizadas: sí" in t
+    assert "NO cambia el scoring" in t
+    assert "NO convierte AMBER/RED en GREEN" in t
+
+
+def test_prioritized_hypotheses_doc_is_not_final_candidate_list():
+    t = PRIORITIZED_DOC.read_text(encoding="utf-8")
+    assert "no conclusión" in t.lower()
+    assert "Qué la tumbaría" in t
+    assert "Qué la rescataría" in t
+    assert "No relajar filtros para fabricar GREEN" in t
+    forbidden_claims = [
+        "candidato seguro confirmado",
+        "lab-ready: sí",
+        "uso clínico",
+        "validación biológica confirmada",
+    ]
+    low = t.lower()
+    for claim in forbidden_claims:
+        assert claim not in low
+
+
+def test_prioritized_hypotheses_doc_has_three_safe_buckets():
+    t = PRIORITIZED_DOC.read_text(encoding="utf-8")
+    assert "MS-testable peptide-HLA hypotheses" in t
+    assert "Diagnostic / localization hypotheses" in t
+    assert "Surfaceome / protein-in-situ hypotheses pending evidence" in t
+    assert "No enviar secuencias" in t
