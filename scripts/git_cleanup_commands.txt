@@ -1,0 +1,16 @@
+# Comandos sugeridos para limpiar archivos generados ya rastreados por Git.
+# Ejecutar desde la raíz del repo.
+
+git status
+
+git ls-files | findstr /i "__pycache__"
+git ls-files | findstr /i ".pytest_cache"
+git ls-files | findstr /i ".claude"
+
+# Si aparecen como tracked:
+# git rm -r --cached .pytest_cache
+# git rm -r --cached .claude
+# git rm --cached ruta/al/archivo.pyc
+
+git status
+# git commit -m "Clean generated caches and local-only files"
