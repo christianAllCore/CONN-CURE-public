@@ -63,3 +63,4 @@ backups/
 .tmp.driveupload/ 
 .tmp.drivedownload/ 
 multiagente_conn/apps/ 
+desktop.ini 
