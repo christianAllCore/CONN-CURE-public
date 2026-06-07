@@ -1,0 +1,13 @@
+target_id,gene,protein_name,subcellular_location,apa_expression,normal_adrenal_expression,heart_expression,kidney_expression,liver_expression,cns_expression,cyp11b1_related,apa_vs_normal_log2,surface_cotarget,target_density,glomerulosa_protein,cyp11b2_pos_fraction,in_situ_available,notes
+LIT001,CXCR4,C-X-C chemokine receptor type 4,Cell membrane,high,high,medium,medium,low,high,no,0.13,,,,,,LITERATURE/UNVERIFIED - CXCR4 overexpressed in APA; Ga-68 Pentixafor PET (Heinze 2018). Normal cortex uptake reported - verify window.
+LIT002,CYP11B2,Aldosterone synthase,Mitochondrion inner membrane,high,high,none,none,none,none,yes,2.14,,,,,,LITERATURE/UNVERIFIED - canonical APA marker; intracellular; metomidate cross-reacts CYP11B1 (selectivity risk).
+LIT003,MC2R,ACTH receptor (melanocortin 2),Cell membrane,high,high,none,none,none,none,no,1.31,,,,,,LITERATURE/UNVERIFIED - adrenal cortex GPCR.
+LIT004,AGTR1,Angiotensin II receptor type 1,Cell membrane,high,high,low,low,medium,none,no,-0.67,,,,,,LITERATURE/UNVERIFIED - drives aldosterone; also on normal glomerulosa (window caveat).
+LIT005,HTR4,5-HT4 serotonin receptor,Cell membrane,low,low,none,none,none,low,no,0.15,,,,,,LITERATURE/UNVERIFIED - aberrant GPCR in APA (serotonin-aldosterone axis).
+LIT006,GIPR,Gastric inhibitory polypeptide receptor,Cell membrane,low,low,low,low,none,low,no,-0.11,,,,,,LITERATURE/UNVERIFIED - aberrant/illicit GPCR in adrenal adenomas.
+LIT007,LHCGR,LH/choriogonadotropin receptor,Cell membrane,low,low,none,none,none,none,no,0.12,,,,,,LITERATURE/UNVERIFIED - aberrant GPCR in some APA.
+LIT008,DLK1,Delta-like non-canonical Notch ligand 1,Membrane,high,high,low,none,none,medium,no,0.01,,,,,,LITERATURE/UNVERIFIED - expressed in adrenal cortex/adrenocortical tumors.
+LIT009,ATP1A1,Na+/K+ ATPase alpha-1,Cell membrane,high,high,high,high,medium,high,no,0.41,,,,,,LITERATURE/UNVERIFIED - APA driver mutation; ubiquitous Na/K-ATPase (high off-target).
+LIT010,CACNA1D,Voltage-gated Ca channel Cav1.3,Membrane,high,high,none,low,none,low,no,-0.15,,,,,,LITERATURE/UNVERIFIED - APA driver; also brain/heart excitable tissue (off-target).
+LIT011,KCNJ5,GIRK4 potassium channel,Membrane,high,high,low,low,none,low,no,0.33,,,,,,LITERATURE/UNVERIFIED - most common APA driver; also heart/brain (off-target).
+LIT012,NCAM1,Neural cell adhesion molecule (CD56),Cell membrane,high,high,medium,low,none,high,no,-0.61,,,,,,LITERATURE/UNVERIFIED - adrenal medulla/cortex; CNS expression.

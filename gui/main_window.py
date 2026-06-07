@@ -387,6 +387,10 @@ class MainWindow:
         # Se mantiene el objeto para compatibilidad con apply_lang/callbacks.
         self.notebook.pack(fill="both", expand=True, padx=5, pady=5)
 
+        # ── Barra de ICONOS a color (navegacion) — los menus nativos de Tk en
+        #    Windows salen monocromos; estos botones SI muestran emoji a color.
+        self._build_icon_toolbar()
+
         # ── Barra de estado inferior ─────────────────────────────────────────
         self._statusbar = tk.Frame(self.root, bg=t["BG_SB"], height=28)
         self._statusbar.pack(fill="x", side="bottom")
@@ -933,6 +937,57 @@ class MainWindow:
 
     def _btn(self, parent, text, cmd, colors: dict) -> tk.Button:
         return tk.Button(parent, text=text, command=cmd, **BTN_COMMON, **colors)
+
+    def _goto_tab(self, index: int) -> None:
+        try:
+            self.notebook.select(index)
+        except Exception:
+            pass
+
+    def _build_icon_toolbar(self) -> None:
+        """Barra de navegacion con ICONOS PNG a color (Pillow). Reemplaza
+        visualmente el menu nativo 'ASCII' (que en Windows no admite color).
+        Fallback a emoji si Pillow o los PNG no estan."""
+        bar = tk.Frame(self.root, bg="#0b1220")
+        try:
+            bar.pack(fill="x", side="top", before=self.status_strip)
+        except Exception:
+            bar.pack(fill="x", side="top")
+        icons_dir = Path(__file__).resolve().parent / "assets" / "icons"
+        self._toolbar_icons: list = []   # mantener refs para que no se borren
+        try:
+            from PIL import Image, ImageTk  # type: ignore
+        except Exception:
+            Image = ImageTk = None  # type: ignore
+        items = [
+            ("map", "\U0001F5FA️", "Mapa", self._select_map),
+            ("discovery", "\U0001F9EA", "Descubrimiento", lambda: self._goto_tab(3)),
+            ("analysis", "\U0001F4CA", "Analisis", lambda: self._goto_tab(4)),
+            ("outreach", "\U0001F4E7", "Outreach", lambda: self._goto_tab(5)),
+            ("ip", "\U0001F50F", "IP / Notario", lambda: self._goto_tab(6)),
+            ("help", "❓", "Ayuda", lambda: self._goto_tab(7)),
+        ]
+        for key, emoji, label, cmd in items:
+            photo = None
+            if ImageTk is not None:
+                p = icons_dir / f"{key}.png"
+                if p.exists():
+                    try:
+                        photo = ImageTk.PhotoImage(Image.open(p))
+                        self._toolbar_icons.append(photo)
+                    except Exception:
+                        photo = None
+            common = dict(command=cmd, bg="#111827", fg="#e0f2fe",
+                          activebackground="#1f2937", activeforeground="#e0f2fe",
+                          relief="flat", bd=0, cursor="hand2", padx=8, pady=3)
+            if photo is not None:
+                tk.Button(bar, image=photo, text=f"  {label}", compound="left",
+                          font=("Segoe UI", 9, "bold"), **common).pack(
+                              side="left", padx=2, pady=3)
+            else:
+                tk.Button(bar, text=f"{emoji}  {label}",
+                          font=("Segoe UI Emoji", 9, "bold"), **common).pack(
+                              side="left", padx=2, pady=3)
 
     # ── Info tab ─────────────────────────────────────────────────────────────
 

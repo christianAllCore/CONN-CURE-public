@@ -1,0 +1,7 @@
+ligand_id,target_id,ligand_name,modality,known_affinity,radio_label_feasible,source,evidence_class,functional_class,notes
+LIG001,TGT001,SYN-pep-1,peptide,high,Tc99m,bindingdb_like,measured_binding,neutral_tracer,SYNTHETIC small peptide ligand (measured-binding demo)
+LIG002,TGT002,SYN-sm-2,small_molecule,low,none,computational,conceptual,neutral_tracer,SYNTHETIC - target is intracellular; needs delivery
+LIG003,TGT003,SYN-sm-3,small_molecule,medium,F18,chembl_like,literature_ligand,neutral_tracer,SYNTHETIC small molecule
+LIG004,TGT004,SYN-sm-4,small_molecule,medium,Tc99m,bindingdb_like,measured_binding,neutral_tracer,SYNTHETIC small molecule
+LIG005,TGT005,SYN-sm-5,small_molecule,high,F18,computational,conceptual,neutral_tracer,SYNTHETIC small molecule
+LIG006,TGT006,SYN-nb-6,nanobody,high,Ga68,computational,conceptual,neutral_tracer,SYNTHETIC nanobody

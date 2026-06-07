@@ -9,6 +9,11 @@ from __future__ import annotations
 import copy
 import json
 import math
+import os
+import queue
+import subprocess
+import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -104,6 +109,79 @@ ROUTE_MODULE_ACTIONS = {
     "functional_silencing": ("Abrir revision experta", "experts"),
     "theranostics": ("Abrir Outreach / expertos", "experts"),
     "experimental_feasibility": ("Abrir Expertos", "experts"),
+}
+
+# Pasos COMPUTACIONALES ejecutables por ruta desde la GUI (Centro de Procesos).
+# Cada paso: dict con icon(png), label, kind ("module" -> python -m target |
+# "script" -> python <ruta> con cwd). Corre como subprocess, salida en vivo.
+ROUTE_EXEC_STEPS = {
+    "theranostics": [
+        {"icon": "download", "label": "1. Bajar GTEx (seguridad tejido sano)",
+         "kind": "module", "target": "branches.theranostics.fetch_gtex"},
+        {"icon": "download", "label": "2. UniProt (localizacion subcelular)",
+         "kind": "module", "target": "branches.theranostics.fetch_uniprot"},
+        {"icon": "download", "label": "3. APA vs ZG/ZF (GSE64957)",
+         "kind": "module", "target": "branches.theranostics.geo_apa"},
+        {"icon": "report", "label": "4. Regenerar cartera (report)",
+         "kind": "module", "target": "branches.theranostics.report"},
+        {"icon": "lab", "label": "5. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)",
+         "kind": "module", "target": "branches.theranostics.dimension5_adrenal",
+         "args": ["--template"]},
+    ],
+    "apa_immunopeptidome_signature": [
+        {"icon": "report", "label": "Correr analisis de firma (sintetico/local)",
+         "kind": "module", "target": "branches.immunopeptidomics_atlas.report"},
+    ],
+    # Silenciamiento: se EVALUA dentro del motor teranostico (silencing_status por
+    # candidato). Recalcular regenera ese estado. Requiere co-blanco de superficie.
+    "functional_silencing": [
+        {"icon": "lab", "label": "1. Datos reales APA vs ZG/ZF (GSE64957)",
+         "kind": "module", "target": "branches.theranostics.geo_apa"},
+        {"icon": "report", "label": "2. Recalcular silenciamiento (motor teranostico)",
+         "kind": "module", "target": "branches.theranostics.report"},
+    ],
+    # Peptido-HLA: los pasos de binding/proc/estructura son el PIPELINE BASE
+    # (multiagente_conn, protegido) -> se corren con 'INICIAR CONTINUO'. Aqui se
+    # re-agrega el composite de Risk Calibration (stdlib, sin tocar el core).
+    "peptide_hla": [
+        {"icon": "lab",
+         "label": "Re-agregar metricas locales (composite) - NO re-corre el pipeline core",
+         "kind": "script",
+         "target": "../IP_REGISTROS/_TOOLS/risk_calibration/composite_scorer.py",
+         "cwd": "../IP_REGISTROS/_TOOLS/risk_calibration"},
+    ],
+}
+
+# Nota explicativa por ruta (cabecera del Centro de Procesos).
+ROUTE_EXEC_NOTE = {
+    "peptide_hla": (
+        "Los pasos computacionales de peptido-HLA SON el PIPELINE BASE del inicio "
+        "(MHCflurry, NetMHCpan, NetCHOP/TAP, BLAST, IEDB, AlphaFold pMHC) + Risk "
+        "Calibration. YA se corrieron (por eso hay candidatos / score). Para "
+        "re-correr TODO el pipeline usa 'INICIAR CONTINUO' (barra superior). Aqui "
+        "podes re-agregar el composite. Lo que FALTA NO es computacional: es "
+        "validacion por inmunopeptidomica MS = LABORATORIO (feedback Arie Admon)."),
+    "theranostics": (
+        "Corre los 4 pasos en orden: bajan/cruzan datos reales (GTEx, UniProt, "
+        "GSE64957) y regeneran la cartera. Al terminar: 'Actualizar mapa'."),
+    "apa_immunopeptidome_signature": (
+        "Corre el analisis de firma diferencial (sintetico/local). "
+        "Al terminar: 'Actualizar mapa'."),
+    "functional_silencing": (
+        "El silenciamiento (siRNA/ASO) se EVALUA dentro del motor teranostico "
+        "(columna silencing_status por candidato). REGLA DURA: un blanco "
+        "INTRACELULAR (p.ej. CYP11B2) necesita un CO-BLANCO de superficie para "
+        "dirigir el LNP; sin el, el 95% va al higado -> RED. Corre los pasos y "
+        "mira silencing_status en el reporte. Senal in silico, NO validacion."),
+}
+
+# Reporte HTML por ruta (boton "Abrir reporte" en el Centro de Procesos).
+ROUTE_REPORT_HTML = {
+    "theranostics": "branches/theranostics/reports/theranostic_report.html",
+    "apa_immunopeptidome_signature":
+        "branches/immunopeptidomics_atlas/reports/atlas_match_report.html",
+    "functional_silencing":
+        "branches/theranostics/reports/theranostic_report.html",
 }
 
 ROUTE_DECISION_TEXT = {
@@ -346,6 +424,8 @@ class DiscoveryMapPanel(tk.Frame):
         self.selected_route_id = ""
         self.view = "map"
         self._photo_cache: dict[tuple[Any, ...], Any] = {}
+        self._hover_after: Any = None
+        self._hover_target: Any = None
         self.canvas = tk.Canvas(self, bg="#000000", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _event: self._draw())
@@ -366,7 +446,7 @@ class DiscoveryMapPanel(tk.Frame):
             self.selected_route_id = routes[0].get("route_id", "") if routes else ""
         self._draw()
 
-    def refresh_from_builder(self) -> None:
+    def refresh_from_builder(self) -> bool:
         previous = copy.deepcopy(self.status) if self.status else (self._load_status() or {})
         try:
             from dynamic_map.status_builder import write_status_to_disk
@@ -378,8 +458,10 @@ class DiscoveryMapPanel(tk.Frame):
             self.registry = self._load_registry()
             self.diff = diff_statuses(previous, current)
             self._draw()
+            return True
         except Exception as exc:
             messagebox.showerror("Discovery Map", f"{L('refresh_error')}:\n{exc}")
+            return False
 
     def _load_status(self, path: Path | None = None) -> dict[str, Any] | None:
         try:
@@ -604,22 +686,22 @@ class DiscoveryMapPanel(tk.Frame):
             active = idx <= 2
             outline = CYAN if active else "#64748b"
             tag = f"flow_stage_{idx}"
-            self.canvas.create_oval(x - 19, y_flow - 19, x + 19, y_flow + 19,
+            self.canvas.create_oval(x - 23, y_flow - 23, x + 23, y_flow + 23,
                                     fill="#000000", outline=outline, width=2,
                                     tags=(tag,))
             self.canvas.create_text(x, y_flow, text=num, fill="#e0f2fe",
-                                    font=("Segoe UI", 9, "bold"),
+                                    font=("Segoe UI", 11, "bold"),
                                     tags=(tag,))
-            self.canvas.create_text(x, y_flow + 30, text=label,
-                                    fill="#dbeafe", font=("Segoe UI", 8, "bold"),
-                                    width=max(94, int(step_gap) - 12),
+            self.canvas.create_text(x, y_flow + 36, text=label,
+                                    fill="#dbeafe", font=("Segoe UI", 10, "bold"),
+                                    width=max(110, int(step_gap) - 12),
                                     justify="center", tags=(tag,))
-            self.canvas.create_text(x, y_flow + 48, text=sublabel,
-                                    fill="#94a3b8", font=("Segoe UI", 7),
-                                    width=max(104, int(step_gap) - 10),
+            self.canvas.create_text(x, y_flow + 56, text=sublabel,
+                                    fill="#94a3b8", font=("Segoe UI", 8),
+                                    width=max(120, int(step_gap) - 10),
                                     justify="center", tags=(tag,))
             self.canvas.tag_bind(tag, "<Enter>",
-                                 lambda _event, i=idx, xx=x: self._show_stage_hover(i, xx, y_flow + 82))
+                                 lambda _event, i=idx, xx=x: self._show_stage_hover(i, xx, y_flow + 92))
             self.canvas.tag_bind(tag, "<Leave>",
                                  lambda _event: self._hide_hover_card())
             self.canvas.tag_bind(tag, "<Enter>",
@@ -645,12 +727,12 @@ class DiscoveryMapPanel(tk.Frame):
         ]
         xx = x
         for color, label in items:
-            self.canvas.create_oval(xx, y, xx + 10, y + 10,
+            self.canvas.create_oval(xx, y, xx + 12, y + 12,
                                     fill=color, outline="")
-            self.canvas.create_text(xx + 15, y - 1, anchor="nw",
+            self.canvas.create_text(xx + 18, y - 1, anchor="nw",
                                     text=label, fill="#94a3b8",
-                                    font=("Segoe UI", 7, "bold"))
-            xx += 104
+                                    font=("Segoe UI", 8, "bold"))
+            xx += 116
 
     def _flow_route_layout(self, w: int, h: int) -> list[tuple[dict[str, Any], int, int, int]]:
         margin = max(54, int(w * 0.055))
@@ -658,9 +740,12 @@ class DiscoveryMapPanel(tk.Frame):
         step_count = 5
         step_gap = ((w - margin) - margin) / max(1, step_count - 1)
         step_x = [int(margin + idx * step_gap) for idx in range(step_count)]
-        lane_width = max(112, min(190, int(step_gap * 0.76)))
-        icon_top = y_flow + (104 if h >= 560 else 96)
-        row_gap = 150 if h >= 560 else 136
+        lane_width = max(126, min(210, int(step_gap * 0.82)))
+        icon_top = y_flow + (124 if h >= 560 else 118)
+        # Lower the 2nd row as far as the window allows (without colliding with
+        # the legend / bottom edge) so stacked routes don't look glued together.
+        bottom_limit = (h - 70) if h >= 560 else (h - 20)
+        row_gap = int(max(150, min(232, bottom_limit - 104 - icon_top)))
 
         routes_by_stage: list[list[dict[str, Any]]] = [[] for _ in range(step_count)]
         for route in self.status.get("routes", []):
@@ -691,7 +776,7 @@ class DiscoveryMapPanel(tk.Frame):
             sx, sy, _ = coords[src]
             dx, dy, _ = coords[dst]
             self.canvas.create_line(
-                sx, sy + 92, dx, dy - 42,
+                sx, sy + 104, dx, dy - 46,
                 fill="#1e3a5f", width=2,
                 dash=(4, 5), arrow="last", arrowshape=(10, 12, 5),
             )
@@ -707,32 +792,32 @@ class DiscoveryMapPanel(tk.Frame):
         meta = self.registry.get(rid, {})
         color = meta.get("visualization_color") or "#94a3b8"
         tag = f"flow_route_{rid}"
-        icon_size = max(46, min(62, lane_width // 2))
+        icon_size = max(54, min(74, lane_width // 2))
 
-        self.canvas.create_oval(cx - 34, cy - 34, cx + 34, cy + 34,
+        self.canvas.create_oval(cx - 40, cy - 40, cx + 40, cy + 40,
                                 fill="#000000", outline=_darken(color, 0.32),
                                 width=2, tags=(tag,))
         if not self._draw_route_asset(rid, cx, cy, icon_size, tag):
             self._draw_route_icon(rid, cx, cy, icon_size - 8, color, tag)
         status_color = self._status_color(str(route.get("status", "")))
-        self.canvas.create_oval(cx + 25, cy - 31, cx + 37, cy - 19,
+        self.canvas.create_oval(cx + 28, cy - 38, cx + 42, cy - 24,
                                 fill=status_color, outline="", tags=(tag,))
 
         title, subtitle = ROUTE_FLOW_LABELS_ES.get(
             rid, (_short(route.get("route_name", rid), 18), "")
         )
-        self.canvas.create_text(cx, cy + 43, text=title, fill="#f8fafc",
-                                font=("Segoe UI", 8, "bold"),
+        self.canvas.create_text(cx, cy + 54, text=title, fill="#f8fafc",
+                                font=("Segoe UI", 9, "bold"),
                                 width=lane_width, justify="center",
                                 tags=(tag,))
-        self.canvas.create_text(cx, cy + 61, text=subtitle, fill="#cbd5e1",
-                                font=("Segoe UI", 7),
+        self.canvas.create_text(cx, cy + 73, text=subtitle, fill="#cbd5e1",
+                                font=("Segoe UI", 8),
                                 width=lane_width, justify="center",
                                 tags=(tag,))
         self.canvas.create_text(
-            cx, cy + 78,
+            cx, cy + 91,
             text=f"{self._status_word(str(route.get('status', '')))} · {_score(route.get('readiness_score'))}/100",
-            fill="#94a3b8", font=("Segoe UI", 7),
+            fill="#94a3b8", font=("Segoe UI", 8),
             width=lane_width, justify="center", tags=(tag,),
         )
         self.canvas.tag_bind(tag, "<Button-1>",
@@ -764,36 +849,60 @@ class DiscoveryMapPanel(tk.Frame):
             rid, (_short(route.get("route_name", rid), 26), "")
         )
         counts = route.get("candidate_counts", {}) or {}
-        blocker = route.get("main_blocker") or "sin bloqueo registrado"
+        blocker = str(route.get("main_blocker") or "sin bloqueo registrado").replace("_", " ")
         next_action = route.get("next_action") or "revision experta pendiente"
         body = (
-            f"{subtitle}\n"
-            f"Que es: {ROUTE_DECISION_TEXT.get(rid, 'Ruta exploratoria.')}\n"
-            f"Hecho: {self._status_word(str(route.get('status', '')))}; "
-            f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados.\n"
-            f"Falta: {_short(blocker, 110)}\n"
-            f"Camino: {ROUTE_PREREQ_TEXT.get(rid, 'Requiere revision experta.')}\n"
-            f"Accion: {_short(next_action, 100)}"
+            f"{subtitle}\n\n"
+            f"Que es:  {ROUTE_DECISION_TEXT.get(rid, 'Ruta exploratoria.')}\n\n"
+            f"Hecho:  {self._status_word(str(route.get('status', '')))}; "
+            f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados.\n\n"
+            f"Falta:  {_short(blocker, 150)}\n\n"
+            f"Camino:  {ROUTE_PREREQ_TEXT.get(rid, 'Requiere revision experta.')}\n\n"
+            f"Accion:  {_short(next_action, 140)}"
         )
-        self._show_hover_card(cx, cy + 94, title, body, color)
+        self._show_hover_card(cx, cy + 106, title, body, color)
 
     def _show_hover_card(self, cx: int, cy: int, title: str,
                          body: str, color: str) -> None:
-        self._hide_hover_card()
+        # Re-entrancy guard + cancel any pending hide. If the same card is
+        # already shown, keep it (recreating on every <Enter> caused flicker).
+        target = (title, int(cx), int(cy))
+        self._cancel_hide_hover()
+        if getattr(self, "_hover_target", None) == target and \
+                self.canvas.find_withtag("hover_card"):
+            return
+        self.canvas.delete("hover_card")
+        self._hover_target = target
         cw = max(self.canvas.winfo_width(), 980)
         ch = max(self.canvas.winfo_height(), 470)
-        width = 330
-        height = 168
-        x = int(cx + 20)
-        y = int(cy - 18)
-        if x + width > cw - 20:
-            x = int(cx - width - 20)
-        if x < 18:
-            x = 18
-        if y + height > ch - 42:
-            y = max(18, ch - height - 42)
 
         tag = "hover_card"
+        pad = 14
+        wrap_w = 360
+        title_h = 24
+        # Measure the wrapped body so the card adapts to the text length
+        # instead of clipping it inside a fixed-size box.
+        probe = self.canvas.create_text(
+            0, 0, anchor="nw", text=body,
+            font=("Segoe UI", 9), width=wrap_w,
+        )
+        bbox = self.canvas.bbox(probe)
+        body_h = (bbox[3] - bbox[1]) if bbox else 96
+        self.canvas.delete(probe)
+
+        width = wrap_w + pad * 2
+        height = pad + title_h + 8 + body_h + pad
+        x = int(cx + 24)
+        y = int(cy - 16)
+        if x + width > cw - 16:
+            x = int(cx - width - 24)
+        if x < 14:
+            x = 14
+        if y + height > ch - 16:
+            y = max(14, ch - height - 16)
+        if y < 14:
+            y = 14
+
         self.canvas.create_rectangle(
             x + 6, y + 6, x + width + 6, y + height + 6,
             fill="#000000", outline="", tags=(tag,),
@@ -802,22 +911,73 @@ class DiscoveryMapPanel(tk.Frame):
             x, y, x + width, y + height,
             fill="#06111f", outline=color, width=2, tags=(tag,),
         )
-        self.canvas.create_line(x, y + 34, x + width, y + 34,
-                                fill="#1e3a5f", width=1, tags=(tag,))
         self.canvas.create_text(
-            x + 12, y + 9, anchor="nw", text=title,
-            fill=color, font=("Segoe UI", 10, "bold"),
-            width=width - 24, tags=(tag,),
+            x + pad, y + pad - 2, anchor="nw", text=title,
+            fill=color, font=("Segoe UI", 11, "bold"),
+            width=width - pad * 2, tags=(tag,),
+        )
+        self.canvas.create_line(
+            x + pad, y + pad + title_h - 4, x + width - pad,
+            y + pad + title_h - 4, fill="#1e3a5f", width=1, tags=(tag,),
         )
         self.canvas.create_text(
-            x + 12, y + 44, anchor="nw", text=body,
-            fill="#dbeafe", font=("Segoe UI", 8),
-            width=width - 24, tags=(tag,),
+            x + pad, y + pad + title_h + 6, anchor="nw", text=body,
+            fill="#dbeafe", font=("Segoe UI", 9),
+            width=wrap_w, tags=(tag,),
         )
         self.canvas.tag_raise(tag)
+        # Keep the card alive while the pointer is over it; only (deferred)
+        # hide when it truly leaves. This breaks the <Enter>/<Leave> feedback
+        # loop that occurred when the card overlapped the hovered icon and
+        # previously froze the canvas.
+        self.canvas.tag_bind(tag, "<Enter>",
+                             lambda _event: self._cancel_hide_hover())
+        self.canvas.tag_bind(tag, "<Leave>",
+                             lambda _event: self._hide_hover_card())
 
     def _hide_hover_card(self) -> None:
+        # Deferred: a follow-up <Enter> (over the card itself or a neighbour)
+        # can cancel this before it runs, which is what prevents the loop.
+        self._cancel_hide_hover()
+        try:
+            self._hover_after = self.canvas.after(60, self._do_hide_hover_card)
+        except Exception:
+            self._do_hide_hover_card()
+
+    def _do_hide_hover_card(self) -> None:
+        self._hover_after = None
+        self._hover_target = None
         self.canvas.delete("hover_card")
+
+    def _cancel_hide_hover(self) -> None:
+        after_id = getattr(self, "_hover_after", None)
+        if after_id is not None:
+            try:
+                self.canvas.after_cancel(after_id)
+            except Exception:
+                pass
+            self._hover_after = None
+
+    def _toast(self, message: str, color: str = "#22c55e") -> None:
+        # Transient confirmation drawn on top of the current view; auto-removed.
+        self.canvas.delete("toast")
+        w = max(self.canvas.winfo_width(), 980)
+        tx, ty = w // 2, 70
+        text_id = self.canvas.create_text(
+            tx, ty, text=message, fill="#04110a",
+            font=("Segoe UI", 11, "bold"), tags=("toast",),
+        )
+        bb = self.canvas.bbox(text_id)
+        if bb:
+            self.canvas.create_rectangle(
+                bb[0] - 16, bb[1] - 9, bb[2] + 16, bb[3] + 9,
+                fill=color, outline="", tags=("toast",),
+            )
+            self.canvas.tag_raise(text_id)
+        try:
+            self.canvas.after(1500, lambda: self.canvas.delete("toast"))
+        except Exception:
+            pass
 
     def _draw_flow_apa_core(self, cx: int, cy: int, w: int, h: int) -> None:
         size = max(92, min(128, int(h * 0.18)))
@@ -1743,22 +1903,22 @@ class DiscoveryMapPanel(tk.Frame):
             width=w - 80,
         )
 
-        icon_x, icon_y = 116, 246
+        icon_x, icon_y = 120, 242
         self.canvas.create_oval(
-            icon_x - 72, icon_y - 72, icon_x + 72, icon_y + 72,
+            icon_x - 80, icon_y - 80, icon_x + 80, icon_y + 80,
             fill="#000000", outline=color, width=3,
         )
-        if not self._draw_route_asset(rid, icon_x, icon_y - 12, 76, "branch_icon"):
-            self._draw_route_icon(rid, icon_x, icon_y - 10, 58, color, "branch_icon")
+        if not self._draw_route_asset(rid, icon_x, icon_y - 20, 78, "branch_icon"):
+            self._draw_route_icon(rid, icon_x, icon_y - 18, 60, color, "branch_icon")
         self.canvas.create_text(
-            icon_x, icon_y + 48,
+            icon_x, icon_y + 44,
             text=f"{_score(route.get('readiness_score'))}/100",
-            fill=INK, font=("Segoe UI", 18, "bold"),
+            fill=INK, font=("Segoe UI", 20, "bold"),
         )
         self.canvas.create_text(
-            icon_x, icon_y + 72,
+            icon_x, icon_y + 66,
             text=self._status_word(str(route.get("status", ""))),
-            fill=MUTED, font=("Segoe UI", 8, "bold"),
+            fill=MUTED, font=("Segoe UI", 9, "bold"),
         )
 
         self._draw_route_step_flow(250, 224, w - 390, route, meta, color)
@@ -1775,8 +1935,8 @@ class DiscoveryMapPanel(tk.Frame):
         steps = [
             ("1", "Entrada", "prediccion in silico"),
             ("2", "Evidencia", self._route_evidence_label(route, meta)),
-            ("3", "Bloqueo", _short(route.get("main_blocker") or meta.get("notes") or "-", 42)),
-            ("4", "Salida", _short(route.get("next_action") or "revision experta", 42)),
+            ("3", "Bloqueo", _short(str(route.get("main_blocker") or meta.get("notes") or "-").replace("_", " "), 64)),
+            ("4", "Salida", _short(str(route.get("next_action") or "revision experta"), 64)),
         ]
         gap = (end_x - start_x) / max(1, len(steps) - 1)
         self.canvas.create_line(
@@ -1786,21 +1946,21 @@ class DiscoveryMapPanel(tk.Frame):
         for idx, (num, label, detail) in enumerate(steps):
             cx = int(start_x + idx * gap)
             fill = color if idx <= 1 else (AMBER if idx == 2 else GREEN)
-            text_w = max(120, min(230, int(gap) - 26))
+            text_w = max(150, min(250, int(gap) - 18))
             self.canvas.create_oval(
-                cx - 22, y - 22, cx + 22, y + 22,
+                cx - 24, y - 24, cx + 24, y + 24,
                 fill="#000000", outline=fill, width=2,
             )
             self.canvas.create_text(
-                cx, y, text=num, fill=INK, font=("Segoe UI", 10, "bold")
+                cx, y, text=num, fill=INK, font=("Segoe UI", 12, "bold")
             )
             self.canvas.create_text(
-                cx, y + 36, text=label, fill=fill,
-                font=("Segoe UI", 10, "bold"), width=text_w, justify="center",
+                cx, y + 40, text=label, fill=fill,
+                font=("Segoe UI", 11, "bold"), width=text_w, justify="center",
             )
             self.canvas.create_text(
-                cx, y + 60, text=detail, fill="#cbd5e1",
-                font=("Segoe UI", 8), width=text_w, justify="center",
+                cx, y + 62, text=detail, fill="#cbd5e1",
+                font=("Segoe UI", 9), width=text_w, justify="center",
             )
 
     def _draw_route_decision_panel(self, x: int, y: int, w: int,
@@ -1815,38 +1975,40 @@ class DiscoveryMapPanel(tk.Frame):
         candidate_text = f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados"
         safety_text = f"verde {safety.get('green', 0)} | ambar {safety.get('amber', 0)} | rojo {safety.get('red', 0)}"
 
-        self.canvas.create_rectangle(x, y, x + w, y + 126,
+        ch = max(self.canvas.winfo_height(), 470)
+        panel_h = int(max(120, min(176, (ch - 72) - y - 14)))
+        self.canvas.create_rectangle(x, y, x + w, y + panel_h,
                                      fill="#020617", outline="#1e3a5f", width=1)
         self.canvas.create_line(x, y, x + w, y, fill=color, width=3)
         self.canvas.create_text(
             x + 16, y + 12, anchor="nw", text="DECISION DE LA RUTA",
-            fill=color, font=("Segoe UI", 10, "bold"),
+            fill=color, font=("Segoe UI", 11, "bold"),
         )
 
         col_w = max(210, int((w - 44) / 3))
         columns = [
             ("Que significa", ROUTE_DECISION_TEXT.get(rid, "Ruta exploratoria para revision experta.")),
-            ("Que falta", _short(str(blocker), 120)),
-            ("Accion segura", _short(str(next_action), 120)),
+            ("Que falta", _short(str(blocker).replace("_", " "), 200)),
+            ("Accion segura", _short(str(next_action), 200)),
         ]
         for idx, (label, body) in enumerate(columns):
             xx = x + 16 + idx * col_w
             self.canvas.create_text(
-                xx, y + 38, anchor="nw", text=label,
-                fill="#93c5fd", font=("Segoe UI", 8, "bold"),
+                xx, y + 40, anchor="nw", text=label,
+                fill="#93c5fd", font=("Segoe UI", 9, "bold"),
                 width=col_w - 18,
             )
             self.canvas.create_text(
-                xx, y + 58, anchor="nw", text=body,
-                fill="#e2e8f0", font=("Segoe UI", 8),
+                xx, y + 60, anchor="nw", text=body,
+                fill="#e2e8f0", font=("Segoe UI", 9),
                 width=col_w - 18,
             )
 
-        stat_y = y + 104
+        stat_y = y + panel_h - 22
         self.canvas.create_text(
             x + 16, stat_y, anchor="nw",
             text=f"Estado: {status}     Candidatos: {candidate_text}     Seguridad: {safety_text}",
-            fill="#94a3b8", font=("Segoe UI", 8),
+            fill="#94a3b8", font=("Segoe UI", 9),
             width=w - 32,
         )
 
@@ -1856,14 +2018,16 @@ class DiscoveryMapPanel(tk.Frame):
         module_label, target = ROUTE_MODULE_ACTIONS.get(
             rid, ("Abrir revision experta", "experts")
         )
-        buttons = [
+        buttons = [("▶ Ejecutar pasos", "exec", rid, GREEN)]
+        buttons += [
             (module_label, "navigate", target, color),
             ("Actualizar mapa", "action", "refresh", "#38bdf8"),
             ("Volver al flujo", "action", "back", "#94a3b8"),
         ]
+        n = len(buttons)
         gap = 12
-        bw = min(260, max(170, int((w - gap * 2) / 3)))
-        total = bw * 3 + gap * 2
+        bw = min(260, max(150, int((w - gap * (n - 1)) / n)))
+        total = bw * n + gap * (n - 1)
         start = x + max(0, int((w - total) / 2))
         for idx, (label, mode, value, accent) in enumerate(buttons):
             self._draw_route_button(start + idx * (bw + gap), y, bw, 38,
@@ -1888,6 +2052,9 @@ class DiscoveryMapPanel(tk.Frame):
         if mode == "navigate":
             self.canvas.tag_bind(tag, "<Button-1>",
                                  lambda _event, target=value: self._navigate(target))
+        elif mode == "exec":
+            self.canvas.tag_bind(tag, "<Button-1>",
+                                 lambda _event, rid=value: self._open_process_center(rid))
         else:
             self.canvas.tag_bind(tag, "<Button-1>",
                                  lambda _event, action=value: self._run_action(action))
@@ -1975,7 +2142,8 @@ class DiscoveryMapPanel(tk.Frame):
         if action == "reload":
             self.refresh_from_disk(False)
         elif action == "refresh":
-            self.refresh_from_builder()
+            if self.refresh_from_builder():
+                self._toast("Mapa actualizado")
         elif action == "home":
             self._navigate("home")
         elif action == "close":
@@ -2012,6 +2180,172 @@ class DiscoveryMapPanel(tk.Frame):
         panel.selected_route_id = self.selected_route_id
         panel.view = self.view
         panel._draw()
+
+    def _open_process_center(self, route_id: str) -> None:
+        """Ventana ejecutable: corre los pasos computacionales de la ruta.
+
+        Cada paso lanza un subprocess (modulo `python -m` o script con cwd) en un
+        hilo y muestra la salida en vivo (sin congelar la GUI). Botones con icono
+        PNG a color. Tras correr -> 'Actualizar mapa'. Senal in silico, no validacion.
+        """
+        steps = ROUTE_EXEC_STEPS.get(route_id, [])
+        note = ROUTE_EXEC_NOTE.get(route_id, "")
+        project_root = Path(__file__).resolve().parents[1]
+        icons_dir = project_root / "gui" / "assets" / "icons"
+        top = tk.Toplevel(self)
+        top.title(f"Centro de Procesos - {route_id}")
+        top.configure(bg="#0b1220")
+        top.geometry("900x640")
+
+        self._pc_icons: list = []
+        try:
+            from PIL import Image, ImageTk  # type: ignore
+        except Exception:
+            Image = ImageTk = None  # type: ignore
+
+        def icon(name: str):
+            if ImageTk is None:
+                return None
+            p = icons_dir / f"{name}.png"
+            if not p.exists():
+                return None
+            try:
+                ph = ImageTk.PhotoImage(Image.open(p))
+                self._pc_icons.append(ph)
+                return ph
+            except Exception:
+                return None
+
+        tk.Label(top, text="CENTRO DE PROCESOS", bg="#0b1220", fg="#a78bfa",
+                 font=("Segoe UI", 14, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        header = note or (f"Ruta: {route_id}. Ejecuta los pasos y mira la salida. "
+                          "Tras correr, 'Actualizar mapa'. Senal in silico - NO validacion.")
+        tk.Label(top, text=header, bg="#0b1220", fg="#94a3b8", font=("Segoe UI", 9),
+                 wraplength=860, justify="left").pack(anchor="w", padx=14)
+
+        btns = tk.Frame(top, bg="#0b1220")
+        btns.pack(fill="x", padx=14, pady=8)
+        out = tk.Text(top, bg="#020617", fg="#d1fae5", insertbackground="#d1fae5",
+                      font=("Consolas", 9), height=18, wrap="word", relief="flat")
+        out.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        out.insert("end", "Listo. Elegi un paso para ejecutar.\n")
+        out.configure(state="disabled")
+
+        state = {"running": False}
+        step_buttons: list[tk.Button] = []
+
+        def append(text: str) -> None:
+            out.configure(state="normal")
+            out.insert("end", text)
+            out.see("end")
+            out.configure(state="disabled")
+
+        def run(step: dict) -> None:
+            if state["running"]:
+                return
+            kind = step.get("kind", "module")
+            if kind == "module":
+                cmd = [sys.executable, "-u", "-m", step["target"], *step.get("args", [])]
+                cwd = str(project_root)
+                shown = f"python -m {step['target']}"
+            else:  # script con ruta + cwd (p.ej. Risk Calibration en IP_REGISTROS)
+                script = (project_root / step["target"]).resolve()
+                cwd = str((project_root / step.get("cwd", ".")).resolve())
+                if not script.exists():
+                    append(f"\n[error] no existe el script: {script}\n")
+                    return
+                cmd = [sys.executable, "-u", str(script)]
+                shown = f"python {script.name}  (cwd={cwd})"
+            state["running"] = True
+            for b in step_buttons:
+                b.configure(state="disabled")
+            append(f"\n$ {shown}\n")
+            q: "queue.Queue" = queue.Queue()
+
+            def worker() -> None:
+                try:
+                    env = dict(os.environ)
+                    env["PYTHONIOENCODING"] = "utf-8"
+                    env["PYTHONPATH"] = str(project_root)
+                    kwargs: dict[str, Any] = dict(
+                        cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace", env=env)
+                    flag = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                    if flag:
+                        kwargs["creationflags"] = flag
+                    proc = subprocess.Popen(cmd, **kwargs)
+                    assert proc.stdout is not None
+                    for line in proc.stdout:
+                        q.put(line)
+                    proc.wait()
+                    q.put(("__done__", proc.returncode))
+                except Exception as exc:  # noqa: BLE001
+                    q.put(("__done__", f"ERROR {exc}"))
+
+            threading.Thread(target=worker, daemon=True).start()
+
+            def poll() -> None:
+                try:
+                    while True:
+                        item = q.get_nowait()
+                        if isinstance(item, tuple) and item and item[0] == "__done__":
+                            code = item[1]
+                            ok = code == 0
+                            append(f"\n[fin] codigo: {code}\n" + (
+                                "OK. Volve al mapa y 'Actualizar mapa'.\n" if ok
+                                else "Revisa el error de arriba.\n"))
+                            state["running"] = False
+                            for b in step_buttons:
+                                b.configure(state="normal")
+                            return
+                        append(str(item))
+                except queue.Empty:
+                    pass
+                top.after(120, poll)
+
+            top.after(120, poll)
+
+        def make_button(text, icon_name, cmd, bg="#111827", fg="#e0f2fe"):
+            ph = icon(icon_name)
+            kw = dict(anchor="w", bg=bg, fg=fg, activebackground="#1f2937",
+                      activeforeground=fg, relief="flat", padx=12, pady=7,
+                      cursor="hand2", command=cmd)
+            if ph is not None:
+                return tk.Button(btns, image=ph, text=f"  {text}", compound="left",
+                                 font=("Segoe UI", 10, "bold"), **kw)
+            return tk.Button(btns, text=text, font=("Segoe UI Emoji", 10, "bold"), **kw)
+
+        if not steps:
+            tk.Label(btns, text="Esta ruta no tiene pasos computacionales en el "
+                     "motor: requiere laboratorio / experto.", bg="#0b1220",
+                     fg="#facc15", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=4)
+        for step in steps:
+            b = make_button(step["label"], step.get("icon", "run"),
+                            lambda s=step: run(s))
+            b.pack(fill="x", pady=3)
+            step_buttons.append(b)
+
+        report_rel = ROUTE_REPORT_HTML.get(route_id)
+        if report_rel:
+            report_path = project_root / report_rel
+
+            def open_report() -> None:
+                if report_path.exists():
+                    try:
+                        os.startfile(str(report_path))  # type: ignore[attr-defined]
+                    except Exception:
+                        import webbrowser
+                        webbrowser.open(report_path.as_uri())
+                    append(f"\n[reporte] abierto: {report_path.name}\n")
+                else:
+                    append("\n[reporte] aun no existe; corre los pasos primero.\n")
+
+            make_button("Abrir reporte (HTML)", "report", open_report,
+                        bg="#1e293b", fg="#fde68a").pack(fill="x", pady=(10, 3))
+
+        make_button("Actualizar mapa (tras correr)", "refresh",
+                    lambda: self._run_action("refresh"),
+                    bg="#0b3a4a", fg="#7dd3fc").pack(fill="x", pady=(4, 3))
 
     def _open_route(self, route_id: str) -> None:
         self.selected_route_id = route_id

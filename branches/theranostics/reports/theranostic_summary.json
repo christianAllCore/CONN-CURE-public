@@ -1,0 +1,899 @@
+{
+  "branch": "theranostics",
+  "candidate_rows": [
+    {
+      "candidate_id": "LIT003",
+      "gene": "MC2R",
+      "protein_name": "ACTH receptor (melanocortin 2)",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 1.31,
+      "ligand": "ACTH-analog",
+      "ligand_modality": "peptide",
+      "radio_label": "Tc99m",
+      "THERANOSTIC_FEASIBILITY_SCORE": 74.8,
+      "maturity_level": "promising_incomplete",
+      "main_blocker": "Sin bloqueo critico in silico; requiere validacion en tejido APA.",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "green",
+          "reason": "Contraste APA>>adrenal normal (log2 +1.31): ventana diferencial plausible.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 90.0,
+        "cost_accessibility": 100.0,
+        "universality": 60.0,
+        "experimental_feasibility": 88.0
+      },
+      "use_case": "imaging",
+      "safety_color": "GREEN",
+      "window_status": "GREEN",
+      "imaging_status": "AMBER",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "MEDIUM",
+      "coverage": "cohort-level",
+      "ligand_evidence": "literature_ligand"
+    },
+    {
+      "candidate_id": "LIT010",
+      "gene": "CACNA1D",
+      "protein_name": "Voltage-gated Ca channel Cav1.3",
+      "subcellular_location": "Membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": -0.15,
+      "ligand": "DHP-scaffold",
+      "ligand_modality": "small_molecule",
+      "radio_label": "F18",
+      "THERANOSTIC_FEASIBILITY_SCORE": 74.8,
+      "maturity_level": "promising_incomplete",
+      "main_blocker": "Sin contraste: igual/mayor en adrenal normal (log2 -0.15).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "red",
+          "reason": "Sin contraste: igual/mayor en adrenal normal (log2 -0.15).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Confirmar diferencial APA vs glomerulosa"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 90.0,
+        "cost_accessibility": 100.0,
+        "universality": 60.0,
+        "experimental_feasibility": 88.0
+      },
+      "use_case": "target_only",
+      "safety_color": "GREEN",
+      "window_status": "RED",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "scaffold_only"
+    },
+    {
+      "candidate_id": "LIT006",
+      "gene": "GIPR",
+      "protein_name": "Gastric inhibitory polypeptide receptor",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": -0.11,
+      "ligand": "GIP-analog",
+      "ligand_modality": "peptide",
+      "radio_label": "Ga68",
+      "THERANOSTIC_FEASIBILITY_SCORE": 59.9,
+      "maturity_level": "exploratory",
+      "main_blocker": "Sin contraste: igual/mayor en adrenal normal (log2 -0.11).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "red",
+          "reason": "Sin contraste: igual/mayor en adrenal normal (log2 -0.11).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Confirmar diferencial APA vs glomerulosa"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 33.3,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 75.0,
+        "cost_accessibility": 60.0,
+        "universality": 60.0,
+        "experimental_feasibility": 76.0
+      },
+      "use_case": "target_only",
+      "safety_color": "GREEN",
+      "window_status": "RED",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "subtype/patient-specific",
+      "ligand_evidence": "literature_ligand"
+    },
+    {
+      "candidate_id": "LIT004",
+      "gene": "AGTR1",
+      "protein_name": "Angiotensin II receptor type 1",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": -0.67,
+      "ligand": "ARB-scaffold",
+      "ligand_modality": "small_molecule",
+      "radio_label": "F18",
+      "THERANOSTIC_FEASIBILITY_SCORE": 54.8,
+      "maturity_level": "exploratory",
+      "main_blocker": "Sin contraste: igual/mayor en adrenal normal (log2 -0.67).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "red",
+          "reason": "Sin contraste: igual/mayor en adrenal normal (log2 -0.67).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Confirmar diferencial APA vs glomerulosa"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "red",
+          "reason": "Expresión media en órgano vital (modo estricto).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 90.0,
+        "cost_accessibility": 100.0,
+        "universality": 60.0,
+        "experimental_feasibility": 88.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "RED",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "scaffold_only"
+    },
+    {
+      "candidate_id": "LIT011",
+      "gene": "KCNJ5",
+      "protein_name": "GIRK4 potassium channel",
+      "subcellular_location": "Membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.33,
+      "ligand": "channel-blocker",
+      "ligand_modality": "small_molecule",
+      "radio_label": "none",
+      "THERANOSTIC_FEASIBILITY_SCORE": 54.2,
+      "maturity_level": "exploratory",
+      "main_blocker": "Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 50.0,
+        "cost_accessibility": 10.0,
+        "universality": 60.0,
+        "experimental_feasibility": 52.0
+      },
+      "use_case": "imaging+silencing",
+      "safety_color": "GREEN",
+      "window_status": "AMBER",
+      "imaging_status": "AMBER",
+      "delivery_status": "RED",
+      "silencing_status": "AMBER",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "scaffold_only"
+    },
+    {
+      "candidate_id": "LIT001",
+      "gene": "CXCR4",
+      "protein_name": "C-X-C chemokine receptor type 4",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.13,
+      "ligand": "Pentixafor",
+      "ligand_modality": "peptide",
+      "radio_label": "Ga68",
+      "THERANOSTIC_FEASIBILITY_SCORE": 49.8,
+      "maturity_level": "exploratory",
+      "main_blocker": "Expresión alta en órgano vital (corazón/riñón/hígado/SNC).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.13): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "red",
+          "reason": "Expresión alta en órgano vital (corazón/riñón/hígado/SNC).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Perfil whole-body (GTEx/HPA)"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 85.0,
+        "cost_accessibility": 60.0,
+        "universality": 60.0,
+        "experimental_feasibility": 88.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "AMBER",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "clinical_tracer"
+    },
+    {
+      "candidate_id": "LIT005",
+      "gene": "HTR4",
+      "protein_name": "5-HT4 serotonin receptor",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.15,
+      "ligand": "5HT4-ligand",
+      "ligand_modality": "small_molecule",
+      "radio_label": "none",
+      "THERANOSTIC_FEASIBILITY_SCORE": 47.5,
+      "maturity_level": "exploratory",
+      "main_blocker": "Contraste APA vs adrenal normal modesto (log2 +0.15): ventana incierta.",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.15): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 33.3,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 50.0,
+        "cost_accessibility": 10.0,
+        "universality": 60.0,
+        "experimental_feasibility": 52.0
+      },
+      "use_case": "imaging+silencing",
+      "safety_color": "GREEN",
+      "window_status": "AMBER",
+      "imaging_status": "AMBER",
+      "delivery_status": "RED",
+      "silencing_status": "AMBER",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "subtype/patient-specific",
+      "ligand_evidence": "scaffold_only"
+    },
+    {
+      "candidate_id": "LIT007",
+      "gene": "LHCGR",
+      "protein_name": "LH/choriogonadotropin receptor",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.12,
+      "ligand": "LH-analog",
+      "ligand_modality": "peptide",
+      "radio_label": "none",
+      "THERANOSTIC_FEASIBILITY_SCORE": 47.5,
+      "maturity_level": "exploratory",
+      "main_blocker": "Contraste APA vs adrenal normal modesto (log2 +0.12): ventana incierta.",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.12): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 33.3,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 100.0,
+        "localization_potential": 50.0,
+        "cost_accessibility": 10.0,
+        "universality": 60.0,
+        "experimental_feasibility": 52.0
+      },
+      "use_case": "imaging",
+      "safety_color": "GREEN",
+      "window_status": "AMBER",
+      "imaging_status": "AMBER",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "subtype/patient-specific",
+      "ligand_evidence": "literature_ligand"
+    },
+    {
+      "candidate_id": "LIT002",
+      "gene": "CYP11B2",
+      "protein_name": "Aldosterone synthase",
+      "subcellular_location": "Mitochondrion inner membrane",
+      "surface_accessible": false,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 2.14,
+      "ligand": "Metomidate",
+      "ligand_modality": "small_molecule",
+      "radio_label": "F18",
+      "THERANOSTIC_FEASIBILITY_SCORE": 47.0,
+      "maturity_level": "exploratory",
+      "main_blocker": "Relacionado a CYP11B1/cortisol: riesgo endocrino grave.",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "green",
+          "reason": "Contraste APA>>adrenal normal (log2 +2.14): ventana diferencial plausible.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "red",
+          "reason": "Relacionado a CYP11B1/cortisol: riesgo endocrino grave.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Selectividad CYP11B2 vs CYP11B1"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "green",
+          "reason": "Bajo en órganos vitales evaluados.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "amber",
+          "reason": "Intracelular: requiere vehículo de entrega; no apto a unión extracelular directa (queda como ruta silencing).",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [
+            "Confirmar localización subcelular (UniProt/CSPA)"
+          ],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 60.0,
+        "cost_accessibility": 100.0,
+        "universality": 60.0,
+        "experimental_feasibility": 70.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "GREEN",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "clinical_tracer"
+    },
+    {
+      "candidate_id": "LIT008",
+      "gene": "DLK1",
+      "protein_name": "Delta-like non-canonical Notch ligand 1",
+      "subcellular_location": "Membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.01,
+      "ligand": "anti-DLK1-nanobody",
+      "ligand_modality": "nanobody",
+      "radio_label": "Ga68",
+      "THERANOSTIC_FEASIBILITY_SCORE": 46.6,
+      "maturity_level": "exploratory",
+      "main_blocker": "Expresión media en órgano vital (modo estricto).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.01): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "red",
+          "reason": "Expresión media en órgano vital (modo estricto).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 75.0,
+        "cost_accessibility": 60.0,
+        "universality": 60.0,
+        "experimental_feasibility": 76.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "AMBER",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "conceptual"
+    },
+    {
+      "candidate_id": "LIT012",
+      "gene": "NCAM1",
+      "protein_name": "Neural cell adhesion molecule (CD56)",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": -0.61,
+      "ligand": "anti-CD56-nanobody",
+      "ligand_modality": "nanobody",
+      "radio_label": "Ga68",
+      "THERANOSTIC_FEASIBILITY_SCORE": 46.6,
+      "maturity_level": "exploratory",
+      "main_blocker": "Sin contraste: igual/mayor en adrenal normal (log2 -0.61).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "red",
+          "reason": "Sin contraste: igual/mayor en adrenal normal (log2 -0.61).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Confirmar diferencial APA vs glomerulosa"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "red",
+          "reason": "Expresión alta en órgano vital (corazón/riñón/hígado/SNC).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Perfil whole-body (GTEx/HPA)"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 75.0,
+        "cost_accessibility": 60.0,
+        "universality": 60.0,
+        "experimental_feasibility": 76.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "RED",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "conceptual"
+    },
+    {
+      "candidate_id": "LIT009",
+      "gene": "ATP1A1",
+      "protein_name": "Na+/K+ ATPase alpha-1",
+      "subcellular_location": "Cell membrane",
+      "surface_accessible": true,
+      "apa_enriched": false,
+      "apa_vs_normal_log2": 0.41,
+      "ligand": "Ouabain-scaffold",
+      "ligand_modality": "small_molecule",
+      "radio_label": "none",
+      "THERANOSTIC_FEASIBILITY_SCORE": 37.4,
+      "maturity_level": "speculative",
+      "main_blocker": "Expresión alta en órgano vital (corazón/riñón/hígado/SNC).",
+      "gate_results": [
+        {
+          "gate_name": "normal_adrenal_window",
+          "status": "amber",
+          "reason": "Contraste APA vs adrenal normal modesto (log2 +0.41): ventana incierta.",
+          "evidence": [],
+          "rescue_possible": true,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "cyp11b1_cortisol",
+          "status": "green",
+          "reason": "Sin relación CYP11B1/cortisol declarada.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "vital_off_target",
+          "status": "red",
+          "reason": "Expresión alta en órgano vital (corazón/riñón/hígado/SNC).",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [
+            "Perfil whole-body (GTEx/HPA)"
+          ],
+          "exclusion_reason": null
+        },
+        {
+          "gate_name": "surface_accessibility",
+          "status": "green",
+          "reason": "Blanco de superficie/accesible para unión extracelular.",
+          "evidence": [],
+          "rescue_possible": false,
+          "required_data": [],
+          "exclusion_reason": null
+        }
+      ],
+      "sub_scores": {
+        "apa_relevance": 100.0,
+        "selectivity_vs_normal_adrenal": 0.0,
+        "human_safety": 20.0,
+        "localization_potential": 60.0,
+        "cost_accessibility": 10.0,
+        "universality": 60.0,
+        "experimental_feasibility": 64.0
+      },
+      "use_case": "target_only",
+      "safety_color": "RED",
+      "window_status": "AMBER",
+      "imaging_status": "RED",
+      "delivery_status": "RED",
+      "silencing_status": "RED",
+      "ablation_status": "RED",
+      "theranostic_readiness": "LOW",
+      "coverage": "cohort-level",
+      "ligand_evidence": "scaffold_only"
+    }
+  ],
+  "portfolio": {
+    "generated": 12,
+    "primary": 0,
+    "reserve": 4,
+    "excluded": 8,
+    "documented": 12
+  },
+  "main_data_gap": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
+  "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
+  "diagnostic_first": true,
+  "generated_at": "2026-06-07T10:55:37",
+  "disclaimer": "Computational hypothesis-generating signal only. GREEN = passed current computational filters; it is NOT laboratory-ready and NOT biologically validated. No biological presentation/efficacy is claimed; no doses, synthesis or actionable protocols are produced. Expert review and wet-lab validation required. Window = differential contrast APA vs normal adrenal (same-tissue), not absolute absence."
+}

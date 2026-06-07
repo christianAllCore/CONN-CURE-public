@@ -7,6 +7,602 @@
 
 ---
 
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): A ENDURECIDO + reporte honesto
+
+- Gates nuevos (comite): activacion funcional (agonista -> terapia RED),
+  crossfire (beta largo rango -> ablation RED), densidad, co-blanco. functional_class
+  en ligandos. MC2R ahora delivery/silencing/ablation RED + imaging AMBER.
+- 0 terapeuticos / 0 primarios / 8 excluidos. Motor purga falsos ganadores.
+- B: esquema Dimension 5 expandido (apa_subtype/peptide_ms/hla_typing).
+- NUEVO docs/NO_LAB_READY_CANDIDATES_REPORT.md (honesto). Corregido error de Gemini
+  (APA = Aldosterone-Producing Adenoma, NO alternative polyadenylation).
+- Registradas pero NO bloqueadas (sin datos): shedding, quelante, Dim5 real, multi-dataset.
+- Verif: pytest 45 OK; compileall OK; smoke OK 8; status regenera.
+
+### Pendiente
+Datos reales Gomez-Sanchez (Dim5); 2do dataset APA para tumbar hipotesis; sync
+Drive/ZIP; responder a Arie; (futuro) gates shedding/quelante con datos.
+multiagente_conn intacto. Reglas #11,#12,#13.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): A validador modalidad + B Dimension 5
+
+- A (scorer + columnas): fondo absoluto alto -> imagen no GREEN; densidad baja ->
+  delivery/ablacion RED, imagen AMBER; silencing intracelular requiere
+  surface_cotarget (sin el = RED); peptide-HLA marcado high_avidity_only (densidad
+  pMHC baja) en presentation_gate.
+- B (dimension5_adrenal.py + plantilla + importador): proteina in-situ por zona
+  (Gomez-Sanchez) rompe dilucion bulk; in_situ_available -> fondo = glomerulosa_
+  protein. Paso "5. Dimension 5: plantilla" en Centro de Procesos theranostics.
+- Nuevas columnas TARGET_COLUMNS (surface_cotarget/target_density/glomerulosa_
+  protein/cyp11b2_pos_fraction/in_situ_available); normal_adrenal_level_effective.
+- Verif: pytest 43 OK; compileall OK; smoke OK 8. Regla #13.
+
+### Pendiente
+Datos reales Gomez-Sanchez (Dim 5); multi-dataset APA; sync Drive/ZIP; responder
+a Arie. multiagente_conn intacto. Reglas #11,#12,#13.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): iconos Material + fix falso-ganador MC2R
+
+- Iconos reescritos a estilo MATERIAL (tile + glifo blanco, supersampling 4x +
+  LANCZOS) en generate_icons.py -> 11 PNG limpios. Toolbar + Centro de Procesos
+  los usan por nombre.
+- FIX cientifico (comite): MC2R era falso-ganador (receptor ACTH, alto en corteza
+  sana -> sin contraste). scorer: imaging NO GREEN si normal_adrenal absoluto es
+  high (high_background). MC2R imaging=AMBER; 0 GREEN imaging; 0 primary.
+- peptide_hla boton renombrado (no re-corre pipeline core; re-agrega metricas).
+- Verif: pytest 37 OK; smoke OK 8; status regenera.
+
+### Pendiente (comite; decision usuario A/B)
+A) validador modalidad mas duro (CYP11B2 co-blanco superficie; peptide-HLA
+   penalizado por densidad baja -> alta avidez TCR/biespecifico/CAR).
+B) Dimension 5 (Gomez-Sanchez proteina in-situ) para romper dilucion bulk.
+Operativo: sync Drive/ZIP + excluir pycache. Multi-dataset APA. multiagente_conn intacto.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): peptide-HLA pasos reales + iconos PNG proceso + estricto
+
+### Que se hizo
+- CORRECCION (user tenia razon): peptide-HLA SI tiene pasos computacionales = el
+  PIPELINE BASE (MHCflurry/NetMHCpan/NetCHOP/TAP/BLAST/IEDB/AlphaFold pMHC) + Risk
+  Calibration. `ROUTE_EXEC_STEPS` (ahora dicts, kind module|script): peptide_hla
+  corre Risk Calibration composite (IP_REGISTROS, stdlib, NO core). `ROUTE_EXEC_NOTE`
+  explica que el binding/proc/estructura ya corrio (de ahi los candidatos) y que
+  solo falta inmunopeptidomica MS = lab.
+- Centro de Procesos: scripts con cwd + ICONOS PNG a color (run/download/lab/
+  report/refresh); generate_icons.py -> 11 PNG.
+- Defaults ESTRICTOS (config): vital/adrenal medium -> RED (comite). Reversible (tune).
+- NUEVO `docs/MANIFEST_THERANOSTICS.md` (comando/IO/red/fuente por modulo).
+
+### Verificacion
+`pytest tests -q` 37 OK; py_compile OK; smoke OK 8; peptide_hla Process Center con
+paso real + nota + iconos; composite_scorer resuelve y existe.
+
+### Pendiente
+Humano: responder a Arie (borrador entregado); conseguir LC-MS/tejido APA.
+Opcional: portar submenus a iconos para retirar el menu nativo; mas datasets APA
+(import_apa/geo_apa --gse); gates internalizacion/dominio extracelular con datos.
+multiagente_conn intacto. Reglas #11 y #12.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): toolbar con iconos PNG a color
+
+- NUEVO `gui/assets/icons/generate_icons.py` (Pillow): 6 PNG 30x30 a color.
+- `main_window._build_icon_toolbar` carga PNG via PIL.ImageTk (compound="left",
+  refs en self._toolbar_icons; fallback emoji). Reemplaza visualmente los iconos
+  ASCII del menu nativo. El menu nativo sigue para submenus.
+- Verif: pytest 37 OK; py_compile OK; smoke OK 8, toolbar_icons=6.
+- Pendiente opcional: portar submenus a botones para retirar el menu nativo.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): "Que falta" dinamico/ES + exec en todas + toolbar color
+
+### Que se hizo
+- "Que falta"/"Accion" DINAMICO + ESPANOL en theranostics (report.analyze): tras
+  correr pasos dice "Pasos computacionales COMPLETOS... lo que falta ya no es
+  computacional sino validacion experimental". Resuelve el "corri pasos y sigue
+  faltando".
+- Traducidos peptide_hla (status_builder) y Firma APA (immunopeptidomics). Ya no
+  se muestra el codigo crudo DATA_GAP_...
+- `_augment_immunopeptidome_signature` re-ejecuta el report (textos al dia).
+- "▶ Ejecutar pasos" en TODAS las rutas; rutas sin pasos -> "requiere lab/experto".
+- Boton "📄 Abrir reporte (HTML)" en el Centro de Procesos (ROUTE_REPORT_HTML).
+- NUEVO toolbar de iconos a COLOR (`main_window._build_icon_toolbar`) bajo la
+  barra de control. Los menus nativos Tk/Windows salen monocromos (limitacion Tk).
+
+### Verificacion
+`pytest tests -q` 37 OK; py_compile OK; smoke OK 8; status regenera; 3 rutas en ES.
+
+### Pendiente
+Humano: responder a Arie (borrador entregado). Tecnico opcional: campos
+internalizacion/dominio extracelular; significancia estadistica; mas datasets APA;
+iconos PNG si se quiere reemplazar el menubar nativo. multiagente_conn intacto.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): rutas EJECUTABLES (Centro de Procesos)
+
+### Motivo
+Las sub-ventanas de ruta eran solo informativas. El usuario quiere ejecutar la
+ruta computacional DESDE la GUI (no que Claude corra todo por CLI) y poder
+re-validar.
+
+### Que se hizo (gui/discovery_map_panel.py)
+- `ROUTE_EXEC_STEPS` (pasos por ruta) + boton "▶ Ejecutar pasos".
+- `_open_process_center`: Toplevel, botones de paso con iconos a color, corre
+  `python -m <modulo>` en hilo (subprocess), salida en vivo (queue+after), sin
+  congelar. Incluye "Actualizar mapa".
+- action_bar dinamico (3-4 botones); _draw_route_button modo "exec".
+
+### Verificacion
+`pytest tests -q` 37 OK; compileall/smoke OK; prueba Tk real: Process Center
+ejecuta paso 'report' y termina exit 0 (PROCESS_CENTER_OK).
+
+### Iconos
+Limitacion Tk: el MENUBAR de Windows renderiza monocromo. Color SI en botones
+(Segoe UI Emoji) -> Process Center ya los tiene. Pendiente opcional: toolbar de
+iconos a color bajo el menubar.
+
+### Pendiente
+Humano: responder a Arie (borrador entregado). Tecnico opcional: toolbar color;
+campos internalizacion; significancia estadistica. multiagente_conn intacto.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): auditoria adversarial + feedback Arie
+
+### Motivo
+Correo de Arie Admon (inmunopeptidomica): tumoral factible (untargeted->targeted),
+pero mayoria de peptidos predichos no se detectan; blocker = LC-MS. Prompt
+adversarial GPT (PRUEBA 1-12).
+
+### Que se hizo (additivo; NO multiagente_conn / composite_scorer / IP_REGISTROS)
+- NUEVO `branches/peptide_hla/presentation_gate.py` + test (5): peptide-HLA NO
+  GREEN sin MS directa; predictores AMBER; self/wildtype/adrenal RED.
+- `dynamic_map/status_builder.py`: ruta peptide_hla anotada (presentacion unproven,
+  Arie registrado, ms_first).
+- `geo_apa.py`: CSV curado con zg_log2/zf_log2/window_decision/reason.
+- NUEVO `docs/expert_feedback_arie_immunopeptidomics.md`,
+  `docs/theranostics_audit_summary.md`; `AI_DECISIONS.md` regla #12.
+
+### Resultado real
+0 PRIMARY universales. STRONG_WINDOW solo MC2R(+1.31) y CYP11B2(+2.14). MC2R =
+mejor hipotesis imagen (no primary: ligando literatura/internalizacion sin
+verificar). CACNA1D NO_WINDOW (-0.15) -> cae. GIPR/HTR4/LHCGR subtype-specific.
+Peptide-HLA AMBER hasta MS.
+
+### Verificacion
+`pytest tests -q` 37 OK; compileall OK; status regenera; smoke OK 8.
+
+### Pendiente
+Humano: responder a Arie (borrador entregado). Tecnico no bloqueante: campos
+internalizacion/dominio extracelular; significancia estadistica; mas datasets APA.
+multiagente_conn intacto. Reglas #11 y #12.
+
+---
+
+## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): Teranostica - auditoria modalidad + max(ZG,ZF)
+
+### Que se hizo (consenso GPT x2 + Gemini)
+- Ventana diferencial vs **max(ZG,ZF)** (no promedio) en geo_apa.
+- scorer reescrito: separa safety_color (off-target) / window_status /
+  imaging|delivery|silencing|ablation_status / theranostic_readiness / coverage /
+  ligand_evidence. delivery y ablation NUNCA GREEN (falta internalizacion).
+- ligand_finder: clase de evidencia (clinical_tracer>measured_binding>...).
+- report: PRIMARY estricto (imaging GREEN + off-target!=RED + ligando fuerte +
+  fold>=0.5); orden por readiness; HTML con modalidades.
+- DISCLAIMER: GREEN = passed filters, NOT lab-ready.
+
+### Resultado real
+0 primarios / 5 reserva / 7 excluidos. MC2R mejor hipotesis (fold +1.31, imaging
+GREEN) pero no primary (ligando literatura, internalizacion sin verificar).
+CACNA1D -> RED/LOW por datos (fold -0.15), ya no el falso GREEN de GTEx bulk.
+GIPR/HTR4/LHCGR = subtype-specific.
+
+### Verificacion
+`pytest tests -q` 32 OK; smoke `SMOKE_OK tabs=8`; status regenera.
+
+### Interfaces (re-ejecutables)
+fetch_gtex / fetch_uniprot / geo_apa / tune / import_apa  -> GUI "Actualizar mapa".
+
+### Pendiente (no bloqueante)
+Gates explicitos internalizacion/dominio extracelular con datos; significancia
+estadistica del diferencial; mas datasets APA. multiagente_conn intacto. Regla #11.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica - ventana diferencial (ZG/ZF) + geo_apa
+
+### Hito
+- NUEVO `geo_apa.py` re-ejecutable (cache): usa ZG/ZF de GSE64957 como adrenal
+  normal (mismo tejido) y calcula el diferencial APA-vs-normal.
+- Gate de ventana ahora es DIFERENCIAL (contraste), no ausencia absoluta:
+  GREEN fold>=1, AMBER 0..1, RED <=0; fallback absoluto si no hay diferencial.
+  Nueva columna apa_vs_normal_log2 (TARGET_COLUMNS/target_discovery/config).
+- DISCLAIMER: GREEN = passed filters, NOT lab-ready/validated.
+
+### Resultado real (creible)
+1 primario / 5 reserva / 6 excluidos. MC2R 74.8 GREEN (fold +2.12) = top dx;
+CACNA1D -> AMBER (fold +0.22, data-driven, como pedia GPT); CYP11B2 RED (gran
+contraste pero CYP11B1/cortisol + mito->silencing); AGTR1/GIPR RED (fold<=0).
+
+### Interfaces re-ejecutables (todo el flujo de datos reales)
+- `python -m branches.theranostics.fetch_gtex`     (tejido/safety whole-body)
+- `python -m branches.theranostics.fetch_uniprot`  (subcelular)
+- `python -m branches.theranostics.geo_apa`        (APA + adrenal normal ZG/ZF + diferencial)
+- `python -m branches.theranostics.tune ...`       (umbrales/estrictez)
+- `python -m branches.theranostics.import_apa <csv>` (otro dataset APA)
+Luego GUI -> "Actualizar mapa".
+
+### GPT critica - estado
+Implementado: ventana=diferencial(#1), CACNA1D->AMBER data-driven(#3),
+GREEN!=lab-ready(#8), interfaces re-ejecutables. Pendiente: dx/tx split(#4),
+internalizacion(#5), epitope accessibility(#6), subtype coverage(#7),
+strict-default(#2, ya via tune).
+
+### Verificacion
+`pytest tests -q` 31 OK; compileall OK; smoke `SMOKE_OK tabs=8`. geo_apa/GTEx/
+UniProt corridos con red real. multiagente_conn intacto. Regla #11 vigente.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica - DATOS 100% REALES (+ APA de GSE64957)
+
+### Hito
+Los 3 lados del motor teranostico ya usan datos reales corridos en la maquina:
+GTEx (tejido/safety) + UniProt (subcelular) + GSE64957 (APA vs ZG/ZF).
+
+### APA real (GSE64957)
+- Microarray GPL10739, "ZG/ZF y APA". 14 APA vs 41 normal (ZG+ZF).
+- Curado: 12 genes -> sondas (gene_assignment, ambos espacios de ID), expresion
+  APA + percentil -> nivel. Artefacto: examples/apa_geo_gse64957.csv (apa_log2,
+  normal_log2, fold, provenance). Cargado via import_apa -> real_targets.csv.
+- Biologia valida el pipeline: CYP11B2 +2.71 log2 (firma aldosterona sintasa),
+  MC2R +2.12, KCNJ5 +0.86.
+
+### Cartera final (real)
+CACNA1D 89.6 GREEN (top dx; caveat bulk); MC2R/AGTR1 AMBER; CXCR4 RED (alto en
+APA y adrenal normal = limitacion Pentixafor real); CYP11B2 RED->silencing;
+ATP1A1/KCNJ5 RED ubicuos. readiness 89.6.
+
+### Verificacion
+`pytest tests -q` 30 OK; smoke `SMOKE_OK tabs=8`; status regenera.
+
+### Caveat / siguiente refinamiento opcional
+GTEx bulk != glomerulosa (verdes optimistas, p.ej. CACNA1D). Mejora: usar ZG/ZF
+de GSE64957 como "adrenal normal" en vez de GTEx whole-gland.
+
+### Para Codex
+`AI_MODE=SYNC_ONLY`. Datos reales en examples/real_targets.csv + apa_geo_gse64957.csv.
+multiagente_conn intacto. Regla #11 vigente.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica - subcelular real UniProt + fix surfaceome
+
+### Que paso
+- fetch_hpa falló en red real: HPA reorganizó descargas (.tsv.zip = 404) y su API
+  por gen da subcelular vacío. PIVOTE a UniProt (autoritativo, REST sin key).
+- NUEVO `fetch_uniprot.py` (subcelular real). CORRIDO: 12/12 genes. CYP11B2 =
+  Mitochondrion inner membrane; resto Cell membrane/Membrane.
+- BUG fix: `is_surface_accessible` excluía mal membranas intracelulares -> CYP11B2
+  salía superficie. Ahora excluye mitochond/ER/golgi/etc. CYP11B2 -> silencing OK.
+- `fetch_hpa` avisa que HPA bulk está caído y recomienda fetch_uniprot+fetch_gtex.
+
+### Estado datos reales (real_targets.csv)
+- GTEx (tejido/safety) + UniProt (subcelular): REALES y corridos.
+- Lado APA (enriquecimiento): literatura hasta import_apa con dataset GEO.
+- Mapa: theranostics readiness 89.6.
+
+### Verificacion
+- `pytest tests -q` 30 OK. compileall OK. smoke `SMOKE_OK tabs=8`. GTEx+UniProt
+  corridos con red real en la maquina del usuario.
+
+### Para Codex/usuario
+- Subcelular y tejido ya son reales. Falta SOLO el lado APA: conseguir dataset
+  APA-vs-normal (GEO) y `python -m branches.theranostics.import_apa <csv>`.
+- HPA bulk: si lo restauran, fetch_hpa vuelve a servir; mientras, UniProt cubre.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica - GTEx real + 3 interfaces (HPA/tune/APA)
+
+### Que se hizo
+- GTEx descargado/corrido REAL en la maquina del usuario (7MB, 12/12 genes).
+  real_targets.csv con safety real. CXCR4 -> RED (alto en adrenal normal:
+  limitacion real de Pentixafor; el motor la detecto). Mapa readiness 89.6.
+- 3 interfaces ejecutables nuevas en branches/theranostics/:
+  1) fetch_hpa.py  (HPA: subcelular + IHC tejido normal).
+  2) tune.py + config.py + config.json (umbrales TPM + estrictez safety).
+  3) import_apa.py + examples/apa_expression_template.csv (+ fetch_geo opt-in).
+- Importador robusto: multi-col por organo + nivel MAX; safety lee config.
+
+### Comandos
+- `python -m branches.theranostics.fetch_gtex`
+- `python -m branches.theranostics.fetch_hpa`
+- `python -m branches.theranostics.tune [--tpm a,b,c] [--strict-vital on] [--reset]`
+- `python -m branches.theranostics.import_apa <apa.csv>` | `--geo GSE...`
+Luego: GUI -> "Actualizar mapa" (usa real_targets.csv).
+
+### Verificacion
+- GTEx real OK. `pytest tests -q` 29 OK. compileall OK. smoke `SMOKE_OK tabs=8`.
+- HPA/APA probados offline (zips/CSV falsos); no corridos con red aqui.
+
+### Caveats / pendientes
+- GTEx bulk != glomerulosa (verdes optimistas posibles, p.ej. CACNA1D).
+- Lado APA sigue literatura hasta import_apa con dataset real (GEO).
+- Umbrales TPM provisionales (tune). Regla #11 vigente. multiagente_conn intacto.
+
+### Para Codex cuando vuelva
+- `AI_MODE = SYNC_ONLY`. Endpoints en atlas_importer.ENDPOINTS; descargas opt-in.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica fetch_gtex + importador robusto
+
+### Que se hizo
+- NUEVO `branches/theranostics/fetch_gtex.py`: 1 comando = descarga GTEx v8 (opt-in)
+  -> parsea .gct (solo genes semilla) -> import_targets -> regenera cartera real.
+  `python -m branches.theranostics.fetch_gtex [--no-download]`. Fallback claro si
+  no hay red (imprime URL para bajar manual).
+- `atlas_importer.py`: multi-columna por organo + nivel MAX (peor) p/ safety;
+  cns sin 'cortex' (evita colision Kidney - Cortex).
+- `report.run_default_analysis()`: real_targets.csv (post-GTEx) > semilla > sintetico.
+
+### Verificacion
+- `pytest tests -q` 25 OK (parse_gct/gzip/import sin red). compileall OK.
+  smoke `SMOKE_OK tabs=8`. (La descarga GTEx real NO se ejecuto aqui: offline.)
+
+### Para Codex / usuario
+- Flujo real: `python -m branches.theranostics.fetch_gtex` -> "Actualizar mapa".
+- URL canonico GTEx v8 en `atlas_importer.ENDPOINTS["gtex_median_tpm_bulk"]`.
+  Si GTEx cambia el path, actualizar ahi. Descarga sigue opt-in (regla #11).
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): Teranostica importador HPA/GTEx + semilla literatura
+
+### Modo
+`AI_MODE = CLAUDE_SOLO`. Continuacion del motor teranostico.
+
+### Que se hizo
+- HONESTIDAD: `target_discovery.py`/`safety.py` distinguen "unknown" de "low".
+  Safety sin datos verificados -> AMBER (no GREEN). Evita falsos verdes.
+- NUEVO `atlas_importer.py`: HPA/GTEx (matriz gen x tejido) -> columnas del motor
+  (TPM->nivel, auto-deteccion adrenal/heart/kidney/liver/brain). `ENDPOINTS`
+  (APIs reales) + `fetch(enable=False)` (descarga opt-in, offline por defecto).
+- NUEVO semilla literatura: `examples/literature_seed_targets.csv` (12 genes
+  reales APA/CYP11B2, LITERATURE/UNVERIFIED) + `literature_seed_ligands.csv`.
+- `report.py`: run_literature_seed_analysis / run_default_analysis + CLI mode.
+- `dynamic_map/status_builder.py`: el mapa corre la SEMILLA por defecto.
+
+### Resultado (honesto)
+- 12 blancos, 0 primarios, 8 amber, 4 red. CXCR4 mejor (79.8 AMBER, bloqueado
+  por "adrenal normal no verificada"). ATP1A1/CACNA1D/KCNJ5/CYP11B2 RED.
+- Mensaje: con literatura sola NADA es lab-ready; hay que importar HPA/GTEx para
+  cerrar la ventana de seguridad (AMBER->GREEN).
+
+### Verificacion
+- `pytest tests -q` 22 OK. compileall OK. smoke `SMOKE_OK tabs=8`.
+- status_builder regenera; theranostics DATA_AVAILABLE readiness 79.8.
+
+### API (respuesta a "hay API para descargar/cargar")
+SI, publicas (casi todas sin key): HPA bulk/per-gene JSON, GTEx API v2 + bulk,
+UniProt REST, ChEMBL REST, BindingDB download. Documentadas en
+`atlas_importer.ENDPOINTS`. Por regla del proyecto la descarga es OPT-IN
+(offline por defecto); keys en .env.
+
+### Para Codex cuando vuelva
+- `AI_MODE = SYNC_ONLY`. Datos reales: descargar matriz GTEx/HPA -> `import_targets`
+  -> reemplazar examples o apuntar analyze() -> "Actualizar mapa". Respetar regla #11.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): MOTOR TERANOSTICO (branches/theranostics)
+
+### Modo de control
+`AI_MODE = CLAUDE_SOLO`. Sin cambio de modo.
+
+### Motivo
+El usuario pidio ampliar la rama teranostica y pego analisis de Gemini y GPT.
+Verifique estado real (sin creer a los asesores): `branches/theranostics/` solo
+tenia `__init__.py`. GPT acerto (cascaron); Gemini exagero (invento
+`expansion_engine.py`, `collector.py`, "12 gates"). Hay 9 safety_gates, no 12.
+
+### Que se construyo (todo ADITIVO, NO se toco multiagente_conn/)
+Motor completo en `branches/theranostics/`, espejo de immunopeptidomics_atlas,
+usando infra `_common` (Candidate, SafetyGate, score_dimensions):
+- `data_sources.py` (manifiesto metadata-only de atlas/herramientas/APIs).
+- `target_discovery.py` (surfaceome + enriquecimiento APA vs normal).
+- `ligand_finder.py` (ligando + modalidad + radio-marcaje LATAM Tc99m/F18>Ga68).
+- `safety.py` (gates: ventana adrenal normal, CYP11B1/cortisol, organos vitales,
+  accesibilidad superficie).
+- `scorer.py` (composite 0-100 diagnostico-primero, tunable por COMPOSITE_WEIGHTS).
+- `report.py` (JSON/CSV/HTML + build_branch_status + __main__).
+- `examples/synthetic_targets.csv`, `examples/synthetic_ligands.csv`.
+- `__init__.py` (docstring).
+- Tests: `tests/test_theranostics_branch.py` (5).
+Cableado: `dynamic_map/status_builder.py` -> `_augment_theranostics()` (read-only
+del summary, try/except). 1 archivo existente tocado, zona permitida.
+
+### Verificacion
+- `python -m branches.theranostics.report` OK (6 blancos rankeados, safety
+  correcto: TGT001/006 GREEN, TGT003/004/005 RED, TGT002 AMBER->silencing).
+- `python -m dynamic_map.status_builder` OK; ruta "theranostics" DATA_AVAILABLE,
+  readiness 92.8, 2 primarios/3 excluidos.
+- `pytest tests -q` 17 OK. `compileall` OK. Smoke app `SMOKE_OK tabs=8`.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_theranostics_engine/` (status_builder.py).
+
+### Decision registrada
+- `AI_DECISIONS.md` regla #11 (teranostica diagnostico-primero, offline, sin
+  payloads accionables).
+
+### Para Codex cuando vuelva
+- Poner `AI_MODE = SYNC_ONLY`.
+- La rama es offline/sintetica: para datos reales importar HPA/GTEx + BindingDB/
+  ChEMBL al mismo motor. NO meter secretos en codigo (.env).
+- No reintroducir parches en runtime; respetar regla #11.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): fix freeze por bucle de hover en el mapa
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CLAUDE_SOLO`. Sin cambio de modo.
+
+### Motivo / sintoma
+El usuario reporto que el puntero titilaba (mano <-> flecha) en cualquier parte
+de la pantalla y la app se congelaba al mover el mouse sobre el mapa.
+
+### Causa raiz
+Bucle de eventos en el Canvas: el hover-card (tag `hover_card`) se dibujaba
+encima del puntero -> `<Leave>` de la ruta -> ocultaba la tarjeta de forma
+SINCRONICA -> el puntero quedaba de nuevo sobre la ruta -> `<Enter>` -> mostraba
+la tarjeta -> bucle infinito -> cuelgue. La tarjeta no tenia binding propio para
+mantenerse mientras el puntero estaba sobre ella. Mis iconos mas grandes
+(entrada anterior) empujaron rutas hacia abajo, donde la tarjeta "voltea" sobre
+el puntero, agravando el bug.
+
+### Arreglo (central, `gui/discovery_map_panel.py`)
+- `_hide_hover_card()` difiere el borrado con `canvas.after(60, _do_hide_hover_card)`.
+- Nuevos `_do_hide_hover_card()` y `_cancel_hide_hover()`; estado `_hover_after`
+  y `_hover_target` en `__init__`.
+- `_show_hover_card()`: cancela hide pendiente, guard de re-entrada, y al final
+  bindea el tag `hover_card`: `<Enter>` -> cancela hide, `<Leave>` -> programa hide.
+- No se modificaron los 9 tag-bind de rutas/etapas; el fix es central en
+  show/hide. El `<Enter>` de la tarjeta gana al hide diferido -> punto fijo.
+
+### Verificacion (Tk SI funciona aqui ahora: 8.6.10)
+- Script con Tk real reproduciendo la secuencia que congelaba:
+  STATIONARY card_present=True do_hide_count=0; REENTRY no recrea; LEAVE oculta;
+  STRESS 40 rafagas sin runaway -> ALL_HOVER_CHECKS_OK.
+- Smoke oficial app: `SMOKE_OK tabs=8`.
+- `python -m pytest tests -q` OK, 12 tests; `py_compile` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_fix_hover_freeze/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+### Para Codex cuando vuelva
+- Poner `AI_MODE = SYNC_ONLY`.
+- El bloqueo `init.tcl` ya NO aplica en este entorno: el smoke Tk corre.
+- NO volver a ocultar el hover-card sincronicamente en `<Leave>`: usar el patron
+  diferido + `<Enter>` de la tarjeta que cancela, o reaparece el cuelgue.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): ampliar iconos/letras del flujo + separar
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CLAUDE_SOLO`. Sin cambio de modo.
+
+### Motivo
+Continuacion directa de la limpieza del mapa. El usuario pidio: "una vez que
+esta mas limpio amplia un poco las imagenes los iconos las letras separa un poco
+para que no se traslaepe".
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Etapas: circulo r19->r23, num 9->11, label 8->10 (y_flow+36), sub 7->8 (y_flow+56).
+  - Iconos de ruta: circulo r34->r40, icon_size 46-62 -> 54-74, status dot
+    reubicado, titulo 8->9 (cy+54), subtitulo 7->8 (cy+73), score 7->8 (cy+91).
+  - Layout: lane_width 112-190 -> 126-210, icon_top +104/96 -> +124/118,
+    row_gap 150/136 -> 164/150.
+  - Dependencias (sy+92/dy-42 -> sy+104/dy-46), hover-card (cy+94 -> cy+106).
+  - Leyenda: punto 10->12, font 7->8, paso 104->116.
+- `tests/test_gui_design_contract.py`:
+  - Huella de no-solape por ruta `y-40..y+94` -> `y-44..y+104`.
+
+### Verificacion
+- `python -m py_compile ...` OK.
+- `python -m pytest tests -q` OK, 12 tests.
+- Geometria headless: gap etiqueta->icono 14-20 px; ultima fila 443-459 px,
+  cabe en 470/573/590/760; leyenda sin solape.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_enlarge_flow_icons_text/`
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+### Para Codex cuando vuelva
+- Poner `AI_MODE = SYNC_ONLY`. Si algun titulo de ruta envuelve a 2 lineas con
+  la fuente real, ajustar solo `lane_width` o el font del titulo; no reintroducir
+  el parche `ui_cleanup.py`.
+
+---
+
+## 2026-06-06 - Sesion Claude (CLAUDE_SOLO): quitar titulo + GUIA VISUAL + footer del mapa
+
+### Modo de control
+`docs/AI_CONTROL.md` indica `AI_MODE = CLAUDE_SOLO`. Codex sin tokens; Claude
+retoma como agente activo. Sin cambio de modo en esta sesion.
+
+### Motivo
+El usuario marco en rojo sobre la captura del mapa el titulo `FLUJO APA v2`
+(con subtitulo y la linea "Solo senal in silico...") y el panel
+`GUIA VISUAL - usa el mapa sin saber los menus`, y pidio "QUITAR ESTO".
+Confirmo tambien quitar el mensaje inferior "Selecciona un icono...".
+
+### Hallazgo importante
+Existia un intento previo (mismo dia) de hacer esto via parche en runtime:
+`ui_cleanup.py` recorria el Canvas cada 700 ms y borraba items por texto,
+enganchado desde `CONN_CURE_GUI.py`. Ese archivo estaba ROTO: un `SyntaxError`
+por una ruta Windows `...\ui_cleanup.py` dentro de un docstring no-raw (`\u`).
+El `try/except` del entrypoint se lo tragaba en silencio, asi que la limpieza
+NUNCA se ejecuto -> por eso el usuario seguia viendo los elementos. Se hizo el
+arreglo correcto en el origen y, con autorizacion del usuario, se retiro el
+parche muerto.
+
+### Cambios realizados
+- `gui/discovery_map_panel.py`:
+  - Quita del mapa principal el titulo `FLUJO APA v2`, su subtitulo y la linea
+    "Solo senal in silico...".
+  - Elimina el metodo `_draw_visual_guide()` y su llamada (panel GUIA VISUAL).
+  - Elimina el mensaje inferior "Selecciona un icono...".
+  - Elimina la constante `GUIDE_STEPS` (sin uso).
+  - Sube el diagrama de flujo (`y_flow` 120/124 -> 72/76 en `_draw_clean_flow_map`
+    y `_flow_route_layout`) para usar el espacio liberado. Traslacion uniforme:
+    el test de no-solape sigue pasando.
+- `tests/test_gui_design_contract.py`:
+  - El contrato que exigia la guia visual se invierte: ahora asegura que
+    `FLUJO APA v2` y `_draw_visual_guide` NO regresen al mapa.
+- `CONN_CURE_GUI.py`:
+  - Quita `_activar_limpieza_visual()` y su llamada; docstring actualizado.
+- `ui_cleanup.py`:
+  - ELIMINADO (estaba roto y quedo obsoleto). Respaldado en el backup.
+
+### Verificacion
+- `python -m py_compile gui\discovery_map_panel.py CONN_CURE_GUI.py tests\test_gui_design_contract.py` OK.
+- `python -m pytest tests -q` OK, 12 tests.
+- `python -m compileall -q gui dynamic_map branches\immunopeptidomics_atlas tests` OK.
+
+### Backup previo
+- `backups/light_patch_backup_20260606_remove_flow_title_visual_guide/`
+  (discovery_map_panel.py, test_gui_design_contract.py, CONN_CURE_GUI.py y
+  copia del ui_cleanup.py eliminado).
+
+### Archivos NO tocados
+- `multiagente_conn/`
+
+### Para Codex cuando vuelva
+- Poner `AI_MODE = SYNC_ONLY` para sincronizar.
+- NO reintroducir `ui_cleanup.py` ni un parche en runtime sobre el Canvas: la
+  limpieza visual de titulo/guia/footer se hace en el origen, en
+  `gui/discovery_map_panel.py`. El contrato de diseno ahora lo protege.
+
+---
+
 ## 2026-06-06 - Sesion Codex (guia visual dentro del mapa)
 
 ### Modo de control

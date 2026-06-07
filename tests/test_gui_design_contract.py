@@ -133,9 +133,9 @@ def test_main_flow_route_labels_do_not_overlap() -> None:
             boxes.append((
                 route["route_id"],
                 x - lane_width // 2,
-                y - 40,
+                y - 44,
                 x + lane_width // 2,
-                y + 94,
+                y + 104,
             ))
 
         overlaps = []

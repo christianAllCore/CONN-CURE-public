@@ -1,0 +1,13 @@
+gene,apa_expression,normal_adrenal_expression,apa_vs_normal_log2,apa_log2,zg_log2,zf_log2,zgzf_log2,window_decision,reason,notes
+AGTR1,high,high,-0.67,6.84,7.51,6.41,7.51,NO_WINDOW,igual/mayor en adrenal normal (log2 -0.67) -> RED targeting,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=-0.67"
+ATP1A1,high,high,0.41,9.56,9.16,8.83,9.16,WEAK_WINDOW,contraste debil (log2 +0.41); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.41"
+CACNA1D,high,high,-0.15,6.49,6.65,5.92,6.65,NO_WINDOW,igual/mayor en adrenal normal (log2 -0.15) -> RED targeting,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=-0.15"
+CXCR4,high,high,0.13,6.91,6.79,6.17,6.79,WEAK_WINDOW,contraste debil (log2 +0.13); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.13"
+CYP11B2,high,high,2.14,9.82,7.68,6.56,7.68,STRONG_WINDOW,"APA >> max(ZG,ZF) (log2 +2.14)","GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+2.14"
+DLK1,high,high,0.01,10.73,10.51,10.72,10.72,WEAK_WINDOW,contraste debil (log2 +0.01); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.01"
+GIPR,low,low,-0.11,4.16,4.25,4.26,4.26,NO_WINDOW,igual/mayor en adrenal normal (log2 -0.11) -> RED targeting,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=-0.11"
+HTR4,low,low,0.15,4.20,4.05,3.63,4.05,WEAK_WINDOW,contraste debil (log2 +0.15); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.15"
+KCNJ5,high,high,0.33,8.02,7.70,6.64,7.70,WEAK_WINDOW,contraste debil (log2 +0.33); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.33"
+LHCGR,low,low,0.12,3.85,3.73,3.24,3.73,WEAK_WINDOW,contraste debil (log2 +0.12); no PRIMARY,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+0.12"
+MC2R,high,high,1.31,8.46,5.49,7.15,7.15,STRONG_WINDOW,"APA >> max(ZG,ZF) (log2 +1.31)","GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=+1.31"
+NCAM1,high,high,-0.61,7.56,8.17,6.94,8.17,NO_WINDOW,igual/mayor en adrenal normal (log2 -0.61) -> RED targeting,"GSE64957 APA n=14 vs ZG n=20/ZF n=21; APA-max(ZG,ZF) log2=-0.61"

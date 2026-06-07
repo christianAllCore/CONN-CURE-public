@@ -1,0 +1,7 @@
+target_id,gene,protein_name,subcellular_location,apa_expression,normal_adrenal_expression,heart_expression,kidney_expression,liver_expression,cns_expression,cyp11b1_related,apa_vs_normal_log2,notes
+TGT001,SYN-GPCR-A,Synthetic surface GPCR A,Plasma membrane,high,low,low,low,low,low,no,2.0,SYNTHETIC example - clean surface target with contrast
+TGT002,SYN-MITO-F,Synthetic intracellular enzyme F,Mitochondrion,high,medium,none,none,low,none,no,0.3,SYNTHETIC - intracellular (silencing illustration)
+TGT003,SYN-RTK-B,Synthetic receptor tyrosine kinase B,Plasma membrane,high,high,low,low,low,low,no,-0.2,SYNTHETIC - also high in normal adrenal (no window)
+TGT004,SYN-TRANSP-C,Synthetic membrane transporter C,Plasma membrane,medium,low,high,low,low,low,no,0.6,SYNTHETIC - high cardiac expression (off-target)
+TGT005,SYN-SURF-D,Synthetic surface enzyme D,Plasma membrane,high,low,low,low,low,low,yes,2.0,SYNTHETIC - CYP11B1/cortisol-pathway related (cortisol risk)
+TGT006,SYN-SURF-E,Synthetic surface marker E,Cell membrane,high,low,low,low,low,none,no,1.5,SYNTHETIC - clean surface marker for nanobody

@@ -56,21 +56,6 @@ if ROOT not in sys.path:
 from gui.main_window import MainWindow
 
 
-def _activar_limpieza_visual(root: tk.Tk):
-    """
-    Activa limpieza visual si existe ui_cleanup.py.
-
-    Si el archivo no existe o falla, la GUI seguirá funcionando normalmente.
-    """
-    try:
-        from ui_cleanup import apply_visual_cleanup
-        apply_visual_cleanup(root, interval_ms=700, max_seconds=None, debug=False)
-        print("[GUI] Limpieza visual activada: header/guía/footer del mapa ocultos.")
-    except Exception as exc:
-        # No romper la GUI por una mejora visual.
-        print(f"[GUI] Aviso: no se pudo activar limpieza visual: {exc}")
-
-
 def main():
     root = tk.Tk()
 
@@ -83,9 +68,6 @@ def main():
             pass
 
     app = MainWindow(root)
-
-    # Ocultar elementos marcados en rojo en el mapa visual.
-    _activar_limpieza_visual(root)
 
     # Centrar ventana
     root.update_idletasks()

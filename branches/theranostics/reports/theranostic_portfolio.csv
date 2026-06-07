@@ -1,0 +1,13 @@
+candidate_id,gene,subcellular_location,surface_accessible,ligand,ligand_modality,ligand_evidence,apa_vs_normal_log2,theranostic_readiness,imaging_status,delivery_status,silencing_status,ablation_status,safety_color,window_status,coverage,THERANOSTIC_FEASIBILITY_SCORE,main_blocker
+LIT003,MC2R,Cell membrane,True,ACTH-analog,peptide,literature_ligand,1.31,MEDIUM,AMBER,RED,RED,RED,GREEN,GREEN,cohort-level,74.8,Sin bloqueo critico in silico; requiere validacion en tejido APA.
+LIT010,CACNA1D,Membrane,True,DHP-scaffold,small_molecule,scaffold_only,-0.15,LOW,RED,RED,RED,RED,GREEN,RED,cohort-level,74.8,Sin contraste: igual/mayor en adrenal normal (log2 -0.15).
+LIT006,GIPR,Cell membrane,True,GIP-analog,peptide,literature_ligand,-0.11,LOW,RED,RED,RED,RED,GREEN,RED,subtype/patient-specific,59.9,Sin contraste: igual/mayor en adrenal normal (log2 -0.11).
+LIT004,AGTR1,Cell membrane,True,ARB-scaffold,small_molecule,scaffold_only,-0.67,LOW,RED,RED,RED,RED,RED,RED,cohort-level,54.8,Sin contraste: igual/mayor en adrenal normal (log2 -0.67).
+LIT011,KCNJ5,Membrane,True,channel-blocker,small_molecule,scaffold_only,0.33,LOW,AMBER,RED,AMBER,RED,GREEN,AMBER,cohort-level,54.2,Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.
+LIT001,CXCR4,Cell membrane,True,Pentixafor,peptide,clinical_tracer,0.13,LOW,RED,RED,RED,RED,RED,AMBER,cohort-level,49.8,Expresión alta en órgano vital (corazón/riñón/hígado/SNC).
+LIT005,HTR4,Cell membrane,True,5HT4-ligand,small_molecule,scaffold_only,0.15,LOW,AMBER,RED,AMBER,RED,GREEN,AMBER,subtype/patient-specific,47.5,Contraste APA vs adrenal normal modesto (log2 +0.15): ventana incierta.
+LIT007,LHCGR,Cell membrane,True,LH-analog,peptide,literature_ligand,0.12,LOW,AMBER,RED,RED,RED,GREEN,AMBER,subtype/patient-specific,47.5,Contraste APA vs adrenal normal modesto (log2 +0.12): ventana incierta.
+LIT002,CYP11B2,Mitochondrion inner membrane,False,Metomidate,small_molecule,clinical_tracer,2.14,LOW,RED,RED,RED,RED,RED,GREEN,cohort-level,47.0,Relacionado a CYP11B1/cortisol: riesgo endocrino grave.
+LIT008,DLK1,Membrane,True,anti-DLK1-nanobody,nanobody,conceptual,0.01,LOW,RED,RED,RED,RED,RED,AMBER,cohort-level,46.6,Expresión media en órgano vital (modo estricto).
+LIT012,NCAM1,Cell membrane,True,anti-CD56-nanobody,nanobody,conceptual,-0.61,LOW,RED,RED,RED,RED,RED,RED,cohort-level,46.6,Sin contraste: igual/mayor en adrenal normal (log2 -0.61).
+LIT009,ATP1A1,Cell membrane,True,Ouabain-scaffold,small_molecule,scaffold_only,0.41,LOW,RED,RED,RED,RED,RED,AMBER,cohort-level,37.4,Expresión alta en órgano vital (corazón/riñón/hígado/SNC).

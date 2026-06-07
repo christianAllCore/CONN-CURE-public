@@ -76,6 +76,12 @@ def _build_route_block(route: Route) -> dict:
         except Exception:
             pass  # nunca crashear el builder
 
+    if route.route_id == "theranostics":
+        try:
+            _augment_theranostics(block)
+        except Exception:
+            pass  # nunca crashear el builder
+
     return block
 
 
@@ -111,29 +117,67 @@ def _augment_peptide_hla(block: dict) -> None:
     block["last_change"] = datetime.fromtimestamp(
         latest.stat().st_mtime).isoformat(timespec="seconds")
     block["main_blocker"] = (
-        "Natural HLA presentation in APA tissue not yet demonstrated "
-        "(per expert feedback Gomez-Sanchez 2026-06-04)."
+        "Presentacion natural del peptido-HLA en tejido APA AUN no demostrada. "
+        "La mayoria de peptidos predichos no se detectan (feedback Arie Admon). "
+        "Requiere inmunopeptidomica por espectrometria de masas (MS)."
     )
     block["next_action"] = (
-        "Seek immunopeptidomics feasibility review (Purcell, Walz, "
-        "Stevanovic, Caron, Rammensee, Admon)."
+        "Validacion por experto: inmunopeptidomica MS (empezar no dirigida, "
+        "luego dirigida) en APA con HLA tipado y buen LC-MS. NO es paso "
+        "computacional; requiere laboratorio/colaborador."
     )
-    block["validation_requirement"] = "Immunopeptidomics on APA/adrenal model"
+    block["validation_requirement"] = (
+        "Inmunopeptidomica MS en tejido APA (no hay paso in silico que lo cierre)"
+    )
     block["evidence_completeness"] = 40.0
+    # Gate de presentacion natural (PRUEBA 1 / feedback Arie): peptide_hla NO es
+    # GREEN terapeutico sin MS directa; predictores = AMBER.
+    try:
+        from branches.peptide_hla.presentation_gate import route_presentation_fields
+        block.update(route_presentation_fields())
+    except Exception:
+        pass
 
 
 def _augment_immunopeptidome_signature(block: dict) -> None:
     """Lee el resumen local de la rama immunopeptidomics_atlas si existe."""
     try:
-        from branches.immunopeptidomics_atlas.report import build_branch_status
+        from branches.immunopeptidomics_atlas.report import (
+            run_example_analysis, write_reports, build_branch_status,
+        )
     except Exception:
         return
+    try:
+        write_reports(run_example_analysis())  # regenera resumen (textos al dia)
+    except Exception:
+        pass
     status = build_branch_status()
     block.update(status)
     block["route_name"] = "APA Immunopeptidome Signature"
     block["validation_requirement"] = (
         "Natural presentation in APA tissue requires immunopeptidomics evidence"
     )
+
+
+def _augment_theranostics(block: dict) -> None:
+    """(Re)ejecuta el motor teranostico (offline/sintetico) y refleja su estado.
+
+    Correr el analisis aqui hace que "Actualizar mapa" = ejecutar la rama. Es
+    barato (parseo CSV + scoring, sin red). Si falla, cae al ultimo summary.
+    """
+    try:
+        from branches.theranostics.report import (
+            run_default_analysis, write_reports, build_branch_status,
+        )
+    except Exception:
+        return
+    try:
+        write_reports(run_default_analysis())
+    except Exception:
+        pass  # usar el ultimo summary disponible si el run falla
+    status = build_branch_status()
+    block.update(status)
+    block["route_name"] = "Theranostic Route"
 
 
 def build_status() -> dict:

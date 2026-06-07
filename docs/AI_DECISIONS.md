@@ -239,6 +239,99 @@ estampan — solo los que tienen valor como prueba de fecha.
 
 ---
 
+## 11. Rama Teranóstica: diagnóstico-primero, offline, sin payloads accionables
+
+**Regla**: La rama `branches/theranostics/` (construida 2026-06-06 por Claude)
+es **hypothesis-generating in silico**, **offline/metadata-only** y con enfoque
+**diagnóstico-primero** (localización por imagen antes que terapia).
+
+**Por qué**: (1) El feedback experto y el riesgo-framing del proyecto indican que
+empezar por imagen/localización es lo más realista y seguro; la terapia
+("misil"/silenciamiento) exige una ventana de seguridad mucho más estricta.
+(2) El blanco seguro (alto en APA, bajo en adrenal normal y órganos vitales) es
+lo MÁS difícil, no lo más fácil — por eso pasa por gates duros.
+
+**Cómo aplicar**:
+- ✅ Flujo correcto: descubrir blanco de superficie APA-enriquecido → surfaceome
+  → safety (ventana adrenal normal, CYP11B1/cortisol, órganos vitales) → ligando
+  → modalidad (imagen/entrega/silenciamiento) → score → cartera experta.
+- ✅ NO "generar primero un receptor": se DESCUBRE qué receptor/marcador está
+  enriquecido naturalmente en APA/CYP11B2+ y se verifica contra tejido sano.
+- ✅ Composite diagnóstico-primero (pesos en `scorer.COMPOSITE_WEIGHTS`):
+  seguridad + selectividad + localización pesan más; `cure_potential` se reporta
+  pero pesa poco. Para cambiar a nanobody-first/terapia-primero: ajustar
+  `COMPOSITE_WEIGHTS` y `REVERSIBILITY_BY_MODALITY`, no reescribir la rama.
+- ✅ Datos reales son opt-in (HPA/GTEx/UniProt/BindingDB/ChEMBL + AlphaFold3/
+  Boltz); ver `branches/theranostics/data_sources.py`. API keys SIEMPRE en `.env`.
+- ❌ NUNCA generar dosis, síntesis, radioligandos accionables ni protocolos.
+- ❌ NO tocar `multiagente_conn/`: la rama es additiva y se cablea al mapa vía
+  `dynamic_map/status_builder.py::_augment_theranostics` (read-only del summary).
+
+**Referencia**: sesión 2026-06-06 (Claude, CLAUDE_SOLO). Patrón espejo de
+`branches/immunopeptidomics_atlas/`.
+
+---
+
+## 12. Peptide-HLA: AMBER hasta presentación natural (feedback Arie)
+
+**Regla**: Ningún candidato péptido-HLA puede ser **GREEN terapéutico** sin
+evidencia DIRECTA de presentación natural (inmunopeptidómica MS en APA con HLA
+tipado). Predictores (NetMHCpan, MHCflurry, BLAST, NetCHOP/TAP, pMHC, AlphaFold)
+= solo soporte → **AMBER**. Similitud self alta / presentación wild-type probable
+/ riesgo adrenal → **RED**.
+
+**Por qué**: Arie Admon (inmunopeptidómica, 2026-06-07) confirmó que la mayoría
+de péptidos HLA predichos NO se detectan en ensayos reales; la presentación
+natural solo se demuestra con MS (untargeted → targeted) y requiere LC-MS de
+buena calidad + tejido APA.
+
+**Cómo aplicar**:
+- ✅ `branches/peptide_hla/presentation_gate.py` (`classify_presentation`,
+  `route_presentation_fields`) — additivo, NO toca pipeline core ni composite_scorer.
+- ✅ Ruta peptide_hla del Dynamic Map anotada con `natural_presentation_status`
+  y campos MS (ver gate). GREEN solo con `immunopeptidomics_observed`.
+- ✅ Coherente con regla #6 (Presentation vs Immunogenicity separadas).
+- ❌ NO declarar péptidos "therapeutic-ready" por score de predictores.
+
+**Referencia**: `docs/expert_feedback_arie_immunopeptidomics.md` (2026-06-07).
+
+---
+
+## 13. Validador de modalidad duro + Dimensión 5 (proteína in-situ)
+
+**Regla** (auditoría comité 2026-06-07, A+B):
+
+A) **Validador de modalidad** en `scorer.modality_statuses`:
+- Imagen NO GREEN si el fondo adrenal ABSOLUTO es alto (toda la glándula se
+  enciende; caso MC2R = receptor ACTH). Usa `normal_adrenal_level_effective`.
+- Imagen/delivery/ablación NO viables si `target_density` es baja (radioligando
+  de baja masa necesita alta densidad de copias/célula).
+- Silenciamiento de un blanco INTRACELULAR requiere `surface_cotarget` (ancla de
+  superficie para dirigir el LNP/siRNA); sin él → RED (si no, va al hígado).
+- Peptido-HLA: densidad pMHC ~100-1000 copias/cél → `presentation_gate` marca
+  `modality_constraint = high_avidity_only` (TCR/biespecífico/CAR-T), NO
+  teranóstica de molécula pequeña.
+
+B) **Dimensión 5** (`dimension5_adrenal.py`): proteína in-situ por zona
+(Gomez-Sanchez) rompe la dilución del RNA bulk. Si `in_situ_available`, el motor
+usa `glomerulosa_protein` como fondo adrenal real (`normal_adrenal_source =
+in_situ_protein`) en vez del bulk. Esquema/plantilla/importador listos; espera
+datos reales. Plantilla: `python -m branches.theranostics.dimension5_adrenal --template`.
+
+**Por qué**: el comité (Nobel/patólogos/BioNTech) demostró que el sistema podía
+coronar falsos ganadores (MC2R) por dilución bulk y por ignorar densidad
+molecular / vía de entrega. Estas reglas alinean el motor con la realidad
+radioquímica/anatómica.
+
+**Cómo aplicar**: columnas opcionales en `TARGET_COLUMNS` (surface_cotarget,
+target_density, glomerulosa_protein, cyp11b2_pos_fraction, in_situ_available).
+Sin datos → comportamiento conservador (sin penalizar de más). NO toca
+`multiagente_conn/` ni el composite_scorer.
+
+**Referencia**: sesión 2026-06-07 (Claude, CLAUDE_SOLO); `docs/theranostics_audit_summary.md`.
+
+---
+
 ## Decisiones futuras (placeholder)
 
 > Cuando tomes una decisión nueva, añádela aquí con formato:

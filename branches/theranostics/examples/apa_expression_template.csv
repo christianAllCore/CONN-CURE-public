@@ -1,0 +1,4 @@
+gene,apa_expression,apa_tpm,notes
+CXCR4,high,,REEMPLAZAR - nivel APA (none/low/medium/high) O apa_tpm numerico de tu dataset APA-vs-normal
+CYP11B2,high,,ejemplo
+GIPR,,25,si pones apa_tpm numerico se convierte con los umbrales de config.json

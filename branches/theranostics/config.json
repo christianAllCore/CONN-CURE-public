@@ -1,0 +1,7 @@
+{
+  "tpm_thresholds": [1.0, 10.0, 50.0],
+  "vital_organ_medium_is_red": true,
+  "normal_adrenal_medium_is_red": true,
+  "diff_window_high": 1.0,
+  "diff_window_red": 0.0
+}

@@ -1,0 +1,13 @@
+ligand_id,target_id,ligand_name,modality,known_affinity,radio_label_feasible,source,evidence_class,functional_class,notes
+SLIG001,LIT001,Pentixafor,peptide,high,Ga68,literature,clinical_tracer,antagonist,LITERATURE - CXCR4 ligand; Ga-68 Pentixafor (dx) / Lu-177 Pentixather (tx).
+SLIG002,LIT002,Metomidate,small_molecule,high,F18,literature,clinical_tracer,inhibitor,LITERATURE - CYP11B1/2 tracer; cell-permeable; CYP11B1 selectivity risk.
+SLIG003,LIT003,ACTH-analog,peptide,medium,Tc99m,literature,literature_ligand,agonist,LITERATURE - MC2R agonista (activa esteroidogenesis: NO terapia).
+SLIG004,LIT004,ARB-scaffold,small_molecule,medium,F18,literature,scaffold_only,antagonist,LITERATURE/conceptual - AGTR1 antagonist scaffold.
+SLIG005,LIT005,5HT4-ligand,small_molecule,low,none,literature,scaffold_only,unknown,LITERATURE/conceptual.
+SLIG006,LIT006,GIP-analog,peptide,medium,Ga68,literature,literature_ligand,agonist,LITERATURE/conceptual - GIPR agonista.
+SLIG007,LIT007,LH-analog,peptide,low,none,literature,literature_ligand,agonist,LITERATURE/conceptual - LHCGR agonista.
+SLIG008,LIT008,anti-DLK1-nanobody,nanobody,medium,Ga68,literature,conceptual,neutral_tracer,LITERATURE/conceptual.
+SLIG009,LIT009,Ouabain-scaffold,small_molecule,medium,none,literature,scaffold_only,inhibitor,LITERATURE - ubiquitous target.
+SLIG010,LIT010,DHP-scaffold,small_molecule,medium,F18,literature,scaffold_only,antagonist,LITERATURE/conceptual.
+SLIG011,LIT011,channel-blocker,small_molecule,low,none,literature,scaffold_only,antagonist,LITERATURE/conceptual.
+SLIG012,LIT012,anti-CD56-nanobody,nanobody,medium,Ga68,literature,conceptual,neutral_tracer,LITERATURE/conceptual.

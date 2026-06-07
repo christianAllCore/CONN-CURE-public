@@ -91,10 +91,14 @@ def analyze_signature(candidates: list[Candidate],
         "top_pattern_families": families,
         "source_protein_support": support,
         "data_gaps": data_gaps,
-        "main_data_gap": data_gaps[0] if data_gaps else "",
+        "main_data_gap": (
+            "Falta evidencia de inmunopeptidomica especifica de APA "
+            "(presentacion natural). Es un hueco de datos, no un resultado."
+        ) if data_gaps else "",
+        "data_gap_code": data_gaps[0] if data_gaps else "",
         "next_action": (
-            "Import public atlas references and, if available, anonymized APA/CYP11B2+ "
-            "immunopeptidomics evidence; keep all conclusions hypothesis-generating."
+            "Importar referencias publicas de atlas y, si hay, evidencia "
+            "anonimizada APA/CYP11B2+; mantener todo como hipotesis."
         ),
     }
 
