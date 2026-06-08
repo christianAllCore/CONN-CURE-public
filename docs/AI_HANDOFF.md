@@ -2157,3 +2157,13 @@ Cambios realizados:
 - Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
 - No se declara GREEN ni LAB_READY automaticamente.
 
+
+## 2026-06-07 23:36:18 - V30.2 Evidence Ingestion / Candidate Expansion
+
+Cambios realizados:
+- Creado paquete `v30_research/evidence_ingestion/`.
+- Agregada ingestion local de evidencia biologica real en CSV.
+- Agregada expansion controlada Peptide-HLA desde variantes reales y contexto HLA real.
+- Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
+- No se declara GREEN ni LAB_READY automaticamente.
+
