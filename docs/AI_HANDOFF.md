@@ -2097,3 +2097,23 @@ Cambios realizados:
 - No envia correos ni publica nada automaticamente.
 - El paquete mantiene limites: no lab-ready, no clinico, no tratamiento.
 
+
+## 2026-06-07 23:15:36 - V30.1.2 GUI Integration Finalized
+
+Cambios realizados:
+- Confirmada integración de V30.0, V30.1, V30.1.1 y V30.1.2 en GUI.
+- Panel V30 contiene botones: Generar plan V30, Ejecutar T06, Ejecutar todo v30.1, Brief externo, Paquete ZIP.
+- GUI principal contiene pestaña/menú V30 Investigación cuando main_window.py está disponible.
+- Sidebar integrado con V30 cuando los parches de sidebar están presentes.
+- No se tocaron multiagente_conn ni scoring científico.
+
+
+## 2026-06-07 23:18:19 - V30.1.2 GUI Integration Finalized
+
+Cambios realizados:
+- Confirmada integración de V30.0, V30.1, V30.1.1 y V30.1.2 en GUI.
+- Panel V30 contiene botones: Generar plan V30, Ejecutar T06, Ejecutar todo v30.1, Brief externo, Paquete ZIP.
+- GUI principal contiene pestaña/menú V30 Investigación cuando main_window.py está disponible.
+- Sidebar integrado con V30 cuando los parches de sidebar están presentes.
+- No se tocaron multiagente_conn ni scoring científico.
+

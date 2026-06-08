@@ -1,15 +1,12 @@
 # AI_CURRENT_TASK
 
-Estado: CONN-CURE v30.1.2 Outreach Package implementado.
+Estado: V30.1.2 integrado a la interfaz.
 
-Ultima tarea cerrada:
-- Crear paquete ZIP no confidencial para revision experta.
-- Integrar boton `Paquete ZIP` en GUI V30.
-
-Como validar:
-1. `python -m v30_research.outreach_package_cli`
-2. Revisar `v30_research/outreach_package/CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE.zip`
-3. Abrir `README_PACKAGE.md` dentro de la carpeta.
+Validación:
+1. Abrir GUI principal con `INICIAR_GUI.bat`.
+2. Entrar a `V30 Investigación`.
+3. Confirmar botones: `Generar plan V30`, `Ejecutar T06`, `Ejecutar todo v30.1`, `Brief externo`, `Paquete ZIP`.
+4. Ejecutar `Paquete ZIP` y revisar el ZIP no confidencial.
 
 Regla:
-- Revision manual antes de enviar. No envio automatico.
+- No enviar automáticamente. Revisión manual antes de compartir.
