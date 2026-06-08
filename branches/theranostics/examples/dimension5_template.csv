@@ -1,4 +1,4 @@
-gene,glomerulosa_protein,fasciculata_protein,apa_protein,cyp11b2_pos_fraction,source
-CYP11B2,high,low,high,0.8,EJEMPLO - reemplazar con dato real Gomez-Sanchez/biobanco
-MC2R,high,high,high,,EJEMPLO - ACTH-R alto en toda la corteza (sin ventana)
-CACNA1D,high,low,high,,EJEMPLO - glomerulo-especifico: bulk lo diluye
+gene,glomerulosa_protein,fasciculata_protein,apa_protein,cyp11b2_pos_fraction,apa_subtype,peptide_ms_observed,hla_typing,source
+CYP11B2,high,low,high,0.8,,no,,EJEMPLO - reemplazar con dato real Gomez-Sanchez/biobanco
+MC2R,high,high,high,,,no,,EJEMPLO - ACTH-R alto en toda la corteza (sin ventana)
+CACNA1D,high,low,high,,CACNA1D,no,,EJEMPLO - glomerulo-especifico: bulk lo diluye

@@ -1,6 +1,6 @@
 # CONN-CURE v29.2 — Candidate Factory Report
 
-Generated: 2026-06-07T19:09:32
+Generated: 2026-06-07T20:04:45
 
 > CONN-CURE v29.2 Candidate Factory is a computational hypothesis portfolio only. GREEN_COMPUTATIONAL means the item passed current computational filters. It is not lab-ready, not clinically ready, not a treatment recommendation, and not biological validation.
 

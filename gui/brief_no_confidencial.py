@@ -569,3 +569,140 @@ def apply_runtime_patch() -> None:
 
         DiscoveryMapPanel._run_action = _patched_run_action
         DiscoveryMapPanel._draw_route_action_bar = _patched_draw_route_action_bar
+
+# PATCH_AMBER_MODALITY_COUNTS_2026_06_07
+# Ajuste visual solamente: cuenta AMBER por modalidad.
+# No modifica gates, scoring, RED/AMBER/GREEN, ni lab-ready.
+try:
+    import re as _re_amber_modality
+
+    _ORIGINAL_GENERATE_BRIEF_AMBER_MODALITY = generate_brief
+
+    def _modality_counts(rows):
+        fields = ("imaging_status", "delivery_status", "silencing_status", "ablation_status")
+        counts = {
+            "amber_any": 0,
+            "amber_imaging": 0,
+            "amber_delivery": 0,
+            "amber_silencing": 0,
+            "amber_ablation": 0,
+        }
+
+        for row in rows or []:
+            values = {field: str(row.get(field, "")).upper() for field in fields}
+
+            if any(value == "AMBER" for value in values.values()):
+                counts["amber_any"] += 1
+
+            if values["imaging_status"] == "AMBER":
+                counts["amber_imaging"] += 1
+
+            if values["delivery_status"] == "AMBER":
+                counts["amber_delivery"] += 1
+
+            if values["silencing_status"] == "AMBER":
+                counts["amber_silencing"] += 1
+
+            if values["ablation_status"] == "AMBER":
+                counts["amber_ablation"] += 1
+
+        return counts
+
+
+    def _patch_md_amber_modality(text, counts):
+        text = text.replace("AMBER en mapa", "AMBER por modalidad")
+        text = _re_amber_modality.sub(
+            r"\| AMBER por modalidad \|\s*\d+\s*\|",
+            f"| AMBER por modalidad | {counts['amber_any']} |",
+            text,
+        )
+
+        block = f"""## Conteo AMBER por modalidad
+
+| Modalidad | AMBER |
+|---|---:|
+| Candidatos con al menos una modalidad AMBER | {counts['amber_any']} |
+| Imaging | {counts['amber_imaging']} |
+| Delivery | {counts['amber_delivery']} |
+| Silencing | {counts['amber_silencing']} |
+| Ablation | {counts['amber_ablation']} |
+
+> Conteo visual usando imaging_status, delivery_status, silencing_status y ablation_status. No modifica gates ni scoring.
+
+"""
+
+        marker_md = "## Mapa dinámico"
+        if marker_md in text and "## Conteo AMBER por modalidad" not in text:
+            text = text.replace(marker_md, block + marker_md)
+
+        return text
+
+
+    def _patch_html_amber_modality(text, counts):
+        text = text.replace("AMBER mapa", "AMBER por modalidad")
+        text = text.replace(
+            "Hipótesis que requieren evidencia",
+            "Candidatos con al menos una modalidad AMBER",
+        )
+
+        text = _re_amber_modality.sub(
+            r'(<div class="label">AMBER por modalidad</div><div class="value">)\d+(</div>)',
+            rf'\g<1>{counts["amber_any"]}\g<2>',
+            text,
+        )
+
+        block = f"""
+  <section class="section">
+    <h2>Conteo AMBER por modalidad</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Modalidad</th><th>AMBER</th></tr></thead>
+        <tbody>
+          <tr><td>Candidatos con al menos una modalidad AMBER</td><td><span class="pill warn">{counts['amber_any']}</span></td></tr>
+          <tr><td>Imaging</td><td>{counts['amber_imaging']}</td></tr>
+          <tr><td>Delivery</td><td>{counts['amber_delivery']}</td></tr>
+          <tr><td>Silencing</td><td>{counts['amber_silencing']}</td></tr>
+          <tr><td>Ablation</td><td>{counts['amber_ablation']}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice small">Conteo visual por modalidad. No modifica gates ni scoring.</div>
+  </section>
+"""
+
+        marker_html = '  <section class="section">\n    <h2>Mapa dinámico por ruta</h2>'
+        if marker_html in text and "Conteo AMBER por modalidad" not in text:
+            text = text.replace(marker_html, block + "\n" + marker_html)
+
+        return text
+
+
+    def generate_brief():
+        result = _ORIGINAL_GENERATE_BRIEF_AMBER_MODALITY()
+
+        summary = _read_json(THERA_SUMMARY)
+        rows = summary.get("candidate_rows", [])
+        if not isinstance(rows, list):
+            rows = []
+
+        counts = _modality_counts(rows)
+
+        try:
+            md_path = result.get("md") or OUT_MD
+            md_text = md_path.read_text(encoding="utf-8")
+            md_path.write_text(_patch_md_amber_modality(md_text, counts), encoding="utf-8")
+        except Exception:
+            pass
+
+        try:
+            html_path = result.get("html") or OUT_HTML
+            html_text = html_path.read_text(encoding="utf-8")
+            html_path.write_text(_patch_html_amber_modality(html_text, counts), encoding="utf-8")
+        except Exception:
+            pass
+
+        return result
+
+except Exception:
+    pass
+

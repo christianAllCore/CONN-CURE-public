@@ -1,6 +1,6 @@
 # Brief no confidencial conservador - CONN-CURE
 
-Generado: 2026-06-07T19:15:56
+Generado: 2026-06-07T20:45:17
 
 > Documento de presentación y trazabilidad. Es una salida in silico generadora de hipótesis. No cambia gates, no fuerza GREEN y no declara validación biológica.
 
@@ -19,7 +19,7 @@ Generado: 2026-06-07T19:15:56
 | Generados en cartera teranóstica | 12 |
 | Documentados en mapa | 23 |
 | Excluidos | 8 |
-| AMBER en mapa | 0 |
+| AMBER por modalidad | 4 |
 | PRIMARY | 0 |
 | Lab-ready | 0 |
 
@@ -37,6 +37,18 @@ La lógica exige simultáneamente ventana diferencial, seguridad, evidencia fuer
 - Evidencia tisular/proteica donde corresponda.
 - Confirmación externa antes de promover cualquier hipótesis.
 - Para Peptide-HLA: evidencia directa de presentación natural antes de salir de AMBER.
+
+## Conteo AMBER por modalidad
+
+| Modalidad | AMBER |
+|---|---:|
+| Candidatos con al menos una modalidad AMBER | 4 |
+| Imaging | 4 |
+| Delivery | 0 |
+| Silencing | 2 |
+| Ablation | 0 |
+
+> Conteo visual usando imaging_status, delivery_status, silencing_status y ablation_status. No modifica gates ni scoring.
 
 ## Mapa dinámico
 
