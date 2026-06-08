@@ -82,6 +82,12 @@ except Exception as exc:
 
 from gui.main_window import MainWindow
 
+try:
+    from gui.process_center_gui_patch import apply_process_center_gui_patch
+    apply_process_center_gui_patch(MainWindow)
+except Exception as exc:
+    print(f"AVISO: no se pudo activar Centro de Procesos: {exc}")
+
 # Reingeniería visual conservadora: navegación robusta, candidatos visibles,
 # mapa preservado, sin tocar motor científico ni multiagente_conn/.
 try:
