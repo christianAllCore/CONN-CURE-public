@@ -41,6 +41,7 @@ from gui.status_strip import StatusStrip
 from gui.discovery_explainer_panel import DiscoveryExplainerPanel
 from gui.discovery_map_panel import DiscoveryMapPanel
 from gui.candidate_factory_panel import CandidateFactoryPanel
+from gui.v30_research_panel import V30ResearchPanel
 from gui.tray_manager    import TrayManager, tray_disponible
 
 BTN_COMMON = {
@@ -263,10 +264,17 @@ class MainWindow:
         # === v29.2: Candidate Factory / Evidence Portfolio ===
         try:
             self.candidate_factory_panel = CandidateFactoryPanel(self.notebook)
-            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos v29.2")
+            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos v29.3")
         except Exception:
             pass
 
+
+        # === v30: Research Agent Groups / Candidate Expansion ===
+        try:
+            self.v30_research_panel = V30ResearchPanel(self.notebook)
+            self.notebook.add(self.v30_research_panel, text="🧭 V30 Investigación")
+        except Exception:
+            pass
 
         # === ETAPA 0: SETUP ===
         e0 = EtapaWrapper(
@@ -602,6 +610,10 @@ class MainWindow:
             label=i18n.t("tab_stages"),
             command=self._select_home,
         )
+        self._menu_navigation.add_command(
+            label="🧭 V30 Investigación",
+            command=self._select_v30_research,
+        )
         self._menu_navigation.add_separator()
 
         stage0 = self._new_menu(self._menu_navigation)
@@ -749,6 +761,15 @@ class MainWindow:
                 self.notebook.select(tab_id)
                 break
 
+    def _select_v30_research(self):
+        panel = getattr(self, "v30_research_panel", None)
+        if panel is None:
+            return
+        for tab_id in self.notebook.tabs():
+            if str(panel) == tab_id:
+                self.notebook.select(tab_id)
+                break
+
     def _select_help(self):
         tabs = self.notebook.tabs()
         if tabs:
@@ -779,6 +800,7 @@ class MainWindow:
             "outreach": lambda: self._select_etapa("3", "outreach"),
             "experts": lambda: self._select_etapa("3", "experts"),
             "ip": lambda: self._select_etapa("4", "notario"),
+            "v30": lambda: self._select_v30_research(),
             "help": lambda: self._select_help(),
         }
         action = routes.get(target)

@@ -2054,3 +2054,15 @@ Validación esperada:
 - git diff --check
 - python -m py_compile gui\responsive_sidebar_patch.py gui\interface_reengineering_patch.py
 - Smoke test de MainWindow.
+
+## 2026-06-07 22:49:26 - V30 Research Agent Groups
+
+Cambios realizados:
+- Creado paquete `v30_research/` con roles de agentes, planner, CLI y outputs reproducibles.
+- Creado panel `gui/v30_research_panel.py`.
+- Creada GUI standalone `CONN_CURE_V30_RESEARCH_GROUPS_GUI.py`.
+- Agregados launchers `run_v30_research_groups.bat` y `run_v30_research_groups_gui.bat`.
+- Integrada pestaña `V30 Investigacion` en `gui/main_window.py`.
+- No se modifico pipeline core `multiagente_conn/` ni scoring cientifico.
+- V30 mantiene la regla: no declarar LAB_READY; solo expansion/falsacion y paquete experto.
+

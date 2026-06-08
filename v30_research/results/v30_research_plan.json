@@ -1,0 +1,1502 @@
+{
+  "schema_version": "v30.0",
+  "generated_at": "2026-06-07T22:50:14",
+  "purpose": "Research-agent group plan for candidate expansion and falsification.",
+  "disclaimer": "CONN-CURE v30 is a computational research-planning layer. It expands and falsifies hypotheses; it does not create lab-ready, clinically ready, or treatment-ready candidates.",
+  "source": {
+    "v29_source": "candidate_factory\\results\\candidate_portfolio.json",
+    "total_candidates": 32,
+    "counts": {
+      "RED": 15,
+      "AMBER_HYPOTHESIS": 17
+    },
+    "modalities": {
+      "surface_target": 12,
+      "theranostic": 12,
+      "peptide_hla": 8
+    },
+    "interpretation": "0 GREEN/LAB_READY means no safe automatic candidate; AMBER items remain reviewable hypotheses.",
+    "loaded_from": "candidate_factory\\results\\candidate_portfolio.json"
+  },
+  "groups": [
+    {
+      "group_id": "atlas_proteome",
+      "name": "Grupo A - Atlas / Proteoma / Tejido APA",
+      "goal": "Find evidence that a target is differentially present in APA versus normal adrenal zones.",
+      "roles": [
+        {
+          "agent_id": "V30-A16",
+          "group_id": "atlas_proteome",
+          "name": "Atlas/Proteoma APA",
+          "objective": "Map APA-vs-ZG/ZF/adrenal-normal expression evidence for AMBER targets.",
+          "inputs": [
+            "candidate_portfolio.json",
+            "public APA datasets",
+            "protein-level evidence"
+          ],
+          "outputs": [
+            "target_evidence_matrix",
+            "APA_vs_normal_gap_list"
+          ],
+          "allowed_actions": [
+            "summarize public evidence",
+            "flag missing tissue/protein validation"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "A target may move from weak AMBER to review-priority only with replicated APA-vs-normal evidence.",
+          "stop_rule": "If adrenal-normal expression is comparable to APA, keep or demote to RED."
+        },
+        {
+          "agent_id": "V30-A17",
+          "group_id": "atlas_proteome",
+          "name": "Surfaceome/Secretome",
+          "objective": "Filter targets for membrane, extracellular, or secreted accessibility.",
+          "inputs": [
+            "UniProt/local annotations",
+            "subcellular localization",
+            "candidate registry"
+          ],
+          "outputs": [
+            "surface_accessibility_table",
+            "non_surface_exclusions"
+          ],
+          "allowed_actions": [
+            "classify accessibility",
+            "request confirmatory protein evidence"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Surface accessibility must be supported before delivery/binder concepts.",
+          "stop_rule": "Intracellular targets remain blocked for external delivery unless a validated modality exists."
+        },
+        {
+          "agent_id": "V30-A18",
+          "group_id": "atlas_proteome",
+          "name": "Inmunopeptidomica / MS",
+          "objective": "Define evidence needed to verify natural peptide-HLA presentation in APA tissue.",
+          "inputs": [
+            "peptide-HLA candidates",
+            "HLA allele context",
+            "MS requirements"
+          ],
+          "outputs": [
+            "MS_validation_request",
+            "presentation_evidence_gap"
+          ],
+          "allowed_actions": [
+            "prepare review questions",
+            "define non-confidential MS feasibility criteria"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Peptide-HLA hypotheses remain AMBER until direct or expert-supported natural presentation evidence exists.",
+          "stop_rule": "If natural presentation is implausible or unsupported, keep AMBER or demote."
+        }
+      ]
+    },
+    {
+      "group_id": "peptide_hla",
+      "name": "Grupo B - Peptide-HLA / Neoantigenos",
+      "goal": "Expand peptide-HLA hypotheses conservatively without declaring biological presentation.",
+      "roles": [
+        {
+          "agent_id": "V30-A19",
+          "group_id": "peptide_hla",
+          "name": "Peptide-HLA Expansion",
+          "objective": "Generate controlled peptide windows around recurrent APA somatic variants.",
+          "inputs": [
+            "APA variants",
+            "wildtype/mutant sequences",
+            "candidate registry"
+          ],
+          "outputs": [
+            "peptide_window_queue",
+            "mutant_vs_wildtype_comparison"
+          ],
+          "allowed_actions": [
+            "generate 8-11aa windows",
+            "compare mutant vs wildtype",
+            "rank for review"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data",
+            "random permutation without biological anchor"
+          ],
+          "promotion_rule": "Only biologically anchored variant windows may enter review.",
+          "stop_rule": "Random or unanchored permutations are excluded."
+        },
+        {
+          "agent_id": "V30-A20",
+          "group_id": "peptide_hla",
+          "name": "HLA Ecuador / LatAm",
+          "objective": "Prioritize HLA scenarios relevant to Ecuador/LatAm while keeping results computational.",
+          "inputs": [
+            "HLA frequency tables",
+            "peptide-HLA candidates"
+          ],
+          "outputs": [
+            "HLA_coverage_scenarios",
+            "population_context_notes"
+          ],
+          "allowed_actions": [
+            "rank alleles by scenario",
+            "mark evidence gaps"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Population relevance can increase review priority, not lab readiness.",
+          "stop_rule": "If HLA coverage is weak or unsupported, keep AMBER."
+        },
+        {
+          "agent_id": "V30-A21",
+          "group_id": "peptide_hla",
+          "name": "Procesamiento antigenico",
+          "objective": "Review proteasomal processing/TAP context and identify missing evidence.",
+          "inputs": [
+            "peptide list",
+            "processing predictions",
+            "expression data"
+          ],
+          "outputs": [
+            "processing_gap_table",
+            "reviewable_processing_notes"
+          ],
+          "allowed_actions": [
+            "flag processing risk",
+            "prioritize feasible peptides"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Processing plausibility supports expert review only.",
+          "stop_rule": "Poor processing evidence blocks promotion."
+        },
+        {
+          "agent_id": "V30-A22",
+          "group_id": "peptide_hla",
+          "name": "Self-similarity / tejido sano",
+          "objective": "Try to falsify peptide hypotheses against human self-similarity and healthy tissues.",
+          "inputs": [
+            "peptide list",
+            "human proteome similarity",
+            "healthy tissue expression context"
+          ],
+          "outputs": [
+            "negative_design_notes",
+            "off_target_similarity_flags"
+          ],
+          "allowed_actions": [
+            "demote risky peptides",
+            "request expert review for ambiguous hits"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Low self-similarity reduces risk but never proves safety.",
+          "stop_rule": "Meaningful self-similarity or healthy tissue concern keeps AMBER/RED."
+        }
+      ]
+    },
+    {
+      "group_id": "surface_theranostic",
+      "name": "Grupo C - Teranostica / Surface Target",
+      "goal": "Find or falsify surface targets for imaging, delivery, or stratification hypotheses.",
+      "roles": [
+        {
+          "agent_id": "V30-A23",
+          "group_id": "surface_theranostic",
+          "name": "Receptor Surface Target",
+          "objective": "Rank surface-target hypotheses by APA window and adrenal-normal risk.",
+          "inputs": [
+            "surface candidates",
+            "theranostic candidates",
+            "APA vs ZG/ZF window"
+          ],
+          "outputs": [
+            "surface_target_priority_table",
+            "adrenal_zone_risk_notes"
+          ],
+          "allowed_actions": [
+            "prioritize falsifiable targets",
+            "flag adrenal-normal risk"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "A target needs APA differential evidence and accessibility before binder/delivery exploration.",
+          "stop_rule": "Weak APA-vs-normal window keeps the item AMBER."
+        },
+        {
+          "agent_id": "V30-A24",
+          "group_id": "surface_theranostic",
+          "name": "Ligand / agonismo / antagonismo",
+          "objective": "Check whether binding a target could trigger harmful endocrine signaling.",
+          "inputs": [
+            "target biology",
+            "known ligands",
+            "functional receptor context"
+          ],
+          "outputs": [
+            "functional_risk_matrix",
+            "neutrality_requirement"
+          ],
+          "allowed_actions": [
+            "flag agonism/antagonism risk",
+            "request functional review"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Functional neutrality or acceptable antagonist rationale is required for review-priority.",
+          "stop_rule": "Endocrine activation risk blocks GREEN."
+        },
+        {
+          "agent_id": "V30-A25",
+          "group_id": "surface_theranostic",
+          "name": "Internalizacion / delivery",
+          "objective": "Assess whether a target is compatible with imaging/delivery concepts.",
+          "inputs": [
+            "surface accessibility",
+            "internalization evidence",
+            "ligand context"
+          ],
+          "outputs": [
+            "delivery_feasibility_notes",
+            "blocked_delivery_targets"
+          ],
+          "allowed_actions": [
+            "mark delivery prerequisites",
+            "separate imaging from therapy"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Delivery discussion begins only after target accessibility evidence.",
+          "stop_rule": "No surface/internalization evidence means blocked."
+        },
+        {
+          "agent_id": "V30-A26",
+          "group_id": "surface_theranostic",
+          "name": "Off-target adrenal ZG/ZF",
+          "objective": "Falsify surface targets against normal adrenal zones and endocrine physiology.",
+          "inputs": [
+            "APA/ZG/ZF evidence",
+            "adrenal physiology notes",
+            "candidate blockers"
+          ],
+          "outputs": [
+            "adrenal_off_target_report",
+            "RED_demotions_if_needed"
+          ],
+          "allowed_actions": [
+            "demote to RED",
+            "require expert review"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Strong adrenal-normal safety gap is required for review priority.",
+          "stop_rule": "Comparable expression in adrenal normal blocks the target."
+        }
+      ]
+    },
+    {
+      "group_id": "synthetic_binder",
+      "name": "Grupo D - Binder sintetico / Diseno molecular",
+      "goal": "Prepare safe computational design tasks only after a biological target is justified.",
+      "roles": [
+        {
+          "agent_id": "V30-A27",
+          "group_id": "synthetic_binder",
+          "name": "De novo binder",
+          "objective": "Create a design task only for targets that pass surface/accessibility prerequisites.",
+          "inputs": [
+            "validated target prerequisites",
+            "structure availability",
+            "site hypothesis"
+          ],
+          "outputs": [
+            "binder_design_brief",
+            "blocked_until_target_validated"
+          ],
+          "allowed_actions": [
+            "prepare non-confidential design brief",
+            "state prerequisites"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data",
+            "optimize a molecule for human use without target validation"
+          ],
+          "promotion_rule": "Binder design is allowed only after target biology is credible.",
+          "stop_rule": "If target is not differential/accessibile, binder work stays blocked."
+        },
+        {
+          "agent_id": "V30-A28",
+          "group_id": "synthetic_binder",
+          "name": "Negative design",
+          "objective": "Try to make binder hypotheses fail against similar human/adrenal targets.",
+          "inputs": [
+            "candidate target",
+            "related human proteins",
+            "adrenal-normal context"
+          ],
+          "outputs": [
+            "negative_design_matrix",
+            "off_target_failure_modes"
+          ],
+          "allowed_actions": [
+            "identify off-target risks",
+            "block unsafe concepts"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Negative design can reduce risk for expert review only.",
+          "stop_rule": "Strong off-target risk blocks progression."
+        },
+        {
+          "agent_id": "V30-A29",
+          "group_id": "synthetic_binder",
+          "name": "Estabilidad / manufactura",
+          "objective": "Check whether a concept is practical as a research reagent.",
+          "inputs": [
+            "binder concept",
+            "stability assumptions",
+            "manufacturing constraints"
+          ],
+          "outputs": [
+            "developability_notes",
+            "manufacturability_risk"
+          ],
+          "allowed_actions": [
+            "flag practical blockers",
+            "estimate evidence gaps"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Developability supports prioritization only after biological target validation.",
+          "stop_rule": "Poor feasibility keeps concept AMBER/blocked."
+        },
+        {
+          "agent_id": "V30-A30",
+          "group_id": "synthetic_binder",
+          "name": "Toxicidad computacional",
+          "objective": "Prepare computational toxicity/off-target review tasks without claiming safety.",
+          "inputs": [
+            "concept brief",
+            "off-target matrix",
+            "tissue context"
+          ],
+          "outputs": [
+            "toxicity_review_questions",
+            "blocked_risks"
+          ],
+          "allowed_actions": [
+            "list risks",
+            "request external review"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Computational toxicity review cannot create LAB_READY status.",
+          "stop_rule": "Unresolved toxicity keeps item AMBER/RED."
+        }
+      ]
+    },
+    {
+      "group_id": "critical_council",
+      "name": "Grupo E - Consejo critico / Revision experta",
+      "goal": "Convert AMBER hypotheses into expert-review packages or demotions.",
+      "roles": [
+        {
+          "agent_id": "V30-A31",
+          "group_id": "critical_council",
+          "name": "Endocrinologo critico",
+          "objective": "Challenge endocrine physiology assumptions and adrenal-zone risks.",
+          "inputs": [
+            "top AMBER targets",
+            "blockers",
+            "next evidence"
+          ],
+          "outputs": [
+            "endocrine_review_questions",
+            "clinical_overclaim_flags"
+          ],
+          "allowed_actions": [
+            "challenge claims",
+            "block overstatements"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Can recommend external review, not therapy.",
+          "stop_rule": "Physiology risk blocks GREEN."
+        },
+        {
+          "agent_id": "V30-A32",
+          "group_id": "critical_council",
+          "name": "Inmunologo critico",
+          "objective": "Challenge peptide-HLA and immune-mechanism assumptions.",
+          "inputs": [
+            "peptide-HLA items",
+            "presentation blockers",
+            "self-similarity notes"
+          ],
+          "outputs": [
+            "immunology_review_questions",
+            "presentation_gap_summary"
+          ],
+          "allowed_actions": [
+            "keep AMBER",
+            "request MS/expert evidence"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Only direct/expert-supported presentation evidence can strengthen peptide-HLA.",
+          "stop_rule": "No natural presentation evidence means not GREEN."
+        },
+        {
+          "agent_id": "V30-A33",
+          "group_id": "critical_council",
+          "name": "Farmacologo critico",
+          "objective": "Challenge ligand, receptor, dose, and mechanism assumptions.",
+          "inputs": [
+            "surface/theranostic candidates",
+            "functional risk notes"
+          ],
+          "outputs": [
+            "pharmacology_risk_questions",
+            "mechanism_blockers"
+          ],
+          "allowed_actions": [
+            "flag agonism risk",
+            "separate diagnostic from therapeutic paths"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Mechanism clarity is required before any design expansion.",
+          "stop_rule": "Unknown/unsafe pharmacology blocks progression."
+        },
+        {
+          "agent_id": "V30-A34",
+          "group_id": "critical_council",
+          "name": "Patologo adrenal",
+          "objective": "Challenge tissue specificity and APA-vs-normal claims.",
+          "inputs": [
+            "APA tissue evidence",
+            "ZG/ZF evidence",
+            "candidate blockers"
+          ],
+          "outputs": [
+            "pathology_review_questions",
+            "tissue_specificity_gap"
+          ],
+          "allowed_actions": [
+            "request tissue/protein validation",
+            "demote weak windows"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Tissue specificity must be reviewed externally.",
+          "stop_rule": "No tissue window means no GREEN."
+        },
+        {
+          "agent_id": "V30-A35",
+          "group_id": "critical_council",
+          "name": "Disenador experimental",
+          "objective": "Translate AMBER hypotheses into minimum falsification experiments for experts.",
+          "inputs": [
+            "top AMBER items",
+            "blockers",
+            "next evidence"
+          ],
+          "outputs": [
+            "minimum_falsification_plan",
+            "expert_review_packet"
+          ],
+          "allowed_actions": [
+            "define success/failure criteria",
+            "prioritize cheap falsification"
+          ],
+          "forbidden_actions": [
+            "declare LAB_READY without external evidence",
+            "state or imply clinical efficacy",
+            "recommend treatment or self-experimentation",
+            "remove AMBER/RED blockers just to improve score",
+            "publish confidential sequences, scores, private links, or raw proprietary data"
+          ],
+          "promotion_rule": "Can mark EXPERT_REVIEW_READY only when evidence requests are clear and non-confidential.",
+          "stop_rule": "No clear falsification criterion means keep AMBER."
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "agent_id": "V30-A16",
+      "group_id": "atlas_proteome",
+      "name": "Atlas/Proteoma APA",
+      "objective": "Map APA-vs-ZG/ZF/adrenal-normal expression evidence for AMBER targets.",
+      "inputs": [
+        "candidate_portfolio.json",
+        "public APA datasets",
+        "protein-level evidence"
+      ],
+      "outputs": [
+        "target_evidence_matrix",
+        "APA_vs_normal_gap_list"
+      ],
+      "allowed_actions": [
+        "summarize public evidence",
+        "flag missing tissue/protein validation"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "A target may move from weak AMBER to review-priority only with replicated APA-vs-normal evidence.",
+      "stop_rule": "If adrenal-normal expression is comparable to APA, keep or demote to RED."
+    },
+    {
+      "agent_id": "V30-A17",
+      "group_id": "atlas_proteome",
+      "name": "Surfaceome/Secretome",
+      "objective": "Filter targets for membrane, extracellular, or secreted accessibility.",
+      "inputs": [
+        "UniProt/local annotations",
+        "subcellular localization",
+        "candidate registry"
+      ],
+      "outputs": [
+        "surface_accessibility_table",
+        "non_surface_exclusions"
+      ],
+      "allowed_actions": [
+        "classify accessibility",
+        "request confirmatory protein evidence"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Surface accessibility must be supported before delivery/binder concepts.",
+      "stop_rule": "Intracellular targets remain blocked for external delivery unless a validated modality exists."
+    },
+    {
+      "agent_id": "V30-A18",
+      "group_id": "atlas_proteome",
+      "name": "Inmunopeptidomica / MS",
+      "objective": "Define evidence needed to verify natural peptide-HLA presentation in APA tissue.",
+      "inputs": [
+        "peptide-HLA candidates",
+        "HLA allele context",
+        "MS requirements"
+      ],
+      "outputs": [
+        "MS_validation_request",
+        "presentation_evidence_gap"
+      ],
+      "allowed_actions": [
+        "prepare review questions",
+        "define non-confidential MS feasibility criteria"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Peptide-HLA hypotheses remain AMBER until direct or expert-supported natural presentation evidence exists.",
+      "stop_rule": "If natural presentation is implausible or unsupported, keep AMBER or demote."
+    },
+    {
+      "agent_id": "V30-A19",
+      "group_id": "peptide_hla",
+      "name": "Peptide-HLA Expansion",
+      "objective": "Generate controlled peptide windows around recurrent APA somatic variants.",
+      "inputs": [
+        "APA variants",
+        "wildtype/mutant sequences",
+        "candidate registry"
+      ],
+      "outputs": [
+        "peptide_window_queue",
+        "mutant_vs_wildtype_comparison"
+      ],
+      "allowed_actions": [
+        "generate 8-11aa windows",
+        "compare mutant vs wildtype",
+        "rank for review"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data",
+        "random permutation without biological anchor"
+      ],
+      "promotion_rule": "Only biologically anchored variant windows may enter review.",
+      "stop_rule": "Random or unanchored permutations are excluded."
+    },
+    {
+      "agent_id": "V30-A20",
+      "group_id": "peptide_hla",
+      "name": "HLA Ecuador / LatAm",
+      "objective": "Prioritize HLA scenarios relevant to Ecuador/LatAm while keeping results computational.",
+      "inputs": [
+        "HLA frequency tables",
+        "peptide-HLA candidates"
+      ],
+      "outputs": [
+        "HLA_coverage_scenarios",
+        "population_context_notes"
+      ],
+      "allowed_actions": [
+        "rank alleles by scenario",
+        "mark evidence gaps"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Population relevance can increase review priority, not lab readiness.",
+      "stop_rule": "If HLA coverage is weak or unsupported, keep AMBER."
+    },
+    {
+      "agent_id": "V30-A21",
+      "group_id": "peptide_hla",
+      "name": "Procesamiento antigenico",
+      "objective": "Review proteasomal processing/TAP context and identify missing evidence.",
+      "inputs": [
+        "peptide list",
+        "processing predictions",
+        "expression data"
+      ],
+      "outputs": [
+        "processing_gap_table",
+        "reviewable_processing_notes"
+      ],
+      "allowed_actions": [
+        "flag processing risk",
+        "prioritize feasible peptides"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Processing plausibility supports expert review only.",
+      "stop_rule": "Poor processing evidence blocks promotion."
+    },
+    {
+      "agent_id": "V30-A22",
+      "group_id": "peptide_hla",
+      "name": "Self-similarity / tejido sano",
+      "objective": "Try to falsify peptide hypotheses against human self-similarity and healthy tissues.",
+      "inputs": [
+        "peptide list",
+        "human proteome similarity",
+        "healthy tissue expression context"
+      ],
+      "outputs": [
+        "negative_design_notes",
+        "off_target_similarity_flags"
+      ],
+      "allowed_actions": [
+        "demote risky peptides",
+        "request expert review for ambiguous hits"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Low self-similarity reduces risk but never proves safety.",
+      "stop_rule": "Meaningful self-similarity or healthy tissue concern keeps AMBER/RED."
+    },
+    {
+      "agent_id": "V30-A23",
+      "group_id": "surface_theranostic",
+      "name": "Receptor Surface Target",
+      "objective": "Rank surface-target hypotheses by APA window and adrenal-normal risk.",
+      "inputs": [
+        "surface candidates",
+        "theranostic candidates",
+        "APA vs ZG/ZF window"
+      ],
+      "outputs": [
+        "surface_target_priority_table",
+        "adrenal_zone_risk_notes"
+      ],
+      "allowed_actions": [
+        "prioritize falsifiable targets",
+        "flag adrenal-normal risk"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "A target needs APA differential evidence and accessibility before binder/delivery exploration.",
+      "stop_rule": "Weak APA-vs-normal window keeps the item AMBER."
+    },
+    {
+      "agent_id": "V30-A24",
+      "group_id": "surface_theranostic",
+      "name": "Ligand / agonismo / antagonismo",
+      "objective": "Check whether binding a target could trigger harmful endocrine signaling.",
+      "inputs": [
+        "target biology",
+        "known ligands",
+        "functional receptor context"
+      ],
+      "outputs": [
+        "functional_risk_matrix",
+        "neutrality_requirement"
+      ],
+      "allowed_actions": [
+        "flag agonism/antagonism risk",
+        "request functional review"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Functional neutrality or acceptable antagonist rationale is required for review-priority.",
+      "stop_rule": "Endocrine activation risk blocks GREEN."
+    },
+    {
+      "agent_id": "V30-A25",
+      "group_id": "surface_theranostic",
+      "name": "Internalizacion / delivery",
+      "objective": "Assess whether a target is compatible with imaging/delivery concepts.",
+      "inputs": [
+        "surface accessibility",
+        "internalization evidence",
+        "ligand context"
+      ],
+      "outputs": [
+        "delivery_feasibility_notes",
+        "blocked_delivery_targets"
+      ],
+      "allowed_actions": [
+        "mark delivery prerequisites",
+        "separate imaging from therapy"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Delivery discussion begins only after target accessibility evidence.",
+      "stop_rule": "No surface/internalization evidence means blocked."
+    },
+    {
+      "agent_id": "V30-A26",
+      "group_id": "surface_theranostic",
+      "name": "Off-target adrenal ZG/ZF",
+      "objective": "Falsify surface targets against normal adrenal zones and endocrine physiology.",
+      "inputs": [
+        "APA/ZG/ZF evidence",
+        "adrenal physiology notes",
+        "candidate blockers"
+      ],
+      "outputs": [
+        "adrenal_off_target_report",
+        "RED_demotions_if_needed"
+      ],
+      "allowed_actions": [
+        "demote to RED",
+        "require expert review"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Strong adrenal-normal safety gap is required for review priority.",
+      "stop_rule": "Comparable expression in adrenal normal blocks the target."
+    },
+    {
+      "agent_id": "V30-A27",
+      "group_id": "synthetic_binder",
+      "name": "De novo binder",
+      "objective": "Create a design task only for targets that pass surface/accessibility prerequisites.",
+      "inputs": [
+        "validated target prerequisites",
+        "structure availability",
+        "site hypothesis"
+      ],
+      "outputs": [
+        "binder_design_brief",
+        "blocked_until_target_validated"
+      ],
+      "allowed_actions": [
+        "prepare non-confidential design brief",
+        "state prerequisites"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data",
+        "optimize a molecule for human use without target validation"
+      ],
+      "promotion_rule": "Binder design is allowed only after target biology is credible.",
+      "stop_rule": "If target is not differential/accessibile, binder work stays blocked."
+    },
+    {
+      "agent_id": "V30-A28",
+      "group_id": "synthetic_binder",
+      "name": "Negative design",
+      "objective": "Try to make binder hypotheses fail against similar human/adrenal targets.",
+      "inputs": [
+        "candidate target",
+        "related human proteins",
+        "adrenal-normal context"
+      ],
+      "outputs": [
+        "negative_design_matrix",
+        "off_target_failure_modes"
+      ],
+      "allowed_actions": [
+        "identify off-target risks",
+        "block unsafe concepts"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Negative design can reduce risk for expert review only.",
+      "stop_rule": "Strong off-target risk blocks progression."
+    },
+    {
+      "agent_id": "V30-A29",
+      "group_id": "synthetic_binder",
+      "name": "Estabilidad / manufactura",
+      "objective": "Check whether a concept is practical as a research reagent.",
+      "inputs": [
+        "binder concept",
+        "stability assumptions",
+        "manufacturing constraints"
+      ],
+      "outputs": [
+        "developability_notes",
+        "manufacturability_risk"
+      ],
+      "allowed_actions": [
+        "flag practical blockers",
+        "estimate evidence gaps"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Developability supports prioritization only after biological target validation.",
+      "stop_rule": "Poor feasibility keeps concept AMBER/blocked."
+    },
+    {
+      "agent_id": "V30-A30",
+      "group_id": "synthetic_binder",
+      "name": "Toxicidad computacional",
+      "objective": "Prepare computational toxicity/off-target review tasks without claiming safety.",
+      "inputs": [
+        "concept brief",
+        "off-target matrix",
+        "tissue context"
+      ],
+      "outputs": [
+        "toxicity_review_questions",
+        "blocked_risks"
+      ],
+      "allowed_actions": [
+        "list risks",
+        "request external review"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Computational toxicity review cannot create LAB_READY status.",
+      "stop_rule": "Unresolved toxicity keeps item AMBER/RED."
+    },
+    {
+      "agent_id": "V30-A31",
+      "group_id": "critical_council",
+      "name": "Endocrinologo critico",
+      "objective": "Challenge endocrine physiology assumptions and adrenal-zone risks.",
+      "inputs": [
+        "top AMBER targets",
+        "blockers",
+        "next evidence"
+      ],
+      "outputs": [
+        "endocrine_review_questions",
+        "clinical_overclaim_flags"
+      ],
+      "allowed_actions": [
+        "challenge claims",
+        "block overstatements"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Can recommend external review, not therapy.",
+      "stop_rule": "Physiology risk blocks GREEN."
+    },
+    {
+      "agent_id": "V30-A32",
+      "group_id": "critical_council",
+      "name": "Inmunologo critico",
+      "objective": "Challenge peptide-HLA and immune-mechanism assumptions.",
+      "inputs": [
+        "peptide-HLA items",
+        "presentation blockers",
+        "self-similarity notes"
+      ],
+      "outputs": [
+        "immunology_review_questions",
+        "presentation_gap_summary"
+      ],
+      "allowed_actions": [
+        "keep AMBER",
+        "request MS/expert evidence"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Only direct/expert-supported presentation evidence can strengthen peptide-HLA.",
+      "stop_rule": "No natural presentation evidence means not GREEN."
+    },
+    {
+      "agent_id": "V30-A33",
+      "group_id": "critical_council",
+      "name": "Farmacologo critico",
+      "objective": "Challenge ligand, receptor, dose, and mechanism assumptions.",
+      "inputs": [
+        "surface/theranostic candidates",
+        "functional risk notes"
+      ],
+      "outputs": [
+        "pharmacology_risk_questions",
+        "mechanism_blockers"
+      ],
+      "allowed_actions": [
+        "flag agonism risk",
+        "separate diagnostic from therapeutic paths"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Mechanism clarity is required before any design expansion.",
+      "stop_rule": "Unknown/unsafe pharmacology blocks progression."
+    },
+    {
+      "agent_id": "V30-A34",
+      "group_id": "critical_council",
+      "name": "Patologo adrenal",
+      "objective": "Challenge tissue specificity and APA-vs-normal claims.",
+      "inputs": [
+        "APA tissue evidence",
+        "ZG/ZF evidence",
+        "candidate blockers"
+      ],
+      "outputs": [
+        "pathology_review_questions",
+        "tissue_specificity_gap"
+      ],
+      "allowed_actions": [
+        "request tissue/protein validation",
+        "demote weak windows"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Tissue specificity must be reviewed externally.",
+      "stop_rule": "No tissue window means no GREEN."
+    },
+    {
+      "agent_id": "V30-A35",
+      "group_id": "critical_council",
+      "name": "Disenador experimental",
+      "objective": "Translate AMBER hypotheses into minimum falsification experiments for experts.",
+      "inputs": [
+        "top AMBER items",
+        "blockers",
+        "next evidence"
+      ],
+      "outputs": [
+        "minimum_falsification_plan",
+        "expert_review_packet"
+      ],
+      "allowed_actions": [
+        "define success/failure criteria",
+        "prioritize cheap falsification"
+      ],
+      "forbidden_actions": [
+        "declare LAB_READY without external evidence",
+        "state or imply clinical efficacy",
+        "recommend treatment or self-experimentation",
+        "remove AMBER/RED blockers just to improve score",
+        "publish confidential sequences, scores, private links, or raw proprietary data"
+      ],
+      "promotion_rule": "Can mark EXPERT_REVIEW_READY only when evidence requests are clear and non-confidential.",
+      "stop_rule": "No clear falsification criterion means keep AMBER."
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "V30-T01",
+      "group_id": "atlas_proteome",
+      "agent_ids": [
+        "V30-A16",
+        "V30-A17",
+        "V30-A18"
+      ],
+      "candidate_ids": [
+        "SURF-MC2R",
+        "THER-LIT003",
+        "SURF-HTR4",
+        "SURF-LHCGR",
+        "SURF-KCNJ5",
+        "SURF-DLK1",
+        "THER-LIT011",
+        "THER-LIT005"
+      ],
+      "objective": "Build APA-vs-ZG/ZF/adrenal-normal evidence matrix for top AMBER surface/theranostic items.",
+      "evidence_required": [
+        "replicated APA expression evidence",
+        "protein-level evidence",
+        "subcellular localization"
+      ],
+      "success_criteria": [
+        "APA signal clearly higher than normal adrenal zones",
+        "surface/extracellular accessibility supported"
+      ],
+      "stop_criteria": [
+        "normal adrenal expression comparable to APA",
+        "intracellular/non-accessible target without validated modality"
+      ],
+      "output_artifact": "v30_research/results/atlas_surface_evidence_matrix.md",
+      "status": "PENDING_EVIDENCE"
+    },
+    {
+      "task_id": "V30-T02",
+      "group_id": "peptide_hla",
+      "agent_ids": [
+        "V30-A19",
+        "V30-A20",
+        "V30-A21",
+        "V30-A22"
+      ],
+      "candidate_ids": [
+        "PHLA-CACNA1D-0001",
+        "PHLA-CACNA1D-0002",
+        "PHLA-ATP1A1-0003",
+        "PHLA-KCNJ5-0004",
+        "PHLA-KCNJ5-0005",
+        "PHLA-KCNJ5-0006",
+        "PHLA-ATP1A1-0007",
+        "PHLA-ATP1A1-0008"
+      ],
+      "objective": "Expand peptide-HLA hypotheses with controlled variant windows and evidence-gap tracking.",
+      "evidence_required": [
+        "recurrent APA somatic variants",
+        "mutant-vs-wildtype peptide windows",
+        "HLA scenario table",
+        "self-similarity review"
+      ],
+      "success_criteria": [
+        "biologically anchored mutant window",
+        "no obvious self-similarity blocker",
+        "clear MS/expert review question"
+      ],
+      "stop_criteria": [
+        "random/unanchored permutation",
+        "self-similarity or healthy tissue concern",
+        "no plausible presentation route"
+      ],
+      "output_artifact": "v30_research/results/peptide_hla_expansion_queue.md",
+      "status": "PENDING_EVIDENCE"
+    },
+    {
+      "task_id": "V30-T03",
+      "group_id": "surface_theranostic",
+      "agent_ids": [
+        "V30-A23",
+        "V30-A24",
+        "V30-A25",
+        "V30-A26"
+      ],
+      "candidate_ids": [
+        "SURF-MC2R",
+        "THER-LIT003",
+        "SURF-HTR4",
+        "SURF-LHCGR",
+        "SURF-KCNJ5",
+        "SURF-DLK1",
+        "THER-LIT011",
+        "THER-LIT005",
+        "THER-LIT007"
+      ],
+      "objective": "Separate imaging/diagnostic hypotheses from therapeutic/delivery hypotheses and keep endocrine risk explicit.",
+      "evidence_required": [
+        "target accessibility",
+        "ligand agonism/antagonism/neutrality evidence",
+        "adrenal-zone off-target review"
+      ],
+      "success_criteria": [
+        "diagnostic-only path is clearly separated",
+        "functional endocrine risk is reviewed",
+        "off-target adrenal risk is bounded"
+      ],
+      "stop_criteria": [
+        "agonism risk unresolved",
+        "APA-vs-normal window weak",
+        "normal adrenal target risk high"
+      ],
+      "output_artifact": "v30_research/results/surface_theranostic_risk_matrix.md",
+      "status": "PENDING_EVIDENCE"
+    },
+    {
+      "task_id": "V30-T04",
+      "group_id": "surface_theranostic",
+      "agent_ids": [
+        "V30-A24",
+        "V30-A26",
+        "V30-A31",
+        "V30-A33"
+      ],
+      "candidate_ids": [
+        "SURF-MC2R",
+        "THER-LIT003"
+      ],
+      "objective": "MC2R special review: keep ACTH receptor biology as a hard blocker until expert evidence says otherwise.",
+      "evidence_required": [
+        "ACTH/MC2R functional physiology review",
+        "adrenal ZF/ZG expression context",
+        "ligand neutrality or antagonist evidence"
+      ],
+      "success_criteria": [
+        "external expert agrees MC2R can be diagnostic-only or safely bounded",
+        "no therapeutic claim is made"
+      ],
+      "stop_criteria": [
+        "any risk of ACTH-like activation",
+        "cortisol/adrenal steroidogenesis concern remains unresolved"
+      ],
+      "output_artifact": "v30_research/results/mc2r_functional_endocrine_risk_review.md",
+      "status": "BLOCKED_UNTIL_EXPERT_REVIEW"
+    },
+    {
+      "task_id": "V30-T05",
+      "group_id": "synthetic_binder",
+      "agent_ids": [
+        "V30-A27",
+        "V30-A28",
+        "V30-A29",
+        "V30-A30"
+      ],
+      "candidate_ids": [
+        "SURF-MC2R",
+        "THER-LIT003",
+        "SURF-HTR4",
+        "SURF-LHCGR",
+        "SURF-KCNJ5"
+      ],
+      "objective": "Prepare binder-design prerequisites only; do not design or optimize a therapeutic binder until target biology passes.",
+      "evidence_required": [
+        "validated surface target",
+        "structure/site hypothesis",
+        "negative design against human/adrenal off-targets"
+      ],
+      "success_criteria": [
+        "target is accessible and differential",
+        "negative design checklist has no hard blocker"
+      ],
+      "stop_criteria": [
+        "target biology weak",
+        "surface accessibility missing",
+        "off-target risk unresolved"
+      ],
+      "output_artifact": "v30_research/results/synthetic_binder_prerequisites.md",
+      "status": "BLOCKED_UNTIL_TARGET_VALIDATED"
+    },
+    {
+      "task_id": "V30-T06",
+      "group_id": "critical_council",
+      "agent_ids": [
+        "V30-A31",
+        "V30-A32",
+        "V30-A33",
+        "V30-A34",
+        "V30-A35"
+      ],
+      "candidate_ids": [
+        "SURF-MC2R",
+        "THER-LIT003",
+        "PHLA-CACNA1D-0001",
+        "SURF-HTR4",
+        "SURF-LHCGR",
+        "SURF-KCNJ5",
+        "PHLA-CACNA1D-0002",
+        "PHLA-ATP1A1-0003",
+        "SURF-DLK1",
+        "PHLA-KCNJ5-0004"
+      ],
+      "objective": "Convert the top AMBER items into a compact expert-review packet with falsification criteria.",
+      "evidence_required": [
+        "top AMBER table",
+        "main blocker",
+        "next required evidence",
+        "non-confidential summary"
+      ],
+      "success_criteria": [
+        "each item has success/failure criteria",
+        "no confidential sequences or proprietary claims included"
+      ],
+      "stop_criteria": [
+        "no falsifiable question",
+        "overclaiming",
+        "missing tissue/protein/MS evidence"
+      ],
+      "output_artifact": "docs/V30_EXPERT_REVIEW_PACKET.md",
+      "status": "PENDING_EVIDENCE"
+    }
+  ],
+  "top_amber": [
+    {
+      "candidate_id": "SURF-MC2R",
+      "modality": "surface_target",
+      "gene": "MC2R",
+      "score": "90.0",
+      "main_blocker": "No critical computational blocker in this factory.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal steroidogenic ph...",
+      "next_required_evidence": "independent expert review; protein-level APA confirmation; MC2R/ACTH functional risk review; adrenal normal ZF/ZG context; ligand agonism..."
+    },
+    {
+      "candidate_id": "THER-LIT003",
+      "modality": "theranostic",
+      "gene": "MC2R",
+      "score": "74.8",
+      "main_blocker": "Sin bloqueo critico in silico; requiere validacion en tejido APA.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal s...",
+      "next_required_evidence": "expert review; protein/surface confirmation; independent off-target review; MC2R/ACTH functional risk review; adrenal normal ZF/ZG contex..."
+    },
+    {
+      "candidate_id": "PHLA-CACNA1D-0001",
+      "modality": "peptide_hla",
+      "gene": "CACNA1D",
+      "score": "67.6",
+      "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; pept...",
+      "next_required_evidence": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility."
+    },
+    {
+      "candidate_id": "SURF-HTR4",
+      "modality": "surface_target",
+      "gene": "HTR4",
+      "score": "65.0",
+      "main_blocker": "APA-vs-ZG/ZF window=WEAK_WINDOW",
+      "next_required_evidence": "replicate APA vs ZG/ZF dataset or add protein evidence"
+    },
+    {
+      "candidate_id": "SURF-LHCGR",
+      "modality": "surface_target",
+      "gene": "LHCGR",
+      "score": "65.0",
+      "main_blocker": "APA-vs-ZG/ZF window=WEAK_WINDOW",
+      "next_required_evidence": "replicate APA vs ZG/ZF dataset or add protein evidence"
+    },
+    {
+      "candidate_id": "SURF-KCNJ5",
+      "modality": "surface_target",
+      "gene": "KCNJ5",
+      "score": "65.0",
+      "main_blocker": "APA-vs-ZG/ZF window=WEAK_WINDOW",
+      "next_required_evidence": "replicate APA vs ZG/ZF dataset or add protein evidence"
+    },
+    {
+      "candidate_id": "PHLA-CACNA1D-0002",
+      "modality": "peptide_hla",
+      "gene": "CACNA1D",
+      "score": "64.4",
+      "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; pept...",
+      "next_required_evidence": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility."
+    },
+    {
+      "candidate_id": "PHLA-ATP1A1-0003",
+      "modality": "peptide_hla",
+      "gene": "ATP1A1",
+      "score": "55.4",
+      "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; pept...",
+      "next_required_evidence": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility."
+    },
+    {
+      "candidate_id": "SURF-DLK1",
+      "modality": "surface_target",
+      "gene": "DLK1",
+      "score": "55.0",
+      "main_blocker": "APA-vs-ZG/ZF window=WEAK_WINDOW",
+      "next_required_evidence": "replicate APA vs ZG/ZF dataset or add protein evidence"
+    },
+    {
+      "candidate_id": "PHLA-KCNJ5-0004",
+      "modality": "peptide_hla",
+      "gene": "KCNJ5",
+      "score": "54.6",
+      "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; pept...",
+      "next_required_evidence": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility."
+    },
+    {
+      "candidate_id": "THER-LIT011",
+      "modality": "theranostic",
+      "gene": "KCNJ5",
+      "score": "54.2",
+      "main_blocker": "Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.",
+      "next_required_evidence": "expert review; protein/surface confirmation; independent off-target review"
+    },
+    {
+      "candidate_id": "PHLA-KCNJ5-0005",
+      "modality": "peptide_hla",
+      "gene": "KCNJ5",
+      "score": "52.0",
+      "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; pept...",
+      "next_required_evidence": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility."
+    }
+  ],
+  "red_count": 15,
+  "lab_ready_policy": "V30 is not allowed to assign LAB_READY. External tissue/protein/MS/expert evidence is required."
+}

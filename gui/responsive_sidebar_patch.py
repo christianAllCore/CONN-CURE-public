@@ -15,6 +15,7 @@ LABELS = {
     "home": "Etapas",
     "candidates": "Candidatos",
     "processes": "Procesos",
+    "v30": "V30 Investigación",
     "setup": "Setup",
     "discovery": "Descubrir",
     "atlas": "Atlas",
@@ -116,6 +117,7 @@ def apply_responsive_sidebar_patch(MainWindow):
             ("home", getattr(self, "stages_panel", None)),
             ("candidates", getattr(self, "candidate_factory_panel", None)),
             ("processes", getattr(self, "process_center_panel", None)),
+            ("v30", getattr(self, "v30_research_panel", None)),
             ("experts", getattr(self, "experts_panel", None)),
             ("outreach", getattr(self, "outreach_panel", None)),
         ]
