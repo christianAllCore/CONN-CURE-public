@@ -17,7 +17,11 @@ Nota 2026-06-06:
 Nota 2026-06-07:
   Se activa una reingeniería visual conservadora desde
   gui/interface_reengineering_patch.py. Mantiene el mapa, elimina navegación
-  por índices fijos, expone Candidatos v29.2 y agrega una brújula persistente.
+  por índices fijos y expone Candidatos v29.2.
+
+Nota 2026-06-07b:
+  Se activa gui/responsive_sidebar_patch.py para auto-colapsar el sidebar en
+  paneles densos como Outreach/Candidatos/Expertos y evitar vistas aplastadas.
 """
 import sys
 import os
@@ -74,6 +78,13 @@ try:
     apply_interface_reengineering(MainWindow)
 except Exception as exc:
     print(f"AVISO: no se pudo activar reingeniería visual: {exc}")
+
+# Ajuste responsivo adicional: auto-colapsa sidebar y mejora Outreach.
+try:
+    from gui.responsive_sidebar_patch import apply_responsive_sidebar_patch
+    apply_responsive_sidebar_patch(MainWindow)
+except Exception as exc:
+    print(f"AVISO: no se pudo activar sidebar responsivo: {exc}")
 
 
 def main():
