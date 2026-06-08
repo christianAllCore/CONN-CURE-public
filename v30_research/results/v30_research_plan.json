@@ -1,6 +1,6 @@
 {
   "schema_version": "v30.0",
-  "generated_at": "2026-06-07T22:50:14",
+  "generated_at": "2026-06-07T22:53:06",
   "purpose": "Research-agent group plan for candidate expansion and falsification.",
   "disclaimer": "CONN-CURE v30 is a computational research-planning layer. It expands and falsifies hypotheses; it does not create lab-ready, clinically ready, or treatment-ready candidates.",
   "source": {

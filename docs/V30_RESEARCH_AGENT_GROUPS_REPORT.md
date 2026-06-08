@@ -1,6 +1,6 @@
 # CONN-CURE v30 - Research Agent Groups / Candidate Expansion
 
-Generated: 2026-06-07T22:50:14
+Generated: 2026-06-07T22:53:06
 
 > CONN-CURE v30 is a computational research-planning layer. It expands and falsifies hypotheses; it does not create lab-ready, clinically ready, or treatment-ready candidates.
 
