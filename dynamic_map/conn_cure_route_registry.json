@@ -1,7 +1,26 @@
 {
-  "_schema_version": "1.0",
+  "_schema_version": "1.1",
   "_description": "Registry de rutas de descubrimiento de CONN-CURE v2. Editar este archivo para activar/desactivar rutas, cambiar prioridades, ajustar colores. NO editar las claves estables (route_id).",
   "routes": [
+    {
+      "route_id": "candidate_factory",
+      "route_name": "Candidate Factory v1",
+      "route_goal": "Ampliar el universo de hipótesis candidatas sin relajar gates ni declarar lab-ready automático.",
+      "inputs": ["Dataset registry", "Theranostic seed portfolio", "Future APA/ZG/ZF datasets", "Future surfaceome/protein evidence"],
+      "outputs": ["Normalized hypothesis portfolio", "RED/AMBER/GREEN-COMPUTATIONAL status", "Main blocker per hypothesis", "Next evidence needed"],
+      "scoring_dimensions": ["evidence_level", "surface_status", "apa_vs_zgzf", "healthy_tissue_risk", "ligand_status", "expert_review_readiness"],
+      "safety_gates": ["no_lab_ready_auto", "do_not_relax_existing_gates", "no_actionable_protocols"],
+      "maturity_level": "minimal_v1_seed_factory",
+      "dependencies": ["theranostics"],
+      "visualization_color": "#f97316",
+      "visualization_color_label": "orange_factory",
+      "icon": "🏭",
+      "current_status": "DATA_AVAILABLE",
+      "current_priority": "high",
+      "badges": ["hypothesis-factory", "no-lab-ready-auto", "seed-v1", "requires-broader-datasets"],
+      "enabled": true,
+      "notes": "Implementación mínima: normaliza una cartera seed y prepara el paso a datasets amplios. No toca gates ni scoring existentes."
+    },
     {
       "route_id": "peptide_hla",
       "route_name": "Peptide-HLA / Neoantigen Route",
@@ -24,7 +43,7 @@
     {
       "route_id": "apa_immunopeptidome_signature",
       "route_name": "APA Immunopeptidome Signature",
-      "route_goal": "Comparar candidatos p\u00e9ptido-HLA contra atlas reales y referencias adrenal/APA para detectar una firma diferencial APA-like vs adrenal-normal-like.",
+      "route_goal": "Comparar candidatos péptido-HLA contra atlas reales y referencias adrenal/APA para detectar una firma diferencial APA-like vs adrenal-normal-like.",
       "inputs": ["CONN-CURE predicted peptide-HLA candidates", "Public HLA ligandome atlas tables", "Normal adrenal references", "APA/APCC/CYP11B2+ dataset metadata", "Future anonymized immunopeptidomics evidence"],
       "outputs": ["Atlas match report", "Adrenal normal exclusion report", "APA differential signature report", "Top computational panel for expert review", "Data gaps report"],
       "scoring_dimensions": ["atlas_exact_match", "atlas_near_match", "source_protein_evidence", "apa_differential_evidence", "adrenal_normal_exclusion", "wild_type_exclusion", "hla_motif_plausibility", "expert_review_readiness"],
@@ -38,7 +57,7 @@
       "current_priority": "high",
       "badges": ["atlas-supported-hypothesis", "differential-signature", "requires-APA-immunopeptidomics", "privacy-safe"],
       "enabled": true,
-      "notes": "Nueva rama: no afirma presentaci\u00f3n natural ni validaci\u00f3n biol\u00f3gica; integra atlas y datasets sint\u00e9ticos/locales."
+      "notes": "Nueva rama: no afirma presentación natural ni validación biológica; integra atlas y datasets sintéticos/locales."
     },
     {
       "route_id": "universal_targets",
