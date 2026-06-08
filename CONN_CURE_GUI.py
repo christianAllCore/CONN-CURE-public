@@ -22,6 +22,10 @@ Nota 2026-06-07:
 Nota 2026-06-07b:
   Se activa gui/responsive_sidebar_patch.py para auto-colapsar el sidebar en
   paneles densos como Outreach/Candidatos/Expertos y evitar vistas aplastadas.
+
+Nota 2026-06-07c:
+  Se activa gui/candidate_factory_gui_patch.py para registrar Candidate Factory
+  v1 en el mapa, sus pasos ejecutables y textos de decisión.
 """
 import sys
 import os
@@ -68,6 +72,13 @@ try:
     apply_runtime_patch()
 except Exception as exc:
     print(f"AVISO: no se pudo activar brief no confidencial: {exc}")
+
+# Candidate Factory v1 en el mapa/centro de procesos: solo GUI, no gates/scoring.
+try:
+    from gui.candidate_factory_gui_patch import apply_candidate_factory_gui_patch
+    apply_candidate_factory_gui_patch()
+except Exception as exc:
+    print(f"AVISO: no se pudo activar Candidate Factory GUI: {exc}")
 
 from gui.main_window import MainWindow
 
