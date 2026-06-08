@@ -13,6 +13,11 @@ Nota 2026-06-06:
   "Selecciona un icono..." se eliminaron directamente en el origen
   (gui/discovery_map_panel.py). El parche en runtime ui_cleanup.py quedó
   obsoleto y fue retirado.
+
+Nota 2026-06-07:
+  Se activa una reingeniería visual conservadora desde
+  gui/interface_reengineering_patch.py. Mantiene el mapa, elimina navegación
+  por índices fijos, expone Candidatos v29.2 y agrega una brújula persistente.
 """
 import sys
 import os
@@ -61,6 +66,14 @@ except Exception as exc:
     print(f"AVISO: no se pudo activar brief no confidencial: {exc}")
 
 from gui.main_window import MainWindow
+
+# Reingeniería visual conservadora: navegación robusta, candidatos visibles,
+# mapa preservado, sin tocar motor científico ni multiagente_conn/.
+try:
+    from gui.interface_reengineering_patch import apply_interface_reengineering
+    apply_interface_reengineering(MainWindow)
+except Exception as exc:
+    print(f"AVISO: no se pudo activar reingeniería visual: {exc}")
 
 
 def main():
