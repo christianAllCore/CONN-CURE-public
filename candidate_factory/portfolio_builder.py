@@ -32,7 +32,7 @@ def write_outputs(candidates):
     by_modality = Counter(r["modality"] for r in rows)
 
     payload = {
-        "schema_version": "v29.2",
+        "schema_version": "v29.3",
         "disclaimer": DISCLAIMER,
         "automatic_lab_ready": 0,
         "counts": dict(counts),
@@ -54,16 +54,16 @@ def write_outputs(candidates):
     DOC_REPORT.parent.mkdir(parents=True, exist_ok=True)
     DOC_REPORT.write_text(md, encoding="utf-8")
 
-    register_artifact(str(CSV_PATH.relative_to(PROJECT_ROOT)), "candidate_registry", "v29.2 consolidated CSV")
-    register_artifact(str(JSON_PATH.relative_to(PROJECT_ROOT)), "candidate_portfolio", "v29.2 consolidated JSON")
-    register_artifact(str(DOC_REPORT.relative_to(PROJECT_ROOT)), "report", "v29.2 markdown report")
+    register_artifact(str(CSV_PATH.relative_to(PROJECT_ROOT)), "candidate_registry", "v29.3 consolidated CSV")
+    register_artifact(str(JSON_PATH.relative_to(PROJECT_ROOT)), "candidate_portfolio", "v29.3 consolidated JSON")
+    register_artifact(str(DOC_REPORT.relative_to(PROJECT_ROOT)), "report", "v29.3 markdown report")
     return payload
 
 def main():
     candidates = build_portfolio()
     payload = write_outputs(candidates)
     print("=" * 72)
-    print("CONN-CURE v29.2 Candidate Factory / Evidence Portfolio")
+    print("CONN-CURE v29.3 Candidate Factory / Evidence Portfolio")
     print("=" * 72)
     print(payload["disclaimer"])
     print()

@@ -3,7 +3,7 @@ from datetime import datetime
 from .common import short_text
 
 DISCLAIMER = (
-    "CONN-CURE v29.2 Candidate Factory is a computational hypothesis portfolio only. "
+    "CONN-CURE v29.3 Candidate Factory is a computational hypothesis portfolio only. "
     "GREEN_COMPUTATIONAL means the item passed current computational filters. "
     "It is not lab-ready, not clinically ready, not a treatment recommendation, "
     "and not biological validation."
@@ -22,7 +22,7 @@ def build_markdown(candidates):
     )
 
     lines = []
-    lines.append("# CONN-CURE v29.2 — Candidate Factory Report")
+    lines.append("# CONN-CURE v29.3 — Candidate Factory Report")
     lines.append("")
     lines.append(f"Generated: {datetime.now().isoformat(timespec='seconds')}")
     lines.append("")

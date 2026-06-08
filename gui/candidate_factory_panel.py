@@ -63,10 +63,10 @@ class CandidateFactoryPanel(tk.Frame):
                     raise RuntimeError("\n".join(output))
             self.text.delete("1.0", "end")
             self.text.insert("end", "\n".join(output))
-            self.status.set("Cartera v29.2 generada. Cargando reporte...")
+            self.status.set("Cartera v29.3 generada. Cargando reporte...")
             self.load_report()
         except Exception as e:
-            self.status.set("Error ejecutando v29.2")
+            self.status.set("Error ejecutando v29.3")
             messagebox.showerror("CONN-CURE v29.3", str(e))
 
     def load_report(self):
@@ -75,7 +75,7 @@ class CandidateFactoryPanel(tk.Frame):
             self.text.insert("end", REPORT.read_text(encoding="utf-8", errors="replace"))
             self.status.set(f"Reporte cargado: {REPORT}")
         else:
-            self.text.insert("end", "Aún no existe docs/V29_CANDIDATE_FACTORY_REPORT.md\nEjecuta la cartera v29.2.")
+            self.text.insert("end", "Aún no existe docs/V29_CANDIDATE_FACTORY_REPORT.md\nEjecuta la cartera v29.3.")
             self.status.set("Reporte no generado todavía.")
 
     def open_results(self):
