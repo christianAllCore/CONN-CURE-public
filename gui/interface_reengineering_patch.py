@@ -4,6 +4,11 @@ interface_reengineering_patch.py — Reingeniería visual limpia.
 Corrige la versión anterior: no crea barras horizontales extra.
 La navegación pasa a un sidebar izquierdo colapsable y el mapa sigue siendo home.
 No modifica multiagente_conn, gates, scoring ni lógica científica.
+
+Regla visual:
+- Sidebar izquierdo = navegación.
+- Botones superiores = ejecución principal.
+- Menú superior = herramientas avanzadas.
 """
 from __future__ import annotations
 
@@ -27,7 +32,7 @@ NAV = [
 
 
 def apply_interface_reengineering(MainWindow):
-    if getattr(MainWindow, "_sidebar_ui_patch_v2", False):
+    if getattr(MainWindow, "_sidebar_ui_patch_v3", False):
         return
 
     original_build_ui = MainWindow._build_ui
@@ -223,25 +228,33 @@ def apply_interface_reengineering(MainWindow):
             self.notebook.pack(fill="both", expand=True, padx=5, pady=5)
         _set_active(self, "map")
 
+    def _remove_duplicate_top_menus(self):
+        """El sidebar reemplaza Navegación/Flujo y los botones reemplazan Ejecución."""
+        labels_to_remove = {"flujo", "navegación", "navegacion", "ejecución", "ejecucion"}
+        menubar = getattr(self, "_menubar", None)
+        if menubar is None:
+            return
+        try:
+            end = menubar.index("end")
+        except Exception:
+            return
+        if end is None:
+            return
+        for idx in range(int(end), -1, -1):
+            try:
+                label = str(menubar.entrycget(idx, "label") or "")
+            except Exception:
+                continue
+            clean = label.replace("&", "").strip().lower()
+            if clean in labels_to_remove:
+                try:
+                    menubar.delete(idx)
+                except Exception:
+                    pass
+
     def _build_menubar_clean(self):
         original_build_menubar(self)
-        try:
-            flow = self._new_menu(self._menubar)
-            self._menubar.insert_cascade(1, label="Flujo", menu=flow)
-            flow.add_command(label="Mapa general", command=self._select_map)
-            flow.add_command(label="Inicio / etapas", command=self._select_home)
-            flow.add_separator()
-            flow.add_command(label="Candidatos v29.2", command=self._select_candidate_factory)
-            flow.add_command(label="Ejecutar cartera v29.2", command=self._run_candidate_factory_from_nav)
-            flow.add_separator()
-            flow.add_command(label="Setup", command=lambda: self._select_etapa("0", "subtab_config"))
-            flow.add_command(label="Descubrimiento", command=lambda: self._select_etapa("1", "subtab_dashboard"))
-            flow.add_command(label="Atlas", command=lambda: self._select_etapa("2", "subtab_atlas"))
-            flow.add_command(label="Riesgo", command=lambda: self._select_etapa("2", "subtab_risk"))
-            flow.add_command(label="Outreach", command=lambda: self._select_etapa("3", "subtab_outreach"))
-            flow.add_command(label="IP / Notario", command=lambda: self._select_etapa("4", "subtab_notario"))
-        except Exception:
-            pass
+        _remove_duplicate_top_menus(self)
         try:
             self._menu_analysis.add_separator()
             self._menu_analysis.add_command(label="Candidatos v29.2", command=self._select_candidate_factory)
@@ -252,6 +265,10 @@ def apply_interface_reengineering(MainWindow):
     def _build_ui_clean(self):
         original_build_ui(self)
         _install_sidebar(self)
+        try:
+            _remove_duplicate_top_menus(self)
+        except Exception:
+            pass
 
     def _no_horizontal_toolbar(self):
         return None
@@ -285,4 +302,4 @@ def apply_interface_reengineering(MainWindow):
     MainWindow._build_icon_toolbar = _no_horizontal_toolbar
     MainWindow._build_ui = _build_ui_clean
     MainWindow._navigate_from_infographic = _navigate_from_infographic_clean
-    MainWindow._sidebar_ui_patch_v2 = True
+    MainWindow._sidebar_ui_patch_v3 = True
