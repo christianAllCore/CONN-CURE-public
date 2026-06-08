@@ -1,112 +1,183 @@
-<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Brief no confidencial conservador</title><style>body{font-family:Segoe UI,Arial,sans-serif;margin:32px;line-height:1.45;color:#0f172a;}code,pre{background:#f1f5f9;padding:2px 4px;border-radius:4px;}</style></head><body># Brief no confidencial conservador - CONN-CURE<br>
-<br>
-Generado: 2026-06-07T17:18:58<br>
-<br>
-&gt; Documento de presentacion y trazabilidad. Es una salida in silico generadora de hipotesis. No cambia gates, no fuerza GREEN y no declara validacion biologica.<br>
-<br>
-## Veredicto ejecutivo<br>
-<br>
-- **0 candidatos terapeuticos seguros.**<br>
-- **0 candidatos lab-ready / primarios.**<br>
-- **0 candidatos para uso clinico o experimental directo.**<br>
-- Existen hipotesis diagnosticas/revisables y comparadores.<br>
-- El siguiente paso real es revision experta y evidencia externa.<br>
-<br>
-## Estado computacional<br>
-<br>
-| Metrica | Valor |<br>
-|---|---:|<br>
-| Generados en cartera teranostica | 12 |<br>
-| Documentados en mapa | 23 |<br>
-| Excluidos | 8 |<br>
-| AMBER en mapa | 0 |<br>
-| PRIMARY | 0 |<br>
-| Lab-ready | 0 |<br>
-<br>
-## Mejor hipotesis diagnostica/revisable<br>
-<br>
-MC2R - hipotesis diagnostica/revisable; bloqueo principal: Sin bloqueo critico in silico; requiere validacion en tejido APA.<br>
-<br>
-## Por que no hay PRIMARY<br>
-<br>
-La logica exige simultaneamente ventana diferencial, seguridad, evidencia fuerte de ligando, accesibilidad/localizacion y ausencia de bloqueo funcional. Si una de esas piezas falta, la salida debe permanecer AMBER o RED.<br>
-<br>
-## Que evidencia falta<br>
-<br>
-- Revision experta independiente.<br>
-- Evidencia tisular/proteica donde corresponda.<br>
-- Confirmacion externa antes de promover cualquier hipotesis.<br>
-- Para Peptide-HLA: evidencia directa de presentacion natural antes de salir de AMBER.<br>
-<br>
-## Mapa dinamico<br>
-<br>
-| Ruta | Estado | Generados | Documentados | Excluidos | AMBER | Lab-ready | Accion segura |<br>
-|---|---|---:|---:|---:|---:|---:|---|<br>
-| Peptide-HLA / Neoantigen Route | DATA_AVAILABLE | 8 | 8 | 0 | 0 | 0 | Validacion por experto: inmunopeptidomica MS (empezar no dirigida, luego dirigida) en APA con... |<br>
-| APA Immunopeptidome Signature | DATA_AVAILABLE | 3 | 3 | 1 | 0 | 0 | Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener... |<br>
-| Universal APA Target Discovery | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-| Low-Cost Molecular Localization | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-| Theranostic Route | DATA_AVAILABLE | 12 | 12 | 8 | 0 | 0 | Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido AP... |<br>
-| Targeted Delivery | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-| Functional Silencing / Neutralization | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-| APA vs Normal Adrenal Safety (transversal) | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-| Experimental Feasibility | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revision experta pendiente |<br>
-<br>
-<br>
-## Cartera resumida<br>
-<br>
-| Gen | Readiness | Imaging | Delivery | Silencing | Ablation | Safety | Bloqueo |<br>
-|---|---:|---|---|---|---|---|---|<br>
-| MC2R | 74.8 | AMBER | RED | RED | RED | GREEN | Sin bloqueo critico in silico; requiere validacion en tejido APA. |<br>
-| CACNA1D | 74.8 | RED | RED | RED | RED | GREEN | Sin contraste: igual/mayor en adrenal normal (log2 -0.15). |<br>
-| GIPR | 59.9 | RED | RED | RED | RED | GREEN | Sin contraste: igual/mayor en adrenal normal (log2 -0.11). |<br>
-| AGTR1 | 54.8 | RED | RED | RED | RED | RED | Sin contraste: igual/mayor en adrenal normal (log2 -0.67). |<br>
-| KCNJ5 | 54.2 | AMBER | RED | AMBER | RED | GREEN | Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta. |<br>
-| CXCR4 | 49.8 | RED | RED | RED | RED | RED | Expresión alta en órgano vital (corazón/riñón/hígado/SNC). |<br>
-| HTR4 | 47.5 | AMBER | RED | AMBER | RED | GREEN | Contraste APA vs adrenal normal modesto (log2 +0.15): ventana incierta. |<br>
-| LHCGR | 47.5 | AMBER | RED | RED | RED | GREEN | Contraste APA vs adrenal normal modesto (log2 +0.12): ventana incierta. |<br>
-| CYP11B2 | 47.0 | RED | RED | RED | RED | RED | Relacionado a CYP11B1/cortisol: riesgo endocrino grave. |<br>
-| DLK1 | 46.6 | RED | RED | RED | RED | RED | Expresión media en órgano vital (modo estricto). |<br>
-| NCAM1 | 46.6 | RED | RED | RED | RED | RED | Sin contraste: igual/mayor en adrenal normal (log2 -0.61). |<br>
-| ATP1A1 | 37.4 | RED | RED | RED | RED | RED | Expresión alta en órgano vital (corazón/riñón/hígado/SNC). |<br>
-<br>
-<br>
-## Reporte base de honestidad cientifica<br>
-<br>
-```text<br>
-# Reporte honesto — NO HAY CANDIDATO LAB-READY (2026-06-07)<br>
-<br>
-&gt; Computational signal only — NOT biological validation. Hypothesis-generating,<br>
-&gt; in silico. GREEN = pasó filtros computacionales actuales; NO es lab-ready ni<br>
-&gt; validado. Este documento protege al proyecto: dice la verdad antes que el score.<br>
-<br>
-## Conclusión<br>
-- **0 candidatos terapéuticos seguros.**<br>
-- **0 candidatos lab-ready / primarios.**<br>
-- Hay **hipótesis diagnósticas** (AMBER) y **comparadores**.<br>
-- El sistema **descartó falsos positivos relevantes** con datos reales.<br>
-- La siguiente barrera es **validación tisular/proteica y experimental**, no más cómputo.<br>
-<br>
-## Lectura por candidato (datos reales GTEx + UniProt + GSE64957 + validador A)<br>
-| Gen | imaging | delivery | silencing | ablation | Por qué |<br>
-|---|---|---|---|---|---|<br>
-| MC2R | AMBER | RED | RED | RED | Receptor ACTH: fondo adrenal alto (toda la glándula) + ligando AGONISTA (activa esteroidogénesis). Solo hipótesis diagnóstica. |<br>
-| CACNA1D | RED | RED | RED | RED | Sin ventana vs ZG/ZF (fold −0.15). Canal iónico; ligando scaffold. |<br>
-| CYP11B2 | RED | RED | RED | RED | Firma APA fuerte pero MITOCONDRIAL (no superficie) + riesgo CYP11B1/cortisol; silencing necesita co-blanco de superficie (ausente). |<br>
-| CXCR4 | RED | RED | RED | RED | Comparador diagnóstico (Pentixafor); alto en adrenal normal. No lead terapéutico. |<br>
-| GIPR/HTR4/LHCGR | RED/AMBER | RED | RED | RED | Subtype/patient-specific; agonistas (GIP/LH). No universales. |<br>
-| ATP1A1/KCNJ5/DLK1/NCAM1 | RED | RED | RED | RED | Ubicuos / sin ventana / scaffold. |<br>
-<br>
-## Gates aplicados (validador de modalidad A — endurecido)<br>
-- Ventana DIFERENCIAL APA vs max(ZG,ZF); contraste &lt;0.5 log2 no es PRIMARY.<br>
-- **Fondo absoluto alto → imagen no GREEN** (MC2R).<br>
-- **Activación funcional**: ligando agonista → terapia (del...<br>
-```<br>
-<br>
-## Archivos usados<br>
-<br>
-- docs/NO_LAB_READY_CANDIDATES_REPORT.md<br>
-- branches/theranostics/reports/theranostic_summary.json<br>
-- branches/theranostics/reports/theranostic_portfolio.csv<br>
-- dynamic_map/dynamic_status.json<br>
-</body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Brief no confidencial conservador — CONN-CURE</title>
+<style>
+:root {
+  --bg:#07101d; --panel:#0f172a; --panel2:#111827; --ink:#e5eefb; --muted:#9fb0ca;
+  --line:#263a58; --cyan:#38bdf8; --amber:#f59e0b; --green:#22c55e; --red:#ef4444;
+  --paper:#f8fafc; --paperInk:#0f172a;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:linear-gradient(135deg,#05070d 0%,#07101d 45%,#0b1728 100%); color:var(--ink); font-family:"Segoe UI",Arial,sans-serif; line-height:1.45; }
+.page { max-width:1180px; margin:0 auto; padding:32px 26px 46px; }
+.hero { border:1px solid #1e3a5f; border-radius:26px; padding:30px; background:radial-gradient(circle at top right,rgba(56,189,248,.22),transparent 34%),linear-gradient(135deg,#0b1220,#101b31); box-shadow:0 24px 70px rgba(0,0,0,.38); }
+.kicker { color:var(--cyan); text-transform:uppercase; letter-spacing:.16em; font-size:12px; font-weight:800; }
+h1 { margin:8px 0 8px; font-size:34px; line-height:1.1; }
+.subtitle { max-width:880px; color:#cbd5e1; font-size:15px; }
+.verdict { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.verdict span { border-radius:999px; padding:8px 12px; font-weight:800; font-size:13px; border:1px solid rgba(255,255,255,.12); }
+.v-red { background:rgba(239,68,68,.16); color:#fecaca; }
+.v-amber { background:rgba(245,158,11,.16); color:#fde68a; }
+.v-cyan { background:rgba(56,189,248,.16); color:#bae6fd; }
+.grid { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; margin:22px 0; }
+.card { background:rgba(15,23,42,.88); border:1px solid #243653; border-radius:18px; padding:16px; box-shadow:0 12px 30px rgba(0,0,0,.24); }
+.kpi { grid-column:span 2; min-height:116px; }
+.kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; font-weight:800; }
+.kpi .value { margin-top:8px; font-size:34px; font-weight:900; }
+.kpi .hint { margin-top:4px; color:#cbd5e1; font-size:12px; }
+.good .value { color:var(--green); } .danger .value { color:var(--red); } .warncard .value { color:var(--amber); } .cyan .value { color:var(--cyan); }
+.section { margin-top:22px; }
+.section h2 { font-size:20px; margin:0 0 12px; color:#e0f2fe; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.notice { border-left:5px solid var(--amber); background:rgba(245,158,11,.12); border-radius:14px; padding:16px; color:#fff7ed; }
+.success { border-left-color:var(--cyan); background:rgba(56,189,248,.10); color:#e0f2fe; }
+.small { font-size:13px; color:#dbeafe; }
+.table-wrap { overflow:auto; border:1px solid #22344f; border-radius:16px; background:#08111f; }
+table { width:100%; border-collapse:collapse; min-width:860px; }
+th { text-align:left; background:#0b2036; color:#bae6fd; font-size:12px; text-transform:uppercase; letter-spacing:.06em; padding:11px 12px; position:sticky; top:0; }
+td { border-top:1px solid #1e2f4a; padding:11px 12px; vertical-align:top; color:#dbeafe; font-size:13px; }
+tr:nth-child(even) td { background:rgba(148,163,184,.035); }
+.name,.gene { font-weight:800; color:#f8fafc; }
+.score { font-weight:900; color:#fde68a; }
+.action,.blocker { color:#cbd5e1; }
+.badge,.pill { display:inline-block; border-radius:999px; padding:4px 8px; font-size:11px; font-weight:900; letter-spacing:.03em; }
+.ok { background:rgba(34,197,94,.15); color:#86efac; border:1px solid rgba(34,197,94,.35); }
+.warn { background:rgba(245,158,11,.16); color:#fde68a; border:1px solid rgba(245,158,11,.35); }
+.bad { background:rgba(239,68,68,.16); color:#fecaca; border:1px solid rgba(239,68,68,.35); }
+.gray { background:rgba(148,163,184,.15); color:#cbd5e1; border:1px solid rgba(148,163,184,.28); }
+.timeline { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.step { padding:14px; border:1px solid #263a58; border-radius:16px; background:#0b1628; }
+.step b { color:#7dd3fc; }
+pre { white-space:pre-wrap; background:#020617; border:1px solid #1f3554; border-radius:16px; padding:16px; color:#dbeafe; }
+.footer { margin-top:26px; color:#94a3b8; font-size:12px; text-align:center; }
+@media (max-width:900px) { .grid,.two,.timeline { grid-template-columns:1fr; } .kpi { grid-column:span 1; } h1 { font-size:28px; } .page { padding:18px; } }
+@media print { body { background:white; color:#111827; } .hero,.card,.notice,.table-wrap,pre { box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div class="kicker">CONN-CURE · Brief no confidencial</div>
+    <h1>Veredicto conservador: 0 lab-ready, 0 primary</h1>
+    <div class="subtitle">Salida computacional in silico para trazabilidad y revisión externa. El diseño comunica claramente qué está completo, qué fue excluido, qué queda AMBER/RED y cuál es la acción segura. No declara cura ni validación biológica.</div>
+    <div class="verdict">
+      <span class="v-red">0 terapéuticos seguros</span>
+      <span class="v-red">0 lab-ready</span>
+      <span class="v-amber">Hipótesis revisables</span>
+      <span class="v-cyan">Siguiente paso: experto/laboratorio</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card kpi cyan"><div class="label">Generados</div><div class="value">12</div><div class="hint">Cartera teranóstica computacional</div></div>
+    <div class="card kpi warncard"><div class="label">Documentados</div><div class="value">23</div><div class="hint">Rutas y filas en mapa dinámico</div></div>
+    <div class="card kpi danger"><div class="label">Excluidos</div><div class="value">8</div><div class="hint">Bloqueados por safety/ventana/factibilidad</div></div>
+    <div class="card kpi warncard"><div class="label">AMBER mapa</div><div class="value">0</div><div class="hint">Hipótesis que requieren evidencia</div></div>
+    <div class="card kpi danger"><div class="label">PRIMARY</div><div class="value"></div><div class="hint">No hay candidato primario</div></div>
+    <div class="card kpi danger"><div class="label">Lab-ready</div><div class="value">0</div><div class="hint">No apto para síntesis/uso</div></div>
+  </section>
+
+  <section class="section two">
+    <div class="notice success">
+      <h2>Mejor hipótesis diagnóstica/revisable</h2>
+      <p>MC2R — hipótesis diagnóstica/revisable; bloqueo principal: Sin bloqueo critico in silico; requiere validacion en tejido APA.</p>
+    </div>
+    <div class="notice">
+      <h2>Por qué no hay PRIMARY</h2>
+      <p>La lógica exige simultáneamente ventana diferencial, seguridad, evidencia fuerte de ligando, accesibilidad/localización y ausencia de bloqueo funcional. Si una pieza falta, permanece AMBER o RED.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Qué evidencia falta para avanzar</h2>
+    <div class="timeline">
+      <div class="step"><b>1. Revisión experta</b><br>Endocrinología adrenal, biología APA y factibilidad real.</div>
+      <div class="step"><b>2. Evidencia tisular/proteica</b><br>Confirmar señal en tejido APA y controles relevantes.</div>
+      <div class="step"><b>3. MS / presentación natural</b><br>Para Peptide-HLA, inmunopeptidómica antes de salir de AMBER.</div>
+      <div class="step"><b>4. Unión/selectividad</b><br>Antes de hablar de delivery, silenciamiento o ablación.</div>
+    </div>
+  </section>
+
+  
+
+  <section class="section">
+    <h2>Mapa dinámico por ruta</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ruta</th><th>Estado</th><th>Generados</th><th>Documentados</th><th>Excluidos</th><th>AMBER</th><th>Lab-ready</th><th>Acción segura</th></tr></thead>
+        <tbody><tr><td class='name'>Peptide-HLA / Neoantigen Route</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>8</td><td>8</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Validacion por experto: inmunopeptidomica MS (empezar no dirigida, luego dirigida) en APA con HLA tipado y buen LC-MS. NO es paso computaci...</td></tr>
+<tr><td class='name'>APA Immunopeptidome Signature</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>3</td><td>3</td><td>1</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.</td></tr>
+<tr><td class='name'>Universal APA Target Discovery</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>Low-Cost Molecular Localization</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>Theranostic Route</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>12</td><td>12</td><td>8</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets co...</td></tr>
+<tr><td class='name'>Targeted Delivery</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>Functional Silencing / Neutralization</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>APA vs Normal Adrenal Safety (transversal)</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>Experimental Feasibility</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Cartera resumida</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gen</th><th>Score</th><th>Imaging</th><th>Delivery</th><th>Silencing</th><th>Ablation</th><th>Safety</th><th>Bloqueo</th></tr></thead>
+        <tbody><tr><td class='gene'>MC2R</td><td class='score'>74.8</td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Sin bloqueo critico in silico; requiere validacion en tejido APA.</td></tr>
+<tr><td class='gene'>CACNA1D</td><td class='score'>74.8</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Sin contraste: igual/mayor en adrenal normal (log2 -0.15).</td></tr>
+<tr><td class='gene'>GIPR</td><td class='score'>59.9</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Sin contraste: igual/mayor en adrenal normal (log2 -0.11).</td></tr>
+<tr><td class='gene'>AGTR1</td><td class='score'>54.8</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Sin contraste: igual/mayor en adrenal normal (log2 -0.67).</td></tr>
+<tr><td class='gene'>KCNJ5</td><td class='score'>54.2</td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.</td></tr>
+<tr><td class='gene'>CXCR4</td><td class='score'>49.8</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Expresión alta en órgano vital (corazón/riñón/hígado/SNC).</td></tr>
+<tr><td class='gene'>HTR4</td><td class='score'>47.5</td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Contraste APA vs adrenal normal modesto (log2 +0.15): ventana incierta.</td></tr>
+<tr><td class='gene'>LHCGR</td><td class='score'>47.5</td><td><span class='badge warn'>AMBER</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge ok'>GREEN</span></td><td class='blocker'>Contraste APA vs adrenal normal modesto (log2 +0.12): ventana incierta.</td></tr>
+<tr><td class='gene'>CYP11B2</td><td class='score'>47.0</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Relacionado a CYP11B1/cortisol: riesgo endocrino grave.</td></tr>
+<tr><td class='gene'>DLK1</td><td class='score'>46.6</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Expresión media en órgano vital (modo estricto).</td></tr>
+<tr><td class='gene'>NCAM1</td><td class='score'>46.6</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Sin contraste: igual/mayor en adrenal normal (log2 -0.61).</td></tr>
+<tr><td class='gene'>ATP1A1</td><td class='score'>37.4</td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td><span class='badge bad'>RED</span></td><td class='blocker'>Expresión alta en órgano vital (corazón/riñón/hígado/SNC).</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Reporte base de honestidad científica</h2>
+    <pre># Reporte honesto — NO HAY CANDIDATO LAB-READY (2026-06-07)
+
+&gt; Computational signal only — NOT biological validation. Hypothesis-generating,
+&gt; in silico. GREEN = pasó filtros computacionales actuales; NO es lab-ready ni
+&gt; validado. Este documento protege al proyecto: dice la verdad antes que el score.
+
+## Conclusión
+- **0 candidatos terapéuticos seguros.**
+- **0 candidatos lab-ready / primarios.**
+- Hay **hipótesis diagnósticas** (AMBER) y **comparadores**.
+- El sistema **descartó falsos positivos relevantes** con datos reales.
+- La siguiente barrera es **validación tisular/proteica y experimental**, no más cómputo.
+
+## Lectura por candidato (datos reales GTEx + UniProt + GSE64957 + validador A)
+| Gen | imaging | delivery | silencing | ablation | Por qué |
+|---|---|---|---|---|---|
+| MC2R | AMBER | RED | RED | RED | Receptor ACTH: fondo adrenal alto (toda la glándula) + ligando AGONISTA (activa esteroidogénesis). Solo hipótesis diagnóstica. |
+| CACNA1D | RED | RED | RED | RED | Sin ventana vs ZG/ZF (fold −0.15). Canal iónico; ligando scaffold. |
+| CYP11B2 | RED | RED | RED | RED | Firma APA fuerte pero MITOCONDRIAL (no superficie) + riesgo CYP11B1/cortisol; silencing necesita co-blanco de superficie (ausente). |
+| CXCR4 | RED | RED | RED | RED | Comparador diagnóstico (Pentixafor); alto en adrenal normal. No lead terapéutico. |
+| GIPR/HTR4/LHCGR | RED/AMBER | RED | RED | RED | Subtype/patient-specific; agonistas (GIP/LH). No universales. |
+| ATP1A1/KCNJ5/DLK1/NCAM1 | RED | RED | RED | RED | Ubicuos / sin ventana / scaffold. |
+
+## Gates aplicados (validador de modalidad A —...</pre>
+  </section>
+
+  <section class="section card small">
+    <b>Archivos usados:</b><br>
+    docs/NO_LAB_READY_CANDIDATES_REPORT.md<br>
+    branches/theranostics/reports/theranostic_summary.json<br>
+    branches/theranostics/reports/theranostic_portfolio.csv<br>
+    dynamic_map/dynamic_status.json
+  </section>
+
+  <div class="footer">Generado: 2026-06-07T19:15:56 · Documento conservador, no clínico, no lab-ready.</div>
+</div>
+</body>
+</html>

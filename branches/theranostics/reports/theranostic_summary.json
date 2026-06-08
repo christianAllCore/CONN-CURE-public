@@ -894,6 +894,6 @@
   "main_data_gap": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
   "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
   "diagnostic_first": true,
-  "generated_at": "2026-06-07T18:43:06",
+  "generated_at": "2026-06-07T19:15:56",
   "disclaimer": "Computational hypothesis-generating signal only. GREEN = passed current computational filters; it is NOT laboratory-ready and NOT biologically validated. No biological presentation/efficacy is claimed; no doses, synthesis or actionable protocols are produced. Expert review and wet-lab validation required. Window = differential contrast APA vs normal adrenal (same-tissue), not absolute absence."
 }
