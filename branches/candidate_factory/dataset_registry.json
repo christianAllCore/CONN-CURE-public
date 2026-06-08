@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "description": "Candidate Factory v1 minimal dataset registry. This registry tracks sources already represented in the minimal example portfolio and marks larger sources as pending integration.",
+  "sources": [
+    {
+      "source_id": "theranostics_seed_v1",
+      "source_type": "literature_seed",
+      "modality": "surface_target_or_theranostic",
+      "organism": "human",
+      "disease_context": "aldosterone-producing adenoma",
+      "normal_comparator": "normal adrenal / ZG / ZF where available",
+      "license": "project_local",
+      "local_path": "branches/theranostics/examples/real_targets.csv",
+      "status": "integrated",
+      "notes": "Existing 12-gene theranostic seed portfolio. Candidate Factory v1 reads it as an initial hypothesis source only."
+    },
+    {
+      "source_id": "gse64957_apa_zgzf",
+      "source_type": "apa_expression",
+      "modality": "universal_target_discovery",
+      "organism": "human",
+      "disease_context": "aldosterone-producing adenoma",
+      "normal_comparator": "laser-microdissected zona glomerulosa / zona fasciculata",
+      "license": "public_geo",
+      "local_path": "branches/theranostics/data/GSE64957",
+      "status": "available_via_theranostics_geo_apa",
+      "notes": "Already used by theranostics branch; broader genome-wide Candidate Factory integration remains pending."
+    },
+    {
+      "source_id": "hpa_surfaceome_and_tissue",
+      "source_type": "subcellular_location",
+      "modality": "surface_target_discovery",
+      "organism": "human",
+      "disease_context": "normal tissue safety / protein localization",
+      "normal_comparator": "healthy tissue expression",
+      "license": "public_hpa",
+      "local_path": "branches/theranostics/data/hpa",
+      "status": "pending_or_optional",
+      "notes": "Used only when local files are available. Candidate Factory v1 must not download by default."
+    }
+  ]
+}
