@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-06-07T23:05:05",
+  "selected": {
+    "priority": [
+      {
+        "rank": 3,
+        "candidate_id": "PHLA-CACNA1D-0001",
+        "modality": "peptide_hla",
+        "gene": "CACNA1D",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "67.6",
+        "hypothesis": "PHLA-CACNA1D-0001 is an AMBER computational hypothesis in the peptide_hla modality for CACNA1D.",
+        "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; peptide-HLA requires natural presentation evidence before promotion",
+        "minimum_evidence_required": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility.",
+        "success_criteria": "APA tissue immunopeptidomics/MS or expert-supported evidence indicates plausible natural peptide-HLA presentation.",
+        "discard_criteria": "Natural presentation is implausible, unsupported, or contradicted by MS/expert review.",
+        "expert_question": "For PHLA-CACNA1D-0001 (CACNA1D), is natural peptide-HLA presentation in APA tissue biologically plausible, and what MS/immunopeptidomics evidence would be required?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      },
+      {
+        "rank": 7,
+        "candidate_id": "PHLA-CACNA1D-0002",
+        "modality": "peptide_hla",
+        "gene": "CACNA1D",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "64.4",
+        "hypothesis": "PHLA-CACNA1D-0002 is an AMBER computational hypothesis in the peptide_hla modality for CACNA1D.",
+        "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; peptide-HLA requires natural presentation evidence before promotion",
+        "minimum_evidence_required": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility.",
+        "success_criteria": "APA tissue immunopeptidomics/MS or expert-supported evidence indicates plausible natural peptide-HLA presentation.",
+        "discard_criteria": "Natural presentation is implausible, unsupported, or contradicted by MS/expert review.",
+        "expert_question": "For PHLA-CACNA1D-0002 (CACNA1D), is natural peptide-HLA presentation in APA tissue biologically plausible, and what MS/immunopeptidomics evidence would be required?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      },
+      {
+        "rank": 8,
+        "candidate_id": "PHLA-ATP1A1-0003",
+        "modality": "peptide_hla",
+        "gene": "ATP1A1",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "55.4",
+        "hypothesis": "PHLA-ATP1A1-0003 is an AMBER computational hypothesis in the peptide_hla modality for ATP1A1.",
+        "main_blocker": "Natural presentation in APA tissue is not demonstrated. Peptide-HLA remains AMBER until direct or expert-supported evidence exists.; peptide-HLA requires natural presentation evidence before promotion",
+        "minimum_evidence_required": "APA tissue immunopeptidomics/MS or expert review of natural presentation feasibility.",
+        "success_criteria": "APA tissue immunopeptidomics/MS or expert-supported evidence indicates plausible natural peptide-HLA presentation.",
+        "discard_criteria": "Natural presentation is implausible, unsupported, or contradicted by MS/expert review.",
+        "expert_question": "For PHLA-ATP1A1-0003 (ATP1A1), is natural peptide-HLA presentation in APA tissue biologically plausible, and what MS/immunopeptidomics evidence would be required?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      },
+      {
+        "rank": 4,
+        "candidate_id": "SURF-HTR4",
+        "modality": "surface_target",
+        "gene": "HTR4",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "65.0",
+        "hypothesis": "SURF-HTR4 is an AMBER computational hypothesis in the surface_target modality for HTR4.",
+        "main_blocker": "APA-vs-ZG/ZF window=WEAK_WINDOW",
+        "minimum_evidence_required": "replicate APA vs ZG/ZF dataset or add protein evidence",
+        "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+        "discard_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent.",
+        "expert_question": "For SURF-HTR4 (HTR4), is there credible APA-vs-ZG/ZF/adrenal-normal protein-level differential expression, or should it be demoted?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      },
+      {
+        "rank": 11,
+        "candidate_id": "THER-LIT011",
+        "modality": "theranostic",
+        "gene": "KCNJ5",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "54.2",
+        "hypothesis": "THER-LIT011 is an AMBER computational hypothesis in the theranostic modality for KCNJ5.",
+        "main_blocker": "Contraste APA vs adrenal normal modesto (log2 +0.33): ventana incierta.",
+        "minimum_evidence_required": "expert review; protein/surface confirmation; independent off-target review",
+        "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+        "discard_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent.",
+        "expert_question": "For THER-LIT011 (KCNJ5), is there credible APA-vs-ZG/ZF/adrenal-normal protein-level differential expression, or should it be demoted?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      }
+    ],
+    "risk_controls": [
+      {
+        "rank": 1,
+        "candidate_id": "SURF-MC2R",
+        "modality": "surface_target",
+        "gene": "MC2R",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "90.0",
+        "hypothesis": "SURF-MC2R is an AMBER computational hypothesis in the surface_target modality for MC2R.",
+        "main_blocker": "No critical computational blocker in this factory.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal steroidogenic physiology. Surface accessibility alone is not enough: unresolved agonism/antagonism/internalization and adrenal-normal signaling risk can create false GREEN status.",
+        "minimum_evidence_required": "independent expert review; protein-level APA confirmation; MC2R/ACTH functional risk review; adrenal normal ZF/ZG context; ligand agonism/antagonism/neutrality evidence; cortisol/steroidogenesis pathway risk review; protein-level APA vs normal adrenal confirmation.",
+        "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+        "discard_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains.",
+        "expert_question": "For SURF-MC2R (MC2R), can the hypothesis be restricted to diagnostic/stratification use without ACTH-like receptor activation or adrenal steroidogenesis risk?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      },
+      {
+        "rank": 2,
+        "candidate_id": "THER-LIT003",
+        "modality": "theranostic",
+        "gene": "MC2R",
+        "status": "AMBER_HYPOTHESIS",
+        "score": "74.8",
+        "hypothesis": "THER-LIT003 is an AMBER computational hypothesis in the theranostic modality for MC2R.",
+        "main_blocker": "Sin bloqueo critico in silico; requiere validacion en tejido APA.; MC2R_FUNCTIONAL_ENDOCRINE_RISK: MC2R is the ACTH receptor in adrenal steroidogenic physiology. Surface accessibility alone is not enough: unresolved agonism/antagonism/internalization and adrenal-normal signaling risk can create false GREEN status.",
+        "minimum_evidence_required": "expert review; protein/surface confirmation; independent off-target review; MC2R/ACTH functional risk review; adrenal normal ZF/ZG context; ligand agonism/antagonism/neutrality evidence; cortisol/steroidogenesis pathway risk review; protein-level APA vs normal adrenal confirmation.",
+        "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+        "discard_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains.",
+        "expert_question": "For THER-LIT003 (MC2R), can the hypothesis be restricted to diagnostic/stratification use without ACTH-like receptor activation or adrenal steroidogenesis risk?",
+        "confidentiality_note": "Non-confidential review item; do not include private sequences, private links, passwords, or unpublished proprietary details."
+      }
+    ]
+  }
+}

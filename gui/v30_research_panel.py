@@ -7,6 +7,7 @@ from pathlib import Path
 
 from v30_research.planner import DOC_REPORT, JSON_OUT, RESULTS, run_v30_plan
 from v30_research.executors.runner import run_all, run_task
+from v30_research.external_brief.generator import generate as generate_external_brief
 
 
 class V30ResearchPanel(tk.Frame):
@@ -44,6 +45,7 @@ class V30ResearchPanel(tk.Frame):
         self._button(toolbar, "Abrir reporte", self._open_report, "#16a34a").pack(side="left", padx=4)
         self._button(toolbar, "Abrir resultados", self._open_results, "#475569").pack(side="left", padx=4)
         self._button(toolbar, "Abrir JSON", self._open_json, "#7c3aed").pack(side="left", padx=4)
+        self._button(toolbar, "Brief externo", self._generate_external_brief, "#0891b2").pack(side="left", padx=4)
         self.text = tk.Text(self, height=28, wrap="word", font=("Consolas", 9),
                             bg="#ffffff", fg="#0f172a", relief="solid", bd=1)
         self.text.pack(fill="both", expand=True, padx=12, pady=(4, 12))
@@ -117,6 +119,17 @@ class V30ResearchPanel(tk.Frame):
                 self._write(f"{item.get('task_id')} -> filas={item.get('rows')} md={item.get('markdown')}")
         except Exception as exc:
             messagebox.showerror("V30.1 Executors", str(exc))
+
+    def _generate_external_brief(self):
+        try:
+            self._clear()
+            self._write("Generando brief externo no confidencial...")
+            outputs = generate_external_brief()
+            self._write("OK - Brief externo generado.")
+            for k, v in outputs.items():
+                self._write(f"{k}: {v}")
+        except Exception as exc:
+            messagebox.showerror("V30.1.1 External Brief", str(exc))
 
     def _open_path(self, path: Path):
         try:

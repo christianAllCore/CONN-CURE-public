@@ -1,16 +1,16 @@
 # AI_CURRENT_TASK
 
-Estado: CONN-CURE v30.1 Agent Executors implementado.
+Estado: CONN-CURE v30.1.1 External Expert Brief implementado.
 
 Ultima tarea cerrada:
-- Crear ejecutores reales locales para V30-T01 a V30-T06.
-- Priorizar T06 Expert Review Packet.
+- Crear brief externo no confidencial EN/ES desde V30.1 Expert Review Packet.
+- Crear plantillas de correo EN/ES.
+- Integrar boton `Brief externo` en GUI V30.
 
 Como validar:
-1. `python -m v30_research.executors_cli --task T06`
-2. `python -m v30_research.executors_cli --task all`
-3. Abrir `docs/V30_EXPERT_REVIEW_PACKET.md`.
-4. Abrir GUI V30 y usar `Ejecutar T06` o `Ejecutar todo v30.1`.
+1. `python -m v30_research.external_brief_cli`
+2. Abrir `docs/V30_1_1_NON_CONFIDENTIAL_EXPERT_BRIEF_EN.md`
+3. Abrir `docs/V30_1_1_EMAIL_TEMPLATE_EN.md`
 
 Regla:
-- V30.1 no declara candidatos lab-ready. Produce paquetes de evidencia y revision experta.
+- No enviar automaticamente. Revisar manualmente antes de compartir.

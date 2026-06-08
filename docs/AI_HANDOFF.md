@@ -2076,3 +2076,14 @@ Cambios realizados:
 - GUI V30 actualizada con botones `Ejecutar T06` y `Ejecutar todo v30.1`.
 - No se declara GREEN ni LAB_READY; solo artefactos de evidencia y falsacion.
 
+
+## 2026-06-07 23:05:05 - V30.1.1 External Expert Brief
+
+Cambios realizados:
+- Creado generador `v30_research/external_brief/`.
+- Generados briefs no confidenciales en ingles y espanol.
+- Generadas plantillas de correo EN/ES.
+- GUI V30 actualizada con boton `Brief externo`.
+- No se publican ni envian correos automaticamente.
+- MC2R queda como caso control de alto riesgo, no como lider terapeutico.
+
