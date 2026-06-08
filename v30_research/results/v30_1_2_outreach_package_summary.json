@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-06-07T23:07:15",
+  "package": "CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE",
+  "confidentiality": "non-confidential review-only package",
+  "not_lab_ready": true,
+  "not_clinical": true,
+  "not_treatment_recommendation": true,
+  "files": [
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\README_PACKAGE.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\01_BRIEF_NON_CONFIDENTIAL_EN.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\02_BRIEF_NO_CONFIDENCIAL_ES.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\03_EMAIL_TEMPLATE_EN.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\04_EMAIL_TEMPLATE_ES.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\05_INTERNAL_EXPERT_REVIEW_PACKET_FULL.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\06_AGENT_EXECUTORS_README.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\07_SAFETY_BOUNDARIES.md",
+    "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE\\MANIFEST.json"
+  ],
+  "folder": "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE",
+  "zip": "v30_research\\outreach_package\\CONN_CURE_V30_1_2_EXPERT_REVIEW_PACKAGE.zip"
+}

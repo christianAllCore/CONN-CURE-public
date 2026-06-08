@@ -8,6 +8,7 @@ from pathlib import Path
 from v30_research.planner import DOC_REPORT, JSON_OUT, RESULTS, run_v30_plan
 from v30_research.executors.runner import run_all, run_task
 from v30_research.external_brief.generator import generate as generate_external_brief
+from v30_research.outreach_package.builder import build_package as build_outreach_package
 
 
 class V30ResearchPanel(tk.Frame):
@@ -46,6 +47,7 @@ class V30ResearchPanel(tk.Frame):
         self._button(toolbar, "Abrir resultados", self._open_results, "#475569").pack(side="left", padx=4)
         self._button(toolbar, "Abrir JSON", self._open_json, "#7c3aed").pack(side="left", padx=4)
         self._button(toolbar, "Brief externo", self._generate_external_brief, "#0891b2").pack(side="left", padx=4)
+        self._button(toolbar, "Paquete ZIP", self._build_outreach_package, "#0f766e").pack(side="left", padx=4)
         self.text = tk.Text(self, height=28, wrap="word", font=("Consolas", 9),
                             bg="#ffffff", fg="#0f172a", relief="solid", bd=1)
         self.text.pack(fill="both", expand=True, padx=12, pady=(4, 12))
@@ -130,6 +132,20 @@ class V30ResearchPanel(tk.Frame):
                 self._write(f"{k}: {v}")
         except Exception as exc:
             messagebox.showerror("V30.1.1 External Brief", str(exc))
+
+    def _build_outreach_package(self):
+        try:
+            self._clear()
+            self._write("Construyendo paquete ZIP no confidencial...")
+            summary = build_outreach_package()
+            self._write("OK - Paquete creado.")
+            for k, v in summary.items():
+                if isinstance(v, (str, int, bool)):
+                    self._write(f"{k}: {v}")
+            self._write("")
+            self._write("ZIP listo para revision manual, no envio automatico.")
+        except Exception as exc:
+            messagebox.showerror("V30.1.2 Outreach Package", str(exc))
 
     def _open_path(self, path: Path):
         try:

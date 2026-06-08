@@ -2087,3 +2087,13 @@ Cambios realizados:
 - No se publican ni envian correos automaticamente.
 - MC2R queda como caso control de alto riesgo, no como lider terapeutico.
 
+
+## 2026-06-07 23:07:14 - V30.1.2 Outreach Package
+
+Cambios realizados:
+- Creado builder `v30_research/outreach_package/`.
+- Creado paquete no confidencial de revision experta en carpeta y ZIP.
+- Integrado boton `Paquete ZIP` en GUI V30.
+- No envia correos ni publica nada automaticamente.
+- El paquete mantiene limites: no lab-ready, no clinico, no tratamiento.
+
