@@ -2127,3 +2127,33 @@ Cambios realizados:
 - Sidebar integrado con V30 cuando los parches de sidebar están presentes.
 - No se tocaron multiagente_conn ni scoring científico.
 
+
+## 2026-06-07 23:33:18 - V30.2 Evidence Ingestion / Candidate Expansion
+
+Cambios realizados:
+- Creado paquete `v30_research/evidence_ingestion/`.
+- Agregada ingestion local de evidencia biologica real en CSV.
+- Agregada expansion controlada Peptide-HLA desde variantes reales y contexto HLA real.
+- Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
+- No se declara GREEN ni LAB_READY automaticamente.
+
+
+## 2026-06-07 23:33:33 - V30.2 Evidence Ingestion / Candidate Expansion
+
+Cambios realizados:
+- Creado paquete `v30_research/evidence_ingestion/`.
+- Agregada ingestion local de evidencia biologica real en CSV.
+- Agregada expansion controlada Peptide-HLA desde variantes reales y contexto HLA real.
+- Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
+- No se declara GREEN ni LAB_READY automaticamente.
+
+
+## 2026-06-07 23:34:59 - V30.2 Evidence Ingestion / Candidate Expansion
+
+Cambios realizados:
+- Creado paquete `v30_research/evidence_ingestion/`.
+- Agregada ingestion local de evidencia biologica real en CSV.
+- Agregada expansion controlada Peptide-HLA desde variantes reales y contexto HLA real.
+- Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
+- No se declara GREEN ni LAB_READY automaticamente.
+

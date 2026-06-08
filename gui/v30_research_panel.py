@@ -9,6 +9,10 @@ from v30_research.planner import DOC_REPORT, JSON_OUT, RESULTS, run_v30_plan
 from v30_research.executors.runner import run_all, run_task
 from v30_research.external_brief.generator import generate as generate_external_brief
 from v30_research.outreach_package.builder import build_package as build_outreach_package
+from v30_research.evidence_ingestion.templates import create_templates as create_v30_2_templates
+from v30_research.evidence_ingestion.ingestor import ingest as ingest_v30_2_evidence
+from v30_research.evidence_ingestion.candidate_expander import expand as expand_v30_2_candidates
+from v30_research.evidence_ingestion.cli import run_all as run_v30_2_all
 
 
 class V30ResearchPanel(tk.Frame):
@@ -48,6 +52,10 @@ class V30ResearchPanel(tk.Frame):
         self._button(toolbar, "Abrir JSON", self._open_json, "#7c3aed").pack(side="left", padx=4)
         self._button(toolbar, "Brief externo", self._generate_external_brief, "#0891b2").pack(side="left", padx=4)
         self._button(toolbar, "Paquete ZIP", self._build_outreach_package, "#0f766e").pack(side="left", padx=4)
+        self._button(toolbar, "V30.2 plantillas", self._create_v30_2_templates, "#1d4ed8").pack(side="left", padx=4)
+        self._button(toolbar, "V30.2 evidencia", self._ingest_v30_2_evidence, "#9333ea").pack(side="left", padx=4)
+        self._button(toolbar, "V30.2 expansion", self._expand_v30_2_candidates, "#be123c").pack(side="left", padx=4)
+        self._button(toolbar, "V30.2 todo", self._run_v30_2_all, "#334155").pack(side="left", padx=4)
         self.text = tk.Text(self, height=28, wrap="word", font=("Consolas", 9),
                             bg="#ffffff", fg="#0f172a", relief="solid", bd=1)
         self.text.pack(fill="both", expand=True, padx=12, pady=(4, 12))
@@ -146,6 +154,50 @@ class V30ResearchPanel(tk.Frame):
             self._write("ZIP listo para revision manual, no envio automatico.")
         except Exception as exc:
             messagebox.showerror("V30.1.2 Outreach Package", str(exc))
+
+    def _create_v30_2_templates(self):
+        try:
+            self._clear()
+            self._write("Creando plantillas V30.2 para evidencia real...")
+            outputs = create_v30_2_templates()
+            self._write("OK - Plantillas creadas. Llena/copialas antes de esperar candidatos nuevos.")
+            for k, v in outputs.items():
+                self._write(f"{k}: {v}")
+        except Exception as exc:
+            messagebox.showerror("V30.2 Evidence", str(exc))
+
+    def _ingest_v30_2_evidence(self):
+        try:
+            self._clear()
+            self._write("Ingeriendo evidencia biologica local V30.2...")
+            outputs = ingest_v30_2_evidence()
+            self._write("OK - Evidencia procesada.")
+            for k, v in outputs.items():
+                if k != "candidate_updates":
+                    self._write(f"{k}: {v}")
+        except Exception as exc:
+            messagebox.showerror("V30.2 Evidence", str(exc))
+
+    def _expand_v30_2_candidates(self):
+        try:
+            self._clear()
+            self._write("Expandiendo candidatos V30.2 con variantes/HLA reales...")
+            outputs = expand_v30_2_candidates()
+            self._write("OK - Expansion controlada generada.")
+            for k, v in outputs.items():
+                self._write(f"{k}: {v}")
+        except Exception as exc:
+            messagebox.showerror("V30.2 Expansion", str(exc))
+
+    def _run_v30_2_all(self):
+        try:
+            self._clear()
+            self._write("Ejecutando V30.2 completo: plantillas + evidencia + expansion...")
+            outputs = run_v30_2_all()
+            self._write("OK - V30.2 completo.")
+            self._write(str(outputs))
+        except Exception as exc:
+            messagebox.showerror("V30.2 All", str(exc))
 
     def _open_path(self, path: Path):
         try:

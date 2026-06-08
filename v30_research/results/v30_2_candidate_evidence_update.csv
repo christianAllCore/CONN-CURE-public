@@ -1,0 +1,18 @@
+candidate_id,gene,modality,score,current_status,evidence_rows,strengths,v30_2_recommendation,note
+SURF-MC2R,MC2R,surface_target,90.0,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+SURF-HTR4,HTR4,surface_target,65.0,AMBER_HYPOTHESIS,1,PLACEHOLDER_OR_UNREFERENCED,AMBER_EVIDENCE_STILL_MISSING,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+SURF-LHCGR,LHCGR,surface_target,65.0,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+SURF-DLK1,DLK1,surface_target,55.0,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+SURF-KCNJ5,KCNJ5,surface_target,65.0,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+THER-LIT003,MC2R,theranostic,74.8,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+THER-LIT011,KCNJ5,theranostic,54.2,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+THER-LIT005,HTR4,theranostic,47.5,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+THER-LIT007,LHCGR,theranostic,47.5,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-CACNA1D-0001,CACNA1D,peptide_hla,67.6,AMBER_HYPOTHESIS,1,PLACEHOLDER_OR_UNREFERENCED,AMBER_EVIDENCE_STILL_MISSING,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-CACNA1D-0002,CACNA1D,peptide_hla,64.4,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-ATP1A1-0003,ATP1A1,peptide_hla,55.4,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-KCNJ5-0004,KCNJ5,peptide_hla,54.6,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-KCNJ5-0005,KCNJ5,peptide_hla,52.0,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-KCNJ5-0006,KCNJ5,peptide_hla,48.4,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-ATP1A1-0007,ATP1A1,peptide_hla,47.5,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.
+PHLA-ATP1A1-0008,ATP1A1,peptide_hla,38.9,AMBER_HYPOTHESIS,0,,NO_NEW_EVIDENCE,This is not GREEN/LAB_READY. It is evidence routing for expert review.

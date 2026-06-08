@@ -1,0 +1,196 @@
+{
+  "generated_at": "2026-06-07T23:35:00",
+  "schema_version": "v30.2",
+  "disclaimer": "CONN-CURE v30.2 evidence ingestion uses user-provided/local evidence tables. It does not verify the truth of sources automatically and does not declare GREEN or LAB_READY candidates.",
+  "evidence_file_used": "data\\v30_2_evidence\\v30_2_evidence_matrix_template.csv",
+  "candidate_updates": [
+    {
+      "candidate_id": "SURF-MC2R",
+      "gene": "MC2R",
+      "modality": "surface_target",
+      "score": "90.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "SURF-HTR4",
+      "gene": "HTR4",
+      "modality": "surface_target",
+      "score": "65.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 1,
+      "strengths": "PLACEHOLDER_OR_UNREFERENCED",
+      "v30_2_recommendation": "AMBER_EVIDENCE_STILL_MISSING",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "SURF-LHCGR",
+      "gene": "LHCGR",
+      "modality": "surface_target",
+      "score": "65.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "SURF-DLK1",
+      "gene": "DLK1",
+      "modality": "surface_target",
+      "score": "55.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "SURF-KCNJ5",
+      "gene": "KCNJ5",
+      "modality": "surface_target",
+      "score": "65.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "THER-LIT003",
+      "gene": "MC2R",
+      "modality": "theranostic",
+      "score": "74.8",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "THER-LIT011",
+      "gene": "KCNJ5",
+      "modality": "theranostic",
+      "score": "54.2",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "THER-LIT005",
+      "gene": "HTR4",
+      "modality": "theranostic",
+      "score": "47.5",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "THER-LIT007",
+      "gene": "LHCGR",
+      "modality": "theranostic",
+      "score": "47.5",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-CACNA1D-0001",
+      "gene": "CACNA1D",
+      "modality": "peptide_hla",
+      "score": "67.6",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 1,
+      "strengths": "PLACEHOLDER_OR_UNREFERENCED",
+      "v30_2_recommendation": "AMBER_EVIDENCE_STILL_MISSING",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-CACNA1D-0002",
+      "gene": "CACNA1D",
+      "modality": "peptide_hla",
+      "score": "64.4",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-ATP1A1-0003",
+      "gene": "ATP1A1",
+      "modality": "peptide_hla",
+      "score": "55.4",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-KCNJ5-0004",
+      "gene": "KCNJ5",
+      "modality": "peptide_hla",
+      "score": "54.6",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-KCNJ5-0005",
+      "gene": "KCNJ5",
+      "modality": "peptide_hla",
+      "score": "52.0",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-KCNJ5-0006",
+      "gene": "KCNJ5",
+      "modality": "peptide_hla",
+      "score": "48.4",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-ATP1A1-0007",
+      "gene": "ATP1A1",
+      "modality": "peptide_hla",
+      "score": "47.5",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    },
+    {
+      "candidate_id": "PHLA-ATP1A1-0008",
+      "gene": "ATP1A1",
+      "modality": "peptide_hla",
+      "score": "38.9",
+      "current_status": "AMBER_HYPOTHESIS",
+      "evidence_rows": 0,
+      "strengths": "",
+      "v30_2_recommendation": "NO_NEW_EVIDENCE",
+      "note": "This is not GREEN/LAB_READY. It is evidence routing for expert review."
+    }
+  ],
+  "unmatched_rows": []
+}

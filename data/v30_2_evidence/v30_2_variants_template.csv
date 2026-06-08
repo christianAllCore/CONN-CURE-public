@@ -1,0 +1,2 @@
+gene,mutation_id,protein_change,wildtype_context_seq,mutant_context_seq,variant_index_0_based,source_name,source_url_or_ref,notes
+CACNA1D,ADD_REAL_VARIANT_ID,ADD_REAL_PROTEIN_CHANGE,ADD_WILDTYPE_AA_CONTEXT,ADD_MUTANT_AA_CONTEXT,,ADD_REAL_SOURCE_NAME_HERE,ADD_REFERENCE_OR_LOCAL_NOTE,Windows are generated only if real context sequences are supplied.

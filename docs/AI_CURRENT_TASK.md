@@ -1,12 +1,13 @@
 # AI_CURRENT_TASK
 
-Estado: V30.1.2 integrado a la interfaz.
+Estado: CONN-CURE v30.2 Evidence Ingestion / Candidate Expansion implementado.
 
-Validación:
-1. Abrir GUI principal con `INICIAR_GUI.bat`.
-2. Entrar a `V30 Investigación`.
-3. Confirmar botones: `Generar plan V30`, `Ejecutar T06`, `Ejecutar todo v30.1`, `Brief externo`, `Paquete ZIP`.
-4. Ejecutar `Paquete ZIP` y revisar el ZIP no confidencial.
+Validacion:
+1. Abrir GUI -> V30 Investigacion.
+2. Ejecutar `V30.2 plantillas`.
+3. Llenar/copiar CSV reales en `data/v30_2_evidence/`.
+4. Ejecutar `V30.2 evidencia`, `V30.2 expansion` o `V30.2 todo`.
+5. Revisar `docs/V30_2_EVIDENCE_INGESTION_REPORT.md` y `docs/V30_2_CANDIDATE_EXPANSION_REPORT.md`.
 
 Regla:
-- No enviar automáticamente. Revisión manual antes de compartir.
+- Sin evidencia real nueva, no aparecera candidato lab-ready.

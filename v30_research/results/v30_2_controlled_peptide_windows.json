@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-06-07T23:35:00",
+  "schema_version": "v30.2",
+  "disclaimer": "CONN-CURE v30.2 controlled expansion generates review queues from user-provided real variant/HLA context. It does not validate binding, natural presentation, safety, or lab readiness.",
+  "variants_file_used": "data\\v30_2_evidence\\v30_2_variants_template.csv",
+  "hla_file_used": "data\\v30_2_evidence\\v30_2_hla_template.csv",
+  "windows_generated": 0,
+  "skipped_variants": [
+    {
+      "gene": "CACNA1D",
+      "mutation_id": "ADD_REAL_VARIANT_ID",
+      "protein_change": "ADD_REAL_PROTEIN_CHANGE",
+      "wildtype_context_seq": "ADD_WILDTYPE_AA_CONTEXT",
+      "mutant_context_seq": "ADD_MUTANT_AA_CONTEXT",
+      "variant_index_0_based": "",
+      "source_name": "ADD_REAL_SOURCE_NAME_HERE",
+      "source_url_or_ref": "ADD_REFERENCE_OR_LOCAL_NOTE",
+      "notes": "Windows are generated only if real context sequences are supplied.",
+      "skip_reason": "missing_or_placeholder_context_sequence"
+    }
+  ],
+  "rows": []
+}

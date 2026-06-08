@@ -1,0 +1,3 @@
+candidate_id,gene,evidence_type,source_name,source_kind,source_url_or_ref,apa_signal,zg_signal,zf_signal,normal_adrenal_signal,protein_evidence,surface_evidence,peptide_presentation_evidence,hla_context,confidence,notes
+PHLA-CACNA1D-0001,CACNA1D,immunopeptidomics_or_expert_review,ADD_REAL_SOURCE_NAME_HERE,paper_or_lab_or_expert,ADD_REFERENCE_OR_LOCAL_NOTE,,,,,unknown,not_applicable,unknown,,low,Replace this example row with real evidence.
+SURF-HTR4,HTR4,apa_vs_normal_adrenal_expression,ADD_REAL_SOURCE_NAME_HERE,paper_or_dataset_or_proteomics,ADD_REFERENCE_OR_LOCAL_NOTE,,,,,unknown,unknown,not_applicable,,low,Replace this example row with real evidence.
