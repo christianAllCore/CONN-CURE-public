@@ -26,34 +26,64 @@ def apply_candidate_factory_gui_patch() -> None:
 
     dmp.ROUTE_EXEC_STEPS["candidate_factory"] = [
         {
+            "icon": "download",
+            "label": "1. GTEx seguridad tejido sano",
+            "kind": "module",
+            "target": "branches.theranostics.fetch_gtex",
+        },
+        {
+            "icon": "download",
+            "label": "2. UniProt localizacion subcelular",
+            "kind": "module",
+            "target": "branches.theranostics.fetch_uniprot",
+        },
+        {
+            "icon": "download",
+            "label": "3. GSE64957 APA vs ZG/ZF",
+            "kind": "module",
+            "target": "branches.theranostics.geo_apa",
+        },
+        {
+            "icon": "download",
+            "label": "4. HPA / surfaceome cross-check",
+            "kind": "module",
+            "target": "branches.theranostics.fetch_hpa",
+        },
+        {
             "icon": "report",
-            "label": "1. Generar Candidate Factory v1 minima",
+            "label": "5. Regenerar cartera teranostica base",
+            "kind": "module",
+            "target": "branches.theranostics.report",
+        },
+        {
+            "icon": "report",
+            "label": "6. Generar Candidate Factory ampliada",
             "kind": "module",
             "target": "branches.candidate_factory.report",
         },
         {
             "icon": "report",
-            "label": "2. Actualizar mapa dinamico",
+            "label": "7. Actualizar mapa dinamico",
             "kind": "module",
             "target": "dynamic_map.status_builder",
         },
     ]
 
     dmp.ROUTE_EXEC_NOTE["candidate_factory"] = (
-        "Candidate Factory v1 amplia el universo de hipotesis sin relajar gates. "
-        "Esta version minima normaliza una cartera seed, documenta bloqueadores y "
-        "mantiene 0 lab-ready automatico. Al terminar, presiona Actualizar mapa y "
-        "genera el Brief visual."
+        "Candidate Factory v1 ahora lee fuentes locales ya generadas: seed, cartera "
+        "teranostica, real_targets, GSE64957, HPA cross-check y CSVs adicionales en "
+        "branches/candidate_factory/data/. Ejecuta los pasos en orden para ampliar "
+        "hipotesis sin relajar gates. Mantiene 0 lab-ready automatico."
     )
 
     dmp.ROUTE_REPORT_HTML["candidate_factory"] = (
-        "branches/candidate_factory/reports/candidate_factory_summary.json"
+        "branches/candidate_factory/reports/candidate_factory_report.html"
     )
 
     dmp.ROUTE_DECISION_TEXT["candidate_factory"] = (
-        "Nueva etapa: fabrica hipotesis normalizadas antes de pedir mas ciclos a los mismos agentes."
+        "Fabrica hipotesis desde multiples fuentes locales antes de pedir mas ciclos a los mismos agentes."
     )
 
     dmp.ROUTE_PREREQ_TEXT["candidate_factory"] = (
-        "Punto de entrada para ampliar candidatos. No depende de relajar safety ni de declarar cura."
+        "Usa GTEx, UniProt, GSE64957, HPA y CSVs externos si existen localmente. No relaja safety ni declara cura."
     )
