@@ -1,17 +1,16 @@
 # AI_CURRENT_TASK
 
-Estado: CONN-CURE v30 Research Agent Groups implementado.
+Estado: CONN-CURE v30.1 Agent Executors implementado.
 
 Ultima tarea cerrada:
-- Crear fase v30 para expansion y falsacion por grupos de agentes.
-- Integrar V30 en GUI principal y standalone.
-- Generar plan reproducible desde v29.3 Candidate Factory.
+- Crear ejecutores reales locales para V30-T01 a V30-T06.
+- Priorizar T06 Expert Review Packet.
 
 Como validar:
-1. `python -m v30_research.cli`
-2. `run_v30_research_groups_gui.bat`
-3. Abrir GUI principal y entrar a `V30 Investigacion`.
-4. Revisar `docs/V30_RESEARCH_AGENT_GROUPS_REPORT.md`.
+1. `python -m v30_research.executors_cli --task T06`
+2. `python -m v30_research.executors_cli --task all`
+3. Abrir `docs/V30_EXPERT_REVIEW_PACKET.md`.
+4. Abrir GUI V30 y usar `Ejecutar T06` o `Ejecutar todo v30.1`.
 
 Regla:
-- V30 no declara candidatos lab-ready. Convierte AMBER en tareas de evidencia y revision experta.
+- V30.1 no declara candidatos lab-ready. Produce paquetes de evidencia y revision experta.

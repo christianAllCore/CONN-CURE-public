@@ -6,6 +6,7 @@ from tkinter import messagebox
 from pathlib import Path
 
 from v30_research.planner import DOC_REPORT, JSON_OUT, RESULTS, run_v30_plan
+from v30_research.executors.runner import run_all, run_task
 
 
 class V30ResearchPanel(tk.Frame):
@@ -38,6 +39,8 @@ class V30ResearchPanel(tk.Frame):
         toolbar = tk.Frame(self, bg="#f8fafc")
         toolbar.pack(fill="x", padx=12, pady=8)
         self._button(toolbar, "Generar plan V30", self._generate, "#2563eb").pack(side="left", padx=4)
+        self._button(toolbar, "Ejecutar T06", self._run_t06, "#dc2626").pack(side="left", padx=4)
+        self._button(toolbar, "Ejecutar todo v30.1", self._run_all_executors, "#ea580c").pack(side="left", padx=4)
         self._button(toolbar, "Abrir reporte", self._open_report, "#16a34a").pack(side="left", padx=4)
         self._button(toolbar, "Abrir resultados", self._open_results, "#475569").pack(side="left", padx=4)
         self._button(toolbar, "Abrir JSON", self._open_json, "#7c3aed").pack(side="left", padx=4)
@@ -92,6 +95,28 @@ class V30ResearchPanel(tk.Frame):
                 self._write(f"  {k}: {v}")
         except Exception as exc:
             messagebox.showerror("V30 Research", str(exc))
+
+    def _run_t06(self):
+        try:
+            self._clear()
+            self._write("Ejecutando V30-T06 Expert Review Packet...")
+            result = run_task("T06")
+            self._write("OK - T06 generado.")
+            for k, v in result.items():
+                self._write(f"{k}: {v}")
+        except Exception as exc:
+            messagebox.showerror("V30.1 Executors", str(exc))
+
+    def _run_all_executors(self):
+        try:
+            self._clear()
+            self._write("Ejecutando todos los paquetes V30.1...")
+            summary = run_all()
+            self._write("OK - Ejecutores completados.")
+            for item in summary.get("executed", []):
+                self._write(f"{item.get('task_id')} -> filas={item.get('rows')} md={item.get('markdown')}")
+        except Exception as exc:
+            messagebox.showerror("V30.1 Executors", str(exc))
 
     def _open_path(self, path: Path):
         try:

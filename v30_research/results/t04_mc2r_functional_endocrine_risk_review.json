@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-06-07T23:00:49",
+  "task_id": "V30-T04",
+  "rows": [
+    {
+      "candidate_id": "SURF-MC2R",
+      "gene": "MC2R",
+      "modality": "surface_target",
+      "score": "90.0",
+      "hard_blocker": "MC2R is the ACTH receptor in adrenal steroidogenic physiology.",
+      "allowed_scope": "diagnostic/stratification hypothesis only, pending expert review",
+      "not_allowed": "therapeutic activation, ACTH-like agonism, or safety claim",
+      "minimum_questions": [
+        "Could binding MC2R activate ACTH-like steroidogenesis?",
+        "Can the concept be restricted to diagnostic/stratification only?",
+        "What evidence would show no harmful ZF/ZG/adrenal-normal activation?",
+        "Is ligand neutrality/antagonism documented or only assumed?"
+      ],
+      "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+      "stop_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains."
+    },
+    {
+      "candidate_id": "THER-LIT003",
+      "gene": "MC2R",
+      "modality": "theranostic",
+      "score": "74.8",
+      "hard_blocker": "MC2R is the ACTH receptor in adrenal steroidogenic physiology.",
+      "allowed_scope": "diagnostic/stratification hypothesis only, pending expert review",
+      "not_allowed": "therapeutic activation, ACTH-like agonism, or safety claim",
+      "minimum_questions": [
+        "Could binding MC2R activate ACTH-like steroidogenesis?",
+        "Can the concept be restricted to diagnostic/stratification only?",
+        "What evidence would show no harmful ZF/ZG/adrenal-normal activation?",
+        "Is ligand neutrality/antagonism documented or only assumed?"
+      ],
+      "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+      "stop_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains."
+    }
+  ]
+}

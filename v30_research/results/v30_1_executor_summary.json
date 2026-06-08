@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-06-07T23:00:49",
+  "version": "v30.1",
+  "executed": [
+    {
+      "task_id": "V30-T01",
+      "rows": 9,
+      "markdown": "v30_research\\results\\t01_atlas_surface_evidence_matrix.md",
+      "csv": "v30_research\\results\\t01_atlas_surface_evidence_matrix.csv",
+      "json": "v30_research\\results\\t01_atlas_surface_evidence_matrix.json"
+    },
+    {
+      "task_id": "V30-T02",
+      "rows": 8,
+      "markdown": "v30_research\\results\\t02_peptide_hla_expansion_queue.md",
+      "csv": "v30_research\\results\\t02_peptide_hla_expansion_queue.csv",
+      "json": "v30_research\\results\\t02_peptide_hla_expansion_queue.json"
+    },
+    {
+      "task_id": "V30-T03",
+      "rows": 9,
+      "markdown": "v30_research\\results\\t03_surface_theranostic_risk_matrix.md",
+      "csv": "v30_research\\results\\t03_surface_theranostic_risk_matrix.csv",
+      "json": "v30_research\\results\\t03_surface_theranostic_risk_matrix.json"
+    },
+    {
+      "task_id": "V30-T04",
+      "rows": 2,
+      "markdown": "v30_research\\results\\t04_mc2r_functional_endocrine_risk_review.md",
+      "json": "v30_research\\results\\t04_mc2r_functional_endocrine_risk_review.json"
+    },
+    {
+      "task_id": "V30-T05",
+      "rows": 9,
+      "markdown": "v30_research\\results\\t05_synthetic_binder_prerequisites.md",
+      "csv": "v30_research\\results\\t05_synthetic_binder_prerequisites.csv",
+      "json": "v30_research\\results\\t05_synthetic_binder_prerequisites.json"
+    },
+    {
+      "task_id": "V30-T06",
+      "rows": 12,
+      "markdown": "docs\\V30_EXPERT_REVIEW_PACKET.md",
+      "csv": "v30_research\\results\\t06_expert_review_packet.csv",
+      "json": "v30_research\\results\\t06_expert_review_packet.json"
+    }
+  ]
+}

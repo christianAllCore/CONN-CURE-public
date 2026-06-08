@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-06-07T23:00:49",
+  "task_id": "V30-T05",
+  "rows": [
+    {
+      "candidate_id": "SURF-MC2R",
+      "gene": "MC2R",
+      "modality": "surface_target",
+      "score": "90.0",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+      "stop_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains."
+    },
+    {
+      "candidate_id": "THER-LIT003",
+      "gene": "MC2R",
+      "modality": "theranostic",
+      "score": "74.8",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Independent endocrine/pharmacology review supports a diagnostic-only or safely bounded hypothesis with no ACTH-like activation claim.",
+      "stop_criteria": "Any ACTH-like agonism, cortisol/steroidogenesis activation concern, or unresolved normal adrenal risk remains."
+    },
+    {
+      "candidate_id": "SURF-HTR4",
+      "gene": "HTR4",
+      "modality": "surface_target",
+      "score": "65.0",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "SURF-LHCGR",
+      "gene": "LHCGR",
+      "modality": "surface_target",
+      "score": "65.0",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "SURF-KCNJ5",
+      "gene": "KCNJ5",
+      "modality": "surface_target",
+      "score": "65.0",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "SURF-DLK1",
+      "gene": "DLK1",
+      "modality": "surface_target",
+      "score": "55.0",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "THER-LIT011",
+      "gene": "KCNJ5",
+      "modality": "theranostic",
+      "score": "54.2",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "THER-LIT005",
+      "gene": "HTR4",
+      "modality": "theranostic",
+      "score": "47.5",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    },
+    {
+      "candidate_id": "THER-LIT007",
+      "gene": "LHCGR",
+      "modality": "theranostic",
+      "score": "47.5",
+      "binder_design_status": "BLOCKED_UNTIL_TARGET_VALIDATED",
+      "required_before_design": "APA-vs-normal differential expression; surface accessibility; functional neutrality; off-target review",
+      "negative_design_targets": "normal adrenal ZG/ZF; related human receptors/proteins; critical tissues",
+      "manufacturability_review": "only after biological target passes",
+      "toxicity_review": "computational review cannot prove safety",
+      "success_criteria": "Replicated APA-vs-ZG/ZF/adrenal-normal evidence shows a stronger differential window plus protein-level support.",
+      "stop_criteria": "Normal adrenal ZG/ZF expression is comparable to APA or protein evidence is absent."
+    }
+  ]
+}

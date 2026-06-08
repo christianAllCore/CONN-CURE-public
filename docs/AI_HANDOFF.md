@@ -2066,3 +2066,13 @@ Cambios realizados:
 - No se modifico pipeline core `multiagente_conn/` ni scoring cientifico.
 - V30 mantiene la regla: no declarar LAB_READY; solo expansion/falsacion y paquete experto.
 
+
+## 2026-06-07 22:59:57 - V30.1 Agent Executors
+
+Cambios realizados:
+- Agregados ejecutores locales para V30-T01 a V30-T06.
+- T06 genera `docs/V30_EXPERT_REVIEW_PACKET.md`.
+- T01-T05 generan matrices/colas/prerrequisitos reproducibles en `v30_research/results/`.
+- GUI V30 actualizada con botones `Ejecutar T06` y `Ejecutar todo v30.1`.
+- No se declara GREEN ni LAB_READY; solo artefactos de evidencia y falsacion.
+
