@@ -19,6 +19,7 @@ NAV = [
     ("map", "Mapa", "Mapa"),
     ("home", "Etapas", "Etapas"),
     ("candidates", "Candidatos", "Candidatos"),
+    ("processes", "Procesos", "Procesos"),
     ("setup", "Setup", "Setup"),
     ("discovery", "Descubrir", "Descubrimiento"),
     ("atlas", "Atlas", "Atlas"),
@@ -67,6 +68,34 @@ def apply_interface_reengineering(MainWindow):
                 btn.configure(text=text, bg=bg, fg=fg)
             except Exception:
                 pass
+
+    def _ensure_process_center(self):
+        panel = getattr(self, "process_center_panel", None)
+        if panel is not None:
+            return panel
+        try:
+            from gui.process_center_panel import ProcessCenterPanel
+            panel = ProcessCenterPanel(self.notebook)
+            self.process_center_panel = panel
+            try:
+                idx = 3 if self.notebook.index("end") >= 3 else self.notebook.index("end")
+                self.notebook.insert(idx, panel, text="🧭 Procesos")
+            except Exception:
+                self.notebook.add(panel, text="🧭 Procesos")
+            return panel
+        except Exception as exc:
+            messagebox.showwarning(
+                "Procesos",
+                f"El Centro de Procesos no está disponible: {exc}",
+            )
+            return None
+
+    def _select_process_center(self):
+        panel = _ensure_process_center(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "processes")
 
     def _select_candidate_factory(self):
         panel = getattr(self, "candidate_factory_panel", None)
@@ -132,6 +161,7 @@ def apply_interface_reengineering(MainWindow):
             "map": lambda: self._select_map(),
             "home": lambda: self._select_home(),
             "candidates": lambda: self._select_candidate_factory(),
+            "processes": lambda: self._select_process_center(),
             "setup": lambda: self._select_etapa("0", "subtab_config"),
             "discovery": lambda: self._select_etapa("1", "subtab_dashboard"),
             "atlas": lambda: self._select_etapa("2", "subtab_atlas"),
@@ -161,6 +191,7 @@ def apply_interface_reengineering(MainWindow):
         self._sidebar_installed = True
         self._sidebar_collapsed = False
         self._sidebar_buttons = {}
+        _ensure_process_center(self)
 
         try:
             self.notebook.pack_forget()
@@ -208,6 +239,22 @@ def apply_interface_reengineering(MainWindow):
 
         tk.Button(
             sb,
+            text="▶ Flujo seguro",
+            command=lambda: self._select_process_center(),
+            font=("Segoe UI", 8, "bold"),
+            bg="#16a34a",
+            fg="#ffffff",
+            activebackground="#15803d",
+            activeforeground="#ffffff",
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            padx=8,
+            pady=7,
+        ).pack(fill="x", padx=8, pady=(8, 3))
+
+        tk.Button(
+            sb,
             text="▶ v29.2",
             command=lambda: self._run_candidate_factory_from_nav(),
             font=("Segoe UI", 8, "bold"),
@@ -220,7 +267,7 @@ def apply_interface_reengineering(MainWindow):
             cursor="hand2",
             padx=8,
             pady=7,
-        ).pack(fill="x", padx=8, pady=(8, 8))
+        ).pack(fill="x", padx=8, pady=(3, 8))
 
         try:
             self.notebook.pack(side="left", fill="both", expand=True, padx=(4, 5), pady=5)
@@ -229,7 +276,6 @@ def apply_interface_reengineering(MainWindow):
         _set_active(self, "map")
 
     def _remove_duplicate_top_menus(self):
-        """El sidebar reemplaza Navegación/Flujo y los botones reemplazan Ejecución."""
         labels_to_remove = {"flujo", "navegación", "navegacion", "ejecución", "ejecucion"}
         menubar = getattr(self, "_menubar", None)
         if menubar is None:
@@ -257,6 +303,7 @@ def apply_interface_reengineering(MainWindow):
         _remove_duplicate_top_menus(self)
         try:
             self._menu_analysis.add_separator()
+            self._menu_analysis.add_command(label="Centro de Procesos", command=self._select_process_center)
             self._menu_analysis.add_command(label="Candidatos v29.2", command=self._select_candidate_factory)
             self._menu_analysis.add_command(label="Ejecutar cartera v29.2", command=self._run_candidate_factory_from_nav)
         except Exception:
@@ -283,6 +330,7 @@ def apply_interface_reengineering(MainWindow):
             "analysis": "atlas",
             "risk": "risk",
             "candidates": "candidates",
+            "processes": "processes",
             "outreach": "outreach",
             "experts": "experts",
             "ip": "ip",
@@ -292,6 +340,7 @@ def apply_interface_reengineering(MainWindow):
             _go(self, route)
 
     MainWindow._select_widget = _select_widget
+    MainWindow._select_process_center = _select_process_center
     MainWindow._select_candidate_factory = _select_candidate_factory
     MainWindow._run_candidate_factory_from_nav = _run_candidate_factory_from_nav
     MainWindow._select_map = _select_map_clean
