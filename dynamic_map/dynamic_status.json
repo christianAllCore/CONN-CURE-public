@@ -1,15 +1,41 @@
 {
   "project": "CONN-CURE v2",
   "cycle": 28,
-  "last_update": "2026-06-07T20:45:17",
-  "overall_readiness_index": 18.9,
+  "last_update": "2026-06-07T22:31:33",
+  "overall_readiness_index": 21.9,
   "best_current_route": "theranostics",
-  "most_universal_route": "universal_targets",
-  "best_localization_route": "imaging_tracers",
-  "most_mature_therapeutic_route": "peptide_hla",
-  "most_critical_blocker": "APA-specific HLA immunopeptidomics evidence remains unavailable or not loaded; atlas-supported signatures are hypothesis-generating.",
-  "next_cycle_objective": "FASE 3: import public atlas tables and run APA differential immunopeptidome signature scoring without touching pipeline core.",
+  "most_universal_route": "candidate_factory",
+  "best_localization_route": "theranostics",
+  "most_mature_therapeutic_route": "theranostics",
+  "most_critical_blocker": "v29.2 portfolio generated; review RED/AMBER/GREEN_COMPUTATIONAL only. No automatic lab-ready candidate exists.",
+  "next_cycle_objective": "Review docs/V29_CANDIDATE_FACTORY_REPORT.md; refresh datasets if needed; then rerun python -m candidate_factory.portfolio_builder.",
   "routes": [
+    {
+      "route_id": "candidate_factory",
+      "route_name": "Candidate Factory v1",
+      "status": "DATA_AVAILABLE",
+      "maturity_level": "minimal_v1_seed_factory",
+      "readiness_score": 45.0,
+      "candidate_counts": {
+        "generated": 53,
+        "primary": 0,
+        "reserve": 33,
+        "documented": 53,
+        "excluded": 20
+      },
+      "safety": {
+        "green": 0,
+        "amber": 33,
+        "red": 20,
+        "black": 0
+      },
+      "best_candidate": "MC2R",
+      "main_blocker": "Factory now reads local sources, but broad external evidence/surfaceome/protein validation remains incomplete.",
+      "next_action": "Add broader APA/ZG/ZF and surfaceome CSVs into branches/candidate_factory/data/ or run the upstream theranostic data steps, then rerun Candidate Factory.",
+      "last_change": "2026-06-07T22:31:33",
+      "evidence_completeness": 35.0,
+      "validation_requirement": "External evidence and expert review required; LAB-READY is never assigned automatically."
+    },
     {
       "route_id": "peptide_hla",
       "route_name": "Peptide-HLA / Neoantigen Route",
@@ -20,7 +46,7 @@
         "generated": 8,
         "primary": 3,
         "reserve": 0,
-        "documented": 0,
+        "documented": 8,
         "excluded": 0
       },
       "safety": {
@@ -30,11 +56,11 @@
         "black": 0
       },
       "best_candidate": "FLAMAVDNL",
-      "main_blocker": "Presentacion natural del peptido-HLA en tejido APA AUN no demostrada. La mayoria de peptidos predichos no se detectan (feedback Arie Admon). Requiere inmunopeptidomica por espectrometria de masas (MS).",
-      "next_action": "Validacion por experto: inmunopeptidomica MS (empezar no dirigida, luego dirigida) en APA con HLA tipado y buen LC-MS. NO es paso computacional; requiere laboratorio/colaborador.",
+      "main_blocker": "Presentacion natural del peptido-HLA en tejido APA aun no demostrada. Requiere inmunopeptidomica por espectrometria de masas.",
+      "next_action": "Validacion por experto: inmunopeptidomica MS en APA con HLA tipado. No es paso computacional; requiere laboratorio/colaborador.",
       "last_change": "2026-06-07T16:42:25",
       "evidence_completeness": 40.0,
-      "validation_requirement": "Inmunopeptidomica MS en tejido APA (no hay paso in silico que lo cierre)",
+      "validation_requirement": "Inmunopeptidomica MS en tejido APA",
       "immunopeptidomics_required": true,
       "targeted_ms_possible": true,
       "untargeted_ms_first_recommended": true,
@@ -68,7 +94,7 @@
       "best_candidate": "SYN_APA_003",
       "main_blocker": "Falta evidencia de inmunopeptidomica especifica de APA (presentacion natural). Es un hueco de datos, no un resultado.",
       "next_action": "Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.",
-      "last_change": "2026-06-07T20:45:17",
+      "last_change": "2026-06-07T22:31:33",
       "evidence_completeness": 35.0,
       "validation_requirement": "Natural presentation in APA tissue requires immunopeptidomics evidence"
     },
@@ -146,7 +172,7 @@
       "best_candidate": "LIT003",
       "main_blocker": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
       "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
-      "last_change": "2026-06-07T20:45:17",
+      "last_change": "2026-06-07T22:31:33",
       "evidence_completeness": 35.0,
       "validation_requirement": "Surface-target expression in APA vs normal adrenal + ligand binding require experimental confirmation."
     },
@@ -256,6 +282,13 @@
     }
   ],
   "laboratory_ready_portfolio": {
+    "candidate_factory": {
+      "generated": 0,
+      "primary": 0,
+      "reserve": 0,
+      "documented": 0,
+      "excluded": 0
+    },
     "peptide_hla": {
       "generated": 0,
       "primary": 0,
@@ -304,6 +337,14 @@
       "reserve": 0,
       "documented": 0,
       "excluded": 0
+    },
+    "v29_candidate_factory": {
+      "generated": 32,
+      "primary": 0,
+      "reserve": 17,
+      "documented": 32,
+      "excluded": 15,
+      "lab_ready": 0
     }
   },
   "changes_since_last_run": {
@@ -314,21 +355,23 @@
     "score_changes": [],
     "new_blockers": [],
     "resolved_blockers": [],
-    "branches_advanced": [],
+    "branches_advanced": [
+      "candidate_factory"
+    ],
     "branches_stalled": []
   },
   "expert_feedback_integration": {
-    "latest_feedback_summary": "Adrenal biology expert (Gomez-Sanchez 2026-06-04) raised concern that natural antigen availability, immune recognition, and single amino-acid discriminability in APA are not demonstrated; validation would be technically difficult and expensive.",
+    "latest_feedback_summary": "Adrenal biology expert feedback demoted peptide-HLA and promoted universal targets, localization, theranostics and delivery as safer hypothesis routes. Candidate Factory v1 implements the first minimal portfolio expansion layer.",
     "assumptions_weakened": [
-      "APA mutant proteins reach antigen-processing machinery",
-      "Single amino-acid mutation is discriminable by T-cells"
+      "Predicted peptide-HLA presentation is sufficient",
+      "Existing 12-target seed portfolio exhausts candidate space"
     ],
     "gates_added": [
-      "antigen_presentation_safety",
-      "single_aa_discriminability_safety",
-      "apa_tissue_feasibility_safety"
+      "no_lab_ready_auto",
+      "candidate_factory_normalization"
     ],
     "routes_promoted": [
+      "candidate_factory",
       "universal_targets",
       "imaging_tracers",
       "theranostics",
@@ -338,5 +381,17 @@
       "peptide_hla"
     ],
     "candidate_status_changes": []
+  },
+  "v29_candidate_factory": {
+    "available": true,
+    "version": "v29.2",
+    "automatic_lab_ready": 0,
+    "counts": {
+      "RED": 15,
+      "AMBER_HYPOTHESIS": 17
+    },
+    "report": "docs/V29_CANDIDATE_FACTORY_REPORT.md",
+    "portfolio": "candidate_factory/results/candidate_portfolio.json",
+    "interpretation": "Portfolio contains computational hypotheses only. GREEN_COMPUTATIONAL is not lab-ready."
   }
 }
