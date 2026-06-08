@@ -101,7 +101,7 @@ def apply_interface_reengineering(MainWindow):
         panel = getattr(self, "candidate_factory_panel", None)
         if panel is None:
             messagebox.showwarning(
-                "Candidatos v29.2",
+                "Candidatos v29.3",
                 "El panel de candidatos no está disponible.",
             )
             return
@@ -255,7 +255,7 @@ def apply_interface_reengineering(MainWindow):
 
         tk.Button(
             sb,
-            text="▶ v29.2",
+            text="▶ v29.3",
             command=lambda: self._run_candidate_factory_from_nav(),
             font=("Segoe UI", 8, "bold"),
             bg="#2563eb",
@@ -304,8 +304,8 @@ def apply_interface_reengineering(MainWindow):
         try:
             self._menu_analysis.add_separator()
             self._menu_analysis.add_command(label="Centro de Procesos", command=self._select_process_center)
-            self._menu_analysis.add_command(label="Candidatos v29.2", command=self._select_candidate_factory)
-            self._menu_analysis.add_command(label="Ejecutar cartera v29.2", command=self._run_candidate_factory_from_nav)
+            self._menu_analysis.add_command(label="Candidatos v29.3", command=self._select_candidate_factory)
+            self._menu_analysis.add_command(label="Ejecutar cartera v29.3", command=self._run_candidate_factory_from_nav)
         except Exception:
             pass
 

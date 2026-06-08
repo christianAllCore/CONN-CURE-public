@@ -18,7 +18,7 @@ class CandidateFactoryPanel(tk.Frame):
         header.pack(fill="x")
         tk.Label(
             header,
-            text="CONN-CURE v29.2 — Candidate Factory / Evidence Portfolio",
+            text="CONN-CURE v29.3 — Candidate Factory / Evidence Portfolio",
             bg="#0f172a",
             fg="white",
             font=("Segoe UI", 12, "bold"),
@@ -28,7 +28,7 @@ class CandidateFactoryPanel(tk.Frame):
         btns = tk.Frame(self, bg="#e2e8f0")
         btns.pack(fill="x", pady=(0, 6))
 
-        tk.Button(btns, text="▶ Ejecutar cartera v29.2", command=self.run_factory,
+        tk.Button(btns, text="▶ Ejecutar cartera v29.3", command=self.run_factory,
                   bg="#2563eb", fg="white", font=("Segoe UI", 9, "bold")).pack(side="left", padx=6, pady=6)
         tk.Button(btns, text="↻ Cargar reporte", command=self.load_report,
                   bg="#475569", fg="white").pack(side="left", padx=6, pady=6)
@@ -67,7 +67,7 @@ class CandidateFactoryPanel(tk.Frame):
             self.load_report()
         except Exception as e:
             self.status.set("Error ejecutando v29.2")
-            messagebox.showerror("CONN-CURE v29.2", str(e))
+            messagebox.showerror("CONN-CURE v29.3", str(e))
 
     def load_report(self):
         self.text.delete("1.0", "end")
