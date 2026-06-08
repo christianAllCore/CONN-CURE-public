@@ -26,6 +26,11 @@ Nota 2026-06-07b:
 Nota 2026-06-07c:
   Se activa gui/candidate_factory_gui_patch.py para registrar Candidate Factory
   v1 en el mapa, sus pasos ejecutables y textos de decisión.
+
+Nota 2026-06-08:
+  Se activa gui/v34_contextual_help_patch.py. Agrega ayuda contextual bilingüe,
+  tooltips y Help Center visual. Es solo presentación: no cambia gates,
+  scoring, motores científicos ni criterios LAB_READY.
 """
 import sys
 import os
@@ -102,6 +107,14 @@ try:
     apply_responsive_sidebar_patch(MainWindow)
 except Exception as exc:
     print(f"AVISO: no se pudo activar sidebar responsivo: {exc}")
+
+# V34: ayuda contextual bilingüe + tooltips + Help Center visual.
+# Solo capa de UX: no cambia motores, gates, scoring ni LAB_READY.
+try:
+    from gui.v34_contextual_help_patch import apply_v34_contextual_help_patch
+    apply_v34_contextual_help_patch(MainWindow)
+except Exception as exc:
+    print(f"AVISO: no se pudo activar ayuda contextual V34: {exc}")
 
 
 def main():
