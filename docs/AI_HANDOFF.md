@@ -2041,3 +2041,16 @@ pestaña Expertos con feedback tracker.
 
 ### Próximo paso
 - Sesión 2026-06-03 continúa con Risk Calibration.
+
+## 2026-06-07 22:13:11 — UI sidebar finalization
+
+Cambios realizados:
+- Ajustado sidebar izquierdo para evitar apariencia comprimida/aplastada.
+- gui/responsive_sidebar_patch.py: ancho expandido 185 px, colapsado 56 px, sin auto-colapso por pestañas, etiqueta processes -> Procesos, padding de botones aumentado, detección de process_center_panel.
+- gui/interface_reengineering_patch.py: ancho base del sidebar actualizado a 185 px, colapso manual a 56 px, padding de botones actualizado.
+- No se tocó pipeline científico, scoring, candidate factory, atlas, datos, gates ni lógica de ejecución.
+
+Validación esperada:
+- git diff --check
+- python -m py_compile gui\responsive_sidebar_patch.py gui\interface_reengineering_patch.py
+- Smoke test de MainWindow.
