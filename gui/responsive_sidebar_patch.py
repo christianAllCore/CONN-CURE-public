@@ -7,13 +7,14 @@ No toca lógica científica ni lógica de envío.
 """
 from __future__ import annotations
 
-SIDEBAR_EXPANDED = 135
-SIDEBAR_COLLAPSED = 38
-DENSE_KEYS = {"outreach", "experts", "candidates"}
+SIDEBAR_EXPANDED = 185
+SIDEBAR_COLLAPSED = 56
+DENSE_KEYS = set()
 LABELS = {
     "map": "Mapa",
     "home": "Etapas",
     "candidates": "Candidatos",
+    "processes": "Procesos",
     "setup": "Setup",
     "discovery": "Descubrir",
     "atlas": "Atlas",
@@ -38,7 +39,7 @@ def apply_responsive_sidebar_patch(MainWindow):
     old_select_help = getattr(MainWindow, "_select_help", None)
 
     def _set_sidebar(self, key):
-        collapsed = key in DENSE_KEYS
+        collapsed = bool(getattr(self, "_sidebar_collapsed", False)) and key in DENSE_KEYS
         self._sidebar_collapsed = collapsed
         sb = getattr(self, "_nav_sidebar", None)
         if sb is not None:
@@ -54,6 +55,9 @@ def apply_responsive_sidebar_patch(MainWindow):
                     text=label[:1] if collapsed else label,
                     bg="#1d4ed8" if k == key else "#0f172a",
                     fg="#ffffff" if k == key else "#dbeafe",
+                    anchor="w",
+                    padx=12,
+                    pady=8,
                 )
             except Exception:
                 pass
@@ -111,6 +115,7 @@ def apply_responsive_sidebar_patch(MainWindow):
             ("map", getattr(self, "discovery_map_panel", None)),
             ("home", getattr(self, "stages_panel", None)),
             ("candidates", getattr(self, "candidate_factory_panel", None)),
+            ("processes", getattr(self, "process_center_panel", None)),
             ("experts", getattr(self, "experts_panel", None)),
             ("outreach", getattr(self, "outreach_panel", None)),
         ]

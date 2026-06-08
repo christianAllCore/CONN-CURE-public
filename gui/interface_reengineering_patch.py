@@ -180,7 +180,7 @@ def apply_interface_reengineering(MainWindow):
         self._sidebar_collapsed = not bool(getattr(self, "_sidebar_collapsed", False))
         sb = getattr(self, "_nav_sidebar", None)
         if sb is not None:
-            sb.configure(width=48 if self._sidebar_collapsed else 165)
+            sb.configure(width=56 if self._sidebar_collapsed else 185)
         _set_active(self, getattr(self, "_active_nav_key", "map"))
 
     def _install_sidebar(self):
@@ -198,7 +198,7 @@ def apply_interface_reengineering(MainWindow):
         except Exception:
             pass
 
-        sb = tk.Frame(self.root, bg="#020617", width=165, highlightthickness=1, highlightbackground="#1e293b")
+        sb = tk.Frame(self.root, bg="#020617", width=185, highlightthickness=1, highlightbackground="#1e293b")
         sb.pack(side="left", fill="y", padx=(5, 0), pady=5)
         sb.pack_propagate(False)
         self._nav_sidebar = sb
@@ -231,8 +231,8 @@ def apply_interface_reengineering(MainWindow):
                 relief="flat",
                 bd=0,
                 cursor="hand2",
-                padx=9,
-                pady=7,
+                padx=12,
+                pady=8,
             )
             btn.pack(fill="x", padx=6, pady=2)
             self._sidebar_buttons[key] = btn
