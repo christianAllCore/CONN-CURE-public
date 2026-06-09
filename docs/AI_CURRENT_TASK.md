@@ -1,5 +1,51 @@
 # AI_CURRENT_TASK
 
+## 2026-06-09 - GPT: Fase A research_workflows scaffold implementado
+
+Se implemento el nucleo minimo opt-in `research_workflows/` pedido en PROMPT 1.
+
+### Creado
+- `research_workflows/README.md`
+- `research_workflows/__init__.py`
+- `research_workflows/shared/__init__.py`
+- `research_workflows/shared/constants.py`
+- `research_workflows/shared/guards.py`
+- `research_workflows/shared/schema.py`
+- `research_workflows/shared/evidence_ledger.py`
+- `research_workflows/shared/status.py`
+- `research_workflows/shared/adapters.py`
+- `research_workflows/shared/profile_runner.py`
+- 8 perfiles JSON en `research_workflows/profiles/`
+- `research_workflows/reports/evidence_ledger.csv`
+- `research_workflows/reports/summary.json`
+- `tests/test_research_workflows_core.py`
+- `docs/AI_HANDOFF_RESEARCH_WORKFLOWS_PHASE_A.md`
+
+### Reglas mantenidas
+- `multiagente_conn/` no tocado.
+- `branches/` no tocado.
+- GUI no tocada.
+- `dynamic_map/` no tocado.
+- No se genero evidencia cientifica nueva.
+- No se generaron candidatos nuevos.
+- `lab_ready` se fuerza a `False` en `research_workflows/shared/guards.py`.
+- Perfiles no implementados devuelven `NOT_IMPLEMENTED` o `DATA_GAP_BLOCKED`.
+
+### Comandos esperados
+```bash
+python -m research_workflows.shared.profile_runner --profile BASELINE_SAFE
+python -m research_workflows.shared.profile_runner --profile DATASET_HUNTER
+pytest tests -q
+```
+
+### Limitacion de esta sesion
+La implementacion se hizo via conector GitHub, no desde un clon local. No se pudo ejecutar realmente `git status`, `pytest tests -q` ni los comandos CLI desde este entorno. Deben correrse localmente por Codex/Claude.
+
+### Siguiente paso
+FASE B: Dataset Hunter real. Debe descargar/leer un dataset APA-vs-normal verificable, clasificar muestras, mapear probes a genes, calcular `log2FC` real y alimentar `branches/apa_predictive_model/examples/second_apa_dataset.csv` solo con valores reales.
+
+---
+
 ## 2026-06-09 - Claude (CLAUDE_SOLO): fixes UX honestidad + ficha HTR4 + scout 2do dataset online
 
 Sobre el APA Predictive Model:
