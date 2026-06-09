@@ -1,0 +1,13 @@
+{
+  "profile_id": "PET_MOLECULAR_IMAGING_COUNCIL",
+  "title": "PET Molecular Imaging Council",
+  "description": "Future workflow for molecular imaging feasibility review. Phase A only reports not implemented.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "pet_molecular_imaging",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no tracer binding claim", "no imaging confirmation", "no clinical readiness"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE E - PET feasibility package with expert review framing"
+}
