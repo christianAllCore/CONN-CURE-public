@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-09 - Claude (CLAUDE_SOLO): fixes UX honestidad + ficha HTR4 + scout 2do dataset online
+
+Sobre el APA Predictive Model:
+- 3 fixes UX (GPT, "parece lab-ready"): (1) global_hypothesis_summary en
+  status_builder = best HTR4 / reserva MC2R / control CYP11B2 / lab_ready 0
+  (reconcilia el best inconsistente). (2) peptide_hla primary -> 0 +
+  primary_computational (los 3 de feasibility alta van a reserva; siguen
+  bloqueados por MS). (3) GUI: "Seguridad: verde X" -> "Off-target sub-gate ...
+  (NO = candidato seguro)".
+- NUEVO dossier.py: ficha evidence-debt por candidato (existe/falta/mataria/
+  subiria/experto/respaldo). HTR4 lider condicionado. No confidencial. ->
+  reports/candidate_dossiers.md.
+- NUEVO fetch_second_dataset.py: Dataset Scout ONLINE (NCBI eutils en vivo, no se
+  desactualiza). Hallazgo honesto: no hay un 2do APA-vs-adrenal-normal limpio
+  disponible online (los resultados son tumores adrenocorticales amplios/miRNA)
+  -> el 2do dataset es brecha REAL de evidencia externa, no fix de software.
+  cross_dataset queda not_available hasta procesar uno. CLI: --scout / --second-template.
+
+NO se construyo la v2 completa de GPT (target_universe_expander + 11 agentes):
+seria codigo superficial meterla toda de golpe; queda como roadmap para iterar.
+LIMITE honesto reiterado: no existe "modelo 100% fiable / lab-ready"; el sistema
+da hipotesis priorizada para revision experta.
+
+Verif: pytest 90 OK; smoke 10 tabs; guard 12 PASS. multiagente_conn intacto.
+
+---
+
 ## 2026-06-08 - Claude (CLAUDE_SOLO): NUEVO branches/apa_predictive_model (capa re-ranking)
 
 Capa que faltaba (idea GPT): modelo predictivo APA vs adrenal normal que reordena

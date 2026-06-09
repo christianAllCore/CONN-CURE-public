@@ -1,6 +1,6 @@
 # CONN-CURE v30.1.1 - Non-confidential Expert Brief
 
-Generated: 2026-06-08T23:57:16
+Generated: 2026-06-09T07:22:51
 
 > This is a non-confidential computational research brief. It does not claim clinical readiness, lab readiness, therapeutic efficacy, safety, or biological validation. It is a request for expert falsification and guidance.
 

@@ -1873,7 +1873,7 @@ class DiscoveryMapPanel(tk.Frame):
         lines = [
             ("Estado", self._status_word(str(route.get("status", "")))),
             ("Candidatos", f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados"),
-            ("Seguridad", f"verde {safety.get('green', 0)} · ambar {safety.get('amber', 0)} · rojo {safety.get('red', 0)}"),
+            ("Off-target sub-gate", f"verde {safety.get('green', 0)} · ambar {safety.get('amber', 0)} · rojo {safety.get('red', 0)} (NO = candidato seguro)"),
             ("Validacion", _short(route.get("validation_requirement") or "revision experta pendiente", 86)),
         ]
         col_w = max(160, int(w / len(lines)))
@@ -2039,7 +2039,7 @@ class DiscoveryMapPanel(tk.Frame):
         stat_y = y + panel_h - 22
         self.canvas.create_text(
             x + 16, stat_y, anchor="nw",
-            text=f"Estado: {status}     Candidatos: {candidate_text}     Seguridad: {safety_text}",
+            text=f"Estado: {status}     Candidatos: {candidate_text}     Off-target sub-gate: {safety_text}",
             fill="#94a3b8", font=("Segoe UI", 9),
             width=w - 32,
         )

@@ -61,6 +61,18 @@ def test_build_branch_status_never_primary():
     assert "lab" not in str(s.get("next_action", "")).lower() or "no" in str(s.get("main_blocker", "")).lower()
 
 
+def test_dossier_is_non_confidential_and_has_ledger():
+    from branches.apa_predictive_model.dossier import build_markdown
+    import re
+    md = build_markdown(validate_candidates(model=FAKE_MODEL))
+    assert "evidence-debt" in md.lower()
+    assert "MATAR" in md and "SUBIR" in md          # qué lo mataría / subiría
+    assert "lab_ready=False" in md
+    forbidden = re.compile(r"\b(cura|vacuna|tratamiento|terapia|validado|validada|probado)\b",
+                           re.IGNORECASE)
+    assert forbidden.search(md) is None
+
+
 @pytest.mark.skipif(not data_loader.available(),
                     reason="GSE64957 matrix no presente (datos opcionales)")
 def test_model_trains_and_is_biologically_sane():

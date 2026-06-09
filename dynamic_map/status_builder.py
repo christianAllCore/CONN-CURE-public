@@ -144,11 +144,18 @@ def _augment_peptide_hla(block: dict) -> None:
         return
     block["candidate_counts"]["generated"] = len(rows)
     block["candidate_counts"]["documented"] = len(rows)
-    block["candidate_counts"]["primary"] = sum(
+    # Honesto: 'primary' implica lab-ready -> SIEMPRE 0. Los de feasibility alta
+    # son primarios COMPUTACIONALES (siguen bloqueados por inmunopeptidomica MS),
+    # se cuentan aparte y se mueven a reserva.
+    n_comp_primary = sum(
         1 for row in rows
         if "HIGH" in row.get("feasibility_category", "")
         or "MEDIUM-HIGH" in row.get("feasibility_category", "")
     )
+    block["candidate_counts"]["primary"] = 0
+    block["candidate_counts"]["primary_computational"] = n_comp_primary
+    block["candidate_counts"]["reserve"] = (
+        block["candidate_counts"].get("reserve", 0) + n_comp_primary)
     block["status"] = "DATA_AVAILABLE"
     try:
         rows_sorted = sorted(rows, key=lambda row: -float(row.get("composite_wetlab_score", 0)))
@@ -210,6 +217,36 @@ def _augment_theranostics(block: dict) -> None:
     block["route_name"] = "Theranostic Route"
 
 
+def _global_hypothesis_summary() -> dict:
+    """Resumen global honesto (mejor hipotesis / reserva / control biologico).
+
+    Reconcilia el 'best_candidate' entre submodulos: prioriza el re-ranking del
+    APA Predictive Model (mas riguroso). NUNCA lab-ready.
+    """
+    out = {
+        "best_hypothesis": None, "reserve_hypothesis": None,
+        "biological_control": "CYP11B2 (marcador intracelular, no blanco de superficie)",
+        "lab_ready": 0,
+        "note": ("Hipotesis priorizadas para REVISION EXPERTA, condicionadas a "
+                 "evidencia externa (IHC/MS/2do dataset). NUNCA lab-ready."),
+    }
+    try:
+        import json as _json
+
+        from branches.apa_predictive_model.report import SUMMARY
+        if SUMMARY.exists():
+            data = _json.loads(SUMMARY.read_text(encoding="utf-8"))
+            experts = [c for c in data.get("candidates", [])
+                       if c.get("final_status") == "EXPERT-REVIEW-READY"]
+            if experts:
+                out["best_hypothesis"] = experts[0]["gene"]
+                if len(experts) > 1:
+                    out["reserve_hypothesis"] = experts[1]["gene"]
+    except Exception:
+        pass
+    return out
+
+
 def build_status() -> dict:
     routes = load_route_registry()
     cycle = _read_cycle_from_estado_global()
@@ -223,6 +260,7 @@ def build_status() -> dict:
         "most_universal_route": "candidate_factory",
         "best_localization_route": "theranostics",
         "most_mature_therapeutic_route": "theranostics",
+        "global_hypothesis_summary": _global_hypothesis_summary(),
         "most_critical_blocker": "Candidate Factory v1 already integrates local sources (seed, theranostics, real targets, GSE64957, HPA cross-check); the real blocker is now EXTERNAL evidence (MS-immunopeptidomics, IHC/surface protein, a 2nd independent APA dataset, expert review), not more computation.",
         "next_cycle_objective": "Obtain external evidence (MS / IHC / 2nd APA dataset) and expert review; do not relax safety gates or declare lab-ready automatically.",
         "routes": [_build_route_block(route) for route in routes if route.enabled],

@@ -7,6 +7,26 @@
 
 ---
 
+## 2026-06-09 - Sesion Claude (CLAUDE_SOLO): fixes UX honestidad + ficha HTR4 + scout online
+
+- 3 fixes UX (GPT "parece lab-ready"): global_hypothesis_summary (best HTR4/reserva
+  MC2R/control CYP11B2/lab_ready 0); peptide_hla primary->0 + primary_computational;
+  GUI "Off-target sub-gate (NO=candidato seguro)" en vez de "Seguridad: verde".
+- NUEVO dossier.py -> reports/candidate_dossiers.md (ficha evidence-debt por
+  candidato: existe/falta/mataria/subiria/experto). HTR4 lider condicionado.
+- NUEVO fetch_second_dataset.py: Dataset Scout ONLINE (NCBI eutils). Honesto: no
+  hay 2do APA-vs-normal limpio disponible online -> brecha real de evidencia.
+  cross_dataset = not_available hasta procesar uno.
+- NO se hizo la v2 completa (target_universe_expander + 11 agentes): roadmap.
+- Verif: pytest 90 OK, smoke 10 tabs, guard 12 PASS. multiagente_conn intacto.
+
+### Pendiente
+Procesar UN 2do dataset APA real a log2FC por gen (download + probe-map) para
+activar cross_dataset=confirmed/discordant. Resto del roadmap v2 de GPT. Evidencia
+externa (IHC/MS) sigue siendo el bloqueo real.
+
+---
+
 ## 2026-06-08 - Sesion Claude (CLAUDE_SOLO): NUEVO APA Predictive Model (re-ranking)
 
 - NUEVO `branches/apa_predictive_model/` (data_loader/model/validate/report/__main__):
