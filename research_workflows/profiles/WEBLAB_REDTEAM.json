@@ -1,0 +1,13 @@
+{
+  "profile_id": "WEBLAB_REDTEAM",
+  "title": "Weblab Red Team",
+  "description": "Future workflow to challenge false winners before expert review. Phase A only reports not implemented.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "weblab_redteam",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no automatic promotion", "no lab readiness", "no validation claim"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE C - red-team checks and conservative review packaging"
+}
