@@ -216,8 +216,8 @@ def build_status() -> dict:
         "most_universal_route": "candidate_factory",
         "best_localization_route": "theranostics",
         "most_mature_therapeutic_route": "theranostics",
-        "most_critical_blocker": "Candidate Factory v1 is minimal seed-only; broader APA/ZG/ZF and surfaceome integration remains pending.",
-        "next_cycle_objective": "Expand Candidate Factory inputs without relaxing safety gates or declaring lab-ready automatically.",
+        "most_critical_blocker": "Candidate Factory v1 already integrates local sources (seed, theranostics, real targets, GSE64957, HPA cross-check); the real blocker is now EXTERNAL evidence (MS-immunopeptidomics, IHC/surface protein, a 2nd independent APA dataset, expert review), not more computation.",
+        "next_cycle_objective": "Obtain external evidence (MS / IHC / 2nd APA dataset) and expert review; do not relax safety gates or declare lab-ready automatically.",
         "routes": [_build_route_block(route) for route in routes if route.enabled],
         "laboratory_ready_portfolio": {
             "candidate_factory": _empty_candidate_counts(),

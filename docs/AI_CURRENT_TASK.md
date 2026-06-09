@@ -18,8 +18,15 @@ Tras tu parcheo V34/V35:
   "LAB-TEST-CANDIDATE"); `report.py` quita el contador lab_test (siempre 0).
   `v35_project_guard.py` ahora PASS=12 WARN=0 FAIL=0.
 - .gitignore endurecido (*.bak_*, _ARCHIVO_LIMPIEZA_*/, APLICAR_V*, README_V3*, etc.).
+- FIX (review GPT): CONN_CURE_GUI.py activaba V34.3 DOS veces -> dejada UNA sola,
+  despues de V35.1 (orden correcto: registra ayuda de la pestana Candidate Factory).
+  Comentario de cabecera obsoleto ("v34_contextual_help_patch") corregido a V34.3+V35.1.
+- FIX (review GPT): mensaje global desactualizado en status_builder
+  ("Candidate Factory v1 is minimal seed-only") -> ahora dice que ya integra
+  fuentes locales y que el bloqueo real es evidencia externa (MS/IHC/2o dataset).
+  dynamic_status.json regenerado.
 
-Verif: pytest 83 OK; smoke GUI 10 tabs; guard 12 PASS. No se toco multiagente_conn
+Verif: pytest 83 OK; smoke GUI 10 tabs; guard 12 PASS; launcher importa sin error. No se toco multiagente_conn
 ni scoring. Conservador intacto (subtitulo "MOLECULAR", StatusStrip "Candidatos
 seguros: 0"). Los `M` en V30_*/v30_research/status_builder son tus cambios V35.
 

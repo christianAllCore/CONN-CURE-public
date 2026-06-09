@@ -28,9 +28,11 @@ Nota 2026-06-07c:
   v1 en el mapa, sus pasos ejecutables y textos de decisión.
 
 Nota 2026-06-08:
-  Se activa gui/v34_contextual_help_patch.py. Agrega ayuda contextual bilingüe,
-  tooltips y Help Center visual. Es solo presentación: no cambia gates,
-  scoring, motores científicos ni criterios LAB_READY.
+  Ayuda contextual ACTIVA: gui/v34_3_explicit_navigation_help_registry.py (V34.3,
+  por navegación explícita/screen_key). Los parches de ayuda previos
+  (v34_contextual_help_patch, v34_1_2, v34_1_5, v34_2) quedaron DESACTIVADOS.
+  Candidate Factory GUI canónica: gui/v35_candidate_factory_panel_patch.py (V35.1).
+  Todo es solo presentación/UX: no cambia gates, scoring, motores ni LAB_READY.
 """
 import sys
 import os
@@ -157,16 +159,6 @@ except Exception as exc:
 # [DISABLED_BY_V35_1] # [DISABLED_BY_V34_3] 
 # [DISABLED_BY_V35_1] 
 
-# V34.3: ayuda contextual exacta por navegación explícita/screen_key.
-# Solo UX/documentación: no cambia motores, gates, scoring, Candidate Factory ni LAB_READY.
-try:
-    from gui.v34_3_explicit_navigation_help_registry import apply_v34_3_explicit_navigation_help_registry
-    apply_v34_3_explicit_navigation_help_registry(MainWindow)
-except Exception as exc:
-    print(f"AVISO: no se pudo activar ayuda contextual explícita V34.3: {exc}")
-
-
-
 # V35.1: Candidate Factory GUI canónica + V34.3 ayuda explícita + auditoría.
 # Solo UX/orquestación/auditoría: no cambia motores, gates, scoring ni LAB_READY.
 try:
@@ -175,11 +167,13 @@ try:
 except Exception as exc:
     print(f"AVISO: no se pudo activar Candidate Factory GUI V35.1: {exc}")
 
+# V34.3 (ayuda contextual por navegación explícita) se activa UNA sola vez, DESPUES
+# de V35.1 para que registre tambien la pantalla Candidate Factory.
 try:
     from gui.v34_3_explicit_navigation_help_registry import apply_v34_3_explicit_navigation_help_registry
     apply_v34_3_explicit_navigation_help_registry(MainWindow)
 except Exception as exc:
-    print(f"AVISO: no se pudo activar ayuda contextual explícita V34.3/V35.1: {exc}")
+    print(f"AVISO: no se pudo activar ayuda contextual explícita V34.3: {exc}")
 
 
 
