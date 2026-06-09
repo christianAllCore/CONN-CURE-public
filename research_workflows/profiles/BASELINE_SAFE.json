@@ -1,0 +1,13 @@
+{
+  "profile_id": "BASELINE_SAFE",
+  "title": "Baseline Safe",
+  "description": "Documents the existing protected CONN-CURE core flow without executing or modifying it.",
+  "status": "BASELINE_SAFE",
+  "implemented": true,
+  "route_type": "infrastructure",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no therapeutic promises", "no lab readiness", "no experimental validation claims"],
+  "default_result_status": "BASELINE_SAFE",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE B - Dataset Hunter real"
+}
