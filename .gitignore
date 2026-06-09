@@ -33,9 +33,18 @@ backups/light_patch_backup_*/
 # Cachés y temporales
 *.tmp
 *.bak
+*.bak_*
 *.swp
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Residuos de parcheo V34/V35 (instaladores y backups movidos por la limpieza)
+_ARCHIVO_LIMPIEZA_PARCHES_*/
+APLICAR_V*.bat
+APLICAR_V*.py
+README_V3*.txt
+CONN_CURE_V3*.zip
 
 # Artefactos auditables / outputs pesados generados localmente
 # No subir ZIPs ni adjuntos generados al repo normal; usar release/respaldo auditable.
@@ -71,3 +80,24 @@ backups/
 .tmp.drivedownload/
 multiagente_conn/apps/
 desktop.ini
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+node_modules/
+_ARCHIVO_*
+PA_GUI_BACKUP_*
+CONN_CURE_GUI.py.bak*
+CONN_CURE_V34*.zip
+CONN_CURE_V35*.zip
+CONN_CURE_V34*.rar
+CONN_CURE_V35*.rar
+CONN_CURE_V34*.7z
+CONN_CURE_V35*.7z
+APLICAR_V35_PROJECT_STABILIZATION*
+APLICAR_V35_1_HOTFIX*
+README_V34*
+README_V35*
+*.p12
