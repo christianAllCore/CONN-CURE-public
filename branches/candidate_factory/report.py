@@ -217,18 +217,16 @@ def _counts(rows: list[dict]) -> dict:
     amber = sum(1 for row in rows if row.get("final_status") == "AMBER-HYPOTHESIS")
     green = sum(1 for row in rows if row.get("final_status") == "GREEN-COMPUTATIONAL")
     expert = sum(1 for row in rows if row.get("final_status") == "EXPERT-REVIEW-READY")
-    lab_test = sum(1 for row in rows if row.get("final_status") == "LAB-TEST-CANDIDATE")
     return {
         "generated": generated,
         "primary": 0,
-        "reserve": amber + green + expert + lab_test,
+        "reserve": amber + green + expert,
         "documented": generated,
         "excluded": red,
         "red": red,
         "amber": amber,
         "green_computational": green,
         "expert_review_ready": expert,
-        "lab_test_candidate": lab_test,
         "lab_ready": 0,
     }
 

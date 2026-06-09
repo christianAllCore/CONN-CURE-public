@@ -1,0 +1,96 @@
+{
+  "schema_version": "v35_project_audit",
+  "generated_at": "2026-06-08T21:28:57",
+  "project_root": "C:\\DATA_LEAD_EC\\PA_GUI",
+  "counts": {
+    "pass": 12,
+    "warn": 0,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "code": "GUI_HELP_V343",
+      "title": "Ayuda explícita activa",
+      "detail": "CONN_CURE_GUI.py contiene V34.3.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "GUI_LEGACY_HELP_DISABLED",
+      "title": "Ayudas viejas desactivadas",
+      "detail": "No hay activaciones antiguas sin comentar.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "GUI_CANDIDATE_CANONICAL",
+      "title": "Candidate Factory GUI canónica",
+      "detail": "Parche V35 activo.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "LAB_TEST_NOT_ALLOWED",
+      "title": "LAB-TEST-CANDIDATE no permitido",
+      "detail": "Vocabulario más conservador.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "TOP_FACTORY_FORBIDDEN",
+      "title": "Top-level bloquea lab-ready",
+      "detail": "FORBIDDEN_AUTOMATIC_STATUS presente.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "STATUS_BUILDER_PORTABLE",
+      "title": "status_builder portable",
+      "detail": "Admite rutas locales/env.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "PEPTIDE_FACTORY_PORTABLE",
+      "title": "peptide_hla_factory portable",
+      "detail": "Admite CONN_CURE_RISK_RESULTS.",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "OUTPUT_DYNAMIC_STATUS",
+      "title": "Existe dynamic_status",
+      "detail": "dynamic_map\\dynamic_status.json",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "OUTPUT_LEGACY_CANDIDATE_JSON",
+      "title": "Existe legacy_candidate_json",
+      "detail": "candidate_factory\\results\\candidate_portfolio.json",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "OUTPUT_CANONICAL_CANDIDATE_SUMMARY",
+      "title": "Existe canonical_candidate_summary",
+      "detail": "branches\\candidate_factory\\reports\\candidate_factory_summary.json",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "OUTPUT_CANONICAL_CANDIDATE_CSV",
+      "title": "Existe canonical_candidate_csv",
+      "detail": "branches\\candidate_factory\\reports\\candidate_factory_portfolio.csv",
+      "recommendation": ""
+    },
+    {
+      "status": "PASS",
+      "code": "COMPILEALL",
+      "title": "Compilación Python OK",
+      "detail": "compileall no reportó errores.",
+      "recommendation": ""
+    }
+  ]
+}

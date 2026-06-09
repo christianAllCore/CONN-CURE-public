@@ -23,7 +23,7 @@ def main():
 
     status["v29_candidate_factory"] = {
         "available": True,
-        "version": "v29.2",
+        "version": "v29.3",
         "automatic_lab_ready": 0,
         "counts": dict(counts),
         "report": "docs/V29_CANDIDATE_FACTORY_REPORT.md",
@@ -39,10 +39,10 @@ def main():
         "excluded": counts.get("RED", 0),
         "lab_ready": 0
     }
-    status["most_critical_blocker"] = "v29.2 portfolio generated; review RED/AMBER/GREEN_COMPUTATIONAL only. No automatic lab-ready candidate exists."
+    status["most_critical_blocker"] = "v29.3 portfolio generated; review RED/AMBER/GREEN_COMPUTATIONAL only. No automatic lab-ready candidate exists."
     status["next_cycle_objective"] = "Review docs/V29_CANDIDATE_FACTORY_REPORT.md; refresh datasets if needed; then rerun python -m candidate_factory.portfolio_builder."
     STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("OK: dynamic_status.json actualizado con bloque v29.2.")
+    print("OK: dynamic_status.json actualizado con bloque v29.3.")
     return 0
 
 if __name__ == "__main__":

@@ -1,5 +1,30 @@
 # AI_CURRENT_TASK
 
+## 2026-06-08 - Claude (CLAUDE_SOLO): limpieza de residuales V34/V35 + fix inconsistencias
+
+Tras tu parcheo V34/V35:
+- LIMPIEZA (reversible, estilo tu LIMPIAR.bat): 41 residuales de parche movidos a
+  `_ARCHIVO_LIMPIEZA_PARCHES_<fecha>/` (APLICAR_*, README_V*, ZIP de parche,
+  duplicados v34_*/v35_* de RAIZ -byte-identicos a gui/-, y .bak_* dispersos).
+  Raiz limpia. 23 __pycache__/.pytest_cache borrados. gui/v34_*/v35_* CONSERVADOS
+  (los importa CONN_CURE_GUI). La carpeta de limpieza es borrable cuando confirmes.
+- FIX suite rota: `empaquetar.py` se habia perdido del working tree (lo importa un
+  test) -> restaurado desde el ZIP de auditoria. Coleccion OK.
+- FIX test sobre-estricto `test_visible_notebooks_are_consolidated`: ahora permite
+  que los modales de AYUDA (v34_*_help, Toplevel) tengan su propio notebook; la
+  app principal sigue con un solo notebook.
+- FIX inconsistencia del audit (FAIL LAB_TEST_ALLOWED): `candidate_schema.py`
+  generaliza el demote a `startswith("LAB-")` -> EXPERT-REVIEW-READY (sin la string
+  "LAB-TEST-CANDIDATE"); `report.py` quita el contador lab_test (siempre 0).
+  `v35_project_guard.py` ahora PASS=12 WARN=0 FAIL=0.
+- .gitignore endurecido (*.bak_*, _ARCHIVO_LIMPIEZA_*/, APLICAR_V*, README_V3*, etc.).
+
+Verif: pytest 83 OK; smoke GUI 10 tabs; guard 12 PASS. No se toco multiagente_conn
+ni scoring. Conservador intacto (subtitulo "MOLECULAR", StatusStrip "Candidatos
+seguros: 0"). Los `M` en V30_*/v30_research/status_builder son tus cambios V35.
+
+---
+
 Estado: CONN-CURE v30.2 Evidence Ingestion / Candidate Expansion implementado.
 
 Validacion:

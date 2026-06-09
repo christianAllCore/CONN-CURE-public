@@ -7,6 +7,23 @@
 
 ---
 
+## 2026-06-08 - Sesion Claude (CLAUDE_SOLO): limpieza residuales V34/V35 + fix inconsistencias
+
+- Limpieza reversible: 41 residuales de parche (APLICAR_*, README_V*, ZIP parche,
+  duplicados v34_*/v35_* de raiz byte-identicos a gui/, .bak_* dispersos) movidos a
+  `_ARCHIVO_LIMPIEZA_PARCHES_<fecha>/`. 23 caches borrados. gui/v34_*/v35_*
+  conservados (los usa CONN_CURE_GUI).
+- FIX: `empaquetar.py` perdido del working tree (lo importa un test) -> restaurado
+  desde el ZIP de auditoria. Suite vuelve a coleccionar.
+- FIX test sobre-estricto de notebooks (permite notebook en modales de ayuda).
+- FIX audit FAIL LAB_TEST_ALLOWED: candidate_schema demote `startswith("LAB-")` ->
+  EXPERT-REVIEW-READY; report.py sin contador lab_test. Guard 12 PASS / 0 FAIL.
+- .gitignore endurecido (residuos de parcheo).
+- Verif: pytest 83 OK, smoke 10 tabs, guard 12 PASS. multiagente_conn intacto.
+- Pendiente humano: borrar la carpeta `_ARCHIVO_LIMPIEZA_PARCHES_*` cuando confirmes.
+
+---
+
 ## 2026-06-07 - Sesion Claude (CLAUDE_SOLO): auditoria fina HPA/paquetes + ZIP (P0)
 
 - fetch_hpa: lenguaje corregido (subcelular + RNA, NO IHC completa);

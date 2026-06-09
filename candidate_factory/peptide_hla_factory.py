@@ -1,9 +1,13 @@
 from pathlib import Path
+import os
 import glob
 from .common import read_csv
 from .schema import Candidate
 
+ENV_RISK_RESULTS = os.environ.get("CONN_CURE_RISK_RESULTS", "")
+
 DEFAULT_PATTERNS = [
+    str(Path(ENV_RISK_RESULTS) / "composite_wetlab_*.csv") if ENV_RISK_RESULTS else "",
     "C:/DATA_LEAD_EC/IP_REGISTROS/_TOOLS/risk_calibration/results/composite_wetlab_*.csv",
     "candidate_factory/input/composite_wetlab_*.csv",
     "multiagente_conn/results/risk_calibration/composite_wetlab_*.csv",
@@ -12,7 +16,8 @@ DEFAULT_PATTERNS = [
 def _find_latest_csv():
     files = []
     for pat in DEFAULT_PATTERNS:
-        files.extend(glob.glob(pat))
+        if pat:
+            files.extend(glob.glob(pat))
     if not files:
         return None
     return Path(max(files, key=lambda p: Path(p).stat().st_mtime))

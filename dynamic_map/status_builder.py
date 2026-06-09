@@ -5,6 +5,7 @@ Este builder es defensivo: si una rama falla, el mapa sigue renderizando.
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -98,12 +99,35 @@ def _augment_candidate_factory(block: dict) -> None:
 
 
 def _augment_peptide_hla(block: dict) -> None:
-    ip_root = Path("C:/DATA_LEAD_EC/IP_REGISTROS")
-    rc_results = ip_root / "_TOOLS" / "risk_calibration" / "results"
-    if not rc_results.exists():
-        return
-    csvs = sorted(rc_results.glob("composite_wetlab_*.csv"))
+    # V35.1: portable lookup. Prefer project-local outputs and optional env var.
+    candidate_dirs = []
+    env_dir = os.environ.get("CONN_CURE_RISK_RESULTS")
+    if env_dir:
+        candidate_dirs.append(Path(env_dir))
+    candidate_dirs.extend([
+        PROJECT_ROOT / "candidate_factory" / "input",
+        PROJECT_ROOT / "multiagente_conn" / "results" / "risk_calibration",
+        PROJECT_ROOT / "branches" / "peptide_hla" / "results",
+        Path("C:/DATA_LEAD_EC/IP_REGISTROS") / "_TOOLS" / "risk_calibration" / "results",
+    ])
+    csvs = []
+    for rc_results in candidate_dirs:
+        try:
+            if rc_results.exists():
+                csvs.extend(sorted(rc_results.glob("composite_wetlab_*.csv")))
+        except Exception:
+            pass
     if not csvs:
+        block["status"] = "DATA_GAP"
+        block["main_blocker"] = (
+            "No composite_wetlab CSV found in project-local paths or CONN_CURE_RISK_RESULTS."
+        )
+        block["next_action"] = (
+            "Generate or copy composite_wetlab_*.csv into candidate_factory/input/ "
+            "or set CONN_CURE_RISK_RESULTS."
+        )
+        block["validation_requirement"] = "APA immunopeptidomics/MS evidence still required"
+        block["evidence_completeness"] = 0.0
         return
     latest = max(csvs, key=lambda p: p.stat().st_mtime)
     import csv as csvmod
@@ -141,7 +165,6 @@ def _augment_peptide_hla(block: dict) -> None:
         block.update(route_presentation_fields())
     except Exception:
         pass
-
 
 def _augment_immunopeptidome_signature(block: dict) -> None:
     try:

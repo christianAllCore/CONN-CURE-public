@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-07T23:36:19",
+  "generated_at": "2026-06-08T21:28:55",
   "schema_version": "v30.2",
   "disclaimer": "CONN-CURE v30.2 controlled expansion generates review queues from user-provided real variant/HLA context. It does not validate binding, natural presentation, safety, or lab readiness.",
   "variants_file_used": "data\\v30_2_evidence\\v30_2_variants_template.csv",

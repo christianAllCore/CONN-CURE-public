@@ -15,7 +15,6 @@ ALLOWED_FINAL_STATUS = {
     "AMBER-HYPOTHESIS",
     "GREEN-COMPUTATIONAL",
     "EXPERT-REVIEW-READY",
-    "LAB-TEST-CANDIDATE",
 }
 
 LAB_READY_FORBIDDEN = "LAB-READY"
@@ -39,7 +38,9 @@ class CandidateRecord:
 
     def normalized_status(self) -> str:
         status = str(self.final_status or "AMBER-HYPOTHESIS").upper()
-        if status == LAB_READY_FORBIDDEN:
+        # Cualquier estado tipo LAB-* (LAB-READY, LAB-TEST-...) suena a wet-lab
+        # listo: se DEMOTA a revision experta. NUNCA hay un estado lab-ready final.
+        if status == LAB_READY_FORBIDDEN or status.startswith("LAB-"):
             return "EXPERT-REVIEW-READY"
         if status not in ALLOWED_FINAL_STATUS:
             return "AMBER-HYPOTHESIS"

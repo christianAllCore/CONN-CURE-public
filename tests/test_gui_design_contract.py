@@ -226,10 +226,14 @@ def test_submenus_are_hidden_in_content_and_moved_to_menubar() -> None:
 
 
 def test_visible_notebooks_are_consolidated() -> None:
+    # Contrato: la app PRINCIPAL usa un solo notebook de navegacion (main_window)
+    # + el drawer. Los modales de AYUDA (v34_*_help) son Toplevel separados y
+    # pueden tener su propio notebook con pestanas sin competir con la navegacion.
     occurrences = []
     for path in (ROOT / "gui").glob("*.py"):
         text = path.read_text(encoding="utf-8")
         if "ttk.Notebook(" in text:
             occurrences.append(path.name)
 
-    assert sorted(occurrences) == ["drawer_notebook.py", "main_window.py"]
+    main_app = sorted(n for n in occurrences if "help" not in n.lower())
+    assert main_app == ["drawer_notebook.py", "main_window.py"], occurrences
