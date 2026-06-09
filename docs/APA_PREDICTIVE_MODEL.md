@@ -22,13 +22,30 @@ paciente). A propósito simple y defendible — pocas muestras → nada de deep 
 1. **APA specificity** — del coeficiente del modelo (positivo = up en APA).
 2. **Normal-adrenal penalty** — ¿también alto en adrenal normal? (GTEx/real_targets).
 3. **Whole-body off-target penalty** — corazón/riñón/hígado/CNS (GTEx).
-4. **Cross-dataset consistency** — hoy `single_dataset` (solo GSE64957) → falta 2º.
+4. **Cross-dataset consistency** — `confirmed` / `discordant` / `weak` /
+   `not_available`. Compara la dirección APA-vs-normal con un 2º dataset
+   independiente (ver abajo). Sin 2º dataset = `not_available` (honesto).
 5. **Model importance** — |coef|: ¿el modelo realmente usa ese gen?
 6. **Candidate validation score** (0-100) + **final_status** + siguiente evidencia.
 
 Estados: RED / AMBER-HYPOTHESIS / GREEN-COMPUTATIONAL / EXPERT-REVIEW-READY. lab_ready
-siempre False. GREEN-COMPUTATIONAL exige superficie=yes + off-target bajo +
-adrenal normal no-alto (raro a propósito).
+siempre False.
+- **Superficie**: `confirmed` (HPA plasma membrane) > `annotated` (anotación del
+  target, HPA no la caracteriza) > `unknown` > `no` (intracelular).
+- **GREEN-COMPUTATIONAL** exige superficie **confirmed** (HPA) + off-target bajo +
+  adrenal normal no-alto + sin discordancia (raro a propósito).
+- **EXPERT-REVIEW-READY** admite superficie **annotated**, pero deja la confirmación
+  IHC/HPA como evidencia faltante (caso HTR4: condicionado, no confirmado).
+
+## 2º dataset (cross-dataset consistency)
+```
+python -m branches.apa_predictive_model --second-template   # crea plantilla
+# llenar examples/second_apa_dataset.csv con log2FC APA-vs-normal de OTRO estudio
+python -m branches.apa_predictive_model                      # re-corre con consistencia
+```
+Cuando el 2º dataset existe, el eje cambia de `not_available` a `confirmed`
+(misma dirección) / `discordant` (opuesta). Discordante baja el estado (no puede
+ser GREEN/EXPERT) — detecta señales de un solo dataset (sesgo/sonda defectuosa).
 
 ## Uso (re-ejecutable)
 ```

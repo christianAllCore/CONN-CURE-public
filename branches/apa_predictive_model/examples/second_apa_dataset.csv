@@ -1,0 +1,4 @@
+gene,apa_vs_normal_log2,source
+CYP11B2,,EJEMPLO: log2FC APA vs adrenal normal de OTRO estudio
+MC2R,,reemplazar con datos reales de un 2do dataset independiente
+HTR4,,(GEO/microarray/RNA-seq distinto a GSE64957)

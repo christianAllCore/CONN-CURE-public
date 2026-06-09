@@ -31,12 +31,21 @@ def test_validate_is_never_lab_ready():
         assert "lab" not in c["final_status"].lower() or c["final_status"] != "LAB-READY"
 
 
-def test_green_computational_requires_surface_evidence():
+def test_green_computational_requires_confirmed_surface():
+    # GREEN_COMPUTATIONAL exige superficie CONFIRMADA por HPA (no solo anotada).
     res = validate_candidates(model=FAKE_MODEL)
     for c in res["candidates"]:
         if c["final_status"] == "GREEN-COMPUTATIONAL":
-            assert c["surface_evidence"] == "yes"
+            assert c["surface_evidence"] == "confirmed"
             assert c["whole_body_offtarget_penalty"] == "low"
+            assert c["cross_dataset_consistency"] != "discordant"
+
+
+def test_cross_dataset_axis_present_and_honest():
+    # sin 2do dataset, la consistencia es 'not_available' (no 'single_dataset' falso).
+    res = validate_candidates(model=FAKE_MODEL)
+    vals = {c["cross_dataset_consistency"] for c in res["candidates"]}
+    assert vals <= {"confirmed", "discordant", "weak", "not_available"}
 
 
 def test_negative_coef_is_demoted_to_red():

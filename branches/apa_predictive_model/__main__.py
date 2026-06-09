@@ -6,11 +6,24 @@ escribe los reportes. Re-ejecutable. NO valida para laboratorio.
 from __future__ import annotations
 import sys
 
+from .cross_dataset import available as second_available
+from .cross_dataset import write_template as write_second_template
 from .report import write_reports
 
 
 def main(argv: list[str]) -> int:
+    if "--second-template" in argv:
+        p = write_second_template()
+        print(f"[apa_model] plantilla 2do dataset creada: {p}")
+        print("[apa_model] Llenala con log2FC APA-vs-normal de OTRO estudio "
+              "independiente y re-corre el modelo para activar la consistencia.")
+        return 0
     print("[apa_model] entrenando modelo transparente APA vs adrenal normal...")
+    if second_available():
+        print("[apa_model] 2do dataset detectado -> consistencia cross-dataset ACTIVA.")
+    else:
+        print("[apa_model] sin 2do dataset (consistencia = not_available). "
+              "Crear con: python -m branches.apa_predictive_model --second-template")
     out = write_reports()
     c = out["counts"]
     print(f"[apa_model] reportes:\n  {out['summary']}\n  {out['csv']}\n  {out['html']}")

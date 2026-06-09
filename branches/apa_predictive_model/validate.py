@@ -13,6 +13,7 @@ import csv
 from pathlib import Path
 from typing import Optional
 
+from .cross_dataset import gene_consistency, load_second_dataset
 from .model import train_apa_model
 
 HERE = Path(__file__).resolve().parent
@@ -39,11 +40,15 @@ def _load_hpa() -> dict[str, str]:
 
 
 def _surface_evidence(subcellular: str, hpa_pm: str) -> str:
+    """confirmed (HPA plasma membrane) | annotated (anotacion del target, sin HPA) |
+    no (intracelular / HPA no) | unknown. 'annotated' NO es confirmacion de HPA."""
     sub = str(subcellular or "").lower()
-    if hpa_pm == "yes" or "plasma membrane" in sub or "cell membrane" in sub:
-        return "yes"
+    if hpa_pm == "yes":
+        return "confirmed"                       # HPA confirma membrana plasmatica
     if hpa_pm == "no" or any(k in sub for k in INTRACELLULAR):
         return "no"
+    if "plasma membrane" in sub or "cell membrane" in sub:
+        return "annotated"                       # anotacion del target; HPA no caracteriza
     return "unknown"
 
 
@@ -60,6 +65,7 @@ def validate_candidates(targets_csv: Optional[str] = None,
     model = model or train_apa_model() or {"model_available": False}
     coefs = model.get("coefficients", {}) if model.get("model_available") else {}
     hpa = _load_hpa()
+    second = load_second_dataset()
     path = Path(targets_csv) if targets_csv else REAL_TARGETS
     targets = list(csv.DictReader(path.open(encoding="utf-8", newline="")))
 
@@ -90,36 +96,47 @@ def validate_candidates(targets_csv: Optional[str] = None,
                    _lvl(t.get("liver_expression")), _lvl(t.get("cns_expression")))
         offt_pen = {3: "high", 2: "medium"}.get(offt, "low")
         importance = "n/a" if coef is None else _band(abs(coef), 0.40, 0.15)
-        # 4) cross-dataset (hoy solo GSE64957)
-        consistency = "single_dataset"
+        # 4) cross-dataset consistency (confirmed/discordant/weak/not_available)
+        primary_dir = coef if coef is not None else (None if fold != fold else fold)
+        consistency = gene_consistency(gene, primary_dir, second)
         surface = _surface_evidence(t.get("subcellular_location", ""), hpa.get(gene, "unknown"))
 
         # 6) candidate validation score (0-100, COMPUTACIONAL)
         pts = {"high": 40, "medium": 25, "low": 10, "negative": 0}[apa_spec]
         pts -= {"high": 22, "medium": 10, "low": 0}[na_pen]
         pts -= {"high": 25, "medium": 12, "low": 0}[offt_pen]
-        pts += {"yes": 15, "unknown": 5, "no": 0}[surface]
+        pts += {"confirmed": 15, "annotated": 12, "unknown": 5, "no": 0}[surface]
         pts += {"high": 10, "medium": 5, "low": 0, "n/a": 0}[importance]
+        pts += {"confirmed": 6, "discordant": -10, "weak": 0, "not_available": 0}[consistency]
         score = max(0, min(100, pts))
 
-        # estado final (NUNCA lab-ready; tope GREEN_COMPUTATIONAL)
+        # estado final (NUNCA lab-ready; tope GREEN_COMPUTATIONAL).
+        # GREEN exige superficie CONFIRMADA por HPA (no solo anotacion) y sin
+        # discordancia. EXPERT-REVIEW-READY (condicionado) admite superficie
+        # ANOTADA pero deja la confirmacion como evidencia faltante.
         if apa_spec == "negative" or offt_pen == "high":
             status = "RED"
-        elif (score >= 60 and surface == "yes" and offt_pen == "low"
-              and na_pen != "high"):
+        elif (score >= 60 and surface == "confirmed" and offt_pen == "low"
+              and na_pen != "high" and consistency != "discordant"):
             status = "GREEN-COMPUTATIONAL"
-        elif score >= 45 and apa_spec in ("high", "medium"):
+        elif (score >= 40 and apa_spec in ("high", "medium")
+              and surface in ("confirmed", "annotated") and consistency != "discordant"):
             status = "EXPERT-REVIEW-READY"
         else:
             status = "AMBER-HYPOTHESIS"
 
         # siguiente evidencia
         need = []
-        if surface != "yes":
+        if surface == "annotated":
+            need.append("confirmar superficie por IHC/HPA (anotada, NO confirmada)")
+        elif surface != "confirmed":
             need.append("IHC/proteina de superficie")
         if na_pen == "high":
             need.append("contraste real vs adrenal normal (PET/IHC)")
-        need.append("2do dataset APA independiente")
+        if consistency in ("not_available", "weak"):
+            need.append("2do dataset APA independiente (consistencia)")
+        elif consistency == "discordant":
+            need.append("resolver DISCORDANCIA entre datasets")
         need.append("revision experta")
         next_evidence = "; ".join(need)
 

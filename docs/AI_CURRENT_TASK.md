@@ -15,7 +15,21 @@ leave-one-patient-out CV) sobre GSE64957. NO valida para lab; tope GREEN_COMPUTA
   Re-ranking predictivo APA". reports/ gitignored (se regeneran).
 - Doc: docs/APA_PREDICTIVE_MODEL.md. Tests: tests/test_apa_predictive_model.py (5).
 
-Verif: pytest 88 OK; smoke 10 tabs; guard 12 PASS; modelo visible en dynamic_status.
+Update (mismo dia): eje CROSS-DATASET real (cross_dataset.py): confirmed/discordant/
+weak/not_available comparando con un 2do dataset (plantilla via
+`--second-template`); sin 2do dataset = not_available (honesto, ya no el falso
+"single_dataset"). Superficie ahora confirmed (HPA) / annotated (anotacion, NO HPA)
+/ no / unknown: GREEN exige confirmed; EXPERT admite annotated (HTR4 = EXPERT
+CONDICIONADO, no confirmado). discordant baja el estado. Re-ranking: EXPERT=2
+(HTR4, MC2R), GREEN=0, lab-ready=0.
+
+IMPORTANTE (limite honesto): el usuario pidio "modelo 100% fiable / seguro para
+laboratorio". NO es posible y NO se implemento: ningun modelo in-silico garantiza
+wet-lab (eso es el laboratorio). El sistema entrega HIPOTESIS PRIORIZADA para
+revision experta, nunca "validado/lab-ready". La via para mas confianza es
+evidencia externa (2do dataset, IHC, MS), no una bandera de software.
+
+Verif: pytest 89 OK; smoke 10 tabs; guard 12 PASS; modelo visible en dynamic_status.
 No se toco multiagente_conn ni scoring de otras ramas. Conservador (nunca lab-ready).
 
 ---
