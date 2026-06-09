@@ -7,6 +7,21 @@
 
 ---
 
+## 2026-06-08 - Sesion Claude (CLAUDE_SOLO): NUEVO APA Predictive Model (re-ranking)
+
+- NUEVO `branches/apa_predictive_model/` (data_loader/model/validate/report/__main__):
+  modelo transparente APA vs adrenal normal (LogReg L2 regularizada, leave-one-
+  patient-out CV) sobre GSE64957. CV AUC ~0.90; CYP11B2 +0.91 (sanidad), CACNA1D -0.41.
+- 6 ejes (APA spec / penal. adrenal / off-target / cross-dataset / model importance /
+  validation score) + estado (RED/AMBER/GREEN_COMPUTATIONAL/EXPERT_REVIEW_READY).
+  NUNCA lab-ready. Re-ranking: HTR4 = unico EXPERT_REVIEW; CYP11B2 AMBER (intracelular).
+- Integrado como submodulo de candidate_factory en status_builder (lee cache, no
+  re-entrena en cada refresh). Paso GUI: Teranostica -> Centro de Procesos -> #7.
+- Doc docs/APA_PREDICTIVE_MODEL.md; tests/test_apa_predictive_model.py (5). reports/ gitignored.
+- Verif: pytest 88 OK, smoke 10 tabs, guard 12 PASS. multiagente_conn intacto.
+
+---
+
 ## 2026-06-08 - Sesion Claude (CLAUDE_SOLO): limpieza residuales V34/V35 + fix inconsistencias
 
 - Limpieza reversible: 41 residuales de parche (APLICAR_*, README_V*, ZIP parche,

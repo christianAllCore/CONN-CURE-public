@@ -96,6 +96,13 @@ def _augment_candidate_factory(block: dict) -> None:
     block["validation_requirement"] = (
         "External evidence and expert review required; LAB-READY is never assigned automatically."
     )
+    # Submodulo: capa predictiva APA (re-ranking computacional). Lee cache; no
+    # re-entrena en cada refresh. Opt-in y guarded: si falta, no rompe nada.
+    try:
+        from branches.apa_predictive_model.report import build_branch_status as _apa_model
+        block["apa_predictive_model"] = _apa_model()
+    except Exception:
+        pass
 
 
 def _augment_peptide_hla(block: dict) -> None:

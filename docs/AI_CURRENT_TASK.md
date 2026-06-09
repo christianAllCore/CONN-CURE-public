@@ -1,5 +1,25 @@
 # AI_CURRENT_TASK
 
+## 2026-06-08 - Claude (CLAUDE_SOLO): NUEVO branches/apa_predictive_model (capa re-ranking)
+
+Capa que faltaba (idea GPT): modelo predictivo APA vs adrenal normal que reordena
+candidatos. Construido como modelo TRANSPARENTE (regresion logistica L2 regularizada,
+leave-one-patient-out CV) sobre GSE64957. NO valida para lab; tope GREEN_COMPUTATIONAL.
+- `branches/apa_predictive_model/`: data_loader (parsea GSE64957 por-muestra),
+  model (LOGO-CV, coeficientes), validate (6 ejes de GPT + estado), report
+  (summary.json/csv/html + build_branch_status que LEE cache), __main__ (CLI).
+- Resultado real: CV AUC ~0.90; CYP11B2 +0.91 (sanidad biologica), CACNA1D -0.41.
+  Re-ranking: RED=5 AMBER=6 EXPERT_REVIEW=1 (HTR4) GREEN_COMP=0 lab-ready=0.
+- Integrado como SUBMODULO de candidate_factory en status_builder (data-level, sin
+  tocar layout del mapa). Paso ejecutable: Teranostica -> Centro de Procesos -> "7.
+  Re-ranking predictivo APA". reports/ gitignored (se regeneran).
+- Doc: docs/APA_PREDICTIVE_MODEL.md. Tests: tests/test_apa_predictive_model.py (5).
+
+Verif: pytest 88 OK; smoke 10 tabs; guard 12 PASS; modelo visible en dynamic_status.
+No se toco multiagente_conn ni scoring de otras ramas. Conservador (nunca lab-ready).
+
+---
+
 ## 2026-06-08 - Claude (CLAUDE_SOLO): limpieza de residuales V34/V35 + fix inconsistencias
 
 Tras tu parcheo V34/V35:

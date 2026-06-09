@@ -131,6 +131,8 @@ ROUTE_EXEC_STEPS = {
         {"icon": "lab", "label": "6. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)",
          "kind": "module", "target": "branches.theranostics.dimension5_adrenal",
          "args": ["--template"]},
+        {"icon": "analysis", "label": "7. Re-ranking predictivo APA (modelo CV, transparente)",
+         "kind": "module", "target": "branches.apa_predictive_model"},
     ],
     "apa_immunopeptidome_signature": [
         {"icon": "report", "label": "Correr analisis de firma (sintetico/local)",

@@ -1,0 +1,146 @@
+"""validate.py — Reordena candidatos con el modelo APA + señales de seguridad.
+
+Produce, por candidato, los 6 ejes (APA specificity, normal-adrenal penalty,
+whole-body off-target penalty, cross-dataset consistency, model importance,
+candidate validation score) + estado final y la SIGUIENTE evidencia requerida.
+
+REGLA DURA: NO valida para laboratorio. El estado maximo es GREEN_COMPUTATIONAL /
+EXPERT_REVIEW_READY. Nunca asigna lab-ready. No cambia los gates cientificos
+existentes; es una capa de RE-RANKING computacional.
+"""
+from __future__ import annotations
+import csv
+from pathlib import Path
+from typing import Optional
+
+from .model import train_apa_model
+
+HERE = Path(__file__).resolve().parent
+THERA_EX = HERE.parent / "theranostics" / "examples"
+REAL_TARGETS = THERA_EX / "real_targets.csv"
+HPA_CROSS = THERA_EX / "hpa_crosscheck.csv"
+
+LEVEL = {"high": 3, "medium": 2, "low": 1, "none": 0, "": 0, "unknown": 0}
+INTRACELLULAR = ("mitochond", "nucle", "endoplasmic", "golgi", "cytosol",
+                 "cytoplasm", "ribosom", "vesicl")
+
+
+def _lvl(word: str) -> int:
+    return LEVEL.get(str(word or "").strip().lower(), 0)
+
+
+def _load_hpa() -> dict[str, str]:
+    out: dict[str, str] = {}
+    if HPA_CROSS.exists():
+        for r in csv.DictReader(HPA_CROSS.open(encoding="utf-8", newline="")):
+            out[str(r.get("gene", "")).strip().upper()] = (
+                r.get("hpa_plasma_membrane") or "unknown").strip().lower()
+    return out
+
+
+def _surface_evidence(subcellular: str, hpa_pm: str) -> str:
+    sub = str(subcellular or "").lower()
+    if hpa_pm == "yes" or "plasma membrane" in sub or "cell membrane" in sub:
+        return "yes"
+    if hpa_pm == "no" or any(k in sub for k in INTRACELLULAR):
+        return "no"
+    return "unknown"
+
+
+def _band(value: float, hi: float, mid: float) -> str:
+    if value >= hi:
+        return "high"
+    if value >= mid:
+        return "medium"
+    return "low"
+
+
+def validate_candidates(targets_csv: Optional[str] = None,
+                        model: Optional[dict] = None) -> dict:
+    model = model or train_apa_model() or {"model_available": False}
+    coefs = model.get("coefficients", {}) if model.get("model_available") else {}
+    hpa = _load_hpa()
+    path = Path(targets_csv) if targets_csv else REAL_TARGETS
+    targets = list(csv.DictReader(path.open(encoding="utf-8", newline="")))
+
+    rows = []
+    for t in targets:
+        gene = str(t.get("gene", "")).strip().upper()
+        coef = coefs.get(gene)
+        try:
+            fold = float(t.get("apa_vs_normal_log2") or "nan")
+        except ValueError:
+            fold = float("nan")
+
+        # 1) APA specificity (modelo si hay; si no, diferencial como proxy)
+        if coef is not None:
+            if coef <= -0.15:
+                apa_spec = "negative"
+            else:
+                apa_spec = _band(coef, 0.40, 0.15)
+            spec_src = "model_coef"
+        else:
+            f = 0.0 if fold != fold else fold
+            apa_spec = "negative" if f <= -0.15 else _band(f, 1.0, 0.5)
+            spec_src = "differential_proxy"
+
+        # 2) normal-adrenal penalty / 3) whole-body off-target / 5) model importance
+        na_pen = {3: "high", 2: "medium"}.get(_lvl(t.get("normal_adrenal_expression")), "low")
+        offt = max(_lvl(t.get("heart_expression")), _lvl(t.get("kidney_expression")),
+                   _lvl(t.get("liver_expression")), _lvl(t.get("cns_expression")))
+        offt_pen = {3: "high", 2: "medium"}.get(offt, "low")
+        importance = "n/a" if coef is None else _band(abs(coef), 0.40, 0.15)
+        # 4) cross-dataset (hoy solo GSE64957)
+        consistency = "single_dataset"
+        surface = _surface_evidence(t.get("subcellular_location", ""), hpa.get(gene, "unknown"))
+
+        # 6) candidate validation score (0-100, COMPUTACIONAL)
+        pts = {"high": 40, "medium": 25, "low": 10, "negative": 0}[apa_spec]
+        pts -= {"high": 22, "medium": 10, "low": 0}[na_pen]
+        pts -= {"high": 25, "medium": 12, "low": 0}[offt_pen]
+        pts += {"yes": 15, "unknown": 5, "no": 0}[surface]
+        pts += {"high": 10, "medium": 5, "low": 0, "n/a": 0}[importance]
+        score = max(0, min(100, pts))
+
+        # estado final (NUNCA lab-ready; tope GREEN_COMPUTATIONAL)
+        if apa_spec == "negative" or offt_pen == "high":
+            status = "RED"
+        elif (score >= 60 and surface == "yes" and offt_pen == "low"
+              and na_pen != "high"):
+            status = "GREEN-COMPUTATIONAL"
+        elif score >= 45 and apa_spec in ("high", "medium"):
+            status = "EXPERT-REVIEW-READY"
+        else:
+            status = "AMBER-HYPOTHESIS"
+
+        # siguiente evidencia
+        need = []
+        if surface != "yes":
+            need.append("IHC/proteina de superficie")
+        if na_pen == "high":
+            need.append("contraste real vs adrenal normal (PET/IHC)")
+        need.append("2do dataset APA independiente")
+        need.append("revision experta")
+        next_evidence = "; ".join(need)
+
+        rows.append({
+            "gene": gene,
+            "apa_specificity": apa_spec,
+            "model_coef": None if coef is None else round(coef, 3),
+            "spec_source": spec_src,
+            "normal_adrenal_penalty": na_pen,
+            "whole_body_offtarget_penalty": offt_pen,
+            "cross_dataset_consistency": consistency,
+            "model_importance": importance,
+            "surface_evidence": surface,
+            "candidate_validation_score": score,
+            "final_status": status,
+            "lab_ready": False,
+            "next_evidence_needed": next_evidence,
+        })
+
+    rows.sort(key=lambda r: (-r["candidate_validation_score"], r["gene"]))
+    return {"model": {k: model.get(k) for k in (
+        "model_available", "dataset", "n_apa", "n_normal", "n_patients",
+        "cv", "cv_auc", "cv_accuracy", "regularization", "caveats")},
+        "candidates": rows}

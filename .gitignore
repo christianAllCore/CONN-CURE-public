@@ -46,6 +46,9 @@ APLICAR_V*.py
 README_V3*.txt
 CONN_CURE_V3*.zip
 
+# Outputs generados del APA Predictive Model (se regeneran corriendo el modelo)
+branches/apa_predictive_model/reports/
+
 # Artefactos auditables / outputs pesados generados localmente
 # No subir ZIPs ni adjuntos generados al repo normal; usar release/respaldo auditable.
 dist/

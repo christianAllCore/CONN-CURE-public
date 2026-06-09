@@ -1,0 +1,64 @@
+"""Tests del APA Predictive Model (capa de re-ranking COMPUTACIONAL).
+
+Verifica honestidad (nunca lab-ready), reglas conservadoras y, si los datos
+GSE64957 estan presentes, sanidad biologica del modelo (CYP11B2 positivo).
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from branches.apa_predictive_model import data_loader  # noqa: E402
+from branches.apa_predictive_model.validate import validate_candidates  # noqa: E402
+from branches.apa_predictive_model.report import build_branch_status  # noqa: E402
+
+ALLOWED = {"RED", "AMBER-HYPOTHESIS", "GREEN-COMPUTATIONAL", "EXPERT-REVIEW-READY"}
+FAKE_MODEL = {"model_available": True, "cv_auc": 0.9,
+              "coefficients": {"CYP11B2": 0.9, "MC2R": 0.6, "CACNA1D": -0.5}}
+
+
+def test_validate_is_never_lab_ready():
+    res = validate_candidates(model=FAKE_MODEL)
+    assert res["candidates"]
+    for c in res["candidates"]:
+        assert c["lab_ready"] is False
+        assert c["final_status"] in ALLOWED
+        assert "lab" not in c["final_status"].lower() or c["final_status"] != "LAB-READY"
+
+
+def test_green_computational_requires_surface_evidence():
+    res = validate_candidates(model=FAKE_MODEL)
+    for c in res["candidates"]:
+        if c["final_status"] == "GREEN-COMPUTATIONAL":
+            assert c["surface_evidence"] == "yes"
+            assert c["whole_body_offtarget_penalty"] == "low"
+
+
+def test_negative_coef_is_demoted_to_red():
+    # gen con coeficiente negativo (baja en APA) -> RED
+    res = validate_candidates(model={"model_available": True, "coefficients": {"CACNA1D": -0.5}})
+    by = {c["gene"]: c for c in res["candidates"]}
+    assert by["CACNA1D"]["final_status"] == "RED"
+
+
+def test_build_branch_status_never_primary():
+    s = build_branch_status()
+    assert s["candidate_counts"]["primary"] == 0
+    assert "lab" not in str(s.get("next_action", "")).lower() or "no" in str(s.get("main_blocker", "")).lower()
+
+
+@pytest.mark.skipif(not data_loader.available(),
+                    reason="GSE64957 matrix no presente (datos opcionales)")
+def test_model_trains_and_is_biologically_sane():
+    from branches.apa_predictive_model.model import train_apa_model
+    m = train_apa_model()
+    assert m.get("model_available") is True
+    if m.get("cv_auc") is not None:
+        assert 0.0 <= m["cv_auc"] <= 1.0
+    # CYP11B2 (aldosterona sintasa) debe salir UP en APA (coeficiente positivo)
+    assert m["coefficients"]["CYP11B2"] > 0
