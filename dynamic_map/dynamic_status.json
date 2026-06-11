@@ -1,7 +1,7 @@
 {
   "project": "CONN-CURE v2",
   "cycle": 28,
-  "last_update": "2026-06-09T07:10:12",
+  "last_update": "2026-06-10T19:18:01",
   "overall_readiness_index": 21.9,
   "best_current_route": "theranostics",
   "most_universal_route": "candidate_factory",
@@ -39,7 +39,7 @@
       "best_candidate": "MC2R",
       "main_blocker": "Factory now reads local sources, but broad external evidence/surfaceome/protein validation remains incomplete.",
       "next_action": "Add broader APA/ZG/ZF and surfaceome CSVs into branches/candidate_factory/data/ or run the upstream theranostic data steps, then rerun Candidate Factory.",
-      "last_change": "2026-06-09T07:10:13",
+      "last_change": "2026-06-10T19:18:01",
       "evidence_completeness": 35.0,
       "validation_requirement": "External evidence and expert review required; LAB-READY is never assigned automatically.",
       "apa_predictive_model": {
@@ -115,7 +115,7 @@
       "best_candidate": "SYN_APA_003",
       "main_blocker": "Falta evidencia de inmunopeptidomica especifica de APA (presentacion natural). Es un hueco de datos, no un resultado.",
       "next_action": "Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.",
-      "last_change": "2026-06-09T07:10:13",
+      "last_change": "2026-06-10T19:18:01",
       "evidence_completeness": 35.0,
       "validation_requirement": "Natural presentation in APA tissue requires immunopeptidomics evidence"
     },
@@ -193,7 +193,7 @@
       "best_candidate": "LIT003",
       "main_blocker": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
       "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
-      "last_change": "2026-06-09T07:10:13",
+      "last_change": "2026-06-10T19:18:01",
       "evidence_completeness": 35.0,
       "validation_requirement": "Surface-target expression in APA vs normal adrenal + ligand binding require experimental confirmation."
     },

@@ -140,11 +140,32 @@ def validate_candidates(targets_csv: Optional[str] = None,
         need.append("revision experta")
         next_evidence = "; ".join(need)
 
+        # Por que este estado (legible, para mostrar en la interfaz)
+        if status == "RED":
+            if apa_spec == "negative":
+                why = "RED: coeficiente NEGATIVO (baja en APA vs adrenal normal; no especifico)."
+            elif offt_pen == "high":
+                why = "RED: off-target ALTO en tejido critico (corazon/CNS/rinon/higado)."
+            else:
+                why = "RED: score bajo por penalizaciones combinadas."
+        elif status == "GREEN-COMPUTATIONAL":
+            why = ("GREEN_COMPUTATIONAL: superficie CONFIRMADA (HPA) + off-target bajo + "
+                   "sin discordancia. Solo computacional, NO lab-ready.")
+        elif status == "EXPERT-REVIEW-READY":
+            why = (f"EXPERT_REVIEW_READY (condicionado): especificidad {apa_spec}, "
+                   f"superficie {surface}. Hipotesis para experto, NO validada.")
+        else:
+            why = "AMBER_HYPOTHESIS: senal mixta / evidencia incompleta; vigilar."
+        why_not_primary = ("No hay 'primary'/lab-ready por diseno: requiere evidencia "
+                           "EXTERNA (IHC / MS / 2do dataset) + revision experta.")
+
         rows.append({
             "gene": gene,
             "apa_specificity": apa_spec,
             "model_coef": None if coef is None else round(coef, 3),
             "spec_source": spec_src,
+            "why_status": why,
+            "why_not_primary": why_not_primary,
             "normal_adrenal_penalty": na_pen,
             "whole_body_offtarget_penalty": offt_pen,
             "cross_dataset_consistency": consistency,

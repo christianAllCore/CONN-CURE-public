@@ -26,7 +26,7 @@ CSV_COLUMNS = [
     "gene", "final_status", "candidate_validation_score", "apa_specificity",
     "model_coef", "model_importance", "normal_adrenal_penalty",
     "whole_body_offtarget_penalty", "surface_evidence",
-    "cross_dataset_consistency", "next_evidence_needed",
+    "cross_dataset_consistency", "why_status", "next_evidence_needed",
 ]
 
 DISCLAIMER = (

@@ -1,5 +1,45 @@
 # AI_CURRENT_TASK
 
+## 2026-06-09 - Claude (CLAUDE_SOLO): Evidence Matrix en la GUI (resultados desde la interfaz)
+
+Diagnostico: la tabla rica del modelo APA (6 ejes/why/next-evidence) vivia en
+archivos JSON/CSV/HTML/MD, NO en la interfaz (el panel solo volcaba texto).
+Corregido (conservador, sin tocar gates/scoring/multiagente_conn):
+- `validate.py`: nuevos campos `why_status` (por que ese estado) y
+  `why_not_primary` por candidato. `report.py` CSV incluye why_status.
+- `gui/candidate_factory_panel.py` reescrito: TABLA Evidence Matrix (ttk.Treeview)
+  con los 6 ejes + Estado + lab_ready=False; clic en fila -> detalle (por que /
+  por que no primary / evidencia que falta). Botones: Ejecutar cartera, Re-ranking
+  APA (corre el modelo), Refrescar matriz, Abrir reporte HTML, Abrir ficha, Ayuda
+  bilingue (ES+EN, explica que NO prueba: no lab-ready/seguro/cura). Recordatorio
+  conservador siempre visible. Coexiste con el patch V35 (self.status/self.text).
+- Ayuda usa Text (no Notebook) -> no rompe el contrato de notebooks.
+- Test Fase 3: `test_evidence_matrix_panel_is_conservative` (sin afirmaciones
+  inseguras; declara lab_ready=False).
+
+Verif: pytest 91 OK; smoke 10 tabs; guard 12 PASS. NO se cambio lab_ready ni se
+elimino el modelo APA ni el layout del mapa.
+
+### Update (mismo dia): Roles de investigacion + indicador de modelo
+- NUEVO branches/research_roles/roles.py: 5 roles (Scout/Gatekeeper/Reviewer/
+  Reporter/QA) mapeados a pasos computacionales REALES existentes; cada uno declara
+  que HACE y que NO prueba. No autonomo.
+- NUEVO gui/research_roles_panel.py (pestana "🧩 Roles"): ejecuta cada paso desde
+  la interfaz con salida en vivo (threaded), INDICADOR claro de estado del modelo
+  ("entrenado el <fecha>, en segundos, no queda corriendo"), ayuda bilingue.
+- main_window registra la pestana (11 tabs). Test conservador de roles.
+- Verif: pytest 92 OK; smoke 11 tabs; guard 12 PASS.
+
+PUNTOS DEBILES detectados (honestos, NO resueltos por software):
+1) cross_dataset = not_available (1 solo dataset) -> el mejor hallazgo seria
+   confirmar HTR4 en un 2do dataset independiente. 2) HTR4 superficie = annotated
+   (HPA no la confirma) -> falta IHC. 3) Universo = solo 12 genes-semilla -> el
+   mejor hallazgo podria estar FUERA (barrido surfaceome genome-wide del matrix
+   completo de GSE64957, pendiente). 4) off-target = tabla curada, no consulta
+   dinamica full GTEx.
+
+---
+
 ## 2026-06-09 - Claude (CLAUDE_SOLO): fixes UX honestidad + ficha HTR4 + scout 2do dataset online
 
 Sobre el APA Predictive Model:

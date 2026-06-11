@@ -136,6 +136,41 @@ def test_presentable_packages_no_therapeutic_claims():
     assert m is None, f"PRESENTABLE_PACKAGES trae '{m.group() if m else None}'"
 
 
+def test_research_roles_are_explicit_and_conservative():
+    # 5 roles, cada uno declara que HACE y que NO prueba; ninguno afirma lab-ready.
+    import re
+    from branches.research_roles.roles import ROLES
+    ids = {r["id"] for r in ROLES}
+    assert {"scout", "gatekeeper", "reviewer", "reporter", "qa"} <= ids
+    affirmative = re.compile(r"(es la cura|lab[-_ ]?ready\s*[:=]\s*true|safe for lab|"
+                             r"sin riesgo|cura encontrada)", re.IGNORECASE)
+    for role in ROLES:
+        assert role.get("does") and role.get("not_proves") and role.get("steps")
+        blob = role["does"] + " " + role["not_proves"]
+        assert affirmative.search(blob) is None
+    # gatekeeper (el que asigna estado) debe declarar que NUNCA es lab-ready
+    gk = next(r for r in ROLES if r["id"] == "gatekeeper")
+    assert "lab-ready" in gk["not_proves"].lower()
+
+
+def test_evidence_matrix_panel_is_conservative():
+    # La pantalla de Evidence Matrix debe declarar lab_ready y NO afirmar nada inseguro.
+    import re
+    from gui import candidate_factory_panel as cfp
+    cols = [k for k, _, _ in cfp.MATRIX_COLS]
+    assert "lab_ready" in cols and "final_status" in cols
+    # frases AFIRMATIVAS inseguras (la mera mención negada esta permitida)
+    affirmative = re.compile(
+        r"(es la cura|cura encontrada|lab[-_ ]?ready\s*[:=]\s*true|safe for lab|"
+        r"validated therapy|no risk\b|listo para laboratorio|is the cure)",
+        re.IGNORECASE)
+    for blob in (cfp.HELP_ES, cfp.HELP_EN):
+        m = affirmative.search(blob)
+        assert m is None, f"afirmacion insegura en ayuda: {m.group() if m else None}"
+        # debe aclarar explicitamente que NO es lab-ready/cura/validacion
+        assert "lab_ready = false" in blob.lower() or "lab-ready" in blob.lower()
+
+
 # --- #7 (GPT): cierre auditable HPA/packager/titulos/rutas externas ---
 def test_fetch_hpa_docstring_does_not_claim_active_api_is_full_ihc():
     from branches.theranostics import fetch_hpa
