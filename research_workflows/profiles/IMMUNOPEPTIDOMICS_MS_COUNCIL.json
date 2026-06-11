@@ -1,0 +1,13 @@
+{
+  "profile_id": "IMMUNOPEPTIDOMICS_MS_COUNCIL",
+  "title": "Immunopeptidomics MS Council",
+  "description": "Future workflow for MS review packages. Phase A does not evaluate peptides or generate evidence.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "immunopeptidomics_ms",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no natural presentation claim", "no immunogenicity claim", "no lab readiness"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE E - MS review package after real evidence inputs"
+}

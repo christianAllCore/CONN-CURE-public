@@ -1,0 +1,13 @@
+{
+  "profile_id": "ABLATION_FEASIBILITY_COUNCIL",
+  "title": "Ablation Feasibility Council",
+  "description": "Future workflow for conceptual ablation feasibility questions. Phase A does not produce actionable procedures.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "ablation_feasibility",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no procedure", "no protocol", "no clinical readiness"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE E - conservative ablation feasibility package"
+}

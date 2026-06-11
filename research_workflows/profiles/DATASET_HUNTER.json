@@ -1,0 +1,13 @@
+{
+  "profile_id": "DATASET_HUNTER",
+  "title": "Dataset Hunter",
+  "description": "Future workflow for a real second APA-vs-normal dataset. Phase A only reports a soft data gap.",
+  "status": "DATA_GAP_BLOCKED",
+  "implemented": false,
+  "route_type": "dataset_hunter",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no invented datasets", "no invented log2FC", "no validation claims"],
+  "default_result_status": "DATA_GAP_BLOCKED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE B - real dataset download, sample classification, probe mapping, log2FC"
+}

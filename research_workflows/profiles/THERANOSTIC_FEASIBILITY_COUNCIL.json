@@ -1,0 +1,13 @@
+{
+  "profile_id": "THERANOSTIC_FEASIBILITY_COUNCIL",
+  "title": "Theranostic Feasibility Council",
+  "description": "Future workflow for feasibility framing. Phase A does not evaluate interventions.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "theranostic_feasibility",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no intervention claim", "no protocol", "no clinical readiness"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE E - separated imaging, delivery, and expert feasibility package"
+}

@@ -1,0 +1,13 @@
+{
+  "profile_id": "HYPOTHESIS_EXPANSION_COUNCIL",
+  "title": "Hypothesis Expansion Council",
+  "description": "Future workflow to expand hypotheses without promoting false winners. Phase A only reports not implemented.",
+  "status": "NOT_IMPLEMENTED",
+  "implemented": false,
+  "route_type": "hypothesis_expansion",
+  "allowed_outputs": ["summary.json", "evidence_ledger.csv"],
+  "forbidden_claims": ["no candidate promotion", "no experimental claims", "no certainty claims"],
+  "default_result_status": "NOT_IMPLEMENTED",
+  "lab_ready_policy": "always_false",
+  "next_phase": "FASE C - hypothesis expansion with red-team checks"
+}
