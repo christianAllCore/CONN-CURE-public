@@ -7,6 +7,23 @@
 
 ---
 
+## 2026-06-09 - Sesion Claude (CLAUDE_SOLO): Evidence Matrix en la GUI
+
+- Hueco: la tabla del modelo APA estaba en archivos, no en la interfaz.
+- validate.py: +why_status, +why_not_primary. report.py CSV: +why_status.
+- gui/candidate_factory_panel.py reescrito: Evidence Matrix (Treeview, 6 ejes +
+  Estado + lab_ready=False), detalle por candidato al hacer clic (por que / por
+  que no primary / evidencia falta), botones run/refresh/abrir reporte/ficha,
+  ayuda bilingue. Recordatorio conservador siempre visible. No usa Notebook (ayuda
+  = Text) -> contrato OK. Coexiste con patch V35.
+- Test Fase 3 conservador. Verif: pytest 91 OK, smoke 10, guard 12 PASS.
+
+### Pendiente
+2do dataset APA real (procesar a log2FC); evidencia externa IHC/MS; resto del
+roadmap v2 (modality engine, target universe expander). multiagente_conn intacto.
+
+---
+
 ## 2026-06-09 - Sesion Claude (CLAUDE_SOLO): fixes UX honestidad + ficha HTR4 + scout online
 
 - 3 fixes UX (GPT "parece lab-ready"): global_hypothesis_summary (best HTR4/reserva

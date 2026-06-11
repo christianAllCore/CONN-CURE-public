@@ -264,7 +264,15 @@ class MainWindow:
         # === v29.2: Candidate Factory / Evidence Portfolio ===
         try:
             self.candidate_factory_panel = CandidateFactoryPanel(self.notebook)
-            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos v29.3")
+            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos")
+        except Exception:
+            pass
+
+        # === Roles de investigacion (orquestacion visible) ===
+        try:
+            from gui.research_roles_panel import ResearchRolesPanel
+            self.research_roles_panel = ResearchRolesPanel(self.notebook)
+            self.notebook.add(self.research_roles_panel, text="🧩 Roles")
         except Exception:
             pass
 
