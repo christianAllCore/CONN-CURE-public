@@ -221,25 +221,332 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
         ],
         "has_computational_steps": False,
     },
+    "coexpression_hypothesis": {
+        "titulo": "Co-expresion (eje)",
+        "etapa_actual": "Etapa 1/4 — Expansion de hipotesis",
+        "tipo_ruta": "Pipeline computacional (correlacion, no presentacion)",
+        "estado_visual": "Con datos (GSE64957); barrido genome-wide disponible",
+        "que_significa": "Mide que genes co-varian con el eje CYP11B2 en APA y propone hipotesis nuevas por guilt-by-association.",
+        "que_falta": "Es correlacion, no causalidad ni presencia en superficie; falta un 2do dataset independiente y revision experta.",
+        "por_que_importa": "Amplia el universo de candidatos mas alla de los genes-semilla; el mejor hallazgo puede estar fuera de la lista inicial.",
+        "como_cumplirlo": [
+            "Correr la co-expresion sobre la semilla.",
+            "Ampliar con el barrido genome-wide (descarga opt-in).",
+            "Triar la disponibilidad de evidencia publica de cada candidato.",
+            "Pasar los candidatos al cribado de seguridad y a refutacion.",
+        ],
+        "accion_segura": "Ejecutar los pasos de co-expresion y tratar el resultado como hipotesis pendiente de evidencia externa.",
+        "botones": [
+            {"label": "Ejecutar pasos (co-expresion)", "action": "exec_steps"},
+            {"label": "Abrir Atlas Molecular", "action": "open_molecular_atlas"},
+            {"label": "Marcar pendiente de evidencia", "action": "mark_hypothesis_pending"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
+    "adversarial_falsifier": {
+        "titulo": "Falsificador",
+        "etapa_actual": "Etapa 2/4 — De-riesgo (red-team)",
+        "tipo_ruta": "Pipeline computacional de refutacion",
+        "estado_visual": "Con datos; reusa las señales del modelo APA",
+        "que_significa": "Intenta REFUTAR cada hipotesis con pruebas de falsacion y declara cual sobrevive al escrutinio in silico.",
+        "que_falta": "Sobrevivir al escrutinio NO es evidencia a favor; falta un 2do dataset independiente y confirmacion externa.",
+        "por_que_importa": "Llevar al laboratorio algo que un dato publico ya desmiente es el peor desperdicio; este paso lo evita.",
+        "como_cumplirlo": [
+            "Correr el re-ranking del modelo APA primero.",
+            "Aplicar las pruebas de falsacion (red-team).",
+            "Revisar que candidato sobrevive y por que.",
+            "Pasar los supervivientes al triage pre-laboratorio.",
+        ],
+        "accion_segura": "Ejecutar la refutacion y tratar a los supervivientes como hipotesis prioritaria para revision, no como confirmada.",
+        "botones": [
+            {"label": "Ejecutar pasos (red-team)", "action": "exec_steps"},
+            {"label": "Abrir Risk Calibration", "action": "open_risk"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
+    "wetlab_readiness": {
+        "titulo": "Pre-laboratorio",
+        "etapa_actual": "Etapa 3/4 — Triage de evidencia",
+        "tipo_ruta": "Pipeline computacional de priorizacion (pregunta, no protocolo)",
+        "estado_visual": "Con datos; integra co-expresion + refutacion",
+        "que_significa": "Por hipotesis: que evidencia computacional ya existe, que evidencia externa falta y cual es la pregunta mas barata para falsar primero.",
+        "que_falta": "Evidencia externa real (2do dataset, IHC de superficie, contraste vs adrenal normal, MS + tipado HLA) y revision experta.",
+        "por_que_importa": "Define el orden de costo creciente para no gastar una oportunidad experimental cara en la hipotesis equivocada.",
+        "como_cumplirlo": [
+            "Correr el triage pre-laboratorio.",
+            "Generar el shortlist unificado (semilla + descubrimiento).",
+            "Llevar la pregunta mas barata primero al experto adecuado.",
+            "Conseguir la evidencia externa antes de cualquier paso caro.",
+        ],
+        "accion_segura": "Ejecutar el triage y el shortlist; el veredicto maximo es 'necesita evidencia externa', nunca listo para laboratorio.",
+        "botones": [
+            {"label": "Ejecutar pasos (triage + shortlist)", "action": "exec_steps"},
+            {"label": "Generar brief no confidencial", "action": "open_outreach"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
+}
+
+# Etiquetas de boton ES -> EN (compartidas por todas las rutas).
+_BTN_EN: dict[str, str] = {
+    "Abrir Atlas Molecular": "Open Molecular Atlas",
+    "Checklist de blancos comunes": "Common-target checklist",
+    "Marcar pendiente de evidencia": "Mark pending evidence",
+    "Marcar como hipotesis pendiente": "Mark as pending hypothesis",
+    "Volver al mapa": "Back to map",
+    "Checklist safety": "Safety checklist",
+    "Checklist de revision": "Review checklist",
+    "Generar brief no confidencial": "Generate non-confidential brief",
+    "Abrir Risk Calibration": "Open Risk Calibration",
+    "Abrir Outreach / expertos": "Open Outreach / experts",
+    "Ejecutar pasos": "Run steps",
+    "Ejecutar pasos (composite)": "Run steps (composite)",
+    "Ejecutar pasos (firma)": "Run steps (signature)",
+    "Ejecutar pasos (teranostico)": "Run steps (theranostic)",
+    "Ejecutar pasos (co-expresion)": "Run steps (co-expression)",
+    "Ejecutar pasos (red-team)": "Run steps (red-team)",
+    "Ejecutar pasos (triage + shortlist)": "Run steps (triage + shortlist)",
+}
+
+
+def _btn_es_to_en(label: str) -> str:
+    return _BTN_EN.get(label, label)
+
+
+# Traduccion EN por ruta (solo campos de texto; los botones se traducen via _BTN_EN).
+ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
+    "universal_targets": {
+        "titulo": "Common targets",
+        "etapa_actual": "Stage 1/4 — Exploratory prioritization",
+        "tipo_ruta": "Exploratory gate / requires atlas",
+        "estado_visual": "Not started / needs atlas or literature data",
+        "que_significa": "Looks for common APA traits before depending on a single mutation.",
+        "que_falta": "Not enough public/local data to tell common APA traits from normal adrenal.",
+        "por_que_importa": "A common target may be more robust than an isolated mutation, but can also raise off-target risk if it is in healthy tissue.",
+        "como_cumplirlo": [
+            "Look for APA / normal-adrenal molecular atlases (HPA, GTEx, GEO).",
+            "Import an expression matrix or curated literature.",
+            "Separate the common APA signal from the normal adrenal signal (window).",
+            "Record the uncertainty if there is not enough data.",
+        ],
+        "accion_segura": "Do not run an empty pipeline. Open atlas / checklist and request external evidence.",
+    },
+    "apa_normal_safety_gate": {
+        "titulo": "Safety filter",
+        "etapa_actual": "Stage 2/4 — Safety gate",
+        "tipo_ruta": "Decision gate, not a computational pipeline",
+        "estado_visual": "Not started / needs external evidence",
+        "que_significa": "Compares the APA signal against normal adrenal tissue to reduce off-target risk.",
+        "que_falta": "Comparable APA vs normal-adrenal data and expert/lab review are missing.",
+        "por_que_importa": "Safety cannot be inferred from a computational score alone; it needs differential evidence and external review.",
+        "como_cumplirlo": [
+            "Review expression in normal adrenal tissue (ZG/ZF).",
+            "Compare against public atlases or external datasets.",
+            "Record any signal shared with healthy tissue.",
+            "Send only a non-confidential summary to expert review.",
+        ],
+        "accion_segura": "Open the safety checklist and keep the route blocked until there is external evidence.",
+    },
+    "peptide_hla": {
+        "titulo": "Peptide-HLA",
+        "etapa_actual": "Stage 2/4 — Base route (predicted)",
+        "tipo_ruta": "Computational pipeline + evidence block (MS)",
+        "estado_visual": "Predicted data; natural presentation NOT demonstrated",
+        "que_significa": "Generates peptide-HLA candidates and prioritizes them as hypotheses (binding, processing, structure).",
+        "que_falta": "DIRECT evidence of natural presentation by immunopeptidomics (MS) in APA tissue with typed HLA.",
+        "por_que_importa": "Most predicted peptides are NOT detected in real assays (Arie Admon feedback); without MS it stays a hypothesis, not a candidate.",
+        "como_cumplirlo": [
+            "Re-aggregate local metrics (Risk Calibration composite).",
+            "Look for APA MS-immunopeptidomics (untargeted -> targeted).",
+            "Find a collaborator with quality LC-MS + APA tissue + typed HLA.",
+            "Keep AMBER until evidence of natural presentation.",
+        ],
+        "accion_segura": "Run the local composite and generate a non-confidential brief for MS review. Do NOT declare it confirmed.",
+    },
+    "apa_immunopeptidome_signature": {
+        "titulo": "APA signature",
+        "etapa_actual": "Stage 3/4 — Blocked by external evidence",
+        "tipo_ruta": "Evidence route / immunopeptidomics",
+        "estado_visual": "With data, pending natural APA-HLA evidence",
+        "que_significa": "Uses peptide-HLA candidates and atlases to look for a differential APA signature.",
+        "que_falta": "Public or local APA-specific immunopeptidomics evidence (natural HLA presentation in APA/CYP11B2+ tissue).",
+        "por_que_importa": "Without that evidence the result stays an in-silico hypothesis and must not be communicated as confirmed evidence.",
+        "como_cumplirlo": [
+            "Run the signature analysis (synthetic/local).",
+            "Look for HLA-ligandome / adrenal or APA immunopeptidomics datasets.",
+            "Import anonymized evidence if a lab provides it.",
+            "Generate a non-confidential brief for MS-immunopeptidomics experts.",
+        ],
+        "accion_segura": "Import public references if they exist; otherwise generate a non-confidential package and keep everything as a hypothesis.",
+    },
+    "imaging_tracers": {
+        "titulo": "Molecular localization",
+        "etapa_actual": "Stage 3/4 — Diagnosis/localization",
+        "tipo_ruta": "Modality evaluated in the theranostic engine",
+        "estado_visual": "Evaluated as imaging_status per candidate",
+        "que_significa": "Evaluates whether a route helps LOCATE APA tissue by imaging (PET/SPECT) with low background.",
+        "que_falta": "A surface target with APA vs normal-adrenal contrast and low absolute background; a real radio-labelable ligand.",
+        "por_que_importa": "It is the most realistic modality to start with (see before treating), but adrenal background can prevent contrast.",
+        "como_cumplirlo": [
+            "Recompute the theranostic engine (real data).",
+            "Check imaging_status per candidate in the report.",
+            "Prioritize APA>>normal contrast + low absolute background.",
+            "Confirm the ligand with viable radiochemistry (expert review).",
+        ],
+        "accion_segura": "Recompute and review imaging_status; send the best imaging hypotheses to expert review.",
+    },
+    "theranostics": {
+        "titulo": "Theranostic route",
+        "etapa_actual": "Stage 4/4 — Diagnosis/action integration",
+        "tipo_ruta": "Computational pipeline (real data)",
+        "estado_visual": "With data; 0 primary candidates (honest)",
+        "que_significa": "Integrates surface-target discovery + ligand + safety + modality (imaging/delivery/silencing).",
+        "que_falta": "No target meets strong window + clinical ligand + internalization. In-situ protein (Dim 5) and more datasets are missing.",
+        "por_que_importa": "It is the central bet, but the barrier is the APA vs normal-adrenal molecular window and the real actionability of the target.",
+        "como_cumplirlo": [
+            "Run the 4 steps (GTEx, UniProt, GSE64957, report).",
+            "Import Dimension 5 (Gomez-Sanchez in-situ protein) when it arrives.",
+            "Add a 2nd APA dataset (geo_apa --gse / import_apa).",
+            "Send the diagnosis-first portfolio to expert review.",
+        ],
+        "accion_segura": "Run steps, open the report and send diagnostic hypotheses to expert review. Do NOT declare a safe candidate.",
+    },
+    "targeted_delivery": {
+        "titulo": "Targeted delivery",
+        "etapa_actual": "Stage 4/4 — Delivery (most demanding)",
+        "tipo_ruta": "Modality evaluated in the theranostic engine",
+        "estado_visual": "Evaluated as delivery_status per candidate",
+        "que_significa": "Evaluates whether a target allows directing a payload (does not generate doses or protocols).",
+        "que_falta": "Evidence of extracellular domain, internalization, strong ligand; without it it CANNOT be GREEN.",
+        "por_que_importa": "Binding the surface is not enough: without internalization or selectivity, delivery fails or is toxic.",
+        "como_cumplirlo": [
+            "Recompute the theranostic engine.",
+            "Check delivery_status (never GREEN without internalization).",
+            "Look for internalization / extracellular-domain evidence (expert).",
+            "Keep as a hypothesis until experimental evidence.",
+        ],
+        "accion_segura": "Recompute and review delivery_status; refer to expert review. Do NOT declare delivery viable.",
+    },
+    "functional_silencing": {
+        "titulo": "Functional silencing",
+        "etapa_actual": "Stage 4/4 — Conceptual (delivery-dependent)",
+        "tipo_ruta": "Modality evaluated in the theranostic engine",
+        "estado_visual": "Evaluated as silencing_status per candidate",
+        "que_significa": "Conceptual branch: lowering function (siRNA/ASO) first requires specificity and a vehicle.",
+        "que_falta": "A surface CO-TARGET to direct the LNP to an intracellular target (e.g. CYP11B2); without it -> liver.",
+        "por_que_importa": "Silencing without targeting sends 95% to the liver (hepatotoxicity) and does not reach the APA.",
+        "como_cumplirlo": [
+            "Recompute the theranostic engine.",
+            "Check silencing_status (RED if there is no surface co-target).",
+            "Look for a surface transporter/receptor co-expressed in APA.",
+            "Keep conceptual until targeting + safety are resolved.",
+        ],
+        "accion_segura": "Recompute and review silencing_status; document as conceptual. Do NOT generate actionable siRNA/ASO sequences.",
+    },
+    "experimental_feasibility": {
+        "titulo": "Expert review",
+        "etapa_actual": "Stage 4/4 — Closing the loop",
+        "tipo_ruta": "Decision gate (human/expert)",
+        "estado_visual": "Not started / external decision",
+        "que_significa": "Summarizes what is missing for a conservative, well-scoped external review.",
+        "que_falta": "Define the minimal experimental question and the right expert/collaborator.",
+        "por_que_importa": "Closing the loop is human: no candidate advances without expert review and experimental validation.",
+        "como_cumplirlo": [
+            "Review the NO_LAB_READY_CANDIDATES_REPORT.md report.",
+            "Prepare a 2-page non-confidential brief.",
+            "List 3-5 concrete questions for the expert.",
+            "Contact experts (MS-immunopept / adrenal endocrinology).",
+        ],
+        "accion_segura": "Open Outreach/Experts and prepare the non-confidential brief.",
+    },
+    "coexpression_hypothesis": {
+        "titulo": "Co-expression (axis)",
+        "etapa_actual": "Stage 1/4 — Hypothesis expansion",
+        "tipo_ruta": "Computational pipeline (correlation, not presentation)",
+        "estado_visual": "With data (GSE64957); genome-wide scan available",
+        "que_significa": "Measures which genes co-vary with the CYP11B2 axis in APA and proposes new guilt-by-association hypotheses.",
+        "que_falta": "It is correlation, not causality or surface presence; a 2nd independent dataset and expert review are missing.",
+        "por_que_importa": "It widens the candidate universe beyond the seed genes; the best finding may be outside the initial list.",
+        "como_cumplirlo": [
+            "Run the co-expression on the seed.",
+            "Extend with the genome-wide scan (opt-in download).",
+            "Triage the public-evidence availability of each candidate.",
+            "Pass the candidates to safety screening and refutation.",
+        ],
+        "accion_segura": "Run the co-expression steps and treat the result as a hypothesis pending external evidence.",
+    },
+    "adversarial_falsifier": {
+        "titulo": "Falsifier",
+        "etapa_actual": "Stage 2/4 — De-risking (red-team)",
+        "tipo_ruta": "Computational refutation pipeline",
+        "estado_visual": "With data; reuses the APA model signals",
+        "que_significa": "Tries to REFUTE each hypothesis with falsification tests and declares which survives in-silico scrutiny.",
+        "que_falta": "Surviving scrutiny is NOT evidence in favor; a 2nd independent dataset and external confirmation are missing.",
+        "por_que_importa": "Taking to the lab something a public dataset already disproves is the worst waste; this step avoids it.",
+        "como_cumplirlo": [
+            "Run the APA model re-ranking first.",
+            "Apply the falsification tests (red-team).",
+            "Review which candidate survives and why.",
+            "Pass the survivors to the pre-lab triage.",
+        ],
+        "accion_segura": "Run the refutation and treat survivors as a priority hypothesis for review, not as confirmed.",
+    },
+    "wetlab_readiness": {
+        "titulo": "Pre-lab",
+        "etapa_actual": "Stage 3/4 — Evidence triage",
+        "tipo_ruta": "Computational prioritization pipeline (question, not protocol)",
+        "estado_visual": "With data; integrates co-expression + refutation",
+        "que_significa": "Per hypothesis: what computational evidence already exists, what external evidence is missing and which is the cheapest question to falsify first.",
+        "que_falta": "Real external evidence (2nd dataset, surface IHC, contrast vs normal adrenal, MS + HLA typing) and expert review.",
+        "por_que_importa": "It sets the increasing-cost order so as not to spend an expensive experimental opportunity on the wrong hypothesis.",
+        "como_cumplirlo": [
+            "Run the pre-lab triage.",
+            "Generate the unified shortlist (seed + discovery).",
+            "Take the cheapest question first to the right expert.",
+            "Get the external evidence before any expensive step.",
+        ],
+        "accion_segura": "Run the triage and the shortlist; the maximum verdict is 'needs external evidence', never ready for the lab.",
+    },
 }
 
 
 def get_guidance(route_id: str) -> dict[str, Any]:
-    """Devuelve la guia de una ruta (o un fallback seguro si no esta definida)."""
-    g = ROUTE_GUIDANCE.get(route_id)
-    if g:
-        return g
-    return {
-        "titulo": route_id,
-        "etapa_actual": "—",
-        "tipo_ruta": "Ruta",
-        "estado_visual": "—",
-        "que_significa": "Ruta exploratoria.",
-        "que_falta": "Pendiente de evidencia / definicion.",
-        "por_que_importa": "Requiere revision experta.",
-        "como_cumplirlo": ["Revisar evidencia disponible.",
-                           "Pedir revision experta."],
-        "accion_segura": "Mantener como hipotesis pendiente.",
-        "botones": [{"label": "Volver al mapa", "action": "back_to_map"}],
-        "has_computational_steps": route_id in (),
-    }
+    """Guia de una ruta, LOCALIZADA al idioma actual (fallback seguro si no existe)."""
+    import gui.i18n as _i18n
+    english = _i18n.is_english()
+    base = ROUTE_GUIDANCE.get(route_id)
+    if base is None:
+        return {
+            "titulo": route_id,
+            "etapa_actual": "—",
+            "tipo_ruta": "Route" if english else "Ruta",
+            "estado_visual": "—",
+            "que_significa": "Exploratory route." if english else "Ruta exploratoria.",
+            "que_falta": ("Pending evidence / definition." if english
+                          else "Pendiente de evidencia / definicion."),
+            "por_que_importa": ("Requires expert review." if english
+                                else "Requiere revision experta."),
+            "como_cumplirlo": (["Review available evidence.", "Request expert review."]
+                               if english else
+                               ["Revisar evidencia disponible.", "Pedir revision experta."]),
+            "accion_segura": ("Keep as a pending hypothesis." if english
+                              else "Mantener como hipotesis pendiente."),
+            "botones": [{"label": "Back to map" if english else "Volver al mapa",
+                         "action": "back_to_map"}],
+            "has_computational_steps": False,
+        }
+    if not english:
+        return base
+    # Idioma EN: mezcla campos de texto EN + botones traducidos por etiqueta.
+    en = ROUTE_GUIDANCE_EN.get(route_id, {})
+    merged = dict(base)
+    for k in ("titulo", "etapa_actual", "tipo_ruta", "estado_visual", "que_significa",
+              "que_falta", "por_que_importa", "como_cumplirlo", "accion_segura"):
+        if k in en:
+            merged[k] = en[k]
+    merged["botones"] = [{"label": _btn_es_to_en(b["label"]), "action": b["action"]}
+                         for b in base.get("botones", [])]
+    return merged

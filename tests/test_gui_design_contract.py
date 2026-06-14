@@ -159,7 +159,8 @@ def test_route_screen_is_process_not_dense_info_panel() -> None:
     assert "_draw_route_step_flow" in route_src
     assert "_draw_route_decision_panel" in route_src
     assert "_draw_route_action_bar" in route_src
-    assert "DECISION DE LA RUTA" in inspect.getsource(DiscoveryMapPanel._draw_route_decision_panel)
+    # El panel de decisión sigue existiendo; ahora su título es bilingüe (i18n key).
+    assert "map_route_decision" in inspect.getsource(DiscoveryMapPanel._draw_route_decision_panel)
     assert "route_btn_" in inspect.getsource(DiscoveryMapPanel._draw_route_button)
     for forbidden in (
         "_info_box",

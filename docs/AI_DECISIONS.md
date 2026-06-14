@@ -332,6 +332,42 @@ Sin datos → comportamiento conservador (sin penalizar de más). NO toca
 
 ---
 
+## 14. Ramas-agente de hipótesis: Expandir → Refutar → Triage (nunca lab-ready)
+
+**Regla** (sesión 2026-06-11, Claude CLAUDE_SOLO): el descubrimiento de hipótesis
+se organiza como un trío de ramas-agente ADITIVAS, en pipeline:
+
+1. `branches/coexpression_hypothesis/` — **Expandir**: co-expresión con el eje de
+   enfermedad (CYP11B2) sobre datos reales (GSE64957). Genera hipótesis nuevas por
+   guilt-by-association. Es **correlación, no causalidad ni presentación**.
+2. `branches/adversarial_falsifier/` — **Refutar** (red-team): intenta matar cada
+   hipótesis con pruebas de falsación. "SURVIVES-SCRUTINY" ≠ validado. **Reusa** las
+   señales por-gen de `apa_predictive_model.validate` (NO duplica ciencia).
+3. `branches/wetlab_readiness/` — **Triage**: qué evidencia externa falta + la
+   "pregunta más barata primero" (PREGUNTA, no protocolo). Veredicto máximo
+   `NEEDS-EXTERNAL-EVIDENCE`; **nunca** `READY`.
+
+**Por qué**: encarna la regla #5 ("fallar menos tontamente"). Tres caminos
+independientes convergen en la misma conclusión honesta: el primer paso para que un
+wet-lab no se caiga es un **2do dataset APA independiente**, luego superficie/
+contraste, y MS-inmunopeptidómica al final. El bloqueo es evidencia EXTERNA, no más
+cómputo.
+
+**Cómo aplicar**:
+- ✅ Aditivo: cada rama tiene `report.build_branch_status()` cacheado, ruta en
+  `conn_cure_route_registry.json`, hook defensivo en `status_builder._augment_branch`
+  y rol en `research_roles/roles.py` (pestaña Roles).
+- ✅ Reusar señales existentes (model APA, real_targets, HPA, cross_dataset). NO
+  recalcular ciencia ni cambiar gates.
+- ✅ Todo estado tope = EXPERT-REVIEW-READY / NEEDS-EXTERNAL-EVIDENCE. `lab_ready`
+  siempre `False`.
+- ❌ NO declarar lab-ready/validado por un score positivo de cualquiera de los 3.
+- ❌ NO emitir protocolos/dosis/síntesis en el agente de readiness: sólo la pregunta.
+
+**Referencia**: `docs/WETLAB_READINESS_GAP_ANALYSIS.md`; `tests/test_hypothesis_agents.py`.
+
+---
+
 ## Decisiones futuras (placeholder)
 
 > Cuando tomes una decisión nueva, añádela aquí con formato:

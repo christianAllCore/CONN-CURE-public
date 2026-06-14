@@ -12,6 +12,18 @@ ignorando la narrativa sobre-optimista del pipeline.
 from __future__ import annotations
 import re
 
+try:
+    import gui.i18n as i18n
+except Exception:  # pragma: no cover
+    i18n = None
+
+
+def _is_en() -> bool:
+    try:
+        return bool(i18n.is_english())
+    except Exception:
+        return False
+
 # Patrones a evitar en UI visible -> reemplazo conservador (para sanitize_text).
 _REPLACEMENTS = [
     (r"la cura existe[^.]*", "hipotesis in silico — pendiente de evidencia experimental"),
@@ -53,15 +65,21 @@ def phase_from_score(score) -> str:
 
     Nunca implica laboratorio, pacientes, validacion ni cura.
     """
+    en = _is_en()
     try:
         s = float(score)
     except (TypeError, ValueError):
-        return "estado in silico — pendiente de evidencia experimental"
+        return ("in-silico status — pending experimental evidence" if en
+                else "estado in silico — pendiente de evidencia experimental")
     if s < 35:
-        return "exploracion in silico"
+        return "in-silico exploration" if en else "exploracion in silico"
     if s < 75:
-        return "hipotesis in silico en priorizacion"
+        return ("in-silico hypotheses being prioritized" if en
+                else "hipotesis in silico en priorizacion")
     if s < 95:
-        return "hipotesis in silico maduras — pendiente de evidencia experimental"
-    return ("pipeline in silico maduro — sin candidato lab-ready, "
-            "pendiente de evidencia experimental")
+        return ("mature in-silico hypotheses — pending experimental evidence" if en
+                else "hipotesis in silico maduras — pendiente de evidencia experimental")
+    return (("mature in-silico pipeline — no lab-ready candidate, pending "
+             "experimental evidence") if en else
+            ("pipeline in silico maduro — sin candidato lab-ready, "
+             "pendiente de evidencia experimental"))

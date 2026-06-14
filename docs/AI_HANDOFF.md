@@ -7,6 +7,513 @@
 
 ---
 
+## 2026-06-14 - Sesion Claude (CLAUDE_SOLO): *** 2do DATASET APA CONSEGUIDO Y ACTIVADO ***
+
+HITO: el cuello de botella historico (2do dataset independiente) RESUELTO.
+- Scout (fetch_second_dataset) con queries dirigidas -> encontro datasets APA limpios:
+  GSE156931 (APA+adyacente, n=24, GPL6883 Illumina), GSE60042/60043, GSE90867 (n=42).
+- DESCARGADO + PROCESADO GSE156931: clasificacion APA(8) vs AAG(8 adrenal adyacente);
+  bajada anotacion GPL6883 (probe->gen); log2FC(APA-AAG) por gen (datos ya en log2).
+  Archivos: branches/apa_predictive_model/data/GSE156931_series_matrix.txt.gz +
+  GPL6883.annot.gz. Salida: examples/second_apa_dataset.csv (17.544 genes).
+- SANITY CHECK (valida el procesamiento): CYP11B2 = +1.41 (UP en APA, marcador
+  aldosterona-sintasa) OK. KCNJ5 +0.65, CACNA1D +0.41.
+- CONFIRMACION CRUZADA de candidatos clave (direccion APA-vs-normal independiente):
+  HTR4 +0.88, CLRN1 +0.75, SEMA3D +0.57, FBN2 +0.30 -> CONFIRMED. HSD11B2 -1.04 =
+  DISCORDANT (la cruz lo detecta, honesto).
+- ACTIVADO: cross_dataset.available()=True. Re-run modelo: HTR4/MC2R/KCNJ5/CYP11B2 =
+  x-dataset CONFIRMED; CACNA1D = DISCORDANT (catch honesto); LHCGR/ATP1A1/GIPR/NCAM1 =
+  weak. Adversarial: LHCGR SOBREVIVE, HTR4 WEAKENED solo por superficie (su fragilidad
+  de 1-dataset YA NO aplica -> confirmado en 2 datasets).
+- IMPACTO: HTR4 = lead CONFIRMADO en 2 datasets independientes. Sigue sin lab-ready
+  (falta superficie IHC + MS), pero subio de "1-dataset fragil" a "replicado".
+
+### PENDIENTE (siguiente)
+- Wrappear el procesamiento de GSE156931 en un modulo/CLI reproducible (hoy fue script)
+  + paso GUI (Scout -> import). Añadir linea 'cross_dataset_confirmed' al agente
+  convergence (CLRN1 pasaria a 5/5). Re-correr genome-wide gates/convergence con la cruz.
+- i18n cola (kaggle/v30 transitorios). Ayudas v34 (enriquecer 16 pantallas).
+
+---
+
+## 2026-06-14 - Sesion Claude (CLAUDE_SOLO): RE-FOCO AGENTES + NUEVO agente CONVERGENCIA
+
+Usuario: "por que ya no ejecutas los agentes / no son necesarios para mas y mejores
+candidatos?". Re-corridos los 7 agentes + NUEVO agente de convergencia (mejores
+candidatos por consenso de evidencia INDEPENDIENTE, sin inflar).
+- Re-run: apa_model (EXPERT=2 HTR4/MC2R), adversarial (SOBREVIVE=1 LHCGR, DEBIL=1 HTR4),
+  readiness (NEEDS-EXT=2), genome-wide (pool 1797, FDR-sig=0), module eigengene
+  (módulo 61 genes incl HSD11B2/P2RY14/THBD; FDR no-módulo=0), gates (PASS=4:
+  CLRN1/SEMA3D/FBN2/C8ORF84), shortlist (Tier A 12 + Tier B 40).
+- NUEVO `branches/wetlab_readiness/convergence.py` (+ test_convergence.py, 4): cruza las
+  salidas de los agentes y puntua cada gen por TIPOS de evidencia INDEPENDIENTE
+  (co-expresión + diferencial + cribado de seguridad + evidencia pública). 0-4.
+  RESULTADO: STRONG (4/4) = CLRN1, SEMA3D, FBN2 (los MEJORES candidatos de
+  descubrimiento, apoyados por 4 lineas independientes). MODERATE (3/4)=37.
+  Reporte JSON+HTML. Ejecutable desde GUI: Roles (Wet-lab Readiness) + Mapa
+  (wetlab_readiness paso 3) + ROUTE_REPORT abrible. NUNCA lab-ready.
+- Verif: pytest COMPLETO 130 OK (+4); smoke 11 tabs; guard 12/0/0.
+
+### Candidatos actuales (consolidado, honesto)
+- Tier A de-riesgado (semilla): HTR4 = LEAD-FOR-REVIEW; LHCGR sobrevive adversarial.
+- Descubrimiento STRONG-convergence (4/4): CLRN1 (membrana), SEMA3D, FBN2 (secretados).
+- Eje denoised (módulo): HSD11B2, P2RY14, THBD, PTGFR... (contexto, circular).
+- Techo honesto: 0 pasan FDR genome-wide (n=14, 1 dataset). El desbloqueo real =
+  2do dataset / mas muestras. Los agentes son necesarios y funcionan; el limite es DATO.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n LOOP — 200 -> 62 hardcoded
+
+Modo loop (auditar->arreglar->verificar) sobre TODOS los strings hardcodeados.
+Script de auditoria: /tmp/i18n_audit.py (regex text=/title=/label= + messagebox sin
+i18n.t/L). Convertidos por tanda (cada una con compile + suite + smoke + guard):
+- main_window: dialogo Blueprint-email completo + 8 titulos de dialogos de accion +
+  ~35 titulos messagebox Info/Error/Aviso (ui_info/ui_error/ui_warning) + nav V30/Blueprint.
+- validation3d: titulos messagebox Info/Error. timestamps: contadores (Total/Sin
+  estampar/Pendientes/Confirmados) + dialogo + re-aplica en apply_lang. outreach:
+  labels/dialogos/columnas. dashboard: Iniciando/Cargando/badges/placeholder.
+  candidate_factory/experts/discovery_explainer/v35: labels + Error/Info.
+  discovery_map: textos de pantalla de ruta (COPY: map_apa_tissue/map_not_validation/
+  map_insilico_signal/map_route_decision via L()). interface_reengineering +
+  process_center_gui_patch + brief_no_confidencial: Procesos/Centro de Procesos/
+  Candidatos/Ejecutar cartera/brief (con import i18n añadido donde faltaba).
+- +i18n keys ui_*/bp_*/ts_*/or_*/kg_*/ir_*/dash_*/mw_msg_*/map_* . i18n ES==EN=732.
+- FIX test: test_route_screen_is_process_not_dense_info_panel ahora chequea la i18n key
+  'map_route_decision' (antes el literal "DECISION DE LA RUTA").
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; guard 12/0/0; toggle ES<->EN.
+
+### Estado: UI navegable PERSISTENTE = 100% bilingue. Restan 62 hardcoded:
+- ~15 son NOMBRES PROPIOS de marca en titulos de messagebox (CONN-CURE, Candidate
+  Factory, APA Predictive Model, Discovery Map, Brief no confidencial) = identicos en
+  ambos idiomas; "Contextual help" ya en EN; par outreach 583/595 ya es condicional EN/ES.
+- ~48 son dialogos/LOGS OPERATIVOS TRANSITORIOS del KAGGLE GPU panel (36) y el console
+  de V30 (12): popups/log durante un job. Convertirlos completos (titulo+cuerpo) es
+  desproporcionado para herramientas de nicho; pendiente opcional.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): MANUAL EN con capturas reales
+
+Pedido: documento con capturas de la app en INGLES, detallado, que explique cada cosa.
+- NUEVO `scripts/capture_en_screenshots.py`: replica el arranque de CONN_CURE_GUI.py
+  (mismos parches), fuerza i18n=EN, y captura cada pantalla con Pillow ImageGrab ->
+  docs/guide_en/img/*.png (7 capturas REALES: map/route/home/candidates/roles/
+  process_center/v30). La captura CONFIRMA que el sidebar y el mapa ya estan en EN.
+- NUEVO `docs/guide_en/USER_GUIDE_EN.md` + `.html` (markdown->html con estilo): manual
+  detallado en ingles de header/execution bar/status strip/sidebar(14)/mapa/rutas/
+  candidates/roles/process center/v30 + como funcionan los agentes + limite honesto.
+- Verif: 7 PNGs generados; HTML 14KB; guia revisada. (Solo docs/scripts; no toca codigo
+  de la app.)
+- Regenerar tras cambios de UI: `python scripts/capture_en_screenshots.py`.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): NUEVA FUNCION — eje DENOISED (module eigengene)
+
+Pedido: mas/mejores candidatos + mas funciones. ADITIVO; no toca core ni gates.
+- Refactor SEGURO: extraido `_load_matrix_data()` (compartido); compute() usa el helper
+  y da resultado identico (CLRN1 0.812, verificado).
+- NUEVA `genome_wide.compute_module()`: eje de enfermedad DENOISED estilo WGCNA. En vez
+  de 1 gen ruidoso (CYP11B2) sobre n=14, arma el MODULO (top-K co-expresados) y usa su
+  EIGENGENE (media de z-scores) como eje robusto; re-correlaciona el transcriptoma.
+- HALLAZGO + HONESTIDAD: el eigengene single-gen daba 0 FDR-sig; el modulo da un MODULO
+  coherente (61 genes: HSD11B2 -via mineralocorticoide-, P2RY14, THBD, PTGFR, ABCB4,
+  CXCL2... varios de superficie). PERO los miembros del modulo correlacionan con su
+  propio eigengene (CIRCULAR) -> se EXCLUYEN del descubrimiento. Probado SOLO genes
+  FUERA del modulo: 0 pasan FDR (q minimo 0.73). => el modulo es mejor CARACTERIZACION
+  del eje (mejores candidatos coherentes), pero NINGUN gen nuevo pasa FDR genome-wide:
+  el limite sigue siendo el tamano muestral (n=14), no el metodo. NO se infla nada.
+- Reporte `write_module_reports` (JSON+HTML, MOD_SUMMARY/MOD_HTML). CLI `--module`.
+  Ejecutable desde GUI: Roles (Hypothesis Expander) + Mapa (Co-expresion paso 5) +
+  ROUTE_REPORT abrible. engine.pearson_pvalue/bh_qvalues reutilizados.
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; guard 12/0/0; i18n 681.
+
+### Interpretacion para el usuario (honesta)
+"Mas/mejores candidatos" honesto = un MODULO coherente de genes del eje (incl. HSD11B2,
+varios de superficie) mejor que hits sueltos de 1 gen. NO son lab-ready ni pasan FDR
+como descubrimientos nuevos. El desbloqueo real para que candidatos NUEVOS pasen FDR
+sigue siendo MAS DATOS (2do dataset / mas muestras), no mas computo.
+
+### PENDIENTE
+Ayuda v34 (enriquecer 16 pantallas) + cola i18n (kaggle dyn/outreach/v30 logs/etc.).
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n fase 6 — CAUSA RAIZ del sidebar + arrows + fase
+
+La fase 5 toco responsive_sidebar_patch pero el sidebar SEGUIA en ES (captura). CAUSA
+RAIZ: gui/interface_reengineering_patch.py tiene su PROPIO `NAV` (ES hardcoded) y es el
+que CONSTRUYE y re-etiqueta los botones (_set_active) -> tapaba el otro patch. Arreglado
+en la fuente:
+- interface_reengineering_patch: NAV/_set_active/build usan NAV_KEYS + _nav_label
+  (i18n.t). Boton "▶ Flujo seguro" -> nav_safe_flow. Registrado i18n.on_change ->
+  re-etiqueta el sidebar EN VIVO al togglear (sin reabrir).
+- discovery_map_panel: flechas de dependencia "despues"/"safety" -> COPY dep_after/
+  dep_safety (L()). Ahora "after"/"safety" en EN.
+- conservative_language.phase_from_score: bilingue (i18n) -> "sin candidato lab-ready"
+  ahora "no lab-ready candidate" en EN (lo mostraba el status strip "sin candidato lab").
+- +nav_safe_flow, dep_*. i18n ES==EN=681.
+- Verif (a nivel funcion, el sidebar lo crea el patch en runtime via CONN_CURE_GUI):
+  nav map Mapa->Map, safe ▶Flujo seguro->▶Safe flow, dep despues->after, fase ES->EN.
+  pytest COMPLETO 126 OK; smoke 11 tabs; guard 12/0/0.
+
+### PENDIENTE
+- Ayuda v34: enriquecer las 16 pantallas restantes (mecanismo bilingue OK; 1/17 hecha).
+  Opcional: re-render en vivo de la ventana de ayuda abierta (hoy es snapshot al abrir).
+- Cola i18n: kaggle logs dinamicos, outreach_panel, v30 logs, timestamps, validation3d,
+  brief, dialogo Blueprint-email (main_window).
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n fase 5 (autonomo) — sidebar, mapa, barra, ayuda v34
+
+Usuario (capturas): barra lateral entera en ES, mapa en ES, "Cycle: Ciclo: 27" (doble
+etiqueta), "Trend subiendo", ayudas pobres y que no cambian a EN.
+- BARRA LATERAL (responsive_sidebar_patch): LABELS->LABEL_KEYS (i18n) + _set_sidebar usa
+  i18n.t + guarda _sidebar_current_key + i18n.on_change re-etiqueta al togglear. 14 items.
+- BUG doble etiqueta (main_window): los _sb_vars ponian "Ciclo: {v}" y la etiqueta i18n
+  ya ponia "Cycle:" -> ahora el valor lleva SOLO el dato. Idem Score/Gasto/Uptime.
+- TENDENCIA (status_strip): "subiendo/bajando/estable" -> trend_rising/falling/stable.
+- MAPA (discovery_map_panel): ROUTE_FLOW_LABELS_EN + _flow_label (nombres/subtitulos de
+  ruta), stage nodes ES/EN (PREDICCION->PREDICTION...), state labels via COPY
+  (compuerta/datos/sin lab-ready -> gate/data/not lab-ready). El mapa redibuja en toggle.
+- AYUDA v34_3: VERIFICADO que ES bilingue y SI renderiza EN en modo EN (is_en()->
+  i18n.is_english()). La captura salio en ES porque la ventana de ayuda es un snapshot
+  al abrir (si toggleas con la ayuda abierta no cambia; re-abrir en EN si funciona).
+  ENRIQUECIDO el contenido de la pantalla 'candidates' (la de la captura): 6 pasos
+  detallados + descripciones mas ricas, bilingue.
+- +nav_*/trend_* claves. i18n ES==EN=680.
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN OK; guard 12/0/0.
+
+### PENDIENTE (cola larga i18n + ayudas)
+- Enriquecer las otras 16 pantallas de ayuda v34_3 (contenido; el mecanismo bilingue ya
+  funciona).
+- i18n cola: kaggle_panel (logs dinamicos del job), outreach_panel(14), v30 logs(13),
+  timestamps_panel(6), validation3d_panel(6), brief(4), interface_reengineering_patch(8),
+  main_window dialogo Blueprint-email (~14, modal). Script de auditoria en handoff fase 4.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n fase 4 — strings que NO cambiaban de idioma
+
+Usuario reporto que ALGUNOS elementos no cambian al togglear idioma. Auditoria
+(script): 200 strings UI hardcodeados en 18 archivos. Arregladas las de los paneles
+VISIBLES de pestaña (las que mas se ven):
+- candidate_factory_panel: titulo/5 botones/recordatorio/status + import i18n + refs +
+  apply_lang real (antes solo recargaba la matriz).
+- experts_panel: Guardar/Cancelar (ui_save/ui_cancel), Ruta A/B (refs+apply_lang),
+  titulo EXPERTOS.
+- discovery_explainer_panel: GUIA, nav prev/next, Detalles tecnicos, Ajustar +
+  apply_lang real (antes era 'pass').
+- stages_panel: "Proximas acciones" / "Todas las etapas en marcha".
+- dashboard_panel: Estado APIs, Sin verificar, badges GANADORA/META/Corriendo/
+  Descartada, Sin ciclos previos (rebuild ya re-traduce).
+- main_window: titulo "Centro de Control" + boton "← MAPA" + en _apply_lang.
+- +35 claves i18n (ES==EN=663). ui_help_btn/ui_save/ui_cancel compartidas.
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN OK; guard 12/0/0.
+
+### PENDIENTE i18n (cola larga, ~169 strings) — por archivo
+main_window(53: dialogo Blueprint-email modal + algunos menus/about/nav),
+kaggle_panel(43: mensajes de estado DINAMICOS del job + dialogos), outreach_panel(14),
+v30_research_panel(13: logs de accion transitorios), interface_reengineering_patch(8),
+timestamps_panel(6), validation3d_panel(6), brief_no_confidencial(4),
+candidate_factory(~5 ayuda/detalle), discovery_explainer(~4), dashboard(~3 dinamicos).
+Mayoria = dialogos modales / logs operativos / paneles secundarios. Script de
+auditoria: ver patron en este handoff (regex text=/title= sin i18n.t). Core intacto.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): ampliar abanico CON control de ruido (FDR)
+
+Pedido: ampliar las oportunidades desde la ejecucion de los agentes, sin meter ruido.
+- NUEVO en engine.py: pearson_pvalue() (p exacto via beta incompleta, Python puro) +
+  bh_qvalues() (FDR Benjamini-Hochberg). Verificado: p(0.894,14)=1.6e-5, p(0.60,14)=0.023.
+- genome_wide.compute(): red AMPLIADA (|r|>=0.5, antes 0.6) + q-valor (FDR) por
+  candidato sobre TODOS los genes testeados. Devuelve el conjunto FDR-significativo
+  (tope max_candidates) o top_n si no hay. Campos nuevos: p_value/q_value/
+  fdr_significant; summary: n_genes_tested/n_candidates_raw/n_fdr_significant/fdr_alpha.
+- report.py + __main__: el agente reporta testeados / pool / FDR-significativos.
+  CSV+HTML con p/q/sig. Se corre desde Roles y Mapa (sin cambios de cableado).
+
+HALLAZGO HONESTO (clave): con n=14 APA vs 20.426 genes, el pool |r|>=0.5 = 1797, pero
+FDR-significativos (q<0.1) = 0. El mejor (P2RY14, r=0.894) tiene q=0.106 — justo al
+borde. Es decir: SE PUEDE ampliar el abanico, pero en ESTE dataset ni el top sobrevive
+la correccion por multiplicidad. El abanico se abre, el ruido se MIDE (no se esconde);
+lo que falta para que los candidatos pasen FDR es MAS DATO (2do dataset / mas muestras),
+no mas computo. P2RY14 (GPCR purinergico de superficie) = nuevo lead plausible que
+surgio del barrido, honestamente marcado NO significativo.
+
+Verif: pytest COMPLETO 126 OK; smoke 11 tabs; guard PASS=12/0/0. Core/AUC/gates intactos.
+
+GUI: el barrido ampliado+FDR YA se corre desde Roles y Mapa. ADEMAS se añadio
+coexpression/adversarial/wetlab a ROUTE_REPORT_HTML -> ahora el boton "Abrir reporte"
+del Centro de Procesos del mapa abre el HTML con p-valor/q-valor (coexpression) y los
+de adversarial/readiness. Botones "Abrir reporte (HTML)"/"Actualizar mapa" bilingues.
+-> ejecutar + VER resultados (q-valores) 100% desde la interfaz. (45 tests afectados OK.)
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n COMPLETO — atlas + kaggle (fin fase 3)
+
+Cierre de la i18n del GUI: los 2 paneles grandes restantes.
+- gui/molecular_atlas_panel.py: ya estaba i18n-keyed (89 claves) pero SIN apply_lang.
+  Refactor de menus a claves (re-traducibles), refs guardadas, NUEVO apply_lang()
+  (header/subtitulo/leyenda/botones/menus/headers de tabla) + boton ❓Ayuda (ES/EN).
+- gui/kaggle_panel.py: 13 strings hardcoded -> i18n; NUEVO apply_lang() (titulo/
+  subtitulo/filas/6 botones/log/leyendas) + boton ❓Ayuda (ES/EN). Mensajes de estado
+  dinamicos (semaforo durante un job) quedan operativos; se actualizan al refrescar.
+- main_window cascada: + molecular(atlas_panel ya estaba) + kaggle_panel.
+- +40 claves i18n (ES==EN=633).
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN app completa OK
+  (atlas y kaggle re-traducen en contexto); guard PASS=12/0/0.
+
+### Estado i18n GUI = COMPLETO en paneles visibles
+TODOS los paneles tab/sub-tab tienen apply_lang y estan en la cascada, con ayuda
+ES/EN: Roles, Mapa (guidance+pasos), Candidatos, V30, Config, Process Center,
+Molecular Atlas, Kaggle MD, + header/menus/8 tabs base. v35_candidate_factory_patch
+= 0 strings hardcoded (nada que traducir). Pendiente menor: textos de log
+transitorios (operativos) en algunos paneles. Core/AUC/gates intactos.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n config_panel + process_center_panel
+
+Continuacion fase 2 i18n (todo bilingue + ayuda ES/EN + UX navegable).
+- gui/config_panel.py: etiquetas de campo + tooltips eran ES hardcoded. Ahora todas
+  via i18n; tooltips BILINGUES (se resuelven en el hover, sin re-bindear); NUEVO boton
+  ❓Ayuda (ES/EN); apply_lang() re-traduce labels/botones/secciones. _campo_* y _seccion
+  toman claves i18n. Añadido a la cascada de main_window.
+- gui/process_center_panel.py: reescrito i18n-driven (titulo/subtitulo/4 botones/
+  consola/grupos con title_es/_en + why + pasos label_es/_en/modulo/mensajes del
+  worker/menu de reportes); NUEVO boton ❓Ayuda; apply_lang() re-renderiza tarjetas +
+  re-traduce chrome. Añadido a la cascada.
+- +~55 claves i18n (ES==EN=609).
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN app completa OK;
+  guard PASS=12/0/0.
+
+### Estado i18n GUI
+COMPLETO/bilingue+ayuda: header/menus/8 tabs base, Roles, Mapa (guidance 12 rutas +
+22 pasos), Candidatos, V30, Config (Setup), Process Center, file-picker 2do dataset.
+PENDIENTE (solo los 2 grandes, turno dedicado c/u con test):
+kaggle_panel(1374), molecular_atlas_panel(1362). Core intacto.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): i18n fase 2 — panel V30 + ayuda bilingue
+
+Continuacion i18n. Pedido: todo bilingue + ayuda ES/EN + UX con sentido de navegacion.
+- gui/v30_research_panel.py: reescrito i18n-driven (titulo/intro/secciones/botones/
+  texto "Ruta recomendada"), NUEVO boton ❓Ayuda con texto ES/EN, apply_lang() que
+  re-renderiza toolbar + reescribe intro. main_window: tab via i18n.t("tab_v30") +
+  añadido a la cascada + re-traduccion de tab. +25 claves i18n (ES==EN=550).
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN app completa OK;
+  guard PASS=12/0/0.
+
+### Estado i18n GUI (cobertura honesta)
+BILINGUE/COMPLETO: header+botones+menus, las 8 tabs base, Roles (tab+panel+ayuda),
+Mapa (route_guidance 12 rutas + 22 pasos + fallback), Candidatos (cascada),
+V30 (tab+panel+ayuda), file-picker 2do dataset.
+PENDIENTE (fase 3, en orden): config_panel(366), process_center_panel(245),
+kaggle_panel(1374), molecular_atlas_panel(1362). Estos siguen ES; cada uno necesita
+extraer strings a i18n + apply_lang + ayuda. Los 2 ultimos son grandes (~2700 lineas)
+= pasada dedicada con test cada uno. Core intacto. AUC/gates sin tocar.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): file-picker 2do dataset + i18n (Roles + Mapa)
+
+Pedido: file-picker para import_apa + revisar interfaces/ayuda/multiidioma (todo ES/EN).
+- FILE-PICKER: boton "Cargar 2do dataset APA (CSV)" en el panel Roles -> filedialog ->
+  corre `import_apa <csv>` con salida en vivo. (gui/research_roles_panel.py)
+- BUG i18n encontrado y corregido: main_window._apply_lang NO cascadeaba a
+  research_roles_panel ni candidate_factory_panel (estaban registrados pero huerfanos),
+  y sus tabs tenian texto hardcodeado -> nunca cambiaban de idioma. Añadidos a la
+  cascada + tabs via i18n.t (tab_roles / tab_candidates).
+- ROLES HUB 100% bilingue: gui/research_roles_panel.py reescrito i18n-driven
+  (header/reminder/model-state/botones/log/ayuda) + apply_lang re-renderiza tarjetas;
+  ayuda split HELP_ES/HELP_EN. branches/research_roles/roles.py: campos *_en por rol y
+  paso + helper localized() (sin acoplar branches->gui; "label" ES sigue siendo
+  canonico para tests/CLI). +30 claves i18n (ES==EN=526).
+- MAPA 100% bilingue: gui/route_guidance.py -> ROUTE_GUIDANCE_EN (12 rutas) + _BTN_EN
+  (botones) + get_guidance() ahora LOCALIZA segun idioma (ES sigue canonico para el
+  test). gui/discovery_map_panel.py -> _STEP_LABEL_EN (22 pasos del Centro de Procesos)
+  + _step_label() + label de "compuerta sin pasos" bilingue. apply_lang ya redibuja.
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; toggle ES<->EN de la app completa sin
+  excepcion (mapa redibuja en EN); guard PASS=12/0/0.
+
+### Pendiente (i18n fase 2 — paneles legacy/secundarios SIN apply_lang)
+Quedan en español: config_panel(366), process_center_panel(245), v30_research_panel(308,
+tab visible), v35_candidate_factory_panel_patch(149), kaggle_panel(1374),
+molecular_atlas_panel(1362). Son grandes/secundarios; hacerlos uno por uno con test.
+import_apa via GUI ya cargable; tune (umbrales) sigue CLI (necesita campos). Core intacto.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): cobertura GUI completa (mapa + roles) + matriz
+
+Pedido: que TODO lo ejecutable por comando se pueda hacer desde la interfaz, con
+logica/flujo. Auditoria de cobertura: 25 CLIs de ciencia/datos.
+- HUECO encontrado: las 3 rutas-agente (coexpression/adversarial/wetlab) se dibujaban
+  en el mapa pero su Centro de Procesos NO tenia pasos (solo theranostics los tenia);
+  solo se corrian desde la pestana Roles. Arreglado:
+  - gui/route_guidance.py: +3 entradas ROUTE_GUIDANCE (briefing conservador + boton
+    'Ejecutar pasos') para coexpression_hypothesis / adversarial_falsifier /
+    wetlab_readiness.
+  - gui/discovery_map_panel.py: +3 entradas ROUTE_EXEC_STEPS (mismos procesos que
+    Roles) -> ahora corren desde el MAPA tambien.
+- Ademas, 3 utilidades teranosticas sin-args que estaban CLI-only -> expuestas en el
+  Centro de Procesos teranostico (pasos 8/9/10): discovery_expansion,
+  surfaceome_expansion, rescue_matrix.
+- RESULTADO: 23/25 CLIs alcanzables desde la GUI. Los 2 restantes (theranostics
+  import_apa, tune) requieren ARGUMENTOS (archivo CSV / umbrales) -> necesitan
+  selector/dialogo, no un boton simple; quedan CLI-only a proposito (import_apa =
+  candidato a futuro file-picker para cargar 2do dataset).
+- Verif: pytest COMPLETO 126 OK; smoke 11 tabs; guard PASS=12/0/0.
+
+### Pendiente
+Opcional UI: file-picker para import_apa (cargar 2do dataset APA desde la GUI) y
+campos para tune (umbrales). multiagente_conn intacto.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): TODOS los procesos ejecutables desde la GUI
+
+Pedido: que todo lo construido sea manejable desde la interfaz, no solo por CLI.
+- El panel `gui/research_roles_panel.py` ya renderiza un boton por cada step de
+  `branches/research_roles/roles.py` y lo lanza por subprocess con salida en vivo.
+  Faltaban exponer 3 procesos nuevos -> AÑADIDOS a roles.py:
+  - hypothesis_expander: + "Triage de evidencia externa (genome-wide, UniProt)"
+    (`...external_evidence --online`).
+  - gatekeeper: + "Cribado de seguridad genome-wide (GTEx + UniProt)"
+    (`...genome_wide_gates --online`).
+  - wetlab_readiness: + "Shortlist unificado (Tier A + Tier B)" (`...shortlist`).
+- AUDITORIA: 13 pasos en el panel Roles, los 13 mapean a un proceso real
+  (modulo importable o script existente), 0 rotos.
+- NUEVO tests/test_roles_runnable.py (3): cada step es ejecutable, los 3 procesos
+  nuevos estan expuestos, y el panel usa la misma lista ROLES.
+- Verif: pytest afectados 19 OK; smoke 11 tabs (panel construye los botones nuevos);
+  guard PASS=12/0/0. multiagente_conn intacto.
+
+### Pendiente
+Opcional: exponer tambien estos pasos en el Centro de Procesos del mapa (hoy estan en
+la pestana Roles). El resto del embudo externo (2do dataset/IHC/MS) sigue igual.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): fix over-claim genome-wide + gates de seguridad
+
+Pedido del usuario tras "cuantos candidatos serios tenemos": (a) corregir over-claim,
+(b) pasar los 40 genome-wide por gates de seguridad. ADITIVO; no toca core ni scorer.
+- (a) FIX over-claim en `genome_wide.py`: las etiquetas de los 40 genome-wide pasaron
+  de "EXPERT-REVIEW-READY" (sugeria que ya pasaron el filtro) a vocabulario honesto de
+  descubrimiento: DISCOVERY-CORRELATION / DISCOVERY-WEAK / DISCARD / WEAK. (El engine
+  SEMILLA conserva sus etiquetas; ahi si pasan el pipeline completo.)
+- (b) NUEVO `branches/coexpression_hypothesis/genome_wide_gates.py` (+ test): cribado
+  de seguridad sobre los 40 reusando datos REALES: off-target/organos vitales (GTEx
+  median TPM ya descargado, OFFLINE), direccion APA-vs-normal (diferencial del barrido),
+  superficie (UniProt subcelular, OPT-IN `--online`). Veredicto PASSES-SCREENING /
+  WEAKENED-AT-GATES / FAILS-GATES. NUNCA lab-ready; "passes" = cribado basico, NO
+  validacion ni presentacion.
+- RESULTADO REAL (online): de 40 -> 4 PASSES, 12 WEAKENED, 24 FAILS. Sobreviven:
+  CLRN1 (Cell membrane, diff +1.97, sin off-target = el mejor nuevo candidato),
+  SEMA3D / FBN2 / C8ORF84 (secretados/ECM). El resto cae por intracelular u off-target.
+- Respuesta honesta a "cuantos serios": 1 lead semilla (HTR4) + 4 de descubrimiento
+  que pasan cribado (CLRN1 destaca). 0 lab-ready (por diseno).
+- Tests nuevos: tests/test_genomewide_gates.py (5). Verif: pytest afectados 31 OK;
+  smoke 11 tabs; guard PASS=12/0/0.
+
+### Pendiente
+- CLRN1: confirmar superficie por IHC + 2do dataset (replica). Mismo embudo externo.
+- Opcional: cablear gates genome-wide al shortlist Tier B / mapa.
+
+---
+
+## 2026-06-13 - Sesion Claude (CLAUDE_SOLO): triage de evidencia externa + shortlist unificado
+
+Continuacion de las 3 ramas-agente. ADITIVO (no toca multiagente_conn ni el scorer).
+- NUEVO `branches/coexpression_hypothesis/external_evidence.py`: triage de
+  DISPONIBILIDAD de evidencia publica (metadato; NO interpreta biologia, NO lee
+  valores). Eje1 expresion tejido normal (presencia en GTEx, offline). Eje2
+  proteina/localizacion (UniProt `--online`, SOLO existencia de registro). Eje3
+  revisable (heuristica lexica de simbolo). Etiquetas HAS-PARTIAL / NEEDS / DEFER;
+  lab_ready siempre False. Sobre los 40 genome-wide: offline 39 HAS-PARTIAL / 1 DEFER;
+  online 40 HAS-PARTIAL (eje localizacion 38/40 disponible, 37/40 ambas fuentes).
+- NUEVO `branches/wetlab_readiness/shortlist.py`: lista corta UNIFICADA 2 niveles ->
+  `docs/UNIFIED_SHORTLIST_NOT_LAB_READY.md` (+ reports/unified_shortlist_summary.json,
+  gitignored). Tier A = de-riesgadas (semilla 12, filtro completo: co-expr+falsifier+
+  readiness con lead_priority). Tier B = descubrimiento genome-wide (40, CORRELACION,
+  AUN sin pasar gates de seguridad — caveat fuerte explicito). 0 lab-ready.
+- Tests nuevos: tests/test_external_evidence_triage.py (5),
+  tests/test_unified_shortlist.py (5; conservadores: nunca lab-ready, Tier B =
+  descubrimiento, sin palabras promocionales con limite de palabra + negacion).
+- Verif: pytest afectados 26 OK; smoke GUI 11 tabs; guard PASS=12 WARN=0 FAIL=0.
+
+### Pendiente
+- Bloqueo real (NO software): 2do dataset APA -> contraste adrenal normal (Dim5) ->
+  superficie IHC -> MS+HLA. Igual que antes.
+- Opcional: mostrar los 40 genome-wide + su triage en pestana Roles/mapa (hoy via CLI).
+
+---
+
+## 2026-06-11 - Sesion Claude (CLAUDE_SOLO): mas candidatos + scores mas nitidos (sin inflar)
+
+Feedback del usuario: "llego con muy pocos candidatos, debo tener mejores scores".
+Corregido SIN inflar ni relajar gates (mejora separacion + amplia el embudo):
+- FIX aplanamiento (adversarial_falsifier): 'single_dataset_fragility' pasa de
+  golpe-por-candidato a CAVEAT GLOBAL (afecta a todos por igual; solo 'discordant'
+  refuta a uno). Emerge lista corta real: LHCGR SURVIVES, HTR4 WEAKENED (solo
+  superficie). `global_caveats` en el summary.
+- NUEVO lead_priority_score (wetlab_readiness): combina evidencia A FAVOR
+  (co-expresion eje) x supervivencia a la refutacion x especificidad; distingue
+  debilitador BLANDO (superficie anotada, resoluble) de RIESGO duro. Tiers
+  LEAD-FOR-REVIEW / WATCH / DEFER. Resultado: HTR4 lead (~44), MC2R deferido pese a
+  co-expr alta (sin ventana adrenal) = conclusion experta documentada. NUNCA 'READY'.
+- NUEVO barrido GENOME-WIDE (coexpression_hypothesis): fetch_platform.py descarga
+  (opt-in) anotacion completa GPL10739 (242k probes -> 20438 genes); genome_wide.py
+  co-expresa TODO el transcriptoma con CYP11B2. `--fetch-platform --genome-wide`.
+  40 candidatos NUEVOS fuera de la semilla (ATP2B3 driver APA = sanidad biologica;
+  SLC24A3/CALN1/PRKCH/MCTP2 = cluster calcio). Siguen siendo correlacion.
+- Roles: paso "MAS candidatos: barrido genome-wide" en el rol Hypothesis Expander.
+  .gitignore: mapa completo GPL10739 (pesado, regenerable). Tests +4 (16 en el file).
+- Verif: pytest 108 OK, smoke 11 tabs, guard PASS=12/0/0.
+
+NOTA HONESTA: nada de esto sube el TECHO (sigue sin lab-ready). Mejora separacion +
+justificacion del ranking y amplia el embudo. El bloqueo sigue siendo evidencia
+EXTERNA (2do dataset -> contraste -> IHC -> MS). multiagente_conn intacto.
+
+---
+
+## 2026-06-11 - Sesion Claude (CLAUDE_SOLO): 3 ramas-agente de hipotesis + gap wet-lab
+
+- NUEVAS 3 ramas-agente (ADITIVAS; no tocan multiagente_conn ni composite_scorer):
+  1) `branches/coexpression_hypothesis/` (Hypothesis Expander): co-expresion con el
+     eje CYP11B2 sobre GSE64957 REAL (reusa data_loader de apa_predictive_model;
+     Pearson en Python puro). Re-descubre MC2R/HTR4/KCNJ5 axis-linked. Reporta brecha
+     genome-wide (anotacion completa GPL10739 pendiente).
+  2) `branches/adversarial_falsifier/` (red-team): 6 pruebas de falsacion que reusan
+     las señales por-gen de apa_predictive_model.validate (no duplica ciencia).
+     SURVIVES/WEAKENED/LIKELY-FALSE. Resultado honesto: 0 sobreviven limpio, todas
+     debilitadas por single_dataset_fragility.
+  3) `branches/wetlab_readiness/` (triage pre-wet-lab): evidencia presente vs externa
+     faltante + "pregunta mas barata primero" (pregunta, NO protocolo) + revisor.
+     Veredicto maximo NEEDS-EXTERNAL-EVIDENCE; NUNCA 'READY'.
+- Cableado: 3 rutas en conn_cure_route_registry.json + hooks defensivos en
+  status_builder.py (`_augment_branch`). 3 roles en research_roles/roles.py (pestana
+  Roles, 8 roles, aparecen solos). reports/ de las 3 ramas -> .gitignore.
+- Doc nuevo: docs/WETLAB_READINESS_GAP_ANALYSIS.md (brechas en orden de costo:
+  2do dataset -> contraste -> IHC -> MS+HLA; checklist de revision experta).
+- Tests: tests/test_hypothesis_agents.py (12). AI_DECISIONS regla #14.
+- Verif: pytest 104 OK, smoke 11 tabs, guard PASS=12/0/0, dynamic_status 13 rutas.
+
+### Pendiente
+2do dataset APA independiente (lo barato que mas de-riesga; sin el nada sobrevive
+limpio). Luego IHC superficie + contraste vs adrenal normal + MS-inmunopept. Barrido
+co-expresion genome-wide cuando exista la anotacion completa de GPL10739. El bloqueo
+sigue siendo evidencia EXTERNA, no mas computo. multiagente_conn intacto.
+
+---
+
 ## 2026-06-09 - Sesion Claude (CLAUDE_SOLO): Evidence Matrix en la GUI
 
 - Hueco: la tabla del modelo APA estaba en archivos, no en la interfaz.

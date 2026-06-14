@@ -320,7 +320,7 @@ class OutreachPanel(ttk.Frame):
         self._adj_frame_lf.grid(row=1, column=0, sticky="ew", padx=6, pady=4)
 
         self._lbl_blueprint = tk.Label(
-            self._adj_frame_lf, text="📄 Blueprint: —",
+            self._adj_frame_lf, text=i18n.t("or_blueprint_dash"),
             font=("Consolas", 8), bg=t["BG_MAIN"], fg=t["FG_MUTED"],
             anchor="w", cursor="hand2")
         self._lbl_blueprint.pack(fill="x", padx=8, pady=2)
@@ -343,7 +343,7 @@ class OutreachPanel(ttk.Frame):
         self._lbl_blueprint_status.pack(side="left", padx=8)
 
         self._lbl_ndas = tk.Label(
-            self._adj_frame_lf, text="📁 NDAs: —",
+            self._adj_frame_lf, text=i18n.t("or_ndas_dash"),
             font=("Consolas", 8), bg=t["BG_MAIN"], fg=t["FG_MUTED"], anchor="w")
         self._lbl_ndas.pack(fill="x", padx=8, pady=(0, 4))
 
@@ -370,7 +370,7 @@ class OutreachPanel(ttk.Frame):
         self._tree.heading("sel",    text="✓")
         self._tree.heading("prio",   text="#")
         self._tree.heading("nombre", text=i18n.t("out_col_name"))
-        self._tree.heading("email",  text="Email")
+        self._tree.heading("email",  text=i18n.t("or_col_email"))
         self._tree.heading("lang",   text=i18n.t("out_col_lang"))
         self._tree.heading("estado", text=i18n.t("out_col_status"))
 
@@ -563,7 +563,7 @@ class OutreachPanel(ttk.Frame):
                 text=f"📄 Blueprint: {archivos[0].name}  (doble clic para abrir)")
         else:
             self._blueprint_path = None
-            self._lbl_blueprint.configure(text="📄 Blueprint: No encontrado — ejecuta un ciclo")
+            self._lbl_blueprint.configure(text=i18n.t("or_blueprint_missing"))
 
         # NDAs
         ndas_dir = self.project_dir / "results" / "ip_protection" / "NDAs"
@@ -721,7 +721,7 @@ class OutreachPanel(ttk.Frame):
         self._refrescar_preview()
 
     def _agregar(self):
-        dlg = _EditDialog(self, title="Agregar destinatario")
+        dlg = _EditDialog(self, title=i18n.t("or_add_recipient"))
         self.wait_window(dlg)
         if dlg.result:
             dlg.result["priority"] = len(self._recipients) + 1
@@ -737,7 +737,7 @@ class OutreachPanel(ttk.Frame):
         idx = self._tree.index(sel[0])
         if idx >= len(self._recipients):
             return
-        dlg = _EditDialog(self, title="Editar destinatario",
+        dlg = _EditDialog(self, title=i18n.t("or_edit_recipient"),
                           data=self._recipients[idx])
         self.wait_window(dlg)
         if dlg.result:
@@ -1360,7 +1360,7 @@ class _EnviarDialog(tk.Toplevel):
         try:
             os.startfile(str(ruta))
         except Exception as e:
-            messagebox.showerror("Error al abrir", str(e), parent=self)
+            messagebox.showerror(i18n.t("or_err_open"), str(e), parent=self)
 
     def _agregar_adj(self):
         rutas = filedialog.askopenfilenames(
@@ -1572,7 +1572,7 @@ class _BatchEnviarDialog(tk.Toplevel):
         self._log.configure(state="disabled")
 
     def _iniciar(self):
-        self._btn.configure(state="disabled", text="Enviando…")
+        self._btn.configure(state="disabled", text=i18n.t("or_sending"))
         adj_sel = [p for p, v in self._adj_checks.items() if v.get()]
         sel = list(self._sel)
 

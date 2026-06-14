@@ -224,20 +224,53 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
 
     "candidates": screen(
         "Candidatos / Candidate Factory", "Candidates / Candidate Factory",
-        "Gestiona la cartera computacional Candidate Factory / Evidence Portfolio: ejecutar cartera, cargar reporte y abrir resultados. No valida biología ni promueve LAB_READY.",
-        "Manages the computational Candidate Factory / Evidence Portfolio: run portfolio, load report and open results. It does not validate biology or promote LAB_READY.",
-        ["Usa 'Ejecutar cartera' solo si cambió evidencia o configuración.", "Usa 'Cargar reporte' para revisar sin recalcular.", "Usa 'Abrir carpeta resultados' para CSV/MD/HTML.", "Lee RED/AMBER/GREEN y el bloqueador por candidato.", "Si el bloqueador es MS/IHC/segundo dataset/Dim 5, pasa a V33/Expertos."],
-        ["Use 'Run portfolio' only if evidence or configuration changed.", "Use 'Load report' to review without recalculating.", "Use 'Open results folder' for CSV/MD/HTML.", "Read RED/AMBER/GREEN and each candidate blocker.", "If the blocker is MS/IHC/second dataset/Dim 5, move to V33/Experts."],
-        "Seeds/rutas, Candidate Factory, safety gates y candidate_factory/results.",
-        "Seeds/routes, Candidate Factory, safety gates and candidate_factory/results.",
-        "Portfolio, reporte, CSV/MD/HTML y bloqueadores por candidato.",
-        "Portfolio, report, CSV/MD/HTML and blockers per candidate.",
-        "Primero: 'Cargar reporte'. Ejecuta cartera solo si cambió algo.",
-        "First: 'Load report'. Run portfolio only if something changed.",
-        "Resolver el bloqueador por candidato antes de promover interpretación.",
-        "Resolve each candidate blocker before promoting interpretation.",
-        "Seeds → Portfolio → Semáforo → Bloqueador → Evidencia",
-        "Seeds → Portfolio → Color state → Blocker → Evidence",
+        "Gestiona la cartera computacional Candidate Factory + Matriz de Evidencia "
+        "(modelo APA). Cada candidato se muestra con 6 ejes de evidencia "
+        "(especificidad APA, penalización vs adrenal normal, off-target en órganos "
+        "vitales, consistencia cross-dataset, superficie y score de validación) y un "
+        "ESTADO: RED / AMBER / GREEN-COMPUTATIONAL / EXPERT-REVIEW-READY. Al hacer clic "
+        "en una fila ves POR QUÉ está en ese estado, por qué NO es primario y qué "
+        "evidencia falta. NO valida biología y NO promueve LAB_READY: "
+        "GREEN-COMPUTATIONAL ≠ lab-ready.",
+        "Manages the computational Candidate Factory + Evidence Matrix (APA model). "
+        "Each candidate is shown with 6 evidence axes (APA specificity, normal-adrenal "
+        "penalty, vital-organ off-target, cross-dataset consistency, surface and "
+        "validation score) and a STATUS: RED / AMBER / GREEN-COMPUTATIONAL / "
+        "EXPERT-REVIEW-READY. Clicking a row shows WHY it has that status, why it is "
+        "NOT primary and which evidence is missing. It does not validate biology and "
+        "does not promote LAB_READY: GREEN-COMPUTATIONAL ≠ lab-ready.",
+        ["'Refrescar matriz' / 'Abrir reporte HTML': revisá la cartera actual sin recalcular nada.",
+         "'Re-ranking APA (modelo)': reordena los candidatos con el modelo transparente "
+         "(regresión logística L2, leave-one-patient-out CV sobre GSE64957). Entrena en "
+         "segundos y NO queda corriendo en segundo plano.",
+         "'Ejecutar cartera': sólo si cambió la evidencia o la configuración (recalcula todo).",
+         "Hacé clic en una fila: leé los 6 ejes, el ESTADO y el BLOQUEADOR por candidato "
+         "(qué evidencia externa concreta falta).",
+         "'Abrir ficha': dossier por candidato (existe / falta / qué lo mataría / qué lo "
+         "subiría / experto sugerido).",
+         "Si el bloqueador es MS / IHC / 2º dataset / Dimensión 5, NO es computacional: "
+         "pasá a Expertos / Outreach con un resumen NO confidencial."],
+        ["'Refresh matrix' / 'Open HTML report': review the current portfolio without recomputing anything.",
+         "'APA re-ranking (model)': reorders candidates with the transparent model "
+         "(L2 logistic regression, leave-one-patient-out CV on GSE64957). It trains in "
+         "seconds and does NOT keep running in the background.",
+         "'Run portfolio': only if evidence or configuration changed (recomputes everything).",
+         "Click a row: read the 6 axes, the STATUS and the per-candidate BLOCKER "
+         "(which concrete external evidence is missing).",
+         "'Open dossier': per-candidate dossier (exists / missing / what would kill it / "
+         "what would raise it / suggested expert).",
+         "If the blocker is MS / IHC / 2nd dataset / Dimension 5, it is NOT computational: "
+         "move to Experts / Outreach with a NON-confidential summary."],
+        "Seeds/rutas, modelo APA (GSE64957), gates de seguridad, cross-check HPA/GTEx/UniProt y candidate_factory/results.",
+        "Seeds/routes, APA model (GSE64957), safety gates, HPA/GTEx/UniProt cross-check and candidate_factory/results.",
+        "Matriz de evidencia (6 ejes + estado + por qué), portfolio, reporte HTML/CSV/MD, ficha por candidato y bloqueador por candidato. lab_ready = 0 siempre.",
+        "Evidence matrix (6 axes + status + why), portfolio, HTML/CSV/MD report, per-candidate dossier and per-candidate blocker. lab_ready = 0 always.",
+        "Primero 'Refrescar matriz' para ver la cartera; corré 'Re-ranking APA' o 'Ejecutar cartera' sólo si querés recalcular.",
+        "First 'Refresh matrix' to see the portfolio; run 'APA re-ranking' or 'Run portfolio' only if you want to recompute.",
+        "Resolver el bloqueador externo de cada candidato (2º dataset → contraste → IHC → MS) antes de interpretar nada como avance. Nunca declarar lab-ready.",
+        "Resolve each candidate's external blocker (2nd dataset → contrast → IHC → MS) before interpreting anything as progress. Never declare lab-ready.",
+        "Seeds → Modelo APA → 6 ejes → Estado → Bloqueador → Evidencia externa",
+        "Seeds → APA model → 6 axes → Status → Blocker → External evidence",
     ),
 
     "v30_research": screen(

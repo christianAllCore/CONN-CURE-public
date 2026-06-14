@@ -141,7 +141,7 @@ def apply_v35_candidate_factory_panel_patch() -> None:
         try:
             os.startfile(str(path))
         except Exception:
-            messagebox.showinfo("Resultados", str(path))
+            messagebox.showinfo(i18n.t("ui_results"), str(path))
 
     cls.run_factory = run_factory
     cls.load_report = load_report

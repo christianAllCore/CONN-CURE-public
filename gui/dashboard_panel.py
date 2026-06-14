@@ -255,7 +255,7 @@ class DashboardPanel(tk.Frame):
              "Azul < 60% | Naranja 60–85% | Verde ≥ 85% (meta).\n"
              "La línea roja vertical marca el umbral de 85%.")
 
-        self._score_info = tk.Label(card_score, text="Iniciando...",
+        self._score_info = tk.Label(card_score, text=i18n.t("dash_starting"),
             font=("Arial", 9), fg=t["FG_MUTED"], bg=t["BG_CARD"])
         self._score_info.grid(row=2, column=0, pady=(0, 8))
         _tip(self._score_info,
@@ -348,7 +348,7 @@ class DashboardPanel(tk.Frame):
 
         # Resumen textual
         self._semaforo_resumen = tk.Label(
-            card_semaforo, text="Cargando ciclos…", font=("Arial", 9),
+            card_semaforo, text=i18n.t("dash_loading_cycles"), font=("Arial", 9),
             bg=t["BG_CARD"], fg=t["FG_MUTED"], anchor="w",
         )
         self._semaforo_resumen.pack(fill="x", padx=12, pady=(0, 8))
@@ -531,7 +531,7 @@ class DashboardPanel(tk.Frame):
                  "Verde oscuro = ganadora | Color propio = activa.")
 
             # Score label (una línea, fuente pequeña)
-            score_lbl = tk.Label(card_race, text="Score: 0.000  |  P(lab): —%  |  Ciclo: —",
+            score_lbl = tk.Label(card_race, text=i18n.t("dash_score_placeholder"),
                                  font=("Arial", 7), fg=t["FG_MUTED"], bg=t["BG_CARD"])
             score_lbl.grid(row=i*3+2, column=0, padx=8, pady=(0, 2), sticky="w")
             _tip(score_lbl,
@@ -582,7 +582,7 @@ class DashboardPanel(tk.Frame):
         sem_outer = tk.Frame(p, bg=t["BG_CARD"], relief="flat",
                              highlightthickness=1, highlightbackground=t["FG_BORDER"])
         sem_outer.grid(row=0, column=1, padx=(0, 5), pady=5, sticky="nsew")
-        hdr_sem = tk.Label(sem_outer, text="🚦  Estado APIs",
+        hdr_sem = tk.Label(sem_outer, text=i18n.t("dash_apis"),
                            font=("Arial", 9, "bold"),
                            bg=t["BG_HDR"], fg=t["FG_HDR"], anchor="w", padx=8, pady=3)
         hdr_sem.pack(fill="x")
@@ -619,7 +619,7 @@ class DashboardPanel(tk.Frame):
             self._sem_labels[provider] = (luz, None, estado)
 
         # Timestamp de última verificación
-        self._sem_ts = tk.Label(sem_outer, text="Sin verificar",
+        self._sem_ts = tk.Label(sem_outer, text=i18n.t("dash_unverified"),
                                 font=("Arial", 6), fg=t["FG_MUTED"],
                                 bg=t["BG_CARD"], anchor="e", padx=6)
         self._sem_ts.pack(fill="x", side="bottom", pady=(0, 3))
@@ -819,19 +819,19 @@ class DashboardPanel(tk.Frame):
 
             # Color de estado
             if ganadora:
-                est_text  = "🏆 GANADORA"
+                est_text  = i18n.t("dash_badge_winner")
                 est_color = COLOR_WIN
                 bar_color = COLOR_WIN
             elif estado == "GO_LAB":
-                est_text  = "🟢 META CRUZADA"
+                est_text  = i18n.t("dash_badge_meta")
                 est_color = "#2e7d32"
                 bar_color = "#66bb6a"
             elif estado == "ACTIVA":
-                est_text  = "🏃 Corriendo"
+                est_text  = i18n.t("dash_badge_running")
                 est_color = "#1565c0"
                 bar_color = color
             else:
-                est_text  = "🔴 Descartada"
+                est_text  = i18n.t("dash_badge_discarded")
                 est_color = "#c62828"
                 bar_color = "#ef9a9a"
 
@@ -978,7 +978,7 @@ class DashboardPanel(tk.Frame):
         self._semaforo_ciclos_data = []
 
         if not ciclos_visibles:
-            c.create_text(w // 2, 21, text="Sin ciclos previos en estado_global.json",
+            c.create_text(w // 2, 21, text=i18n.t("dash_no_cycles"),
                           fill="#9e9e9e", font=("Arial", 9, "italic"))
             self._semaforo_resumen.configure(text="—")
             self._actualizar_banner_plateau([])

@@ -1,0 +1,238 @@
+"""shortlist.py — Lista corta UNIFICADA de hipótesis priorizadas (dos niveles).
+
+Integra (read-only) lo que produjeron los agentes para dar UNA sola lista corta
+defendible para revisión experta. Es honesta sobre la asimetría de evidencia:
+
+  Tier A — De-riesgadas (semilla): pasaron el filtro COMPLETO (co-expresión +
+           falsificador adversarial + readiness). Tienen lead_priority + veredicto
+           de refutación + pregunta más barata primero.
+  Tier B — Descubrimiento (genome-wide): son CORRELACIÓN con el eje + evidencia
+           pública DISPONIBLE, pero AÚN NO pasaron los gates de seguridad
+           (no tienen datos de superficie/off-target todavía).
+
+REGLA DURA: hypothesis-generating in silico. NUNCA lab-ready. Sin secuencias, sin
+IC50, sin dosis, sin protocolos. Aditivo; no toca multiagente_conn ni el scorer.
+"""
+from __future__ import annotations
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Optional
+
+HERE = Path(__file__).resolve().parent
+REPORTS = HERE / "reports"
+SUMMARY = REPORTS / "unified_shortlist_summary.json"
+PROJECT_ROOT = HERE.parent.parent
+MD_OUT = PROJECT_ROOT / "docs" / "UNIFIED_SHORTLIST_NOT_LAB_READY.md"
+
+DISCLAIMER = (
+    "Documento COMPUTACIONAL, hypothesis-generating, NO clínico, NO validado, para "
+    "revisión experta solamente. Sin secuencias, IC50, dosis ni protocolos. Ninguna "
+    "hipótesis es lab-ready (por diseño). El estado máximo es revisión por experto."
+)
+
+
+def _tier_a() -> dict:
+    """Hipótesis de-riesgadas (semilla): readiness con lead_priority + refutación."""
+    try:
+        from .readiness import triage
+        res = triage()
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "reason": f"readiness no disponible: {exc}",
+                "candidates": [], "global_caveats": []}
+    if not res.get("available"):
+        return {"available": False, "reason": res.get("reason", ""),
+                "candidates": [], "global_caveats": res.get("global_caveats", [])}
+    rows = []
+    for c in res.get("candidates", []):
+        rows.append({
+            "gene": c.get("gene"),
+            "lead_priority_tier": c.get("lead_priority_tier"),
+            "lead_priority_score": c.get("lead_priority_score"),
+            "axis_linkage_score": c.get("axis_linkage_score"),
+            "refutation_verdict": c.get("incoming_verdict"),
+            "readiness_verdict": c.get("readiness_verdict"),
+            "cheapest_first_question": c.get("cheapest_first_question"),
+            "suggested_reviewer": c.get("suggested_reviewer"),
+            "lab_ready": False,
+        })
+    return {"available": True, "candidates": rows,
+            "global_caveats": res.get("global_caveats", [])}
+
+
+def _load_json(path: Path) -> Optional[dict]:
+    try:
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _tier_b() -> dict:
+    """Hipótesis de descubrimiento genome-wide: co-expresión + evidencia disponible.
+    Correlación, AÚN sin pasar gates de seguridad."""
+    try:
+        from branches.coexpression_hypothesis.report import GW_SUMMARY
+        from branches.coexpression_hypothesis.external_evidence import EV_SUMMARY
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "reason": f"módulos genome-wide ausentes: {exc}",
+                "candidates": []}
+    gw = _load_json(GW_SUMMARY)
+    if not gw or not gw.get("candidates"):
+        return {"available": False,
+                "reason": ("Sin barrido genome-wide. Corre primero "
+                           "`python -m branches.coexpression_hypothesis "
+                           "--fetch-platform --genome-wide`."),
+                "candidates": []}
+    ev = _load_json(EV_SUMMARY) or {}
+    ev_by_gene = {str(c.get("gene", "")).upper(): c for c in ev.get("candidates", [])}
+    rows = []
+    for c in gw.get("candidates", []):
+        g = str(c.get("gene", "")).upper()
+        e = ev_by_gene.get(g, {})
+        rows.append({
+            "gene": c.get("gene"),
+            "axis_linkage_score": c.get("axis_linkage_score"),
+            "linkage": c.get("linkage"),
+            "apa_vs_normal_log2": c.get("apa_vs_normal_log2"),
+            "hypothesis_status": c.get("hypothesis_status"),
+            "evidence_label": e.get("evidence_label", "not_triaged"),
+            "axes_available": e.get("axes_available", 0),
+            "is_novel_vs_seed": c.get("is_novel_vs_seed", True),
+            "stage": "discovery_correlation_not_through_safety_gates",
+            "lab_ready": False,
+        })
+    rows.sort(key=lambda r: (-(r.get("axis_linkage_score") or 0.0), str(r.get("gene"))))
+    return {"available": True, "candidates": rows,
+            "n_scanned": gw.get("n_genes_scanned"), "dataset": gw.get("dataset")}
+
+
+def build_shortlist() -> dict:
+    a = _tier_a()
+    b = _tier_b()
+    return {
+        "generated": datetime.now().isoformat(timespec="seconds"),
+        "disclaimer": DISCLAIMER,
+        "tier_a_de_risked_seed": a,
+        "tier_b_discovery_genomewide": b,
+        "global_caveats": a.get("global_caveats", []),
+        "lab_ready_total": 0,
+    }
+
+
+def _md_table_a(rows: list[dict]) -> str:
+    head = ("| Gen | Prioridad | Lead score | Co-expr (eje) | Refutación | "
+            "Pregunta más barata primero | Revisor |\n"
+            "|---|---|---|---|---|---|---|\n")
+    body = "".join(
+        f"| {r['gene']} | {r['lead_priority_tier']} | {r['lead_priority_score']} | "
+        f"{r['axis_linkage_score']} | {r['refutation_verdict']} | "
+        f"{r['cheapest_first_question']} | {r['suggested_reviewer']} |\n"
+        for r in rows)
+    return head + body
+
+
+def _md_table_b(rows: list[dict]) -> str:
+    head = ("| Gen | Co-expr (eje) | Ligadura | APA vs normal (log2) | "
+            "Estado hipótesis | Evidencia pública |\n"
+            "|---|---|---|---|---|---|\n")
+    body = "".join(
+        f"| {r['gene']} | {r['axis_linkage_score']} | {r['linkage']} | "
+        f"{r['apa_vs_normal_log2']} | {r['hypothesis_status']} | {r['evidence_label']} |\n"
+        for r in rows)
+    return head + body
+
+
+def render_markdown(data: Optional[dict] = None, top_b: int = 15) -> str:
+    data = data or build_shortlist()
+    a = data["tier_a_de_risked_seed"]
+    b = data["tier_b_discovery_genomewide"]
+    parts = [
+        "# LISTA CORTA UNIFICADA — hipótesis priorizadas (NO lab-ready)",
+        "",
+        f"> {DISCLAIMER}",
+        f"> Generado {data['generated']}.",
+        "",
+        "## Tier A — Hipótesis de-riesgadas (semilla)",
+        "",
+        "Pasaron el filtro COMPLETO: co-expresión con el eje CYP11B2 + intento de "
+        "refutación adversarial + triage de evidencia faltante. `lead_priority` = "
+        "prioridad para REVISIÓN experta (evidencia a favor × supervivencia a la "
+        "refutación), **NO** probabilidad de éxito ni lab-readiness.",
+        "",
+    ]
+    if a.get("available") and a.get("candidates"):
+        parts.append(_md_table_a(a["candidates"]))
+    else:
+        parts.append(f"_No disponible: {a.get('reason', 'sin datos')}._\n")
+    parts += [
+        "",
+        "## Tier B — Hipótesis de descubrimiento genome-wide",
+        "",
+        "**Caveat fuerte:** son **CORRELACIÓN** con el eje de aldosterona-sintasa "
+        "(CYP11B2) + evidencia pública DISPONIBLE para revisión. **AÚN NO pasan los "
+        "gates de seguridad** (no hay datos de superficie / off-target para estos "
+        "genes todavía). NO son presentación demostrada, NO son candidatos "
+        "de-riesgados. Son nuevas hipótesis fuera de los 12 genes-semilla.",
+        "",
+    ]
+    if b.get("available") and b.get("candidates"):
+        rows = b["candidates"][:top_b]
+        parts.append(f"_Top {len(rows)} de {len(b['candidates'])} "
+                     f"(barrido de {b.get('n_scanned','?')} genes)._\n")
+        parts.append(_md_table_b(rows))
+    else:
+        parts.append(f"_No disponible: {b.get('reason', 'sin datos')}._\n")
+    caveats = data.get("global_caveats", [])
+    if caveats:
+        parts += ["", "## Caveat GLOBAL (afecta a todos por igual)", "",
+                  "Estas limitaciones son del **dataset entero**, no de un candidato "
+                  "concreto; no cambian el ranking relativo, pero sí el techo de "
+                  "confianza:", ""]
+        parts += [f"- {c}" for c in caveats]
+    parts += [
+        "",
+        "## Qué NO prueba esta lista",
+        "",
+        "- NO prueba presentación natural (eso requiere MS-inmunopeptidómica).",
+        "- NO prueba que el blanco esté en la superficie (requiere IHC).",
+        "- NO prueba que la señal se replique (requiere un 2do dataset independiente).",
+        "- NO hay ningún candidato lab-ready. La vía a más confianza es **evidencia "
+        "externa** (2do dataset → contraste vs adrenal normal → superficie IHC → MS), "
+        "no una bandera de software.",
+        "",
+    ]
+    return "\n".join(parts)
+
+
+def write_reports(data: Optional[dict] = None) -> dict:
+    data = data or build_shortlist()
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    SUMMARY.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    MD_OUT.write_text(render_markdown(data), encoding="utf-8")
+    a = data["tier_a_de_risked_seed"]
+    b = data["tier_b_discovery_genomewide"]
+    return {
+        "summary": str(SUMMARY), "markdown": str(MD_OUT),
+        "tier_a_count": len(a.get("candidates", [])),
+        "tier_b_count": len(b.get("candidates", [])),
+        "lab_ready_total": 0,
+    }
+
+
+def main(argv: list[str]) -> int:
+    out = write_reports()
+    print("[shortlist] lista corta unificada escrita:")
+    print(f"  {out['summary']}")
+    print(f"  {out['markdown']}")
+    print(f"[shortlist] Tier A (de-riesgadas, semilla)={out['tier_a_count']} · "
+          f"Tier B (descubrimiento genome-wide)={out['tier_b_count']} · "
+          f"lab-ready={out['lab_ready_total']}")
+    print("[shortlist] Hypothesis-generating in silico. NO valida, NO lab-ready.")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    raise SystemExit(main(sys.argv[1:]))

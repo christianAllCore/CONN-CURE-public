@@ -109,9 +109,10 @@ class MainWindow:
         self._header.pack(fill="x", side="top")
         self._header.pack_propagate(False)
 
-        tk.Label(self._header, text="🧬  CONN-CURE Control Center",
+        self._lbl_control_center = tk.Label(self._header, text=i18n.t("mw_control_center"),
                  font=("Arial", 14, "bold"),
-                 bg=t["BG_HDR"], fg=t["FG_HDR"]).pack(side="left", padx=15, pady=10)
+                 bg=t["BG_HDR"], fg=t["FG_HDR"])
+        self._lbl_control_center.pack(side="left", padx=15, pady=10)
 
         self._lbl_subtitle = tk.Label(
             self._header, text=i18n.t("app_subtitle"),
@@ -142,7 +143,7 @@ class MainWindow:
 
         self._btn_email = tk.Button(
             self._header,
-            text="📧 Blueprint",
+            text=i18n.t("mw_blueprint"),
             command=self._send_blueprint_dialog,
             font=("Arial", 8, "bold"), relief="flat", padx=8, pady=3,
             cursor="hand2", borderwidth=0,
@@ -264,7 +265,7 @@ class MainWindow:
         # === v29.2: Candidate Factory / Evidence Portfolio ===
         try:
             self.candidate_factory_panel = CandidateFactoryPanel(self.notebook)
-            self.notebook.add(self.candidate_factory_panel, text="🧪 Candidatos")
+            self.notebook.add(self.candidate_factory_panel, text=i18n.t("tab_candidates"))
         except Exception:
             pass
 
@@ -272,7 +273,7 @@ class MainWindow:
         try:
             from gui.research_roles_panel import ResearchRolesPanel
             self.research_roles_panel = ResearchRolesPanel(self.notebook)
-            self.notebook.add(self.research_roles_panel, text="🧩 Roles")
+            self.notebook.add(self.research_roles_panel, text=i18n.t("tab_roles"))
         except Exception:
             pass
 
@@ -280,7 +281,7 @@ class MainWindow:
         # === v30: Research Agent Groups / Candidate Expansion ===
         try:
             self.v30_research_panel = V30ResearchPanel(self.notebook)
-            self.notebook.add(self.v30_research_panel, text="🧭 V30 Investigación")
+            self.notebook.add(self.v30_research_panel, text=i18n.t("tab_v30"))
         except Exception:
             pass
 
@@ -393,7 +394,7 @@ class MainWindow:
         self.status_strip.pack(fill="x")
         self._btn_global_map = tk.Button(
             self.status_strip,
-            text="← MAPA",
+            text=i18n.t("mw_back_map"),
             command=self._select_map,
             font=("Segoe UI", 8, "bold"),
             bg="#071421",
@@ -619,7 +620,7 @@ class MainWindow:
             command=self._select_home,
         )
         self._menu_navigation.add_command(
-            label="🧭 V30 Investigación",
+            label=i18n.t("tab_v30"),
             command=self._select_v30_research,
         )
         self._menu_navigation.add_separator()
@@ -880,27 +881,26 @@ class MainWindow:
             webbrowser.open(url)
 
         # ── UI ───────────────────────────────────────────────────────────────
-        tk.Label(dlg, text="📧  Enviar Blueprint por Correo",
+        tk.Label(dlg, text=i18n.t("bp_title"),
                  font=("Arial", 13, "bold"), bg=t["BG_MAIN"], fg=t["FG_MAIN"]
                  ).pack(pady=(14, 4))
 
         tk.Label(dlg,
-                 text="Pasos: 1) Abre el blueprint en Chrome → Ctrl+P → Guardar como PDF\n"
-                      "2) Haz clic en 'Abrir correo' → adjunta el PDF → envía",
+                 text=i18n.t("bp_steps"),
                  font=("Arial", 9), bg=t["BG_MAIN"], fg=t["FG_MUTED"], justify="left"
                  ).pack(padx=18, anchor="w")
 
         # Blueprint path
         bp_frame = tk.Frame(dlg, bg=t["BG_MAIN"])
         bp_frame.pack(fill="x", padx=18, pady=(8, 0))
-        tk.Label(bp_frame, text="📄 Blueprint:", font=("Arial", 8, "bold"),
+        tk.Label(bp_frame, text=i18n.t("bp_file"), font=("Arial", 8, "bold"),
                  bg=t["BG_MAIN"], fg=t["FG_MUTED"]).pack(side="left")
         bp_var = tk.StringVar(value=blueprint_path)
         bp_entry = tk.Entry(bp_frame, textvariable=bp_var, font=("Consolas", 7),
                             bg=t["CONSOLE_BG"], fg=t["CONSOLE_FG"],
                             relief="flat", state="readonly", width=60)
         bp_entry.pack(side="left", padx=(6, 4), fill="x", expand=True)
-        tk.Button(bp_frame, text="Copiar ruta", font=("Arial", 7),
+        tk.Button(bp_frame, text=i18n.t("ui_copy_path"), font=("Arial", 7),
                   command=lambda: _copy(blueprint_path),
                   bg="#37474f", fg="white", relief="flat", cursor="hand2"
                   ).pack(side="left")
@@ -908,7 +908,7 @@ class MainWindow:
         ttk.Separator(dlg, orient="horizontal").pack(fill="x", padx=18, pady=10)
 
         # Destinatarios
-        tk.Label(dlg, text="Destinatarios:", font=("Arial", 9, "bold"),
+        tk.Label(dlg, text=i18n.t("bp_recipients"), font=("Arial", 9, "bold"),
                  bg=t["BG_MAIN"], fg=t["FG_MAIN"]).pack(padx=18, anchor="w")
 
         for nombre, email in DESTINATARIOS:
@@ -919,11 +919,11 @@ class MainWindow:
                      ).pack(side="left")
             tk.Label(row, text=email, font=("Consolas", 8),
                      bg=t["BG_MAIN"], fg="#64b5f6").pack(side="left", padx=4)
-            tk.Button(row, text="📋 Copiar", font=("Arial", 7),
+            tk.Button(row, text="📋 " + i18n.t("ui_copy"), font=("Arial", 7),
                       command=lambda e=email: _copy(e),
                       bg="#37474f", fg="white", relief="flat", cursor="hand2"
                       ).pack(side="left", padx=3)
-            tk.Button(row, text="📧 Abrir correo", font=("Arial", 7, "bold"),
+            tk.Button(row, text=i18n.t("bp_open_mail"), font=("Arial", 7, "bold"),
                       command=lambda e=email: _open_mailto(e),
                       bg="#1565c0", fg="white", relief="flat", cursor="hand2",
                       padx=6
@@ -934,7 +934,7 @@ class MainWindow:
         # Subject
         subj_frame = tk.Frame(dlg, bg=t["BG_MAIN"])
         subj_frame.pack(fill="x", padx=18, pady=(0, 6))
-        tk.Label(subj_frame, text="Asunto:", font=("Arial", 8, "bold"),
+        tk.Label(subj_frame, text=i18n.t("bp_subject"), font=("Arial", 8, "bold"),
                  bg=t["BG_MAIN"], fg=t["FG_MUTED"]).pack(side="left")
         tk.Entry(subj_frame, font=("Arial", 8), bg=t["CONSOLE_BG"], fg=t["CONSOLE_FG"],
                  relief="flat", width=55,
@@ -942,13 +942,13 @@ class MainWindow:
         subj_entry = subj_frame.winfo_children()[-1]
         subj_entry.insert(0, SUBJECT)
         subj_entry.configure(state="readonly")
-        tk.Button(subj_frame, text="Copiar", font=("Arial", 7),
+        tk.Button(subj_frame, text=i18n.t("ui_copy"), font=("Arial", 7),
                   command=lambda: _copy(SUBJECT),
                   bg="#37474f", fg="white", relief="flat", cursor="hand2"
                   ).pack(side="left")
 
         # Body
-        tk.Label(dlg, text="Cuerpo del correo:", font=("Arial", 8, "bold"),
+        tk.Label(dlg, text=i18n.t("bp_body"), font=("Arial", 8, "bold"),
                  bg=t["BG_MAIN"], fg=t["FG_MUTED"]).pack(padx=18, anchor="w")
         body_frame = tk.Frame(dlg, bg=t["BG_MAIN"])
         body_frame.pack(fill="both", expand=True, padx=18, pady=(4, 0))
@@ -965,11 +965,11 @@ class MainWindow:
         # Botones inferiores
         btn_row = tk.Frame(dlg, bg=t["BG_MAIN"])
         btn_row.pack(fill="x", padx=18, pady=12)
-        tk.Button(btn_row, text="📋 Copiar cuerpo completo", font=("Arial", 9),
+        tk.Button(btn_row, text=i18n.t("bp_copy_body"), font=("Arial", 9),
                   command=lambda: _copy(BODY),
                   bg="#37474f", fg="white", relief="flat", cursor="hand2", padx=10, pady=4
                   ).pack(side="left", padx=(0, 8))
-        tk.Button(btn_row, text="Cerrar", font=("Arial", 9),
+        tk.Button(btn_row, text=i18n.t("ui_close"), font=("Arial", 9),
                   command=dlg.destroy,
                   bg=t["BG_CTRL"], fg=t["FG_MUTED"], relief="flat", cursor="hand2", padx=10, pady=4
                   ).pack(side="right")
@@ -1105,7 +1105,7 @@ class MainWindow:
         if not bloqueado:
             return False
         messagebox.showwarning(
-            "Gate de seguridad",
+            i18n.t("mw_msg_safety_gate"),
             "No se puede avanzar por continuo/1 ciclo mientras falten gates.\n\n"
             f"{detalle}\n\n"
             "Se ejecutara SIGUIENTE SEGURO para cerrar AMBER primero."
@@ -1117,7 +1117,7 @@ class MainWindow:
 
     def _iniciar_continuo(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         if self._redirigir_a_siguiente_seguro_si_bloqueado():
             return
@@ -1138,7 +1138,7 @@ class MainWindow:
 
     def _iniciar_un_ciclo(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         if self._redirigir_a_siguiente_seguro_si_bloqueado():
             return
@@ -1159,7 +1159,7 @@ class MainWindow:
 
     def _siguiente_seguro(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_next_gate()
         self.btn_start.config(state="disabled")
@@ -1178,10 +1178,10 @@ class MainWindow:
 
     def _auditoria_green_plus(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         ok = messagebox.askyesno(
-            "Auditoria GREEN+",
+            i18n.t("mw_msg_green_audit"),
             "Esto corre una auditoria computacional mas dura sobre los "
             "candidatos aprobados:\n\n"
             "- BLAST corto\n"
@@ -1212,7 +1212,7 @@ class MainWindow:
 
     def _analisis_historico(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_historical_analysis()
         self.btn_start.config(state="disabled")
@@ -1231,7 +1231,7 @@ class MainWindow:
 
     def _epitope_expander(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_epitope_expander()
         self.btn_start.config(state="disabled")
@@ -1251,7 +1251,7 @@ class MainWindow:
     def _integrar_score(self):
         """Integra evidencia NetMHCpan + Categorizer + AF3 al score history."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_score_integrator()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1264,7 +1264,7 @@ class MainWindow:
 
     def _validar_netmhcpan(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_netmhcpan_validator()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1401,7 +1401,7 @@ class MainWindow:
             try:
                 os.startfile(str(ip_dir))
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo abrir: {e}")
+                messagebox.showerror(i18n.t("ui_error"), f"No se pudo abrir: {e}")
 
         def _ejecutar():
             mod = seleccion.get()
@@ -1438,7 +1438,7 @@ class MainWindow:
     def _validar_prime(self):
         """PRIME 2.1 (Gfeller) — inmunogenicidad neoantigeno-specific."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_prime()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1452,7 +1452,7 @@ class MainWindow:
     def _maestro_dashboard(self):
         """Asistente Maestro: dashboard de estado (no ejecuta nada)."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_asistente_maestro_dashboard()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1466,9 +1466,9 @@ class MainWindow:
     def _maestro_critical(self):
         """Asistente Maestro: ejecuta CRITICAS faltantes."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         ok = messagebox.askyesno(
-            "Asistente Maestro — CRITICAS",
+            i18n.t("mw_msg_master_crit"),
             "Esto ejecutara TODAS las herramientas CRITICAS faltantes "
             "del pipeline en cadena automaticamente.\n\n"
             "El asistente detecta cuales ya estan hechas y solo corre las "
@@ -1492,9 +1492,9 @@ class MainWindow:
     def _maestro_pending(self):
         """Asistente Maestro: ejecuta TODAS las pendientes en cadena."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         ok = messagebox.askyesno(
-            "Asistente Maestro — TODAS las pendientes",
+            i18n.t("mw_msg_master_all"),
             "Esto ejecutara TODAS las herramientas pendientes "
             "(FALTANTES + VIEJAS) en cadena automatica.\n\n"
             "Tiempo: 1-3 horas estimadas.\n"
@@ -1518,9 +1518,9 @@ class MainWindow:
     def _blast_human(self):
         """BLAST contra proteoma humano - filtro de seguridad #1."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         ok = messagebox.askyesno(
-            "BLAST proteoma humano",
+            i18n.t("mw_msg_blast"),
             "Esto enviara tus 3 candidatos Tier 1 a NCBI BLAST para verificar "
             "que NO hacen match con OTRA proteina humana (autoinmunidad).\n\n"
             "Tiempo: ~5-15 min por candidato (depende de carga NCBI).\n"
@@ -1543,7 +1543,7 @@ class MainWindow:
     def _iedb_popcov(self):
         """IEDB Population Coverage Tool oficial."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_iedb_popcov()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1557,7 +1557,7 @@ class MainWindow:
     def _seguridad_biologica(self):
         """Asistente VaxiJen + AllerCatPro + ToxinPred + AlphaFold."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_seguridad_biologica()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1571,7 +1571,7 @@ class MainWindow:
     def _iedb_lookup(self):
         """IEDB lookup — busca evidencia experimental existente."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_iedb_lookup()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1585,7 +1585,7 @@ class MainWindow:
     def _asistente_nettcr(self):
         """NetTCR-2.2 — genera CSV + abre servidor web."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_nettcr_assistant()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1599,7 +1599,7 @@ class MainWindow:
     def _asistente_kaggle(self):
         """Asistente que abre carpeta + navegador para subida manual MD a Kaggle."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_asistente_kaggle()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1613,7 +1613,7 @@ class MainWindow:
     def _kaggle_status(self):
         """Consulta estado de runs MD en Kaggle. Si token no permite, abre web."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_kaggle_status()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1627,7 +1627,7 @@ class MainWindow:
     def _validar_neth2pan(self):
         """NetH2pan — predice cross-binding con MHC raton (viabilidad experimento raton)."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_neth2pan()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1641,9 +1641,9 @@ class MainWindow:
     def _md_kaggle_upload(self):
         """Sube los notebooks MD a Kaggle GPU (arranca runs)."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         ok = messagebox.askyesno(
-            "Subir MD a Kaggle",
+            i18n.t("mw_msg_kaggle_upload"),
             "Esto subira 3 notebooks (uno por candidato Tier 1) a tu cuenta Kaggle\n"
             "como kernels PRIVADOS con GPU T4 habilitada.\n\n"
             "Los runs arrancan automaticamente. Tiempo: ~2-4 h por notebook.\n"
@@ -1666,7 +1666,7 @@ class MainWindow:
     def _md_kaggle_gen(self):
         """Genera notebooks Kaggle GPU para MD 100ns pMHC."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_md_kaggle_gen()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1680,7 +1680,7 @@ class MainWindow:
     def _md_estabilidad_pmhc(self):
         """MD analitica Capa 3 — estabilidad termodinamica pMHC."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_md_estabilidad()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1694,7 +1694,7 @@ class MainWindow:
     def _validar_inmunogenicidad(self):
         """Calis 2013 (local) — score de inmunogenicidad CTL."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_immunogenicity()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1708,9 +1708,9 @@ class MainWindow:
     def _validacion_avanzada_abc(self):
         """Lanza A + B + C: NetMHCstabpan + Processing + Cobertura HLA LATAM."""
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         ok = messagebox.askyesno(
-            "Validacion avanzada A+B+C",
+            i18n.t("mw_msg_adv_abc"),
             "Esto correra TRES validaciones in silico adicionales sobre los candidatos "
             "Tier 1 (excluye CYP11B2/CYP11B1/StAR/CYP11A1 wildtype automaticamente):\n\n"
             "  A. NetMHCstabpan — estabilidad pMHC en el tiempo (IEDB API)\n"
@@ -1734,7 +1734,7 @@ class MainWindow:
 
     def _categorizar(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already")); return
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already")); return
         self.runner.run_categorizer()
         for b in (self.btn_start, self.btn_one, self.btn_next_gate, self.btn_green_plus,
                   self.btn_historico, self.btn_expander, self.btn_mhc, self.btn_cyp11b1,
@@ -1747,7 +1747,7 @@ class MainWindow:
 
     def _check_steroidogenesis(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_steroidogenesis_safety()
         self.btn_start.config(state="disabled")
@@ -1766,7 +1766,7 @@ class MainWindow:
 
     def _check_cyp11b1(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_cyp11b1_check()
         self.btn_start.config(state="disabled")
@@ -1785,7 +1785,7 @@ class MainWindow:
 
     def _validar_mhc(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         self.runner.run_mhcflurry_validator()
         self.btn_start.config(state="disabled")
@@ -1804,10 +1804,10 @@ class MainWindow:
 
     def _resolver_amber(self):
         if self.runner.is_running():
-            messagebox.showinfo("Info", i18n.t("dlg_already"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("dlg_already"))
             return
         ok = messagebox.askyesno(
-            "Resolver AMBER",
+            i18n.t("mw_msg_resolve_amber"),
             "Esto revalidara SIRGLLFY con BLAST NCBI/EBI y excluira "
             "ALMTPVTTL/CYP11B2 del core final.\n\n"
             "No ejecuta continuo, Kaggle, sintesis ni wet-lab.\n\n"
@@ -2017,6 +2017,11 @@ class MainWindow:
     def _apply_lang(self):
         self._lbl_subtitle.configure(text=i18n.t("app_subtitle"))
         self._btn_lang.configure(text=i18n.t("btn_lang"))
+        try:
+            self._lbl_control_center.configure(text=i18n.t("mw_control_center"))
+            self._btn_global_map.configure(text=i18n.t("mw_back_map"))
+        except Exception:
+            pass
         self._btn_theme.configure(
             text=i18n.t("btn_theme_light") if theme.is_dark() else i18n.t("btn_theme_dark"))
         self.btn_start.configure(text=i18n.t("btn_start"))
@@ -2070,11 +2075,23 @@ class MainWindow:
         for attr in ("status_strip", "breadcrumb", "stages_panel",
                      "discovery_map_panel", "experts_panel",
                      "risk_panel", "timestamps_panel",
-                     "atlas_panel"):
+                     "atlas_panel", "candidate_factory_panel",
+                     "research_roles_panel", "v30_research_panel",
+                     "config_panel", "process_center_panel", "kaggle_panel"):
             obj = getattr(self, attr, None)
             if obj is not None and hasattr(obj, "apply_lang"):
                 try:
                     obj.apply_lang()
+                except Exception:
+                    pass
+        # Tabs directas al notebook — re-traducir su texto
+        for attr, key in (("candidate_factory_panel", "tab_candidates"),
+                          ("research_roles_panel", "tab_roles"),
+                          ("v30_research_panel", "tab_v30")):
+            obj = getattr(self, attr, None)
+            if obj is not None:
+                try:
+                    self.notebook.tab(obj, text=i18n.t(key))
                 except Exception:
                     pass
         # Wrappers de etapa (re-traducen header + info-panel + sub-tab labels)
@@ -2108,10 +2125,12 @@ class MainWindow:
             score = history[-1]["score_total"] if history else 0
             cost  = gasto.get("costo_usd", 0)
 
-            self._sb_vars["ciclo"].set(f"Ciclo: {ciclo}")
-            self._sb_vars["score"].set(f"Score: {score:.1f}%")
-            self._sb_vars["gasto"].set(f"Gasto: ${cost:.3f}")
-            self._sb_vars["uptime"].set(f"Uptime: {uptime}")
+            # El prefijo (Ciclo/Score/Gasto/Uptime) lo pone la etiqueta i18n
+            # (self._sb_labels). El valor lleva SOLO el dato (evita "Cycle: Ciclo: 27").
+            self._sb_vars["ciclo"].set(f"{ciclo}")
+            self._sb_vars["score"].set(f"{score:.1f}%")
+            self._sb_vars["gasto"].set(f"${cost:.3f}")
+            self._sb_vars["uptime"].set(f"{uptime}")
 
             if hasattr(self, "outreach_panel"):
                 self.outreach_panel.actualizar()

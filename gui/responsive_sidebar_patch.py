@@ -7,24 +7,18 @@ No toca lógica científica ni lógica de envío.
 """
 from __future__ import annotations
 
+import gui.i18n as i18n
+
 SIDEBAR_EXPANDED = 185
 SIDEBAR_COLLAPSED = 56
 DENSE_KEYS = set()
-LABELS = {
-    "map": "Mapa",
-    "home": "Etapas",
-    "candidates": "Candidatos",
-    "processes": "Procesos",
-    "v30": "V30 Investigación",
-    "setup": "Setup",
-    "discovery": "Descubrir",
-    "atlas": "Atlas",
-    "risk": "Riesgo",
-    "v3d": "3D",
-    "experts": "Expertos",
-    "outreach": "Outreach",
-    "ip": "IP",
-    "help": "Ayuda",
+# key -> clave i18n (bilingüe). El texto se resuelve en cada _set_sidebar.
+LABEL_KEYS = {
+    "map": "nav_map", "home": "nav_home", "candidates": "nav_candidates",
+    "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
+    "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
+    "v3d": "nav_v3d", "experts": "nav_experts", "outreach": "nav_outreach",
+    "ip": "nav_ip", "help": "nav_help",
 }
 
 
@@ -42,6 +36,7 @@ def apply_responsive_sidebar_patch(MainWindow):
     def _set_sidebar(self, key):
         collapsed = bool(getattr(self, "_sidebar_collapsed", False)) and key in DENSE_KEYS
         self._sidebar_collapsed = collapsed
+        self._sidebar_current_key = key   # para re-etiquetar al cambiar idioma
         sb = getattr(self, "_nav_sidebar", None)
         if sb is not None:
             try:
@@ -50,7 +45,7 @@ def apply_responsive_sidebar_patch(MainWindow):
                 pass
         buttons = getattr(self, "_sidebar_buttons", {}) or {}
         for k, btn in buttons.items():
-            label = LABELS.get(k, k)
+            label = i18n.t(LABEL_KEYS.get(k, k))
             try:
                 btn.configure(
                     text=label[:1] if collapsed else label,
@@ -136,6 +131,11 @@ def apply_responsive_sidebar_patch(MainWindow):
             pass
         try:
             self.notebook.bind("<<NotebookTabChanged>>", lambda _e: _detect_selected(self), add="+")
+        except Exception:
+            pass
+        # Re-etiquetar la barra lateral al cambiar idioma (ES <-> EN).
+        try:
+            i18n.on_change(lambda: _set_sidebar(self, getattr(self, "_sidebar_current_key", "map")))
         except Exception:
             pass
         _apply_key(self, "map")

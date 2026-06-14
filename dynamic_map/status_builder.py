@@ -77,7 +77,34 @@ def _build_route_block(route: Route) -> dict:
         except Exception:
             pass
 
+    if route.route_id == "coexpression_hypothesis":
+        try:
+            _augment_branch(block, "branches.coexpression_hypothesis.report")
+        except Exception:
+            pass
+
+    if route.route_id == "adversarial_falsifier":
+        try:
+            _augment_branch(block, "branches.adversarial_falsifier.report")
+        except Exception:
+            pass
+
+    if route.route_id == "wetlab_readiness":
+        try:
+            _augment_branch(block, "branches.wetlab_readiness.report")
+        except Exception:
+            pass
+
     return block
+
+
+def _augment_branch(block: dict, report_module: str) -> None:
+    """Hook genérico para las ramas-agente nuevas (co-expresión / adversarial /
+    readiness). LEE el reporte cacheado vía build_branch_status (rápido). Si la
+    rama no corrió aún o falla, no rompe el mapa."""
+    import importlib
+    mod = importlib.import_module(report_module)
+    block.update(mod.build_branch_status())
 
 
 def _augment_candidate_factory(block: dict) -> None:

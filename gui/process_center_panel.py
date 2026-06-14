@@ -3,10 +3,12 @@
 Single GUI place for executable local processes, organized by scientific flow.
 Presentation/orchestration only: it does not change gates, scoring, thresholds,
 or lab-ready logic.
+
+Bilingue (ES/EN): toda la chrome usa i18n; los grupos llevan *_es/*_en y el panel
+elige por idioma. apply_lang() re-renderiza al cambiar idioma.
 """
 from __future__ import annotations
 
-import json
 import queue
 import subprocess
 import sys
@@ -18,39 +20,49 @@ from typing import Any
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import gui.i18n as i18n
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 PROCESS_GROUPS = [
     {
-        "title": "0. Preparar evidencia local",
-        "why": "Actualiza fuentes que alimentan safety, localización y ventana APA vs ZG/ZF.",
+        "title_es": "0. Preparar evidencia local",
+        "title_en": "0. Prepare local evidence",
+        "why_es": "Actualiza fuentes que alimentan safety, localización y ventana APA vs ZG/ZF.",
+        "why_en": "Updates sources that feed safety, localization and the APA vs ZG/ZF window.",
         "steps": [
-            ("GTEx seguridad tejido sano", "branches.theranostics.fetch_gtex"),
-            ("UniProt localización subcelular", "branches.theranostics.fetch_uniprot"),
-            ("GSE64957 APA vs ZG/ZF", "branches.theranostics.geo_apa"),
-            ("HPA / surfaceome cross-check", "branches.theranostics.fetch_hpa"),
+            ("GTEx seguridad tejido sano", "GTEx healthy-tissue safety", "branches.theranostics.fetch_gtex"),
+            ("UniProt localización subcelular", "UniProt subcellular localization", "branches.theranostics.fetch_uniprot"),
+            ("GSE64957 APA vs ZG/ZF", "GSE64957 APA vs ZG/ZF", "branches.theranostics.geo_apa"),
+            ("HPA / surfaceome cross-check", "HPA / surfaceome cross-check", "branches.theranostics.fetch_hpa"),
         ],
     },
     {
-        "title": "1. Evaluar rutas científicas",
-        "why": "Recalcula rutas existentes sin relajar filtros ni promover candidatos.",
+        "title_es": "1. Evaluar rutas científicas",
+        "title_en": "1. Evaluate scientific routes",
+        "why_es": "Recalcula rutas existentes sin relajar filtros ni promover candidatos.",
+        "why_en": "Recomputes existing routes without relaxing filters or promoting candidates.",
         "steps": [
-            ("Cartera teranóstica", "branches.theranostics.report"),
-            ("Firma inmunopeptidómica APA", "branches.immunopeptidomics_atlas.report"),
+            ("Cartera teranóstica", "Theranostic portfolio", "branches.theranostics.report"),
+            ("Firma inmunopeptidómica APA", "APA immunopeptidome signature", "branches.immunopeptidomics_atlas.report"),
         ],
     },
     {
-        "title": "2. Fabricar candidatos",
-        "why": "Normaliza hipótesis desde seed, teranóstica, GSE64957, HPA, GTEx/UniProt y CSVs externos.",
+        "title_es": "2. Fabricar candidatos",
+        "title_en": "2. Build candidates",
+        "why_es": "Normaliza hipótesis desde seed, teranóstica, GSE64957, HPA, GTEx/UniProt y CSVs externos.",
+        "why_en": "Normalizes hypotheses from seed, theranostics, GSE64957, HPA, GTEx/UniProt and external CSVs.",
         "steps": [
-            ("Candidate Factory ampliada", "branches.candidate_factory.report"),
+            ("Candidate Factory ampliada", "Extended Candidate Factory", "branches.candidate_factory.report"),
         ],
     },
     {
-        "title": "3. Actualizar mapa y trazabilidad",
-        "why": "Refresca dynamic_status.json y deja la interfaz sincronizada.",
+        "title_es": "3. Actualizar mapa y trazabilidad",
+        "title_en": "3. Update map and traceability",
+        "why_es": "Refresca dynamic_status.json y deja la interfaz sincronizada.",
+        "why_en": "Refreshes dynamic_status.json and keeps the interface in sync.",
         "steps": [
-            ("Actualizar mapa dinámico", "dynamic_map.status_builder"),
+            ("Actualizar mapa dinámico", "Update dynamic map", "dynamic_map.status_builder"),
         ],
     },
 ]
@@ -63,88 +75,106 @@ REPORTS = [
 ]
 
 
+def _eng() -> bool:
+    try:
+        return i18n.is_english()
+    except Exception:
+        return False
+
+
 class ProcessCenterPanel(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg="#07101d")
         self._queue: queue.Queue[tuple[str, str]] = queue.Queue()
         self._running = False
         self._buttons: list[tk.Button] = []
+        self._i18n_buttons: list[tuple[tk.Button, str]] = []
         self._build()
         self.after(120, self._drain_queue)
 
     def _build(self) -> None:
         header = tk.Frame(self, bg="#0b1628")
         header.pack(fill="x")
-        tk.Label(
-            header,
-            text="🧭 Centro de Procesos CONN-CURE",
-            bg="#0b1628",
-            fg="#e0f2fe",
-            font=("Segoe UI", 18, "bold"),
-        ).pack(anchor="w", padx=18, pady=(14, 2))
-        tk.Label(
-            header,
-            text="Orden lógico: preparar datos → evaluar rutas → fabricar candidatos → actualizar mapa → revisar reportes. 0 lab-ready automático.",
-            bg="#0b1628",
-            fg="#9fb0ca",
-            font=("Segoe UI", 10),
-        ).pack(anchor="w", padx=18, pady=(0, 12))
+        self._title_lbl = tk.Label(
+            header, text=i18n.t("pc_title"), bg="#0b1628", fg="#e0f2fe",
+            font=("Segoe UI", 18, "bold"))
+        self._title_lbl.pack(anchor="w", padx=18, pady=(14, 2))
+        self._help_btn = tk.Button(
+            header, text=i18n.t("pc_help_btn"), command=self.show_help,
+            bg="#1e293b", fg="#e0f2fe", relief="flat", cursor="hand2",
+            font=("Segoe UI", 9, "bold"))
+        self._help_btn.place(relx=1.0, x=-16, y=16, anchor="ne")
+        self._subtitle_lbl = tk.Label(
+            header, text=i18n.t("pc_subtitle"), bg="#0b1628", fg="#9fb0ca",
+            font=("Segoe UI", 10), wraplength=1000, justify="left")
+        self._subtitle_lbl.pack(anchor="w", padx=18, pady=(0, 12))
 
         bar = tk.Frame(self, bg="#07101d")
         bar.pack(fill="x", padx=14, pady=10)
-        self._btn_all = self._make_button(bar, "▶ Ejecutar flujo seguro completo", self.run_all, "#16a34a")
+        self._btn_all = self._make_button(bar, i18n.t("pc_btn_all"), self.run_all, "#16a34a")
         self._btn_all.pack(side="left", padx=4)
-        self._btn_status = self._make_button(bar, "↻ Solo actualizar mapa", lambda: self.run_modules(["dynamic_map.status_builder"]), "#0284c7")
+        self._i18n_buttons.append((self._btn_all, "pc_btn_all"))
+        self._btn_status = self._make_button(bar, i18n.t("pc_btn_status"),
+                                             lambda: self.run_modules(["dynamic_map.status_builder"]), "#0284c7")
         self._btn_status.pack(side="left", padx=4)
-        self._btn_reports = self._make_button(bar, "📄 Abrir reportes", self._open_reports_menu, "#f59e0b")
+        self._i18n_buttons.append((self._btn_status, "pc_btn_status"))
+        self._btn_reports = self._make_button(bar, i18n.t("pc_btn_reports"), self._open_reports_menu, "#f59e0b")
         self._btn_reports.pack(side="left", padx=4)
-        self._btn_clear = self._make_button(bar, "Limpiar consola", lambda: self._set_console(""), "#475569")
+        self._i18n_buttons.append((self._btn_reports, "pc_btn_reports"))
+        self._btn_clear = self._make_button(bar, i18n.t("pc_btn_clear"), lambda: self._set_console(""), "#475569")
         self._btn_clear.pack(side="left", padx=4)
+        self._i18n_buttons.append((self._btn_clear, "pc_btn_clear"))
 
         body = tk.Frame(self, bg="#07101d")
         body.pack(fill="both", expand=True, padx=14, pady=(0, 14))
 
-        left = tk.Frame(body, bg="#07101d")
-        left.pack(side="left", fill="both", expand=False, padx=(0, 10))
+        self._left = tk.Frame(body, bg="#07101d")
+        self._left.pack(side="left", fill="both", expand=False, padx=(0, 10))
         right = tk.Frame(body, bg="#07101d")
         right.pack(side="left", fill="both", expand=True)
 
-        for group in PROCESS_GROUPS:
-            self._group_card(left, group)
+        self._render_cards()
 
-        tk.Label(right, text="Consola de ejecución", bg="#07101d", fg="#e0f2fe", font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        self.console = tk.Text(right, bg="#020617", fg="#dbeafe", insertbackground="#dbeafe", relief="flat", wrap="word", height=22)
+        self._console_title_lbl = tk.Label(right, text=i18n.t("pc_console_title"),
+                                            bg="#07101d", fg="#e0f2fe",
+                                            font=("Segoe UI", 12, "bold"))
+        self._console_title_lbl.pack(anchor="w")
+        self.console = tk.Text(right, bg="#020617", fg="#dbeafe", insertbackground="#dbeafe",
+                               relief="flat", wrap="word", height=22)
         self.console.pack(fill="both", expand=True, pady=(6, 0))
-        self._write("Centro listo. Ejecuta paso por paso o el flujo seguro completo.\n")
+        self._write(i18n.t("pc_console_ready"))
+
+    def _render_cards(self) -> None:
+        for w in self._left.winfo_children():
+            w.destroy()
+        # Quitar de la lista de botones los que pertenecian a tarjetas viejas.
+        self._buttons = [b for b in self._buttons if b in (
+            self._btn_all, self._btn_status, self._btn_reports, self._btn_clear)]
+        for group in PROCESS_GROUPS:
+            self._group_card(self._left, group)
 
     def _make_button(self, parent, text: str, command, color: str) -> tk.Button:
         btn = tk.Button(
-            parent,
-            text=text,
-            command=command,
-            bg=color,
-            fg="white",
-            activebackground=color,
-            activeforeground="white",
-            relief="flat",
-            cursor="hand2",
-            padx=10,
-            pady=5,
-            font=("Segoe UI", 9, "bold"),
-        )
+            parent, text=text, command=command, bg=color, fg="white",
+            activebackground=color, activeforeground="white", relief="flat",
+            cursor="hand2", padx=10, pady=5, font=("Segoe UI", 9, "bold"))
         self._buttons.append(btn)
         return btn
 
     def _group_card(self, parent, group: dict[str, Any]) -> None:
+        eng = _eng()
+        title = group["title_en"] if eng else group["title_es"]
+        why = group["why_en"] if eng else group["why_es"]
         card = tk.Frame(parent, bg="#0f172a", highlightbackground="#1e3a5f", highlightthickness=1)
         card.pack(fill="x", pady=6)
-        tk.Label(card, text=group["title"], bg="#0f172a", fg="#7dd3fc", font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=12, pady=(10, 2))
-        tk.Label(card, text=group["why"], bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 9), wraplength=430, justify="left").pack(anchor="w", padx=12, pady=(0, 8))
-        for label, module in group["steps"]:
+        tk.Label(card, text=title, bg="#0f172a", fg="#7dd3fc", font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=12, pady=(10, 2))
+        tk.Label(card, text=why, bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 9), wraplength=430, justify="left").pack(anchor="w", padx=12, pady=(0, 8))
+        for label_es, label_en, module in group["steps"]:
+            label = label_en if eng else label_es
             row = tk.Frame(card, bg="#0f172a")
             row.pack(fill="x", padx=12, pady=3)
             tk.Label(row, text=label, bg="#0f172a", fg="#e5eefb", font=("Segoe UI", 9), anchor="w", width=34).pack(side="left")
-            self._make_button(row, "Ejecutar", lambda m=module: self.run_modules([m]), "#2563eb").pack(side="right")
+            self._make_button(row, i18n.t("pc_btn_run"), lambda m=module: self.run_modules([m]), "#2563eb").pack(side="right")
         tk.Frame(card, height=6, bg="#0f172a").pack()
 
     def _set_busy(self, busy: bool) -> None:
@@ -181,7 +211,7 @@ class ProcessCenterPanel(tk.Frame):
     def run_all(self) -> None:
         modules = []
         for group in PROCESS_GROUPS:
-            modules.extend(module for _label, module in group["steps"])
+            modules.extend(module for _es, _en, module in group["steps"])
         self.run_modules(modules)
 
     def run_modules(self, modules: list[str]) -> None:
@@ -193,53 +223,66 @@ class ProcessCenterPanel(tk.Frame):
 
     def _worker(self, modules: list[str]) -> None:
         for module in modules:
-            self._queue.put(("out", f"\n=== Ejecutando: python -m {module} ===\n"))
+            self._queue.put(("out", i18n.t("pc_running").format(m=module)))
             cmd = [sys.executable, "-m", module]
             try:
                 proc = subprocess.Popen(
-                    cmd,
-                    cwd=str(PROJECT_ROOT),
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                )
+                    cmd, cwd=str(PROJECT_ROOT), stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                    errors="replace")
                 assert proc.stdout is not None
                 for line in proc.stdout:
                     self._queue.put(("out", line))
                 code = proc.wait()
-                self._queue.put(("out", f"[exit code] {code}\n"))
+                self._queue.put(("out", i18n.t("pc_exit").format(code=code)))
                 if code != 0:
-                    self._queue.put(("out", "Flujo detenido por error. Revisa la salida anterior.\n"))
+                    self._queue.put(("out", i18n.t("pc_stopped")))
                     break
             except Exception as exc:
-                self._queue.put(("out", f"ERROR ejecutando {module}: {exc}\n"))
+                self._queue.put(("out", f"ERROR {module}: {exc}\n"))
                 break
-        self._queue.put(("done", "\nProceso finalizado. Ahora revisa mapa, Candidate Factory y Brief visual.\n"))
+        self._queue.put(("done", i18n.t("pc_done")))
 
     def _open_reports_menu(self) -> None:
         existing = [(name, path) for name, path in REPORTS if path.exists()]
         if not existing:
-            messagebox.showinfo("Reportes", "Aún no hay reportes generados. Ejecuta el flujo primero.")
+            messagebox.showinfo(i18n.t("pc_reports_msg_title"), i18n.t("pc_reports_none"))
             return
         win = tk.Toplevel(self)
-        win.title("Reportes CONN-CURE")
+        win.title(i18n.t("pc_reports_window"))
         win.geometry("520x260")
         win.configure(bg="#07101d")
-        tk.Label(win, text="Reportes disponibles", bg="#07101d", fg="#e0f2fe", font=("Segoe UI", 14, "bold")).pack(anchor="w", padx=14, pady=12)
+        tk.Label(win, text=i18n.t("pc_reports_available"), bg="#07101d", fg="#e0f2fe",
+                 font=("Segoe UI", 14, "bold")).pack(anchor="w", padx=14, pady=12)
         for name, path in existing:
             tk.Button(
-                win,
-                text=name,
-                command=lambda p=path: webbrowser.open(p.resolve().as_uri()),
-                bg="#0f172a",
-                fg="#dbeafe",
-                activebackground="#1e293b",
-                activeforeground="#ffffff",
-                relief="flat",
-                cursor="hand2",
-                padx=10,
-                pady=7,
-                anchor="w",
-            ).pack(fill="x", padx=14, pady=4)
+                win, text=name, command=lambda p=path: webbrowser.open(p.resolve().as_uri()),
+                bg="#0f172a", fg="#dbeafe", activebackground="#1e293b",
+                activeforeground="#ffffff", relief="flat", cursor="hand2",
+                padx=10, pady=7, anchor="w").pack(fill="x", padx=14, pady=4)
+
+    def show_help(self) -> None:
+        top = tk.Toplevel(self)
+        top.title(i18n.t("pc_help_title"))
+        top.configure(bg="#0b1220")
+        top.geometry("680x440")
+        t = tk.Text(top, wrap="word", bg="#0b1220", fg="#e2e8f0",
+                    font=("Segoe UI", 10), relief="flat")
+        vsb = ttk.Scrollbar(top, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=vsb.set)
+        t.insert("end", i18n.t("pc_help_en") if _eng() else i18n.t("pc_help_es"))
+        t.configure(state="disabled")
+        vsb.pack(side="right", fill="y")
+        t.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+
+    def apply_lang(self) -> None:
+        self._title_lbl.configure(text=i18n.t("pc_title"))
+        self._subtitle_lbl.configure(text=i18n.t("pc_subtitle"))
+        self._help_btn.configure(text=i18n.t("pc_help_btn"))
+        self._console_title_lbl.configure(text=i18n.t("pc_console_title"))
+        for btn, key in self._i18n_buttons:
+            try:
+                btn.configure(text=i18n.t(key))
+            except Exception:
+                pass
+        self._render_cards()

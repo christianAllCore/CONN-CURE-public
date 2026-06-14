@@ -1,6 +1,6 @@
 # Brief no confidencial conservador - CONN-CURE
 
-Generado: 2026-06-07T20:45:17
+Generado: 2026-06-13T20:40:45
 
 > Documento de presentación y trazabilidad. Es una salida in silico generadora de hipótesis. No cambia gates, no fuerza GREEN y no declara validación biológica.
 
@@ -17,7 +17,7 @@ Generado: 2026-06-07T20:45:17
 | Métrica | Valor |
 |---|---:|
 | Generados en cartera teranóstica | 12 |
-| Documentados en mapa | 23 |
+| Documentados en mapa | 111 |
 | Excluidos | 8 |
 | AMBER por modalidad | 4 |
 | PRIMARY | 0 |
@@ -54,7 +54,8 @@ La lógica exige simultáneamente ventana diferencial, seguridad, evidencia fuer
 
 | Ruta | Estado | Generados | Documentados | Excluidos | AMBER | Lab-ready | Acción segura |
 |---|---|---:|---:|---:|---:|---:|---|
-| Peptide-HLA / Neoantigen Route | DATA_AVAILABLE | 8 | 8 | 0 | 0 | 0 | Validacion por experto: inmunopeptidomica MS (empezar no dirigida, luego dirigida) en APA con... |
+| Candidate Factory v1 | DATA_AVAILABLE | 53 | 53 | 20 | 33 | 0 | Add broader APA/ZG/ZF and surfaceome CSVs into branches/candidate factory/data/ or run the ups... |
+| Peptide-HLA / Neoantigen Route | DATA_AVAILABLE | 8 | 8 | 0 | 0 | 0 | Validacion por experto: inmunopeptidomica MS en APA con HLA tipado. No es paso computacional;... |
 | APA Immunopeptidome Signature | DATA_AVAILABLE | 3 | 3 | 1 | 0 | 0 | Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener... |
 | Universal APA Target Discovery | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revisión experta pendiente |
 | Low-Cost Molecular Localization | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revisión experta pendiente |
@@ -63,6 +64,9 @@ La lógica exige simultáneamente ventana diferencial, seguridad, evidencia fuer
 | Functional Silencing / Neutralization | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revisión experta pendiente |
 | APA vs Normal Adrenal Safety (transversal) | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revisión experta pendiente |
 | Experimental Feasibility | NOT_STARTED | 0 | 0 | 0 | 0 | 0 | Revisión experta pendiente |
+| Co-expression Hypothesis Agent | DATA_AVAILABLE | 11 | 11 | 1 | 0 | 0 | Usar las hipótesis ligadas al eje para priorizar revisión experta. NO declarar validado: corre... |
+| Adversarial Falsifier Agent | DATA_AVAILABLE | 12 | 12 | 10 | 0 | 0 | Enfocar evidencia externa en las hipótesis que SOBREVIVEN; descartar primero las refutadas. So... |
+| Wet-lab Readiness Agent | DATA_AVAILABLE | 12 | 12 | 11 | 0 | 0 | Llevar al experto la 'pregunta más barata primero' del lead (mayor lead priority score); NO de... |
 
 
 ## Cartera resumida

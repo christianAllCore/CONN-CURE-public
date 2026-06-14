@@ -1,6 +1,9 @@
 # AI_CURRENT_TASK
 
+<<<<<<< HEAD
 # AI_CURRENT_TASK
+=======
+#>>>>>>> 0ffb787 (Expand)
 
 ## 2026-06-09 - Claude (CLAUDE_SOLO): Evidence Matrix en la GUI (resultados desde la interfaz)
 

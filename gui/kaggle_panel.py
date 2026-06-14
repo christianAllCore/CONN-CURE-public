@@ -100,22 +100,27 @@ class KagglePanel(tk.Frame):
     def _build_ui(self):
         t = theme.get()
 
+        # Refs i18n para apply_lang: [(widget, key, kind)] kind: text|labelframe
+        self._i18n_widgets = []
+        self._kg_row_labels = []   # [(label, key)] filas de detalle
+
         # Título
-        title = tk.Label(self, text="🧬 Simulación MD — GPU Kaggle (gratis)",
+        title = tk.Label(self, text=i18n.t("kg_title"),
                          font=("Arial", 12, "bold"),
                          bg=t["BG_MAIN"], fg=t["FG_MAIN"])
         title.pack(anchor="w", padx=14, pady=(8, 2))
         self._theme_main_widgets.append(title)
+        self._i18n_widgets.append((title, "kg_title"))
 
         subtitle = tk.Label(
             self,
-            text=("Ejecuta dinámica molecular real (OpenMM 100ns) en GPU T4 de Kaggle. "
-                  "30 horas gratis por semana. Desbloquea el tope de 89.9% → 94.9%."),
+            text=i18n.t("kg_subtitle"),
             font=("Arial", 8), bg=t["BG_MAIN"], fg=t["FG_MUTED"],
             wraplength=700, justify="left",
         )
         subtitle.pack(anchor="w", padx=14, pady=(0, 6))
         self._theme_muted_widgets.append(subtitle)
+        self._i18n_widgets.append((subtitle, "kg_subtitle"))
 
         # ── Tarjeta de estado grande ─────────────────────────────────────────
         card = tk.Frame(self, bg=t["BG_CARD"], relief="flat", bd=0,
@@ -124,14 +129,14 @@ class KagglePanel(tk.Frame):
         self._theme_card_widgets.append(card)
 
         self._semaforo_lbl = tk.Label(
-            card, text="❓ DESCONOCIDO",
+            card, text=i18n.t("kg_semaforo_unknown"),
             font=("Arial", 15, "bold"), bg=t["BG_CARD"], fg="#9e9e9e",
             padx=12, pady=5,
         )
         self._semaforo_lbl.pack(anchor="w")
 
         self._mensaje_lbl = tk.Label(
-            card, text="Cargando estado…",
+            card, text=i18n.t("kg_loading"),
             font=("Arial", 9), bg=t["BG_CARD"], fg=t["FG_TEXT"],
             wraplength=700, justify="left", anchor="w", padx=12,
         )
@@ -154,17 +159,18 @@ class KagglePanel(tk.Frame):
         }
 
         rows = [
-            ("Inicio del job:",       "tiempo_inicio"),
-            ("Tiempo transcurrido:",  "tiempo_transcurrido"),
-            ("Tiempo restante (est):", "tiempo_restante"),
-            ("Resultados locales:",   "resultados"),
-            ("URL del kernel:",       "url"),
+            ("kg_row_start",      "tiempo_inicio"),
+            ("kg_row_elapsed",    "tiempo_transcurrido"),
+            ("kg_row_remaining",  "tiempo_restante"),
+            ("kg_row_results",    "resultados"),
+            ("kg_row_url",        "url"),
         ]
-        for i, (label, key) in enumerate(rows):
+        for i, (label_key, key) in enumerate(rows):
             grid_row = i // 2
             grid_col = (i % 2) * 2
-            lbl = tk.Label(details, text=label, font=("Arial", 8, "bold"),
+            lbl = tk.Label(details, text=i18n.t(label_key), font=("Arial", 8, "bold"),
                            bg=t["BG_CARD"], fg=t["FG_MUTED"])
+            self._kg_row_labels.append((lbl, label_key))
             lbl.grid(row=grid_row, column=grid_col, sticky="w", padx=(0, 6), pady=1)
             self._theme_card_widgets.append(lbl)
             self._theme_muted_widgets.append(lbl)
@@ -184,7 +190,7 @@ class KagglePanel(tk.Frame):
         self._theme_main_widgets.append(btn_row)
 
         self._btn_iniciar = tk.Button(
-            btn_row, text="▶  Iniciar Kaggle MD",
+            btn_row, text=i18n.t("kg_btn_start"),
             font=("Arial", 8, "bold"),
             bg="#1b5e20", fg="white",
             activebackground="#2e7d32", activeforeground="white",
@@ -194,7 +200,7 @@ class KagglePanel(tk.Frame):
         self._btn_iniciar.pack(side="left", padx=(0, 4))
 
         self._btn_test = tk.Button(
-            btn_row, text="🧪  Test rápido (1 péptido)",
+            btn_row, text=i18n.t("kg_btn_test"),
             font=("Arial", 8, "bold"),
             bg="#0277bd", fg="white",
             activebackground="#0288d1", activeforeground="white",
@@ -249,6 +255,7 @@ class KagglePanel(tk.Frame):
         )
         lbl_legend.pack(side="left", padx=(4, 0))
         self._theme_muted_widgets.append(lbl_legend)
+        self._i18n_widgets.append((lbl_legend, "kg_legend_post"))
 
         # ── Tercera fila: shortcuts combo + utilidades sin GPU ──────────────
         btn_row3 = tk.Frame(self, bg=t["BG_MAIN"])
@@ -283,9 +290,10 @@ class KagglePanel(tk.Frame):
         )
         lbl_legend2.pack(side="left", padx=(4, 0))
         self._theme_muted_widgets.append(lbl_legend2)
+        self._i18n_widgets.append((lbl_legend2, "kg_legend_combo"))
 
         self._btn_refrescar = tk.Button(
-            btn_row, text="🔄  Refrescar estado",
+            btn_row, text=i18n.t("kg_btn_refresh"),
             font=("Arial", 8),
             bg="#1565c0", fg="white",
             activebackground="#1976d2", activeforeground="white",
@@ -295,7 +303,7 @@ class KagglePanel(tk.Frame):
         self._btn_refrescar.pack(side="left", padx=4)
 
         self._btn_detener = tk.Button(
-            btn_row, text="⏹  Detener job",
+            btn_row, text=i18n.t("kg_btn_stop"),
             font=("Arial", 8),
             bg="#b71c1c", fg="white",
             activebackground="#c62828", activeforeground="white",
@@ -305,7 +313,7 @@ class KagglePanel(tk.Frame):
         self._btn_detener.pack(side="left", padx=4)
 
         self._btn_recuperar = tk.Button(
-            btn_row, text="📥  Recuperar último",
+            btn_row, text=i18n.t("kg_btn_recover"),
             font=("Arial", 8),
             bg="#5e35b1", fg="white",
             activebackground="#7e57c2", activeforeground="white",
@@ -315,7 +323,7 @@ class KagglePanel(tk.Frame):
         self._btn_recuperar.pack(side="left", padx=4)
 
         self._btn_carpeta = tk.Button(
-            btn_row, text="📁  Ver resultados",
+            btn_row, text=i18n.t("kg_btn_folder"),
             font=("Arial", 8),
             bg=t["BG_CTRL"], fg=t["FG_TEXT"],
             relief="flat", cursor="hand2", padx=8, pady=4,
@@ -323,12 +331,21 @@ class KagglePanel(tk.Frame):
         )
         self._btn_carpeta.pack(side="left", padx=4)
 
+        self._btn_help = tk.Button(
+            btn_row, text=i18n.t("kg_help_btn"),
+            font=("Arial", 8),
+            bg="#37474f", fg="white", relief="flat", cursor="hand2",
+            padx=8, pady=4, command=self.show_help,
+        )
+        self._btn_help.pack(side="right", padx=4)
+
         # ── Log en vivo (lo que está pasando ahora mismo) ─────────────────────
-        log_frame = tk.LabelFrame(
-            self, text="  Log en vivo  ",
+        self._log_frame_lbl = tk.LabelFrame(
+            self, text=i18n.t("kg_log_live"),
             font=("Arial", 9, "bold"),
             bg=t["BG_MAIN"], fg=t["FG_MAIN"], bd=1, relief="solid",
         )
+        log_frame = self._log_frame_lbl
         log_frame.pack(fill="both", expand=True, padx=14, pady=(6, 2))
         log_frame.columnconfigure(0, weight=1)
         log_frame.rowconfigure(0, weight=1)
@@ -396,6 +413,53 @@ class KagglePanel(tk.Frame):
         self._log_text.configure(state="disabled")
 
     # ── Estados y sincronía de botones ────────────────────────────────────────
+
+    def show_help(self):
+        top = tk.Toplevel(self)
+        top.title(i18n.t("kg_help_title"))
+        top.configure(bg="#0b1220")
+        top.geometry("700x460")
+        txt = tk.Text(top, wrap="word", bg="#0b1220", fg="#e2e8f0",
+                      font=("Segoe UI", 10), relief="flat")
+        vsb = ttk.Scrollbar(top, orient="vertical", command=txt.yview)
+        txt.configure(yscrollcommand=vsb.set)
+        txt.insert("end", i18n.t("kg_help_en") if i18n.is_english() else i18n.t("kg_help_es"))
+        txt.configure(state="disabled")
+        vsb.pack(side="right", fill="y")
+        txt.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+
+    def apply_lang(self):
+        """Re-traduce chrome estática (título, subtítulo, filas, botones, log, ayuda).
+        Los mensajes de estado dinámicos se actualizan en el próximo refresco."""
+        for widget, key in getattr(self, "_i18n_widgets", []):
+            try:
+                widget.configure(text=i18n.t(key))
+            except Exception:
+                pass
+        for lbl, key in getattr(self, "_kg_row_labels", []):
+            try:
+                lbl.configure(text=i18n.t(key))
+            except Exception:
+                pass
+        btn_keys = {
+            "_btn_iniciar": "kg_btn_start", "_btn_test": "kg_btn_test",
+            "_btn_blast": "kg_blast", "_btn_admet": "kg_admet",
+            "_btn_mut_wt": "kg_mut_wt", "_btn_combo": "kg_md_blast_combo",
+            "_btn_recalc": "kg_recalc", "_btn_refrescar": "kg_btn_refresh",
+            "_btn_detener": "kg_btn_stop", "_btn_recuperar": "kg_btn_recover",
+            "_btn_carpeta": "kg_btn_folder", "_btn_help": "kg_help_btn",
+        }
+        for attr, key in btn_keys.items():
+            btn = getattr(self, attr, None)
+            if btn is not None:
+                try:
+                    btn.configure(text=i18n.t(key))
+                except Exception:
+                    pass
+        try:
+            self._log_frame_lbl.configure(text=i18n.t("kg_log_live"))
+        except Exception:
+            pass
 
     def _apply_theme(self):
         """Reaplica light/dark a todos los widgets propios del panel."""
@@ -526,7 +590,7 @@ class KagglePanel(tk.Frame):
 
     def _refrescar_estado(self):
         if not self._runner_disponible:
-            self._semaforo_lbl.configure(text="❌  Runner no disponible", fg="#e53935")
+            self._semaforo_lbl.configure(text=i18n.t("kg_runner_unavail"), fg="#e53935")
             self._mensaje_lbl.configure(
                 text=f"No se puede importar kaggle_gpu_runner: {self._error_runner}")
             return
@@ -658,7 +722,7 @@ class KagglePanel(tk.Frame):
             central = next(p for p in data["mut"] if p["pos_mut_in_pep"] == 5)
             seq = central["peptido"]
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo generar el péptido real:\n{e}")
+            messagebox.showerror(i18n.t("ui_error"), f"No se pudo generar el péptido real:\n{e}")
             return
 
         peptido_test = [{"nombre": f"KCNJ5_G151R_real_{seq}", "secuencia": seq}]
@@ -914,7 +978,7 @@ class KagglePanel(tk.Frame):
             finally:
                 self._blast_running = False
                 self.after(0, lambda: self._btn_blast.configure(
-                    text="🛡️  Validar BLAST (Agent 11)"))
+                    text=i18n.t("kg_blast")))
                 self.after(0, lambda: self._sincronizar_blast_btn())
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -1082,7 +1146,7 @@ class KagglePanel(tk.Frame):
                         "para ver qué péptidos pasan ahora con el threshold corregido."))
             except Exception as e:
                 self.after(0, lambda: self._log("error", str(e)))
-                self.after(0, lambda: messagebox.showerror("Error", str(e)))
+                self.after(0, lambda: messagebox.showerror(i18n.t("ui_error"), str(e)))
         threading.Thread(target=_worker, daemon=True).start()
 
     # ── ADMET ─────────────────────────────────────────────────────────────────
@@ -1162,11 +1226,11 @@ class KagglePanel(tk.Frame):
                         "Para integrar al score, refrescá el dashboard."))
             except Exception as e:
                 self.after(0, lambda: self._log("error", f"❌ {type(e).__name__}: {e}"))
-                self.after(0, lambda: messagebox.showerror("Error", str(e)))
+                self.after(0, lambda: messagebox.showerror(i18n.t("ui_error"), str(e)))
             finally:
                 self._admet_running = False
                 self.after(0, lambda: self._btn_admet.configure(
-                    text="💊  Correr ADMET (RDKit)"))
+                    text=i18n.t("kg_admet")))
                 self.after(0, self._sincronizar_botones_post)
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -1371,4 +1435,4 @@ class KagglePanel(tk.Frame):
         try:
             os.startfile(str(ruta))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la carpeta:\n{e}")
+            messagebox.showerror(i18n.t("ui_error"), f"No se pudo abrir la carpeta:\n{e}")

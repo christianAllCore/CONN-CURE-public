@@ -231,7 +231,7 @@ class Validation3DPanel(ttk.Frame):
     def _accion_alphafold_server(self):
         peps = self._peptidos_seleccionados()
         if not peps:
-            messagebox.showinfo("Info", i18n.t("v3d_no_sel"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("v3d_no_sel"))
             return
 
         try:
@@ -239,14 +239,14 @@ class Validation3DPanel(ttk.Frame):
                 generar_inputs_para_lote, abrir_alphafold_server
             )
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
             return
 
         # Un FASTA + un JSON por peptido (un job por peptido en AF Server)
         try:
             inputs = generar_inputs_para_lote(peps)
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
             self._log(f"[AF Server] ERROR: {e}")
             return
 
@@ -280,7 +280,7 @@ class Validation3DPanel(ttk.Frame):
         try:
             from tools.structure_validator import abrir_colabfold
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
             return
         self._log("[ColabFold] Abriendo notebook publico en Colab...")
         self._log("[ColabFold] Necesitas cuenta Google. Es gratis.")
@@ -291,7 +291,7 @@ class Validation3DPanel(ttk.Frame):
     def _accion_esmfold(self):
         peps = self._peptidos_seleccionados()
         if not peps:
-            messagebox.showinfo("Info", i18n.t("v3d_no_sel"))
+            messagebox.showinfo(i18n.t("ui_info"), i18n.t("v3d_no_sel"))
             return
 
         self._log("[ESMFold] Iniciando prediccion en HuggingFace API...")
@@ -309,7 +309,7 @@ class Validation3DPanel(ttk.Frame):
             from tools.pdb_importer import analizar_estructura, guardar_reporte
             from tools.structure_validator import directorio_descargas_alphafold
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
             return
         initialdir = None
         try:

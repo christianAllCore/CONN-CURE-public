@@ -14,6 +14,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
 
+import gui.i18n as i18n
+
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs" / "V29_CANDIDATE_FACTORY_REPORT.md"
 APA_DIR = ROOT / "branches" / "apa_predictive_model" / "reports"
@@ -87,34 +89,46 @@ class CandidateFactoryPanel(tk.Frame):
         self._build()
 
     def _build(self):
+        self._i18n_labels = []   # [(widget, key)]
         header = tk.Frame(self, bg="#0f172a")
         header.pack(fill="x")
-        tk.Label(header, text="Candidate Factory + Matriz de Evidencia (APA model)",
-                 bg="#0f172a", fg="white", font=("Segoe UI", 12, "bold"),
-                 pady=8).pack(side="left", padx=12)
-        tk.Button(header, text="❓ Ayuda / Help", command=self.show_help,
-                  bg="#1e293b", fg="white", relief="flat").pack(side="right", padx=10)
+        self._title_lbl = tk.Label(header, text=i18n.t("cf_title"),
+                 bg="#0f172a", fg="white", font=("Segoe UI", 12, "bold"), pady=8)
+        self._title_lbl.pack(side="left", padx=12)
+        self._i18n_labels.append((self._title_lbl, "cf_title"))
+        self._help_btn = tk.Button(header, text=i18n.t("ui_help_btn"), command=self.show_help,
+                  bg="#1e293b", fg="white", relief="flat")
+        self._help_btn.pack(side="right", padx=10)
+        self._i18n_labels.append((self._help_btn, "ui_help_btn"))
 
         btns = tk.Frame(self, bg="#e2e8f0")
         btns.pack(fill="x", pady=(0, 6))
-        tk.Button(btns, text="▶ Ejecutar cartera", command=self.run_factory,
-                  bg="#2563eb", fg="white", font=("Segoe UI", 9, "bold")).pack(side="left", padx=5, pady=6)
-        tk.Button(btns, text="🧪 Re-ranking APA (modelo)", command=self.run_apa_model,
-                  bg="#7c3aed", fg="white", font=("Segoe UI", 9, "bold")).pack(side="left", padx=5, pady=6)
-        tk.Button(btns, text="↻ Refrescar matriz", command=self.load_evidence_matrix,
-                  bg="#475569", fg="white").pack(side="left", padx=5, pady=6)
-        tk.Button(btns, text="📄 Abrir reporte HTML", command=self.open_apa_report,
-                  bg="#0f766e", fg="white").pack(side="left", padx=5, pady=6)
-        tk.Button(btns, text="📋 Abrir ficha", command=self.open_dossier,
-                  bg="#0f766e", fg="white").pack(side="left", padx=5, pady=6)
+        b1 = tk.Button(btns, text=i18n.t("cf_btn_run"), command=self.run_factory,
+                  bg="#2563eb", fg="white", font=("Segoe UI", 9, "bold"))
+        b1.pack(side="left", padx=5, pady=6)
+        b2 = tk.Button(btns, text=i18n.t("cf_btn_rerank"), command=self.run_apa_model,
+                  bg="#7c3aed", fg="white", font=("Segoe UI", 9, "bold"))
+        b2.pack(side="left", padx=5, pady=6)
+        b3 = tk.Button(btns, text=i18n.t("cf_btn_refresh"), command=self.load_evidence_matrix,
+                  bg="#475569", fg="white")
+        b3.pack(side="left", padx=5, pady=6)
+        b4 = tk.Button(btns, text=i18n.t("cf_btn_report"), command=self.open_apa_report,
+                  bg="#0f766e", fg="white")
+        b4.pack(side="left", padx=5, pady=6)
+        b5 = tk.Button(btns, text=i18n.t("cf_btn_dossier"), command=self.open_dossier,
+                  bg="#0f766e", fg="white")
+        b5.pack(side="left", padx=5, pady=6)
+        self._i18n_labels += [(b1, "cf_btn_run"), (b2, "cf_btn_rerank"),
+                              (b3, "cf_btn_refresh"), (b4, "cf_btn_report"),
+                              (b5, "cf_btn_dossier")]
 
         # Recordatorio conservador SIEMPRE visible
-        tk.Label(self, text="Hipótesis computacionales para revisión experta · "
-                 "lab_ready = False · GREEN-COMPUTATIONAL ≠ lab-ready · no es cura/validación",
-                 bg="#fef9c3", fg="#854d0e", anchor="w",
-                 font=("Segoe UI", 9, "bold")).pack(fill="x", padx=10, pady=(0, 4))
+        self._reminder_lbl = tk.Label(self, text=i18n.t("cf_reminder"),
+                 bg="#fef9c3", fg="#854d0e", anchor="w", font=("Segoe UI", 9, "bold"))
+        self._reminder_lbl.pack(fill="x", padx=10, pady=(0, 4))
+        self._i18n_labels.append((self._reminder_lbl, "cf_reminder"))
 
-        self.status = tk.StringVar(value="Listo. Clic en una fila para ver por qué su estado.")
+        self.status = tk.StringVar(value=i18n.t("cf_status_ready"))
         tk.Label(self, textvariable=self.status, bg="#f8fafc", fg="#334155",
                  anchor="w", font=("Segoe UI", 9)).pack(fill="x", padx=10)
 
@@ -275,8 +289,16 @@ class CandidateFactoryPanel(tk.Frame):
         try:
             os.startfile(str(path))
         except Exception:
-            messagebox.showinfo("Resultados", str(path))
+            messagebox.showinfo(i18n.t("ui_results"), str(path))
 
     def apply_lang(self):
-        # bilingüe vía botón Ayuda; las etiquetas base se mantienen estables.
+        for widget, key in getattr(self, "_i18n_labels", []):
+            try:
+                widget.configure(text=i18n.t(key))
+            except Exception:
+                pass
+        try:
+            self.status.set(i18n.t("cf_status_ready"))
+        except Exception:
+            pass
         self.load_evidence_matrix()

@@ -89,6 +89,28 @@ ROUTE_FLOW_LABELS_ES = {
     "experimental_feasibility": ("Revision", "experta"),
 }
 
+ROUTE_FLOW_LABELS_EN = {
+    "universal_targets": ("Common targets", "start"),
+    "apa_normal_safety_gate": ("Safety filter", "APA vs adrenal"),
+    "peptide_hla": ("Peptide-HLA", "base step"),
+    "apa_immunopeptidome_signature": ("APA signature", "after HLA"),
+    "imaging_tracers": ("Localization", "molecular"),
+    "targeted_delivery": ("Delivery", "targeted"),
+    "functional_silencing": ("Silencing", "functional"),
+    "theranostics": ("Theranostic", "route"),
+    "experimental_feasibility": ("Review", "expert"),
+}
+
+
+def _flow_label(rid, default):
+    """(titulo, subtitulo) de la ruta en el idioma actual; default si no existe."""
+    try:
+        is_en = i18n.is_english()
+    except Exception:
+        is_en = False
+    src = ROUTE_FLOW_LABELS_EN if is_en else ROUTE_FLOW_LABELS_ES
+    return src.get(rid, default)
+
 ROUTE_STAGE = {
     "universal_targets": 0,
     "apa_normal_safety_gate": 0,
@@ -133,6 +155,12 @@ ROUTE_EXEC_STEPS = {
          "args": ["--template"]},
         {"icon": "analysis", "label": "7. Re-ranking predictivo APA (modelo CV, transparente)",
          "kind": "module", "target": "branches.apa_predictive_model"},
+        {"icon": "analysis", "label": "8. Expansion de descubrimiento (exploratoria, sin relajar filtro)",
+         "kind": "module", "target": "branches.theranostics.discovery_expansion"},
+        {"icon": "analysis", "label": "9. Expansion de surfaceome (blancos candidatos)",
+         "kind": "module", "target": "branches.theranostics.surfaceome_expansion"},
+        {"icon": "report", "label": "10. Matriz de rescate / falsacion",
+         "kind": "module", "target": "branches.theranostics.rescue_matrix"},
     ],
     "apa_immunopeptidome_signature": [
         {"icon": "report", "label": "Correr analisis de firma (sintetico/local)",
@@ -161,6 +189,36 @@ ROUTE_EXEC_STEPS = {
         {"icon": "report",
          "label": "Generar 3 paquetes presentables (MS / surfaceome / diagnostico)",
          "kind": "module", "target": "branches.theranostics.packages"},
+    ],
+    # Agentes de descubrimiento/de-riesgo (mismos procesos que la pestaña Roles;
+    # ejecutables tambien desde el mapa donde estas rutas se dibujan).
+    "coexpression_hypothesis": [
+        {"icon": "analysis", "label": "1. Expandir hipotesis (co-expresion, semilla)",
+         "kind": "module", "target": "branches.coexpression_hypothesis"},
+        {"icon": "download", "label": "2. MAS candidatos: barrido genome-wide (red)",
+         "kind": "module", "target": "branches.coexpression_hypothesis",
+         "args": ["--fetch-platform", "--genome-wide"]},
+        {"icon": "download", "label": "3. Triage de evidencia externa (UniProt, red)",
+         "kind": "module", "target": "branches.coexpression_hypothesis.external_evidence",
+         "args": ["--online"]},
+        {"icon": "lab", "label": "4. Cribado de seguridad genome-wide (GTEx+UniProt, red)",
+         "kind": "module", "target": "branches.coexpression_hypothesis.genome_wide_gates",
+         "args": ["--online"]},
+        {"icon": "analysis", "label": "5. Eje DENOISED (module eigengene) — menos ruido",
+         "kind": "module", "target": "branches.coexpression_hypothesis",
+         "args": ["--module"]},
+    ],
+    "adversarial_falsifier": [
+        {"icon": "analysis", "label": "Refutar hipotesis (red-team)",
+         "kind": "module", "target": "branches.adversarial_falsifier"},
+    ],
+    "wetlab_readiness": [
+        {"icon": "report", "label": "1. Triage pre-wet-lab",
+         "kind": "module", "target": "branches.wetlab_readiness"},
+        {"icon": "report", "label": "2. Shortlist unificado (Tier A + Tier B)",
+         "kind": "module", "target": "branches.wetlab_readiness.shortlist"},
+        {"icon": "analysis", "label": "3. Convergencia de evidencia (MEJORES candidatos)",
+         "kind": "module", "target": "branches.wetlab_readiness.convergence"},
     ],
 }
 
@@ -202,6 +260,14 @@ ROUTE_REPORT_HTML = {
         "branches/immunopeptidomics_atlas/reports/atlas_match_report.html",
     "functional_silencing":
         "branches/theranostics/reports/theranostic_report.html",
+    # Agentes de descubrimiento/de-riesgo: abrir su reporte desde el mapa.
+    # coexpression -> el reporte genome-wide con p-valor/q-valor (FDR).
+    "coexpression_hypothesis":
+        "branches/coexpression_hypothesis/reports/coexpression_genomewide_report.html",
+    "adversarial_falsifier":
+        "branches/adversarial_falsifier/reports/falsification_report.html",
+    "wetlab_readiness":
+        "branches/wetlab_readiness/reports/readiness_report.html",
 }
 
 ROUTE_DECISION_TEXT = {
@@ -330,6 +396,17 @@ COPY = {
         "flow_signature": "Firma diferencial",
         "flow_safety": "Safety",
         "flow_panel": "Panel experto",
+        "st_gate": "compuerta",
+        "st_external_evidence": "evidencia externa",
+        "st_expert_review": "revision experta",
+        "st_data": "datos",
+        "st_no_labready": "sin lab-ready",
+        "dep_after": "despues",
+        "dep_safety": "safety",
+        "map_apa_tissue": "Tejido APA productor de aldosterona anormal",
+        "map_not_validation": "No es validacion biologica; define que falta para revision experta.",
+        "map_insilico_signal": "Senal in silico: muestra decision, bloqueo y modulo recomendado.",
+        "map_route_decision": "DECISION DE LA RUTA",
     },
     "en": {
         "title": "CONN-CURE v2",
@@ -402,6 +479,17 @@ COPY = {
         "flow_signature": "Differential signature",
         "flow_safety": "Safety",
         "flow_panel": "Expert panel",
+        "st_gate": "gate",
+        "st_external_evidence": "external evidence",
+        "st_expert_review": "expert review",
+        "st_data": "data",
+        "st_no_labready": "not lab-ready",
+        "dep_after": "after",
+        "dep_safety": "safety",
+        "map_apa_tissue": "Abnormal aldosterone-producing APA tissue",
+        "map_not_validation": "Not biological validation; it defines what is missing for expert review.",
+        "map_insilico_signal": "In-silico signal: shows the decision, blocker and recommended module.",
+        "map_route_decision": "ROUTE DECISION",
     },
 }
 
@@ -411,6 +499,45 @@ def _lang() -> str:
         return "en" if i18n.is_english() else "es"
     except Exception:
         return "es"
+
+
+# Etiquetas EN de los pasos del Centro de Procesos (ES canonico en ROUTE_EXEC_STEPS).
+_STEP_LABEL_EN: dict[str, str] = {
+    "1. Bajar GTEx (seguridad tejido sano)": "1. Download GTEx (healthy-tissue safety)",
+    "2. UniProt (localizacion subcelular)": "2. UniProt (subcellular localization)",
+    "3. APA vs ZG/ZF (GSE64957)": "3. APA vs ZG/ZF (GSE64957)",
+    "4. Regenerar cartera (report)": "4. Regenerate portfolio (report)",
+    "5. Cruzar con HPA (subcelular + RNA, no IHC)": "5. Cross-check with HPA (subcellular + RNA, not IHC)",
+    "6. Dimension 5: crear plantilla in-situ (Gomez-Sanchez)": "6. Dimension 5: create in-situ template (Gomez-Sanchez)",
+    "7. Re-ranking predictivo APA (modelo CV, transparente)": "7. APA predictive re-ranking (transparent CV model)",
+    "8. Expansion de descubrimiento (exploratoria, sin relajar filtro)": "8. Discovery expansion (exploratory, no gate relaxing)",
+    "9. Expansion de surfaceome (blancos candidatos)": "9. Surfaceome expansion (candidate targets)",
+    "10. Matriz de rescate / falsacion": "10. Rescue / falsification matrix",
+    "Correr analisis de firma (sintetico/local)": "Run signature analysis (synthetic/local)",
+    "1. Datos reales APA vs ZG/ZF (GSE64957)": "1. Real APA vs ZG/ZF data (GSE64957)",
+    "2. Recalcular silenciamiento (motor teranostico)": "2. Recompute silencing (theranostic engine)",
+    "Re-agregar metricas locales (composite) - NO re-corre el pipeline core":
+        "Re-aggregate local metrics (composite) - does NOT re-run the core pipeline",
+    "Generar 3 paquetes presentables (MS / surfaceome / diagnostico)":
+        "Generate 3 presentable packages (MS / surfaceome / diagnostic)",
+    "1. Expandir hipotesis (co-expresion, semilla)": "1. Expand hypotheses (co-expression, seed)",
+    "2. MAS candidatos: barrido genome-wide (red)": "2. MORE candidates: genome-wide scan (network)",
+    "3. Triage de evidencia externa (UniProt, red)": "3. External evidence triage (UniProt, network)",
+    "4. Cribado de seguridad genome-wide (GTEx+UniProt, red)": "4. Genome-wide safety screening (GTEx+UniProt, network)",
+    "5. Eje DENOISED (module eigengene) — menos ruido": "5. DENOISED axis (module eigengene) — less noise",
+    "Refutar hipotesis (red-team)": "Refute hypotheses (red-team)",
+    "1. Triage pre-wet-lab": "1. Pre-wet-lab triage",
+    "2. Shortlist unificado (Tier A + Tier B)": "2. Unified shortlist (Tier A + Tier B)",
+    "3. Convergencia de evidencia (MEJORES candidatos)": "3. Evidence convergence (BEST candidates)",
+}
+
+
+def _step_label(step: dict) -> str:
+    """Etiqueta del paso en el idioma actual (label_en si existe, si no tabla EN)."""
+    label = step.get("label", "")
+    if _lang() == "en":
+        return step.get("label_en") or _STEP_LABEL_EN.get(label, label)
+    return label
 
 
 def L(key: str) -> str:
@@ -689,13 +816,22 @@ class DiscoveryMapPanel(tk.Frame):
         step_count = 5
         step_gap = (x1 - x0) / max(1, step_count - 1)
         step_x = [int(x0 + idx * step_gap) for idx in range(step_count)]
-        stage_labels = [
-            ("1", "PREDICCION", "hipotesis computacional"),
-            ("2", "ATLAS", "presentacion natural"),
-            ("3", "LOCALIZACION", "distinguir tejido APA"),
-            ("4", "SEGURIDAD", "evitar adrenal normal"),
-            ("5", "REVISION", "decision experta"),
-        ]
+        if _lang() == "en":
+            stage_labels = [
+                ("1", "PREDICTION", "computational hypotheses"),
+                ("2", "ATLAS", "natural presentation"),
+                ("3", "LOCALIZATION", "distinguish APA tissue"),
+                ("4", "SAFETY", "avoid normal adrenal"),
+                ("5", "REVIEW", "expert decision"),
+            ]
+        else:
+            stage_labels = [
+                ("1", "PREDICCION", "hipotesis computacional"),
+                ("2", "ATLAS", "presentacion natural"),
+                ("3", "LOCALIZACION", "distinguir tejido APA"),
+                ("4", "SEGURIDAD", "evitar adrenal normal"),
+                ("5", "REVISION", "decision experta"),
+            ]
 
         self.canvas.create_line(
             x0, y_flow, x1, y_flow,
@@ -786,9 +922,9 @@ class DiscoveryMapPanel(tk.Frame):
             for route, x, y, lane_width in layout
         }
         dependencies = [
-            ("peptide_hla", "apa_immunopeptidome_signature", "despues"),
-            ("imaging_tracers", "targeted_delivery", "despues"),
-            ("universal_targets", "apa_normal_safety_gate", "safety"),
+            ("peptide_hla", "apa_immunopeptidome_signature", "dep_after"),
+            ("imaging_tracers", "targeted_delivery", "dep_after"),
+            ("universal_targets", "apa_normal_safety_gate", "dep_safety"),
         ]
         for src, dst, label in dependencies:
             if src not in coords or dst not in coords:
@@ -802,7 +938,7 @@ class DiscoveryMapPanel(tk.Frame):
             )
             self.canvas.create_text(
                 (sx + dx) // 2 + 20, (sy + dy) // 2,
-                text=label, fill="#64748b",
+                text=L(label), fill="#64748b",
                 font=("Segoe UI", 7, "bold"),
             )
 
@@ -823,7 +959,7 @@ class DiscoveryMapPanel(tk.Frame):
         self.canvas.create_oval(cx + 28, cy - 38, cx + 42, cy - 24,
                                 fill=status_color, outline="", tags=(tag,))
 
-        title, subtitle = ROUTE_FLOW_LABELS_ES.get(
+        title, subtitle = _flow_label(
             rid, (_short(route.get("route_name", rid), 18), "")
         )
         self.canvas.create_text(cx, cy + 54, text=title, fill="#f8fafc",
@@ -865,7 +1001,7 @@ class DiscoveryMapPanel(tk.Frame):
     def _show_route_hover(self, route: dict[str, Any], cx: int, cy: int,
                           color: str) -> None:
         rid = str(route.get("route_id", ""))
-        title, subtitle = ROUTE_FLOW_LABELS_ES.get(
+        title, subtitle = _flow_label(
             rid, (_short(route.get("route_name", rid), 26), "")
         )
         counts = route.get("candidate_counts", {}) or {}
@@ -1009,7 +1145,7 @@ class DiscoveryMapPanel(tk.Frame):
             self.canvas.create_oval(cx - 4, cy - 27, cx + 40, cy + 27,
                                     fill="#c85a4e", outline="#fb7185", width=1)
         self.canvas.create_text(cx, cy + size // 2 + 20,
-                                text="Tejido APA productor de aldosterona anormal",
+                                text=L("map_apa_tissue"),
                                 fill="#f8fafc", font=("Segoe UI", 8, "bold"),
                                 width=300, justify="center")
 
@@ -1783,7 +1919,7 @@ class DiscoveryMapPanel(tk.Frame):
         meta = self.registry.get(rid, {})
         color = meta.get("visualization_color") or CYAN
         self._draw_text_action(34, 28, "← volver al flujo", "back")
-        title, subtitle = ROUTE_FLOW_LABELS_ES.get(
+        title, subtitle = _flow_label(
             rid, (_short(route.get("route_name", rid), 26), "")
         )
         self.canvas.create_text(34, 78, anchor="nw",
@@ -1795,7 +1931,7 @@ class DiscoveryMapPanel(tk.Frame):
                                 fill="#cbd5e1", font=("Segoe UI", 10, "bold"),
                                 width=w - 80)
         self.canvas.create_text(34, 132, anchor="nw",
-                                text="No es validacion biologica; define que falta para revision experta.",
+                                text=L("map_not_validation"),
                                 fill="#facc15", font=("Segoe UI", 8, "bold"),
                                 width=w - 80)
 
@@ -1899,7 +2035,7 @@ class DiscoveryMapPanel(tk.Frame):
         rid = str(route.get("route_id", ""))
         meta = self.registry.get(rid, {})
         color = meta.get("visualization_color") or CYAN
-        title, subtitle = ROUTE_FLOW_LABELS_ES.get(
+        title, subtitle = _flow_label(
             rid, (_short(route.get("route_name", rid), 26), "")
         )
 
@@ -1918,7 +2054,7 @@ class DiscoveryMapPanel(tk.Frame):
         )
         self.canvas.create_text(
             34, 126, anchor="nw",
-            text="Senal in silico: muestra decision, bloqueo y modulo recomendado.",
+            text=L("map_insilico_signal"),
             fill="#facc15", font=("Segoe UI", 8, "bold"),
             width=w - 80,
         )
@@ -2013,7 +2149,7 @@ class DiscoveryMapPanel(tk.Frame):
                                      fill="#020617", outline="#1e3a5f", width=1)
         self.canvas.create_line(x, y, x + w, y, fill=color, width=3)
         self.canvas.create_text(
-            x + 16, y + 12, anchor="nw", text="DECISION DE LA RUTA",
+            x + 16, y + 12, anchor="nw", text=L("map_route_decision"),
             fill=color, font=("Segoe UI", 11, "bold"),
         )
 
@@ -2407,13 +2543,17 @@ class DiscoveryMapPanel(tk.Frame):
                 self._run_action("back")
 
         if not steps:
-            tk.Label(btns, text="Sin pasos computacionales en el motor: es una "
-                     "COMPUERTA de decision. Usa el checklist / accion segura de "
-                     "abajo (no es un callejon sin salida).", bg="#0b1220",
+            _no_steps = ("No computational steps in the engine: this is a DECISION "
+                         "GATE. Use the checklist / safe action below (not a dead end)."
+                         if _lang() == "en" else
+                         "Sin pasos computacionales en el motor: es una COMPUERTA de "
+                         "decision. Usa el checklist / accion segura de abajo (no es un "
+                         "callejon sin salida).")
+            tk.Label(btns, text=_no_steps, bg="#0b1220",
                      fg="#facc15", font=("Segoe UI", 9, "bold"),
                      wraplength=840, justify="left").pack(anchor="w", pady=4)
         for step in steps:
-            b = make_button(step["label"], step.get("icon", "run"),
+            b = make_button(_step_label(step), step.get("icon", "run"),
                             lambda s=step: run(s))
             b.pack(fill="x", pady=3)
             step_buttons.append(b)
@@ -2441,10 +2581,14 @@ class DiscoveryMapPanel(tk.Frame):
                 else:
                     append("\n[reporte] aun no existe; corre los pasos primero.\n")
 
-            make_button("Abrir reporte (HTML)", "report", open_report,
+            _rep_lbl = ("Open report (HTML)" if _lang() == "en"
+                        else "Abrir reporte (HTML)")
+            make_button(_rep_lbl, "report", open_report,
                         bg="#1e293b", fg="#fde68a").pack(fill="x", pady=(10, 3))
 
-        make_button("Actualizar mapa (tras correr)", "refresh",
+        _upd_lbl = ("Update map (after running)" if _lang() == "en"
+                    else "Actualizar mapa (tras correr)")
+        make_button(_upd_lbl, "refresh",
                     lambda: self._run_action("refresh"),
                     bg="#0b3a4a", fg="#7dd3fc").pack(fill="x", pady=(4, 3))
 
@@ -2506,14 +2650,14 @@ class DiscoveryMapPanel(tk.Frame):
         g = get_guidance(rid)
         if not g.get("has_computational_steps", True):
             if rid == "experimental_feasibility":
-                return f"compuerta {sep} revision experta"
-            return f"compuerta {sep} evidencia externa"
+                return f"{L('st_gate')} {sep} {L('st_expert_review')}"
+            return f"{L('st_gate')} {sep} {L('st_external_evidence')}"
         status = str(route.get("status", ""))
         score = _score(route.get("readiness_score"))
         counts = route.get("candidate_counts", {}) or {}
         if (status.upper() in ("DATA_AVAILABLE", "GREEN", "READY_FOR_EXPERT_REVIEW")
                 and int(counts.get("primary", 0) or 0) == 0):
-            return f"datos {sep} sin lab-ready {sep} {score}/100"
+            return f"{L('st_data')} {sep} {L('st_no_labready')} {sep} {score}/100"
         return f"{self._status_word(status)} {sep} {score}/100"
 
     def apply_lang(self) -> None:

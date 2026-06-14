@@ -202,7 +202,7 @@ class EtapaWrapper(tk.Frame):
         # === SUBMENU APILADO + NOTEBOOK OCULTO ===
         self._sub_drawer = DrawerNotebook(
             self,
-            title="SUBMENÚ",
+            title=i18n.t("ew_submenu"),
             accent=self.color,
             drawer_width=240,
             level=2,

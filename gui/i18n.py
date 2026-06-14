@@ -692,6 +692,346 @@ PARA INSTALAR SYSTEM TRAY:
     "ciclos_plateau":    "⚠  PLATEAU DETECTADO: los últimos 3 ciclos generaron <5 hallazgos. "
                          "Atacá Inmunología, Seguridad y Farmacología con trabajo técnico — "
                          "no con más iteraciones.",
+    # Tabs nuevas
+    "tab_candidates":    "🧪 Candidatos",
+    "tab_roles":         "🧩 Roles",
+    # Panel de Roles de investigación
+    "roles_header":      "🧩 Roles de Investigación — ejecutables desde la interfaz",
+    "roles_help_btn":    "❓ Ayuda / Help",
+    "roles_reminder":    "Hipótesis computacionales para revisión experta · "
+                         "lab_ready = False · no es cura / seguro / validación",
+    "roles_log_intro":   "Elegí un rol y un paso para ejecutar. La salida aparece acá.\n",
+    "roles_busy":        "\n[ocupado] esperá a que termine el paso actual.\n",
+    "roles_fin":         "\n[fin] código: {code}\n",
+    "roles_does":        "Hace: {text}",
+    "roles_not_proves":  "NO prueba: {text}",
+    "roles_model_untrained": "⚪ Modelo APA: NO entrenado todavía — pulsá Gatekeeper "
+                             "(entrena en segundos, no queda corriendo).",
+    "roles_model_trained":   "🟢 Modelo APA ENTRENADO: {gen} · {auc} · {n} candidatos · "
+                             "entrena en segundos (no queda corriendo en segundo plano).",
+    "roles_model_unreadable": "🟡 Modelo APA: reporte ilegible; re-corré Gatekeeper.",
+    # Cargar 2do dataset (file-picker import_apa)
+    "roles_load_btn":    "📥 Cargar 2do dataset APA (archivo CSV)…",
+    "roles_load_title":  "Elegí el CSV de expresión APA (APA-vs-normal)",
+    "roles_load_filter": "CSV de expresión APA",
+    "roles_load_none":   "[cancelado] no se eligió archivo.\n",
+    "roles_load_run":    "Importando 2do dataset APA: {path}\n",
+    "roles_load_hint":   ("Carga un dataset APA-vs-normal (CSV) y regenera la cartera "
+                          "teranóstica. NO es lab-ready; es evidencia externa para "
+                          "cruzar (consistencia cross-dataset)."),
+    "roles_help_title":  "Ayuda / Help — Roles de Investigación",
+    # Panel V30 Investigación
+    "tab_v30":           "🧭 V30 Investigación",
+    "v30_title":         "CONN-CURE v30 — Investigación por grupos de agentes",
+    "v30_intro":         ("V30 no maquilla 0 candidatos seguros. Convierte AMBER en "
+                          "tareas de evidencia, briefs y paquetes de revisión. V30.2 "
+                          "es la entrada de evidencia biológica real."),
+    "v30_help_btn":      "❓ Ayuda / Help",
+    "v30_help_title":    "Ayuda / Help — V30 Investigación",
+    "v30_sec_base":      "Base v30",
+    "v30_sec_exec":      "v30.1 Ejecutores",
+    "v30_sec_evidence":  "v30.2 Evidencia real / expansión",
+    "v30_btn_genplan":   "Generar plan",
+    "v30_btn_openreport": "Abrir reporte",
+    "v30_btn_openresults": "Abrir resultados",
+    "v30_btn_openjson":  "Abrir JSON",
+    "v30_btn_t06":       "T06 Expert Packet",
+    "v30_btn_runall":    "Ejecutar todo v30.1",
+    "v30_btn_extbrief":  "Brief externo",
+    "v30_btn_zip":       "Paquete ZIP",
+    "v30_btn_templates": "Crear plantillas",
+    "v30_btn_openevidence": "Abrir carpeta evidencia",
+    "v30_btn_ingest":    "Ingerir evidencia",
+    "v30_btn_expand":    "Expandir candidatos",
+    "v30_btn_runall2":   "Ejecutar V30.2 todo",
+    "v30_intro_text":    ("CONN-CURE v30 — Research Agent Groups\n"
+                          "========================================================================\n\n"
+                          "Ruta recomendada:\n"
+                          "  1) Generar plan\n"
+                          "  2) T06 Expert Packet\n"
+                          "  3) Brief externo\n"
+                          "  4) Paquete ZIP\n"
+                          "  5) V30.2: Crear plantillas → llenar CSV con evidencia real → "
+                          "Ejecutar V30.2 todo\n\n"
+                          "Importante:\n"
+                          "  V30.2 no inventa evidencia. Si los CSV quedan vacíos o con "
+                          "ADD_REAL_...,\n  el sistema seguirá marcando falta MS / IHC / "
+                          "segundo dataset / Dim 5.\n\n"
+                          "Primer paso ahora: pulsá 'Crear plantillas' y luego "
+                          "'Abrir carpeta evidencia'."),
+    "v30_help_es":       ("V30 organiza la investigación en 3 bloques, de izquierda a derecha:\n\n"
+                          "  • Base v30: genera el PLAN (qué tareas de evidencia faltan) y abre\n"
+                          "    el reporte / resultados / JSON.\n"
+                          "  • v30.1 Ejecutores: produce el Expert Packet, el brief NO confidencial\n"
+                          "    y el paquete ZIP listo para revisión manual (no envío automático).\n"
+                          "  • v30.2 Evidencia real: crea plantillas CSV, las ingiere y expande\n"
+                          "    candidatos SOLO con evidencia real que vos cargás.\n\n"
+                          "Ruta sugerida: Generar plan → T06 → Brief externo → Paquete ZIP →\n"
+                          "V30.2 (plantillas → llenar CSV → Ejecutar V30.2 todo).\n\n"
+                          "NO prueba nada lab-ready: sin evidencia real (MS/IHC/2º dataset/Dim5)\n"
+                          "el sistema sigue marcando lo que falta. Todo es para revisión experta."),
+    "v30_help_en":       ("V30 organizes research into 3 blocks, left to right:\n\n"
+                          "  • v30 Base: generates the PLAN (which evidence tasks are missing) and\n"
+                          "    opens the report / results / JSON.\n"
+                          "  • v30.1 Executors: produces the Expert Packet, the NON-confidential\n"
+                          "    brief and the ZIP package ready for manual review (no auto-send).\n"
+                          "  • v30.2 Real evidence: creates CSV templates, ingests them and expands\n"
+                          "    candidates ONLY with real evidence that you load.\n\n"
+                          "Suggested path: Generate plan → T06 → External brief → ZIP package →\n"
+                          "V30.2 (templates → fill CSV → Run all V30.2).\n\n"
+                          "It proves nothing lab-ready: without real evidence (MS/IHC/2nd dataset/\n"
+                          "Dim5) the system keeps flagging what is missing. All for expert review."),
+    # Config panel — etiquetas de campo
+    "cfg_lbl_anthropic": "Anthropic (Claude)",
+    "cfg_lbl_gemini": "Google Gemini",
+    "cfg_lbl_deepseek": "DeepSeek",
+    "cfg_lbl_emailpass": "Contraseña Email Gmail",
+    "cfg_lbl_hf": "HuggingFace Token",
+    "cfg_lbl_kaggle_user": "Usuario Kaggle",
+    "cfg_lbl_kaggle_token": "Token API Kaggle",
+    "cfg_lbl_ncbi": "NCBI API Key",
+    "cfg_lbl_model": "Modelo primario",
+    "cfg_lbl_maxtokens": "Tokens máx respuesta",
+    "cfg_lbl_thinking": "Tokens razonamiento extendido",
+    "cfg_lbl_budget_max": "Máximo USD (parar aquí)",
+    "cfg_lbl_budget_alert": "Alerta USD (email de aviso)",
+    "cfg_lbl_budget_beep": "Pitido USD (aviso sonoro)",
+    "cfg_lbl_sender": "Email remitente",
+    "cfg_lbl_smtp": "Puerto SMTP",
+    "cfg_lbl_cycle_hours": "Horas entre ciclos",
+    "cfg_lbl_email_hours": "Horas entre reportes email",
+    "cfg_lbl_pubmed": "Artículos PubMed por búsqueda",
+    # Config panel — tooltips
+    "cfg_tip_anthropic": "Obligatoria — console.anthropic.com",
+    "cfg_tip_gemini": "Agente 1 literatura pública",
+    "cfg_tip_deepseek": "Solo Agente 7 (datos públicos ChEMBL)",
+    "cfg_tip_emailpass": "Contraseña de App, no la normal — myaccount.google.com > Seguridad",
+    "cfg_tip_hf": "huggingface.co/settings/tokens",
+    "cfg_tip_kaggle_user": "Tu nombre de usuario en kaggle.com",
+    "cfg_tip_kaggle_token": "kaggle.com → Settings → Create New Token",
+    "cfg_tip_ncbi": "Opcional — aumenta rate limit PubMed. ncbi.nlm.nih.gov/account",
+    "cfg_tip_model": "Opus=máxima calidad/costo. Sonnet=equilibrio. Haiku=mínimo costo.",
+    "cfg_tip_thinking": "Más tokens = análisis más profundo pero más caro",
+    "cfg_tip_budget_max": ("El sistema se detiene cuando el tracker local llega a este "
+                           "valor.\nActualizar al recargar créditos en console.anthropic.com"),
+    "cfg_tip_sender": "Cuenta Gmail desde donde se envían los reportes",
+    "cfg_tip_cycle_hours": "Cada cuántas horas corre un ciclo completo (todos los agentes)",
+    "cfg_tip_reset": "Borra gasto_acumulado.json. Úsalo cuando recargues créditos en Anthropic.",
+    "cfg_tip_outreach": ("TRUE = los emails se preparan pero NO se envían solos.\nFALSE = "
+                         "envío automático (NO usar sin patente provisional SENADI)."),
+    # Config panel — ayuda
+    "cfg_help_btn": "❓ Ayuda / Help",
+    "cfg_help_title": "Ayuda / Help — Configuración",
+    "cfg_help_es": ("CONFIGURACIÓN — todo se guarda local (claves -> .env, resto -> config).\n\n"
+                    "  • APIs: claves secretas (Anthropic obligatoria). El ojo 👁 muestra/oculta.\n"
+                    "  • Modelo IA: modelo y tokens (Opus calidad / Haiku barato).\n"
+                    "  • Presupuesto: el sistema SE DETIENE al llegar al máximo USD (tracker local).\n"
+                    "  • Email: remitente y destinatarios de los reportes.\n"
+                    "  • Ejecución: cada cuántas horas corre un ciclo / reporte.\n"
+                    "  • Seguridad: 'Outreach manual' = los emails NO se envían solos (recomendado).\n\n"
+                    "Pulsá 'Guardar' para escribir los cambios. Las claves nunca salen de tu equipo."),
+    "cfg_help_en": ("SETTINGS — everything is stored locally (keys -> .env, rest -> config).\n\n"
+                    "  • APIs: secret keys (Anthropic required). The eye 👁 shows/hides.\n"
+                    "  • AI model: model and tokens (Opus quality / Haiku cheap).\n"
+                    "  • Budget: the system STOPS when it reaches max USD (local tracker).\n"
+                    "  • Email: sender and recipients of the reports.\n"
+                    "  • Execution: how many hours between a cycle / report.\n"
+                    "  • Safety: 'Manual outreach' = emails are NOT sent automatically (recommended).\n\n"
+                    "Press 'Save' to write changes. Keys never leave your machine."),
+    # Process Center panel
+    "pc_title":          "🧭 Centro de Procesos CONN-CURE",
+    "pc_subtitle":       ("Orden lógico: preparar datos → evaluar rutas → fabricar "
+                          "candidatos → actualizar mapa → revisar reportes. 0 lab-ready "
+                          "automático."),
+    "pc_btn_all":        "▶ Ejecutar flujo seguro completo",
+    "pc_btn_status":     "↻ Solo actualizar mapa",
+    "pc_btn_reports":    "📄 Abrir reportes",
+    "pc_btn_clear":      "Limpiar consola",
+    "pc_help_btn":       "❓ Ayuda / Help",
+    "pc_help_title":     "Ayuda / Help — Centro de Procesos",
+    "pc_console_title":  "Consola de ejecución",
+    "pc_console_ready":  "Centro listo. Ejecuta paso por paso o el flujo seguro completo.\n",
+    "pc_running":        "\n=== Ejecutando: python -m {m} ===\n",
+    "pc_exit":           "[exit code] {code}\n",
+    "pc_stopped":        "Flujo detenido por error. Revisa la salida anterior.\n",
+    "pc_done":           ("\nProceso finalizado. Ahora revisa mapa, Candidate Factory "
+                          "y Brief visual.\n"),
+    "pc_btn_run":        "Ejecutar",
+    "pc_reports_msg_title": "Reportes",
+    "pc_reports_none":   "Aún no hay reportes generados. Ejecuta el flujo primero.",
+    "pc_reports_window": "Reportes CONN-CURE",
+    "pc_reports_available": "Reportes disponibles",
+    "pc_help_es":        ("CENTRO DE PROCESOS: un solo lugar para correr los procesos "
+                          "locales, en orden lógico de izquierda a derecha.\n\n"
+                          "  0) Preparar evidencia (GTEx/UniProt/GSE64957/HPA).\n"
+                          "  1) Evaluar rutas (cartera teranóstica, firma APA).\n"
+                          "  2) Fabricar candidatos (Candidate Factory).\n"
+                          "  3) Actualizar mapa (dynamic_status) + abrir reportes.\n\n"
+                          "Podés correr paso por paso o 'Ejecutar flujo seguro completo'.\n"
+                          "NO cambia gates ni scoring; 0 lab-ready automático. Todo es "
+                          "para revisión experta."),
+    "pc_help_en":        ("PROCESS CENTER: a single place to run the local processes, in "
+                          "logical order from left to right.\n\n"
+                          "  0) Prepare evidence (GTEx/UniProt/GSE64957/HPA).\n"
+                          "  1) Evaluate routes (theranostic portfolio, APA signature).\n"
+                          "  2) Build candidates (Candidate Factory).\n"
+                          "  3) Update map (dynamic_status) + open reports.\n\n"
+                          "You can run step by step or 'Run full safe flow'.\n"
+                          "It does NOT change gates or scoring; 0 automatic lab-ready. "
+                          "Everything is for expert review."),
+    # Atlas Molecular — ayuda
+    "atlas_help_btn":    "❓ Ayuda / Help",
+    "atlas_help_title":  "Ayuda / Help — Atlas Molecular",
+    "atlas_help_es":     ("ATLAS MOLECULAR: compara los candidatos péptido-HLA predichos "
+                          "contra atlas y referencias para priorizar hipótesis, y muestra "
+                          "el cóctel en una tabla.\n\n"
+                          "  • ↻ Actualizar: relee los últimos resultados.\n"
+                          "  • Menú 'Avanzado': corre el pipeline completo.\n"
+                          "  • Menú 'Reportes': abre el último reporte / exporta el cóctel.\n"
+                          "  • Menú 'Acciones': optimizador LATAM, validadores, paquete "
+                          "pre-lab y expansión.\n"
+                          "  • Tabla: colores por riesgo (verde=óptimo … rojo=alto). "
+                          "Doble clic abre el reporte.\n\n"
+                          "NO es validación ni lab-ready: son hipótesis priorizadas para "
+                          "revisión experta. La presentación natural exige "
+                          "inmunopeptidómica MS."),
+    "atlas_help_en":     ("MOLECULAR ATLAS: compares the predicted peptide-HLA candidates "
+                          "against atlases and references to prioritize hypotheses, and "
+                          "shows the cocktail in a table.\n\n"
+                          "  • ↻ Refresh: re-reads the latest results.\n"
+                          "  • 'Advanced' menu: runs the full pipeline.\n"
+                          "  • 'Reports' menu: opens the latest report / exports the cocktail.\n"
+                          "  • 'Actions' menu: LATAM optimizer, validators, pre-lab package "
+                          "and expansion.\n"
+                          "  • Table: risk colors (green=optimal … red=high). Double-click "
+                          "opens the report.\n\n"
+                          "It is NOT validation or lab-ready: these are prioritized "
+                          "hypotheses for expert review. Natural presentation requires "
+                          "MS immunopeptidomics."),
+    # Kaggle MD panel
+    "kg_title":          "🧬 Simulación MD — GPU Kaggle (gratis)",
+    "kg_subtitle":       ("Ejecuta dinámica molecular real (OpenMM 100ns) en GPU T4 de "
+                          "Kaggle. 30 horas gratis por semana. Desbloquea el tope de "
+                          "89.9% → 94.9%."),
+    "kg_semaforo_unknown": "❓ DESCONOCIDO",
+    "kg_loading":        "Cargando estado…",
+    "kg_row_start":      "Inicio del job:",
+    "kg_row_elapsed":    "Tiempo transcurrido:",
+    "kg_row_remaining":  "Tiempo restante (est):",
+    "kg_row_results":    "Resultados locales:",
+    "kg_row_url":        "URL del kernel:",
+    "kg_btn_start":      "▶  Iniciar Kaggle MD",
+    "kg_btn_test":       "🧪  Test rápido (1 péptido)",
+    "kg_btn_refresh":    "🔄  Refrescar estado",
+    "kg_btn_stop":       "⏹  Detener job",
+    "kg_btn_recover":    "📥  Recuperar último",
+    "kg_btn_folder":     "📁  Ver resultados",
+    "kg_log_live":       "  Log en vivo  ",
+    "kg_help_btn":       "❓ Ayuda / Help",
+    "kg_help_title":     "Ayuda / Help — Simulación MD (Kaggle)",
+    "kg_help_es":        ("SIMULACIÓN MD (Kaggle GPU): corre dinámica molecular real en la "
+                          "GPU gratis de Kaggle (30 h/semana) para refinar candidatos.\n\n"
+                          "  • Iniciar / Test rápido: lanzan el job MD en Kaggle.\n"
+                          "  • Refrescar / Detener / Recuperar / Ver resultados: gestionan "
+                          "el job y sus salidas.\n"
+                          "  • BLAST / ADMET / mut-vs-WT / combo: análisis post-proceso.\n"
+                          "  • La tarjeta de estado muestra el semáforo y los tiempos.\n\n"
+                          "Necesita usuario/token Kaggle (pestaña Configuración). NO es "
+                          "lab-ready: es refinamiento computacional para revisión experta."),
+    "kg_help_en":        ("MD SIMULATION (Kaggle GPU): runs real molecular dynamics on "
+                          "Kaggle's free GPU (30 h/week) to refine candidates.\n\n"
+                          "  • Start / Quick test: launch the MD job on Kaggle.\n"
+                          "  • Refresh / Stop / Recover / View results: manage the job and "
+                          "its outputs.\n"
+                          "  • BLAST / ADMET / mut-vs-WT / combo: post-processing analyses.\n"
+                          "  • The status card shows the traffic light and the timings.\n\n"
+                          "Needs a Kaggle username/token (Settings tab). It is NOT "
+                          "lab-ready: it is computational refinement for expert review."),
+    # ── Strings visibles que faltaban (paneles de pestaña) ──────────────────
+    "ui_help_btn": "❓ Ayuda / Help",
+    "ui_save": "Guardar",
+    "ui_cancel": "Cancelar",
+    # Candidate Factory
+    "cf_title": "Candidate Factory + Matriz de Evidencia (APA model)",
+    "cf_btn_run": "▶ Ejecutar cartera",
+    "cf_btn_rerank": "🧪 Re-ranking APA (modelo)",
+    "cf_btn_refresh": "↻ Refrescar matriz",
+    "cf_btn_report": "📄 Abrir reporte HTML",
+    "cf_btn_dossier": "📋 Abrir ficha",
+    "cf_reminder": ("Hipótesis computacionales para revisión experta · lab_ready = "
+                    "False · GREEN-COMPUTATIONAL ≠ lab-ready · no es cura/validación"),
+    "cf_status_ready": "Listo. Clic en una fila para ver por qué su estado.",
+    # Dashboard
+    "dash_apis": "🚦  Estado APIs",
+    "dash_unverified": "Sin verificar",
+    "dash_badge_winner": "🏆 GANADORA",
+    "dash_badge_meta": "🟢 META CRUZADA",
+    "dash_badge_running": "🏃 Corriendo",
+    "dash_badge_discarded": "🔴 Descartada",
+    "dash_no_cycles": "Sin ciclos previos en estado_global.json",
+    # Experts
+    "exp_header": "EXPERTOS",
+    "exp_route_a": "Ruta A (Presentation)",
+    "exp_route_b": "Ruta B (Immunogenicity)",
+    # Discovery explainer
+    "dx_guide": "GUÍA",
+    "dx_prev": "← Paso anterior",
+    "dx_next": "Paso siguiente →",
+    "dx_technical": "🔧  Detalles técnicos",
+    "dx_adjust": "⟳ Ajustar",
+    # Stages
+    "st_next_actions": "⚠️  Próximas acciones recomendadas:  ",
+    "st_all_running": ("✓  Todas las etapas están en marcha. Mantén ciclo: "
+                       "outreach + risk + IP defense."),
+    # Main window
+    "mw_control_center": "🧬  CONN-CURE — Centro de Control",
+    "mw_back_map": "← MAPA",
+    # Barra de navegación lateral
+    "nav_map": "Mapa", "nav_home": "Etapas", "nav_candidates": "Candidatos",
+    "nav_processes": "Procesos", "nav_v30": "V30 Investigación", "nav_setup": "Setup",
+    "nav_discovery": "Descubrir", "nav_atlas": "Atlas", "nav_risk": "Riesgo",
+    "nav_v3d": "3D", "nav_experts": "Expertos", "nav_outreach": "Outreach",
+    "nav_ip": "IP", "nav_help": "Ayuda", "nav_safe_flow": "▶ Flujo seguro",
+    # Tendencia (valores de datos)
+    "trend_rising": "subiendo", "trend_falling": "bajando", "trend_stable": "estable",
+    # Diálogos comunes
+    "ui_info": "Información", "ui_error": "Error", "ui_warning": "Aviso",
+    "ui_copy": "Copiar", "ui_close": "Cerrar", "ui_copy_path": "Copiar ruta",
+    # Blueprint email dialog
+    "mw_blueprint": "📧 Blueprint",
+    "bp_title": "📧  Enviar Blueprint por Correo",
+    "bp_steps": ("Pasos: 1) Abre el blueprint en Chrome → Ctrl+P → Guardar como PDF\n"
+                 "2) Haz clic en 'Abrir correo' → adjunta el PDF → envía"),
+    "bp_file": "📄 Blueprint:", "bp_recipients": "Destinatarios:",
+    "bp_open_mail": "📧 Abrir correo", "bp_subject": "Asunto:",
+    "bp_body": "Cuerpo del correo:", "bp_copy_body": "📋 Copiar cuerpo completo",
+    # Timestamps panel
+    "ts_total": "Total", "ts_unstamped": "Sin estampar", "ts_pending": "Pendientes",
+    "ts_confirmed": "Confirmados", "ts_select_file": "Selecciona archivo a estampar",
+    "ts_ots_missing": "ots_manager no encontrado",
+    # Outreach panel
+    "or_blueprint_dash": "📄 Blueprint: —", "or_ndas_dash": "📁 NDAs: —",
+    "or_col_email": "Email",
+    "or_blueprint_missing": "📄 Blueprint: No encontrado — ejecuta un ciclo",
+    "or_add_recipient": "Agregar destinatario", "or_edit_recipient": "Editar destinatario",
+    "or_sending": "Enviando…", "or_err_open": "Error al abrir",
+    "kg_runner_unavail": "❌  Runner no disponible",
+    # Varios (paneles chicos)
+    "ui_results": "Resultados", "ui_select": "Selecciona", "ui_exported": "Exportado",
+    "ui_err_copy": "Error copiando",
+    "dash_starting": "Iniciando...", "dash_loading_cycles": "Cargando ciclos…",
+    "dash_score_placeholder": "Score: 0.000  |  P(lab): —%  |  Ciclo: —",
+    "ir_process_center": "Centro de Procesos", "ir_run_cf": "Ejecutar cartera v29.3",
+    "ir_candidates_v": "Candidatos v29.3",
+    "ew_submenu": "SUBMENÚ",
+    "br_brief_visual": "📄 Brief visual",
+    "br_generate": "📄 Generar brief no confidencial visual",
+    # main_window — títulos de diálogos de acción
+    "mw_msg_safety_gate": "Gate de seguridad", "mw_msg_green_audit": "Auditoria GREEN+",
+    "mw_msg_master_crit": "Asistente Maestro — CRITICAS",
+    "mw_msg_master_all": "Asistente Maestro — TODAS las pendientes",
+    "mw_msg_blast": "BLAST proteoma humano", "mw_msg_kaggle_upload": "Subir MD a Kaggle",
+    "mw_msg_adv_abc": "Validacion avanzada A+B+C", "mw_msg_resolve_amber": "Resolver AMBER",
 }
 
 EN: dict = {
@@ -1372,6 +1712,345 @@ TO INSTALL SYSTEM TRAY:
     "ciclos_plateau":    "⚠  PLATEAU DETECTED: last 3 cycles produced <5 findings each. "
                          "Attack Immunology, Safety and Pharmacology with technical work — "
                          "not more iterations.",
+    # New tabs
+    "tab_candidates":    "🧪 Candidates",
+    "tab_roles":         "🧩 Roles",
+    # Research roles panel
+    "roles_header":      "🧩 Research Roles — runnable from the interface",
+    "roles_help_btn":    "❓ Help / Ayuda",
+    "roles_reminder":    "Computational hypotheses for expert review · "
+                         "lab_ready = False · not a cure / safe / validation",
+    "roles_log_intro":   "Pick a role and a step to run. Output appears here.\n",
+    "roles_busy":        "\n[busy] wait for the current step to finish.\n",
+    "roles_fin":         "\n[done] exit code: {code}\n",
+    "roles_does":        "Does: {text}",
+    "roles_not_proves":  "Does NOT prove: {text}",
+    "roles_model_untrained": "⚪ APA model: NOT trained yet — press Gatekeeper "
+                             "(trains in seconds, does not keep running).",
+    "roles_model_trained":   "🟢 APA model TRAINED: {gen} · {auc} · {n} candidates · "
+                             "trains in seconds (does not keep running in the background).",
+    "roles_model_unreadable": "🟡 APA model: unreadable report; re-run Gatekeeper.",
+    # Load 2nd dataset (import_apa file-picker)
+    "roles_load_btn":    "📥 Load 2nd APA dataset (CSV file)…",
+    "roles_load_title":  "Pick the APA expression CSV (APA-vs-normal)",
+    "roles_load_filter": "APA expression CSV",
+    "roles_load_none":   "[cancelled] no file selected.\n",
+    "roles_load_run":    "Importing 2nd APA dataset: {path}\n",
+    "roles_load_hint":   ("Load an APA-vs-normal dataset (CSV) and regenerate the "
+                          "theranostic portfolio. NOT lab-ready; it is external "
+                          "evidence to cross-check (cross-dataset consistency)."),
+    "roles_help_title":  "Help / Ayuda — Research Roles",
+    # V30 Research panel
+    "tab_v30":           "🧭 V30 Research",
+    "v30_title":         "CONN-CURE v30 — Research by agent groups",
+    "v30_intro":         ("V30 does not dress up 0 safe candidates. It turns AMBER into "
+                          "evidence tasks, briefs and review packages. V30.2 is the "
+                          "intake for real biological evidence."),
+    "v30_help_btn":      "❓ Help / Ayuda",
+    "v30_help_title":    "Help / Ayuda — V30 Research",
+    "v30_sec_base":      "v30 Base",
+    "v30_sec_exec":      "v30.1 Executors",
+    "v30_sec_evidence":  "v30.2 Real evidence / expansion",
+    "v30_btn_genplan":   "Generate plan",
+    "v30_btn_openreport": "Open report",
+    "v30_btn_openresults": "Open results",
+    "v30_btn_openjson":  "Open JSON",
+    "v30_btn_t06":       "T06 Expert Packet",
+    "v30_btn_runall":    "Run all v30.1",
+    "v30_btn_extbrief":  "External brief",
+    "v30_btn_zip":       "ZIP package",
+    "v30_btn_templates": "Create templates",
+    "v30_btn_openevidence": "Open evidence folder",
+    "v30_btn_ingest":    "Ingest evidence",
+    "v30_btn_expand":    "Expand candidates",
+    "v30_btn_runall2":   "Run all V30.2",
+    "v30_intro_text":    ("CONN-CURE v30 — Research Agent Groups\n"
+                          "========================================================================\n\n"
+                          "Recommended path:\n"
+                          "  1) Generate plan\n"
+                          "  2) T06 Expert Packet\n"
+                          "  3) External brief\n"
+                          "  4) ZIP package\n"
+                          "  5) V30.2: Create templates → fill CSV with real evidence → "
+                          "Run all V30.2\n\n"
+                          "Important:\n"
+                          "  V30.2 does not invent evidence. If the CSVs stay empty or with "
+                          "ADD_REAL_...,\n  the system keeps flagging missing MS / IHC / "
+                          "second dataset / Dim 5.\n\n"
+                          "First step now: press 'Create templates' and then "
+                          "'Open evidence folder'."),
+    "v30_help_es":       ("V30 organiza la investigación en 3 bloques, de izquierda a derecha:\n\n"
+                          "  • Base v30: genera el PLAN (qué tareas de evidencia faltan) y abre\n"
+                          "    el reporte / resultados / JSON.\n"
+                          "  • v30.1 Ejecutores: produce el Expert Packet, el brief NO confidencial\n"
+                          "    y el paquete ZIP listo para revisión manual (no envío automático).\n"
+                          "  • v30.2 Evidencia real: crea plantillas CSV, las ingiere y expande\n"
+                          "    candidatos SOLO con evidencia real que vos cargás.\n\n"
+                          "Ruta sugerida: Generar plan → T06 → Brief externo → Paquete ZIP →\n"
+                          "V30.2 (plantillas → llenar CSV → Ejecutar V30.2 todo).\n\n"
+                          "NO prueba nada lab-ready: sin evidencia real (MS/IHC/2º dataset/Dim5)\n"
+                          "el sistema sigue marcando lo que falta. Todo es para revisión experta."),
+    "v30_help_en":       ("V30 organizes research into 3 blocks, left to right:\n\n"
+                          "  • v30 Base: generates the PLAN (which evidence tasks are missing) and\n"
+                          "    opens the report / results / JSON.\n"
+                          "  • v30.1 Executors: produces the Expert Packet, the NON-confidential\n"
+                          "    brief and the ZIP package ready for manual review (no auto-send).\n"
+                          "  • v30.2 Real evidence: creates CSV templates, ingests them and expands\n"
+                          "    candidates ONLY with real evidence that you load.\n\n"
+                          "Suggested path: Generate plan → T06 → External brief → ZIP package →\n"
+                          "V30.2 (templates → fill CSV → Run all V30.2).\n\n"
+                          "It proves nothing lab-ready: without real evidence (MS/IHC/2nd dataset/\n"
+                          "Dim5) the system keeps flagging what is missing. All for expert review."),
+    # Config panel — field labels
+    "cfg_lbl_anthropic": "Anthropic (Claude)",
+    "cfg_lbl_gemini": "Google Gemini",
+    "cfg_lbl_deepseek": "DeepSeek",
+    "cfg_lbl_emailpass": "Gmail Email Password",
+    "cfg_lbl_hf": "HuggingFace Token",
+    "cfg_lbl_kaggle_user": "Kaggle Username",
+    "cfg_lbl_kaggle_token": "Kaggle API Token",
+    "cfg_lbl_ncbi": "NCBI API Key",
+    "cfg_lbl_model": "Primary model",
+    "cfg_lbl_maxtokens": "Max response tokens",
+    "cfg_lbl_thinking": "Extended reasoning tokens",
+    "cfg_lbl_budget_max": "Max USD (stop here)",
+    "cfg_lbl_budget_alert": "Alert USD (warning email)",
+    "cfg_lbl_budget_beep": "Beep USD (sound alert)",
+    "cfg_lbl_sender": "Sender email",
+    "cfg_lbl_smtp": "SMTP port",
+    "cfg_lbl_cycle_hours": "Hours between cycles",
+    "cfg_lbl_email_hours": "Hours between email reports",
+    "cfg_lbl_pubmed": "PubMed articles per search",
+    # Config panel — tooltips
+    "cfg_tip_anthropic": "Required — console.anthropic.com",
+    "cfg_tip_gemini": "Agent 1 public literature",
+    "cfg_tip_deepseek": "Agent 7 only (public ChEMBL data)",
+    "cfg_tip_emailpass": "App password, not your normal one — myaccount.google.com > Security",
+    "cfg_tip_hf": "huggingface.co/settings/tokens",
+    "cfg_tip_kaggle_user": "Your username on kaggle.com",
+    "cfg_tip_kaggle_token": "kaggle.com → Settings → Create New Token",
+    "cfg_tip_ncbi": "Optional — raises PubMed rate limit. ncbi.nlm.nih.gov/account",
+    "cfg_tip_model": "Opus=max quality/cost. Sonnet=balance. Haiku=min cost.",
+    "cfg_tip_thinking": "More tokens = deeper analysis but more expensive",
+    "cfg_tip_budget_max": ("The system stops when the local tracker reaches this value.\n"
+                           "Update when you reload credits at console.anthropic.com"),
+    "cfg_tip_sender": "Gmail account the reports are sent from",
+    "cfg_tip_cycle_hours": "How many hours between full cycles (all agents)",
+    "cfg_tip_reset": "Deletes gasto_acumulado.json. Use it when you reload credits at Anthropic.",
+    "cfg_tip_outreach": ("TRUE = emails are prepared but NOT sent automatically.\nFALSE = "
+                         "automatic sending (do NOT use without SENADI provisional patent)."),
+    # Config panel — help
+    "cfg_help_btn": "❓ Help / Ayuda",
+    "cfg_help_title": "Help / Ayuda — Settings",
+    "cfg_help_es": ("CONFIGURACIÓN — todo se guarda local (claves -> .env, resto -> config).\n\n"
+                    "  • APIs: claves secretas (Anthropic obligatoria). El ojo 👁 muestra/oculta.\n"
+                    "  • Modelo IA: modelo y tokens (Opus calidad / Haiku barato).\n"
+                    "  • Presupuesto: el sistema SE DETIENE al llegar al máximo USD (tracker local).\n"
+                    "  • Email: remitente y destinatarios de los reportes.\n"
+                    "  • Ejecución: cada cuántas horas corre un ciclo / reporte.\n"
+                    "  • Seguridad: 'Outreach manual' = los emails NO se envían solos (recomendado).\n\n"
+                    "Pulsá 'Guardar' para escribir los cambios. Las claves nunca salen de tu equipo."),
+    "cfg_help_en": ("SETTINGS — everything is stored locally (keys -> .env, rest -> config).\n\n"
+                    "  • APIs: secret keys (Anthropic required). The eye 👁 shows/hides.\n"
+                    "  • AI model: model and tokens (Opus quality / Haiku cheap).\n"
+                    "  • Budget: the system STOPS when it reaches max USD (local tracker).\n"
+                    "  • Email: sender and recipients of the reports.\n"
+                    "  • Execution: how many hours between a cycle / report.\n"
+                    "  • Safety: 'Manual outreach' = emails are NOT sent automatically (recommended).\n\n"
+                    "Press 'Save' to write changes. Keys never leave your machine."),
+    # Process Center panel
+    "pc_title":          "🧭 CONN-CURE Process Center",
+    "pc_subtitle":       ("Logical order: prepare data → evaluate routes → build "
+                          "candidates → update map → review reports. 0 automatic "
+                          "lab-ready."),
+    "pc_btn_all":        "▶ Run full safe flow",
+    "pc_btn_status":     "↻ Update map only",
+    "pc_btn_reports":    "📄 Open reports",
+    "pc_btn_clear":      "Clear console",
+    "pc_help_btn":       "❓ Help / Ayuda",
+    "pc_help_title":     "Help / Ayuda — Process Center",
+    "pc_console_title":  "Execution console",
+    "pc_console_ready":  "Center ready. Run step by step or the full safe flow.\n",
+    "pc_running":        "\n=== Running: python -m {m} ===\n",
+    "pc_exit":           "[exit code] {code}\n",
+    "pc_stopped":        "Flow stopped by an error. Check the output above.\n",
+    "pc_done":           ("\nProcess finished. Now review the map, Candidate Factory "
+                          "and visual Brief.\n"),
+    "pc_btn_run":        "Run",
+    "pc_reports_msg_title": "Reports",
+    "pc_reports_none":   "No reports generated yet. Run the flow first.",
+    "pc_reports_window": "CONN-CURE Reports",
+    "pc_reports_available": "Available reports",
+    "pc_help_es":        ("CENTRO DE PROCESOS: un solo lugar para correr los procesos "
+                          "locales, en orden lógico de izquierda a derecha.\n\n"
+                          "  0) Preparar evidencia (GTEx/UniProt/GSE64957/HPA).\n"
+                          "  1) Evaluar rutas (cartera teranóstica, firma APA).\n"
+                          "  2) Fabricar candidatos (Candidate Factory).\n"
+                          "  3) Actualizar mapa (dynamic_status) + abrir reportes.\n\n"
+                          "Podés correr paso por paso o 'Ejecutar flujo seguro completo'.\n"
+                          "NO cambia gates ni scoring; 0 lab-ready automático. Todo es "
+                          "para revisión experta."),
+    "pc_help_en":        ("PROCESS CENTER: a single place to run the local processes, in "
+                          "logical order from left to right.\n\n"
+                          "  0) Prepare evidence (GTEx/UniProt/GSE64957/HPA).\n"
+                          "  1) Evaluate routes (theranostic portfolio, APA signature).\n"
+                          "  2) Build candidates (Candidate Factory).\n"
+                          "  3) Update map (dynamic_status) + open reports.\n\n"
+                          "You can run step by step or 'Run full safe flow'.\n"
+                          "It does NOT change gates or scoring; 0 automatic lab-ready. "
+                          "Everything is for expert review."),
+    # Molecular Atlas — help
+    "atlas_help_btn":    "❓ Help / Ayuda",
+    "atlas_help_title":  "Help / Ayuda — Molecular Atlas",
+    "atlas_help_es":     ("ATLAS MOLECULAR: compara los candidatos péptido-HLA predichos "
+                          "contra atlas y referencias para priorizar hipótesis, y muestra "
+                          "el cóctel en una tabla.\n\n"
+                          "  • ↻ Actualizar: relee los últimos resultados.\n"
+                          "  • Menú 'Avanzado': corre el pipeline completo.\n"
+                          "  • Menú 'Reportes': abre el último reporte / exporta el cóctel.\n"
+                          "  • Menú 'Acciones': optimizador LATAM, validadores, paquete "
+                          "pre-lab y expansión.\n"
+                          "  • Tabla: colores por riesgo (verde=óptimo … rojo=alto). "
+                          "Doble clic abre el reporte.\n\n"
+                          "NO es validación ni lab-ready: son hipótesis priorizadas para "
+                          "revisión experta. La presentación natural exige "
+                          "inmunopeptidómica MS."),
+    "atlas_help_en":     ("MOLECULAR ATLAS: compares the predicted peptide-HLA candidates "
+                          "against atlases and references to prioritize hypotheses, and "
+                          "shows the cocktail in a table.\n\n"
+                          "  • ↻ Refresh: re-reads the latest results.\n"
+                          "  • 'Advanced' menu: runs the full pipeline.\n"
+                          "  • 'Reports' menu: opens the latest report / exports the cocktail.\n"
+                          "  • 'Actions' menu: LATAM optimizer, validators, pre-lab package "
+                          "and expansion.\n"
+                          "  • Table: risk colors (green=optimal … red=high). Double-click "
+                          "opens the report.\n\n"
+                          "It is NOT validation or lab-ready: these are prioritized "
+                          "hypotheses for expert review. Natural presentation requires "
+                          "MS immunopeptidomics."),
+    # Kaggle MD panel
+    "kg_title":          "🧬 MD Simulation — Kaggle GPU (free)",
+    "kg_subtitle":       ("Runs real molecular dynamics (OpenMM 100ns) on Kaggle's T4 GPU. "
+                          "30 free hours per week. Unlocks the 89.9% → 94.9% ceiling."),
+    "kg_semaforo_unknown": "❓ UNKNOWN",
+    "kg_loading":        "Loading status…",
+    "kg_row_start":      "Job start:",
+    "kg_row_elapsed":    "Elapsed time:",
+    "kg_row_remaining":  "Remaining time (est):",
+    "kg_row_results":    "Local results:",
+    "kg_row_url":        "Kernel URL:",
+    "kg_btn_start":      "▶  Start Kaggle MD",
+    "kg_btn_test":       "🧪  Quick test (1 peptide)",
+    "kg_btn_refresh":    "🔄  Refresh status",
+    "kg_btn_stop":       "⏹  Stop job",
+    "kg_btn_recover":    "📥  Recover latest",
+    "kg_btn_folder":     "📁  View results",
+    "kg_log_live":       "  Live log  ",
+    "kg_help_btn":       "❓ Help / Ayuda",
+    "kg_help_title":     "Help / Ayuda — MD Simulation (Kaggle)",
+    "kg_help_es":        ("SIMULACIÓN MD (Kaggle GPU): corre dinámica molecular real en la "
+                          "GPU gratis de Kaggle (30 h/semana) para refinar candidatos.\n\n"
+                          "  • Iniciar / Test rápido: lanzan el job MD en Kaggle.\n"
+                          "  • Refrescar / Detener / Recuperar / Ver resultados: gestionan "
+                          "el job y sus salidas.\n"
+                          "  • BLAST / ADMET / mut-vs-WT / combo: análisis post-proceso.\n"
+                          "  • La tarjeta de estado muestra el semáforo y los tiempos.\n\n"
+                          "Necesita usuario/token Kaggle (pestaña Configuración). NO es "
+                          "lab-ready: es refinamiento computacional para revisión experta."),
+    "kg_help_en":        ("MD SIMULATION (Kaggle GPU): runs real molecular dynamics on "
+                          "Kaggle's free GPU (30 h/week) to refine candidates.\n\n"
+                          "  • Start / Quick test: launch the MD job on Kaggle.\n"
+                          "  • Refresh / Stop / Recover / View results: manage the job and "
+                          "its outputs.\n"
+                          "  • BLAST / ADMET / mut-vs-WT / combo: post-processing analyses.\n"
+                          "  • The status card shows the traffic light and the timings.\n\n"
+                          "Needs a Kaggle username/token (Settings tab). It is NOT "
+                          "lab-ready: it is computational refinement for expert review."),
+    # ── Visible strings that were missing (tab panels) ──────────────────────
+    "ui_help_btn": "❓ Help / Ayuda",
+    "ui_save": "Save",
+    "ui_cancel": "Cancel",
+    # Candidate Factory
+    "cf_title": "Candidate Factory + Evidence Matrix (APA model)",
+    "cf_btn_run": "▶ Run portfolio",
+    "cf_btn_rerank": "🧪 APA re-ranking (model)",
+    "cf_btn_refresh": "↻ Refresh matrix",
+    "cf_btn_report": "📄 Open HTML report",
+    "cf_btn_dossier": "📋 Open dossier",
+    "cf_reminder": ("Computational hypotheses for expert review · lab_ready = False · "
+                    "GREEN-COMPUTATIONAL ≠ lab-ready · not a cure/validation"),
+    "cf_status_ready": "Ready. Click a row to see why its status.",
+    # Dashboard
+    "dash_apis": "🚦  API status",
+    "dash_unverified": "Unverified",
+    "dash_badge_winner": "🏆 WINNER",
+    "dash_badge_meta": "🟢 TARGET MET",
+    "dash_badge_running": "🏃 Running",
+    "dash_badge_discarded": "🔴 Discarded",
+    "dash_no_cycles": "No previous cycles in estado_global.json",
+    # Experts
+    "exp_header": "EXPERTS",
+    "exp_route_a": "Route A (Presentation)",
+    "exp_route_b": "Route B (Immunogenicity)",
+    # Discovery explainer
+    "dx_guide": "GUIDE",
+    "dx_prev": "← Previous step",
+    "dx_next": "Next step →",
+    "dx_technical": "🔧  Technical details",
+    "dx_adjust": "⟳ Adjust",
+    # Stages
+    "st_next_actions": "⚠️  Recommended next actions:  ",
+    "st_all_running": ("✓  All stages are running. Keep the cycle: "
+                       "outreach + risk + IP defense."),
+    # Main window
+    "mw_control_center": "🧬  CONN-CURE Control Center",
+    "mw_back_map": "← MAP",
+    # Side navigation bar
+    "nav_map": "Map", "nav_home": "Stages", "nav_candidates": "Candidates",
+    "nav_processes": "Processes", "nav_v30": "V30 Research", "nav_setup": "Setup",
+    "nav_discovery": "Discovery", "nav_atlas": "Atlas", "nav_risk": "Risk",
+    "nav_v3d": "3D", "nav_experts": "Experts", "nav_outreach": "Outreach",
+    "nav_ip": "IP", "nav_help": "Help", "nav_safe_flow": "▶ Safe flow",
+    # Trend (data values)
+    "trend_rising": "rising", "trend_falling": "falling", "trend_stable": "stable",
+    # Common dialogs
+    "ui_info": "Information", "ui_error": "Error", "ui_warning": "Warning",
+    "ui_copy": "Copy", "ui_close": "Close", "ui_copy_path": "Copy path",
+    # Blueprint email dialog
+    "mw_blueprint": "📧 Blueprint",
+    "bp_title": "📧  Email the Blueprint",
+    "bp_steps": ("Steps: 1) Open the blueprint in Chrome → Ctrl+P → Save as PDF\n"
+                 "2) Click 'Open email' → attach the PDF → send"),
+    "bp_file": "📄 Blueprint:", "bp_recipients": "Recipients:",
+    "bp_open_mail": "📧 Open email", "bp_subject": "Subject:",
+    "bp_body": "Email body:", "bp_copy_body": "📋 Copy full body",
+    # Timestamps panel
+    "ts_total": "Total", "ts_unstamped": "Unstamped", "ts_pending": "Pending",
+    "ts_confirmed": "Confirmed", "ts_select_file": "Select a file to stamp",
+    "ts_ots_missing": "ots_manager not found",
+    # Outreach panel
+    "or_blueprint_dash": "📄 Blueprint: —", "or_ndas_dash": "📁 NDAs: —",
+    "or_col_email": "Email",
+    "or_blueprint_missing": "📄 Blueprint: Not found — run a cycle",
+    "or_add_recipient": "Add recipient", "or_edit_recipient": "Edit recipient",
+    "or_sending": "Sending…", "or_err_open": "Error opening",
+    "kg_runner_unavail": "❌  Runner unavailable",
+    # Misc (small panels)
+    "ui_results": "Results", "ui_select": "Select", "ui_exported": "Exported",
+    "ui_err_copy": "Copy error",
+    "dash_starting": "Starting...", "dash_loading_cycles": "Loading cycles…",
+    "dash_score_placeholder": "Score: 0.000  |  P(lab): —%  |  Cycle: —",
+    "ir_process_center": "Process Center", "ir_run_cf": "Run portfolio v29.3",
+    "ir_candidates_v": "Candidates v29.3",
+    "ew_submenu": "SUBMENU",
+    "br_brief_visual": "📄 Visual brief",
+    "br_generate": "📄 Generate non-confidential visual brief",
+    # main_window — action dialog titles
+    "mw_msg_safety_gate": "Safety gate", "mw_msg_green_audit": "GREEN+ audit",
+    "mw_msg_master_crit": "Master Assistant — CRITICAL",
+    "mw_msg_master_all": "Master Assistant — ALL pending",
+    "mw_msg_blast": "BLAST human proteome", "mw_msg_kaggle_upload": "Upload MD to Kaggle",
+    "mw_msg_adv_abc": "Advanced validation A+B+C", "mw_msg_resolve_amber": "Resolve AMBER",
 }
 
 _current: dict = ES

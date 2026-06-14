@@ -186,7 +186,7 @@ class FeedbackTrackerView(tk.Frame):
     def edit_entry(self):
         sel = self.tree.selection()
         if not sel:
-            messagebox.showinfo("Selecciona", "Selecciona una fila primero.")
+            messagebox.showinfo(i18n.t("ui_select"), "Selecciona una fila primero.")
             return
         eid = int(self.tree.item(sel[0])["values"][0])
         self._open_editor(eid)
@@ -262,8 +262,8 @@ class FeedbackTrackerView(tk.Frame):
 
         btnf = tk.Frame(win, bg="#1c1f26")
         btnf.grid(row=len(fields), column=0, columnspan=2, pady=12)
-        ttk.Button(btnf, text="Guardar", command=save).pack(side="left", padx=6)
-        ttk.Button(btnf, text="Cancelar", command=win.destroy).pack(side="left", padx=6)
+        ttk.Button(btnf, text=i18n.t("ui_save"), command=save).pack(side="left", padx=6)
+        ttk.Button(btnf, text=i18n.t("ui_cancel"), command=win.destroy).pack(side="left", padx=6)
 
     def export_csv(self):
         path = filedialog.asksaveasfilename(
@@ -284,7 +284,7 @@ class FeedbackTrackerView(tk.Frame):
             w.writeheader()
             for e in data["entries"]:
                 w.writerow({k: e.get(k, "") for k in cols})
-        messagebox.showinfo("Exportado", f"CSV guardado en:\n{path}")
+        messagebox.showinfo(i18n.t("ui_exported"), f"CSV guardado en:\n{path}")
 
 
 # ============== SUB-VISTA 2: Biological Models Matrix ==============
@@ -393,10 +393,12 @@ class BiologicalModelsView(tk.Frame):
         # Legenda
         lg = tk.Frame(self, bg="#1c1f26")
         lg.pack(fill="x", padx=12, pady=(0, 10))
-        tk.Label(lg, text="Ruta A (Presentation)", fg="#16a085", bg="#1c1f26",
-                 font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 12))
-        tk.Label(lg, text="Ruta B (Immunogenicity)", fg="#d68910", bg="#1c1f26",
-                 font=("Segoe UI", 9, "bold")).pack(side="left")
+        self._route_a_lbl = tk.Label(lg, text=i18n.t("exp_route_a"), fg="#16a085",
+                 bg="#1c1f26", font=("Segoe UI", 9, "bold"))
+        self._route_a_lbl.pack(side="left", padx=(0, 12))
+        self._route_b_lbl = tk.Label(lg, text=i18n.t("exp_route_b"), fg="#d68910",
+                 bg="#1c1f26", font=("Segoe UI", 9, "bold"))
+        self._route_b_lbl.pack(side="left")
 
 
 # ============== SUB-VISTA 3: Experimental Roadmap ==============
@@ -501,7 +503,7 @@ class ExpertsPanel(tk.Frame):
     def _build_ui(self):
         self._sub_drawer = DrawerNotebook(
             self,
-            title="EXPERTOS",
+            title=i18n.t("exp_header"),
             accent="#d68910",
             drawer_width=255,
             level=3,
@@ -533,6 +535,13 @@ class ExpertsPanel(tk.Frame):
         )
 
     def apply_lang(self):
+        for attr, key in (("_route_a_lbl", "exp_route_a"), ("_route_b_lbl", "exp_route_b")):
+            lbl = getattr(self, attr, None)
+            if lbl is not None:
+                try:
+                    lbl.configure(text=i18n.t(key))
+                except Exception:
+                    pass
         self._sub_drawer.refresh_labels()
 
     def select_tab(self, label_or_index: int | str) -> None:

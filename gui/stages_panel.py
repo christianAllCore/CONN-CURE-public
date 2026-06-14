@@ -339,10 +339,9 @@ class StagesPanel(tk.Frame):
 
         if next_actions:
             self._next_action_lbl.configure(
-                text="⚠️  Próximas acciones recomendadas:  " + "  ·  ".join(next_actions))
+                text=i18n.t("st_next_actions") + "  ·  ".join(next_actions))
         else:
-            self._next_action_lbl.configure(
-                text="✓  Todas las etapas están en marcha. Mantén ciclo: outreach + risk + IP defense.")
+            self._next_action_lbl.configure(text=i18n.t("st_all_running"))
 
     def _goto_subtab(self, etapa_num: str, subtab_label: str):
         """Salta a la pestana top-level de la etapa y selecciona el sub-tab."""

@@ -72,7 +72,7 @@ pre { white-space:pre-wrap; background:#020617; border:1px solid #1f3554; border
 
   <section class="grid">
     <div class="card kpi cyan"><div class="label">Generados</div><div class="value">12</div><div class="hint">Cartera teranóstica computacional</div></div>
-    <div class="card kpi warncard"><div class="label">Documentados</div><div class="value">23</div><div class="hint">Rutas y filas en mapa dinámico</div></div>
+    <div class="card kpi warncard"><div class="label">Documentados</div><div class="value">111</div><div class="hint">Rutas y filas en mapa dinámico</div></div>
     <div class="card kpi danger"><div class="label">Excluidos</div><div class="value">8</div><div class="hint">Bloqueados por safety/ventana/factibilidad</div></div>
     <div class="card kpi warncard"><div class="label">AMBER por modalidad</div><div class="value">4</div><div class="hint">Candidatos con al menos una modalidad AMBER</div></div>
     <div class="card kpi danger"><div class="label">PRIMARY</div><div class="value"></div><div class="hint">No hay candidato primario</div></div>
@@ -125,7 +125,8 @@ pre { white-space:pre-wrap; background:#020617; border:1px solid #1f3554; border
     <div class="table-wrap">
       <table>
         <thead><tr><th>Ruta</th><th>Estado</th><th>Generados</th><th>Documentados</th><th>Excluidos</th><th>AMBER</th><th>Lab-ready</th><th>Acción segura</th></tr></thead>
-        <tbody><tr><td class='name'>Peptide-HLA / Neoantigen Route</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>8</td><td>8</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Validacion por experto: inmunopeptidomica MS (empezar no dirigida, luego dirigida) en APA con HLA tipado y buen LC-MS. NO es paso computaci...</td></tr>
+        <tbody><tr><td class='name'>Candidate Factory v1</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>53</td><td>53</td><td>20</td><td><span class='pill warn'>33</span></td><td><span class='pill bad'>0</span></td><td class='action'>Add broader APA/ZG/ZF and surfaceome CSVs into branches/candidate factory/data/ or run the upstream theranostic data steps, then rerun Cand...</td></tr>
+<tr><td class='name'>Peptide-HLA / Neoantigen Route</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>8</td><td>8</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Validacion por experto: inmunopeptidomica MS en APA con HLA tipado. No es paso computacional; requiere laboratorio/colaborador.</td></tr>
 <tr><td class='name'>APA Immunopeptidome Signature</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>3</td><td>3</td><td>1</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.</td></tr>
 <tr><td class='name'>Universal APA Target Discovery</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
 <tr><td class='name'>Low-Cost Molecular Localization</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
@@ -133,7 +134,10 @@ pre { white-space:pre-wrap; background:#020617; border:1px solid #1f3554; border
 <tr><td class='name'>Targeted Delivery</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
 <tr><td class='name'>Functional Silencing / Neutralization</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
 <tr><td class='name'>APA vs Normal Adrenal Safety (transversal)</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
-<tr><td class='name'>Experimental Feasibility</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr></tbody>
+<tr><td class='name'>Experimental Feasibility</td><td><span class='badge gray'>NOT_STARTED</span></td><td>0</td><td>0</td><td>0</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Revisión experta pendiente</td></tr>
+<tr><td class='name'>Co-expression Hypothesis Agent</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>11</td><td>11</td><td>1</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Usar las hipótesis ligadas al eje para priorizar revisión experta. NO declarar validado: correlación no es presentación.</td></tr>
+<tr><td class='name'>Adversarial Falsifier Agent</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>12</td><td>12</td><td>10</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Enfocar evidencia externa en las hipótesis que SOBREVIVEN; descartar primero las refutadas. Sobrevivir no es lab-ready.</td></tr>
+<tr><td class='name'>Wet-lab Readiness Agent</td><td><span class='badge ok'>DATA_AVAILABLE</span></td><td>12</td><td>12</td><td>11</td><td><span class='pill warn'>0</span></td><td><span class='pill bad'>0</span></td><td class='action'>Llevar al experto la &#x27;pregunta más barata primero&#x27; del lead (mayor lead priority score); NO declarar validado.</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -195,7 +199,7 @@ pre { white-space:pre-wrap; background:#020617; border:1px solid #1f3554; border
     dynamic_map/dynamic_status.json
   </section>
 
-  <div class="footer">Generado: 2026-06-07T20:45:17 · Documento conservador, no clínico, no lab-ready.</div>
+  <div class="footer">Generado: 2026-06-13T20:40:45 · Documento conservador, no clínico, no lab-ready.</div>
 </div>
 </body>
 </html>

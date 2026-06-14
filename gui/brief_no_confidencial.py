@@ -8,6 +8,8 @@ Capa de presentación solamente:
 """
 from __future__ import annotations
 
+import gui.i18n as i18n
+
 import html
 import json
 import os
@@ -500,7 +502,7 @@ def apply_runtime_patch() -> None:
                 if hasattr(self, "_header") and not hasattr(self, "_btn_no_lab_brief"):
                     self._btn_no_lab_brief = tk.Button(
                         self._header,
-                        text="📄 Brief visual",
+                        text=i18n.t("br_brief_visual"),
                         command=self._generar_brief_no_confidencial,
                         font=("Arial", 8, "bold"), relief="flat", padx=8, pady=3,
                         cursor="hand2", borderwidth=0,
@@ -516,7 +518,7 @@ def apply_runtime_patch() -> None:
             try:
                 self._menu_file.insert_command(
                     2,
-                    label="📄 Generar brief no confidencial visual",
+                    label=i18n.t("br_generate"),
                     command=self._generar_brief_no_confidencial,
                 )
                 self._menu_file.insert_separator(3)

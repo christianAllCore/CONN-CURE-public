@@ -343,7 +343,7 @@ class DiscoveryExplainerPanel(tk.Frame):
         # Submenu apilado/colapsable para evitar otra fila de pestanas.
         self._sub_drawer = DrawerNotebook(
             self,
-            title="GUÍA",
+            title=i18n.t("dx_guide"),
             accent="#38bdf8",
             drawer_width=245,
             level=3,
@@ -561,11 +561,11 @@ class DiscoveryExplainerPanel(tk.Frame):
         nav_frame = tk.Frame(header, bg="#1c1f26")
         nav_frame.pack(side="right")
         self._tour_btn_prev = ttk.Button(
-            nav_frame, text="← Paso anterior",
+            nav_frame, text=i18n.t("dx_prev"),
             command=lambda: self._tour_goto(self._tour_current - 1))
         self._tour_btn_prev.pack(side="left", padx=2)
         self._tour_btn_next = ttk.Button(
-            nav_frame, text="Paso siguiente →",
+            nav_frame, text=i18n.t("dx_next"),
             command=lambda: self._tour_goto(self._tour_current + 1))
         self._tour_btn_next.pack(side="left", padx=2)
 
@@ -624,10 +624,10 @@ class DiscoveryExplainerPanel(tk.Frame):
         )
         self._tour_desc_lbl.pack(fill="x", pady=(0, 10))
 
-        tk.Label(text_col, text="🔧  Detalles técnicos",
+        self._tech_lbl = tk.Label(text_col, text=i18n.t("dx_technical"),
                  font=("Segoe UI", 10, "bold"),
-                 fg="#85c1e9", bg="#1c1f26",
-                 anchor="w").pack(fill="x", pady=(4, 4))
+                 fg="#85c1e9", bg="#1c1f26", anchor="w")
+        self._tech_lbl.pack(fill="x", pady=(4, 4))
 
         self._tour_details_frame = tk.Frame(text_col, bg="#1c1f26")
         self._tour_details_frame.pack(fill="both", expand=True)
@@ -770,8 +770,9 @@ class DiscoveryExplainerPanel(tk.Frame):
                    command=lambda: self._zoom(1.25)).pack(side="right", padx=2)
         ttk.Button(header, text="⊖", width=3,
                    command=lambda: self._zoom(0.8)).pack(side="right", padx=2)
-        ttk.Button(header, text="⟳ Ajustar", width=10,
-                   command=self._fit_to_window).pack(side="right", padx=2)
+        self._fit_btn = ttk.Button(header, text=i18n.t("dx_adjust"), width=10,
+                   command=self._fit_to_window)
+        self._fit_btn.pack(side="right", padx=2)
         # zoom factor (1.0 = ajuste a ventana)
         self._zoom_factor = 1.0
 
@@ -885,7 +886,7 @@ class DiscoveryExplainerPanel(tk.Frame):
                        "se cargará automáticamente.")
                 )
             except Exception as e:
-                messagebox.showerror("Error copiando", str(e))
+                messagebox.showerror(i18n.t("ui_err_copy"), str(e))
                 return
         self._load_image_from_path(src)
 
@@ -994,7 +995,7 @@ class DiscoveryExplainerPanel(tk.Frame):
             else:
                 subprocess.run(["xdg-open", str(self._current_image_path)])
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
 
     def _open_assets_folder(self):
         ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1006,7 +1007,7 @@ class DiscoveryExplainerPanel(tk.Frame):
             else:
                 subprocess.run(["xdg-open", str(ASSETS_DIR)])
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
 
     def _copy_prompt(self):
         try:
@@ -1022,13 +1023,17 @@ class DiscoveryExplainerPanel(tk.Frame):
                    "o en Midjourney / Stable Diffusion.")
             )
         except Exception as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(i18n.t("ui_error"), str(e))
 
     def apply_lang(self):
-        # Las labels usan _t() pero como se construyen al inicio
-        # no necesitan re-renderizar si idioma no cambia frecuentemente.
-        # Si quieres traduccion en vivo, hay que rebuildear todo el panel.
-        pass
+        for attr, key in (("_tour_btn_prev", "dx_prev"), ("_tour_btn_next", "dx_next"),
+                          ("_tech_lbl", "dx_technical"), ("_fit_btn", "dx_adjust")):
+            w = getattr(self, attr, None)
+            if w is not None:
+                try:
+                    w.configure(text=i18n.t(key))
+                except Exception:
+                    pass
 
     def select_tab(self, label_or_index: int | str) -> None:
         self._sub_drawer.select_tab(label_or_index)

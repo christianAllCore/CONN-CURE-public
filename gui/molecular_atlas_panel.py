@@ -182,80 +182,96 @@ class MolecularAtlasPanel(ttk.Frame):
 
     # ── UI ────────────────────────────────────────────────────────────────────
 
-    def _add_menu_button(
-            self,
-            parent: tk.Widget,
-            text: str,
-            items: list[tuple[str, callable] | None],
-    ):
-        """Crea un menu compacto para no saturar el header del Atlas."""
-        button = ttk.Menubutton(parent, text=text)
-        menu = tk.Menu(button, tearoff=0)
-        for item in items:
+    def _fill_menu(self, menu, items_keyed):
+        """(Re)llena un menu desde items con CLAVES i18n -> permite re-traducir."""
+        menu.delete(0, "end")
+        for item in items_keyed:
             if item is None:
                 menu.add_separator()
                 continue
-            label, command = item
-            menu.add_command(label=label, command=command)
+            label_key, command = item
+            menu.add_command(label=i18n.t(label_key), command=command)
+
+    def _add_menu_button(
+            self,
+            parent: tk.Widget,
+            text_key: str,
+            items_keyed: list[tuple[str, callable] | None],
+    ):
+        """Crea un menu compacto (etiquetas por CLAVE i18n). Guarda el spec para
+        que apply_lang() pueda re-traducir boton + items."""
+        button = ttk.Menubutton(parent, text=i18n.t(text_key))
+        menu = tk.Menu(button, tearoff=0)
+        self._fill_menu(menu, items_keyed)
         button["menu"] = menu
         button.menu = menu  # mantener referencia Tk/Python
         button.pack(side="right", padx=(0, 6))
+        self._menu_specs.append((button, text_key, menu, items_keyed))
         return button
 
     def _build_ui(self):
         t = theme.get()
 
+        # Refs para i18n / apply_lang
+        self._i18n_widgets = []          # [(widget, key, prefix)]
+        self._menu_specs = []            # [(button, text_key, menu, items_keyed)]
+        self._col_keys = {}              # col -> i18n key (headings)
+
         # Header
         header = ttk.Frame(self)
         header.pack(fill="x", padx=10, pady=(10, 4))
 
-        ttk.Label(
+        self._title_lbl = ttk.Label(
             header,
             text=i18n.t("atlas_title"),
             font=("Segoe UI", 14, "bold"),
             foreground=t.get("fg_strong", "#0d2c54"),
-        ).pack(side="left")
+        )
+        self._title_lbl.pack(side="left")
+        self._i18n_widgets.append((self._title_lbl, "atlas_title", ""))
 
-        ttk.Button(
+        self._refresh_btn = ttk.Button(
             header,
             text="↻ " + i18n.t("atlas_refresh"),
             command=self.refresh,
-        ).pack(side="right")
+        )
+        self._refresh_btn.pack(side="right")
+        self._i18n_widgets.append((self._refresh_btn, "atlas_refresh", "↻ "))
+
+        self._help_btn = ttk.Button(
+            header, text=i18n.t("atlas_help_btn"), command=self.show_help)
+        self._help_btn.pack(side="right", padx=(0, 6))
+        self._i18n_widgets.append((self._help_btn, "atlas_help_btn", ""))
 
         self._add_menu_button(
             header,
-            i18n.t("atlas_menu_advanced"),
+            "atlas_menu_advanced",
             [
-                (i18n.t("atlas_run_all"), self._run_full_pipeline),
+                ("atlas_run_all", self._run_full_pipeline),
             ],
         )
 
         self._add_menu_button(
             header,
-            i18n.t("atlas_menu_reports"),
+            "atlas_menu_reports",
             [
-                (i18n.t("atlas_open_report"), self._open_latest_report),
-                (i18n.t("atlas_export_cocktail"), self._export_cocktail),
+                ("atlas_open_report", self._open_latest_report),
+                ("atlas_export_cocktail", self._export_cocktail),
             ],
         )
 
         self._add_menu_button(
             header,
-            i18n.t("atlas_menu_actions"),
+            "atlas_menu_actions",
             [
-                (i18n.t("atlas_optimize_latam"), self._run_latam_optimizer),
-                (i18n.t("atlas_validate_latam_top"),
-                 self._run_latam_top_validator),
-                (i18n.t("atlas_prelab_package"),
-                 self._run_prelab_package),
-                (i18n.t("atlas_prelab_gate"),
-                 self._run_prelab_gate_validator),
-                (i18n.t("atlas_survival_optimizer"),
-                 self._run_survival_optimizer),
-                (i18n.t("atlas_close_prelab_lot"),
-                 self._run_prelab_lot_closer),
+                ("atlas_optimize_latam", self._run_latam_optimizer),
+                ("atlas_validate_latam_top", self._run_latam_top_validator),
+                ("atlas_prelab_package", self._run_prelab_package),
+                ("atlas_prelab_gate", self._run_prelab_gate_validator),
+                ("atlas_survival_optimizer", self._run_survival_optimizer),
+                ("atlas_close_prelab_lot", self._run_prelab_lot_closer),
                 None,
-                (i18n.t("atlas_run_expansion"), self._run_expansion),
+                ("atlas_run_expansion", self._run_expansion),
             ],
         )
 
@@ -269,6 +285,7 @@ class MolecularAtlasPanel(ttk.Frame):
             justify="left",
         )
         subtitle.pack(fill="x", padx=10, pady=(0, 8))
+        self._i18n_widgets.append((subtitle, "atlas_subtitle", ""))
 
         self.summary_var = tk.StringVar(value="")
         ttk.Label(
@@ -324,6 +341,7 @@ class MolecularAtlasPanel(ttk.Frame):
         for c in cols:
             self.tree.heading(c, text=headings[c])
             self.tree.column(c, width=widths[c], anchor="center")
+            self._col_keys[c] = f"atlas_col_{c}"
 
         # Scrollbar
         sb = ttk.Scrollbar(table_frame, orient="vertical",
@@ -353,13 +371,15 @@ class MolecularAtlasPanel(ttk.Frame):
         # Pie con leyenda
         legend = ttk.Frame(self)
         legend.pack(fill="x", padx=10, pady=(6, 4))
-        ttk.Label(
+        legend_lbl = ttk.Label(
             legend, text=i18n.t("atlas_legend"),
             font=("Segoe UI", 8, "italic"),
             foreground="#666",
             wraplength=900,
             justify="left",
-        ).pack(side="left")
+        )
+        legend_lbl.pack(side="left")
+        self._i18n_widgets.append((legend_lbl, "atlas_legend", ""))
 
         # Footer con timestamp
         self.footer_var = tk.StringVar(value="")
@@ -368,6 +388,42 @@ class MolecularAtlasPanel(ttk.Frame):
             font=("Segoe UI", 8),
             foreground="#888",
         ).pack(side="bottom", pady=4)
+
+    # ── i18n ──────────────────────────────────────────────────────────────────
+
+    def show_help(self):
+        top = tk.Toplevel(self)
+        top.title(i18n.t("atlas_help_title"))
+        top.configure(bg="#0b1220")
+        top.geometry("720x500")
+        txt = tk.Text(top, wrap="word", bg="#0b1220", fg="#e2e8f0",
+                      font=("Segoe UI", 10), relief="flat")
+        vsb = ttk.Scrollbar(top, orient="vertical", command=txt.yview)
+        txt.configure(yscrollcommand=vsb.set)
+        txt.insert("end", i18n.t("atlas_help_en") if i18n.is_english()
+                   else i18n.t("atlas_help_es"))
+        txt.configure(state="disabled")
+        vsb.pack(side="right", fill="y")
+        txt.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+
+    def apply_lang(self):
+        """Re-traduce header/subtitulo/leyenda/botones, menus y headers de tabla."""
+        for widget, key, prefix in getattr(self, "_i18n_widgets", []):
+            try:
+                widget.configure(text=prefix + i18n.t(key))
+            except Exception:
+                pass
+        for button, text_key, menu, items_keyed in getattr(self, "_menu_specs", []):
+            try:
+                button.configure(text=i18n.t(text_key))
+                self._fill_menu(menu, items_keyed)
+            except Exception:
+                pass
+        for col, key in getattr(self, "_col_keys", {}).items():
+            try:
+                self.tree.heading(col, text=i18n.t(key))
+            except Exception:
+                pass
 
     # ── Run expansion ─────────────────────────────────────────────────────────
 

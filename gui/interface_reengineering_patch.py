@@ -15,22 +15,23 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import messagebox
 
-NAV = [
-    ("map", "Mapa", "Mapa"),
-    ("home", "Etapas", "Etapas"),
-    ("candidates", "Candidatos", "Candidatos"),
-    ("processes", "Procesos", "Procesos"),
-    ("v30", "V30 Investigación", "V30 Investigación"),
-    ("setup", "Setup", "Setup"),
-    ("discovery", "Descubrir", "Descubrimiento"),
-    ("atlas", "Atlas", "Atlas"),
-    ("risk", "Riesgo", "Riesgo"),
-    ("v3d", "3D", "3D"),
-    ("experts", "Expertos", "Expertos"),
-    ("outreach", "Outreach", "Outreach"),
-    ("ip", "IP", "IP"),
-    ("help", "Ayuda", "Ayuda"),
-]
+import gui.i18n as i18n
+
+# key de navegación -> clave i18n (bilingüe ES/EN). El texto se resuelve en runtime.
+NAV_KEYS = {
+    "map": "nav_map", "home": "nav_home", "candidates": "nav_candidates",
+    "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
+    "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
+    "v3d": "nav_v3d", "experts": "nav_experts", "outreach": "nav_outreach",
+    "ip": "nav_ip", "help": "nav_help",
+}
+NAV = [(k, NAV_KEYS[k], NAV_KEYS[k]) for k in (
+    "map", "home", "candidates", "processes", "v30", "setup", "discovery",
+    "atlas", "risk", "v3d", "experts", "outreach", "ip", "help")]
+
+
+def _nav_label(key: str) -> str:
+    return i18n.t(NAV_KEYS.get(key, key))
 
 
 def apply_interface_reengineering(MainWindow):
@@ -61,7 +62,7 @@ def apply_interface_reengineering(MainWindow):
         collapsed = bool(getattr(self, "_sidebar_collapsed", False))
         buttons = getattr(self, "_sidebar_buttons", {}) or {}
         for k, btn in buttons.items():
-            label = next((x[1] for x in NAV if x[0] == k), k)
+            label = _nav_label(k)
             text = label[:1] if collapsed else label
             bg = "#1d4ed8" if k == key else "#0f172a"
             fg = "#ffffff" if k == key else "#dbeafe"
@@ -80,13 +81,13 @@ def apply_interface_reengineering(MainWindow):
             self.process_center_panel = panel
             try:
                 idx = 3 if self.notebook.index("end") >= 3 else self.notebook.index("end")
-                self.notebook.insert(idx, panel, text="🧭 Procesos")
+                self.notebook.insert(idx, panel, text="🧭 " + i18n.t("nav_processes"))
             except Exception:
-                self.notebook.add(panel, text="🧭 Procesos")
+                self.notebook.add(panel, text="🧭 " + i18n.t("nav_processes"))
             return panel
         except Exception as exc:
             messagebox.showwarning(
-                "Procesos",
+                i18n.t("nav_processes"),
                 f"El Centro de Procesos no está disponible: {exc}",
             )
             return None
@@ -102,7 +103,7 @@ def apply_interface_reengineering(MainWindow):
         panel = getattr(self, "candidate_factory_panel", None)
         if panel is None:
             messagebox.showwarning(
-                "Candidatos v29.3",
+                i18n.t("ir_candidates_v"),
                 "El panel de candidatos no está disponible.",
             )
             return
@@ -222,7 +223,7 @@ def apply_interface_reengineering(MainWindow):
         for key, label, _hint in NAV:
             btn = tk.Button(
                 sb,
-                text=label,
+                text=_nav_label(key),
                 command=lambda k=key: _go(self, k),
                 font=("Segoe UI", 8, "bold"),
                 anchor="w",
@@ -239,9 +240,9 @@ def apply_interface_reengineering(MainWindow):
             btn.pack(fill="x", padx=6, pady=2)
             self._sidebar_buttons[key] = btn
 
-        tk.Button(
+        self._sidebar_safeflow_btn = tk.Button(
             sb,
-            text="▶ Flujo seguro",
+            text=i18n.t("nav_safe_flow"),
             command=lambda: self._select_process_center(),
             font=("Segoe UI", 8, "bold"),
             bg="#16a34a",
@@ -253,7 +254,8 @@ def apply_interface_reengineering(MainWindow):
             cursor="hand2",
             padx=8,
             pady=7,
-        ).pack(fill="x", padx=8, pady=(8, 3))
+        )
+        self._sidebar_safeflow_btn.pack(fill="x", padx=8, pady=(8, 3))
 
         tk.Button(
             sb,
@@ -276,6 +278,18 @@ def apply_interface_reengineering(MainWindow):
         except Exception:
             self.notebook.pack(fill="both", expand=True, padx=5, pady=5)
         _set_active(self, "map")
+
+        # Re-etiquetar la barra lateral EN VIVO al cambiar idioma (ES <-> EN).
+        def _relabel_sidebar():
+            _set_active(self, getattr(self, "_active_nav_key", "map"))
+            try:
+                self._sidebar_safeflow_btn.configure(text=i18n.t("nav_safe_flow"))
+            except Exception:
+                pass
+        try:
+            i18n.on_change(_relabel_sidebar)
+        except Exception:
+            pass
 
     def _remove_duplicate_top_menus(self):
         labels_to_remove = {"flujo", "navegación", "navegacion", "ejecución", "ejecucion"}
@@ -305,9 +319,9 @@ def apply_interface_reengineering(MainWindow):
         _remove_duplicate_top_menus(self)
         try:
             self._menu_analysis.add_separator()
-            self._menu_analysis.add_command(label="Centro de Procesos", command=self._select_process_center)
-            self._menu_analysis.add_command(label="Candidatos v29.3", command=self._select_candidate_factory)
-            self._menu_analysis.add_command(label="Ejecutar cartera v29.3", command=self._run_candidate_factory_from_nav)
+            self._menu_analysis.add_command(label=i18n.t("ir_process_center"), command=self._select_process_center)
+            self._menu_analysis.add_command(label=i18n.t("ir_candidates_v"), command=self._select_candidate_factory)
+            self._menu_analysis.add_command(label=i18n.t("ir_run_cf"), command=self._run_candidate_factory_from_nav)
         except Exception:
             pass
 

@@ -1,0 +1,62 @@
+# LISTA CORTA UNIFICADA — hipótesis priorizadas (NO lab-ready)
+
+> Documento COMPUTACIONAL, hypothesis-generating, NO clínico, NO validado, para revisión experta solamente. Sin secuencias, IC50, dosis ni protocolos. Ninguna hipótesis es lab-ready (por diseño). El estado máximo es revisión por experto.
+> Generado 2026-06-14T00:26:34.
+
+## Tier A — Hipótesis de-riesgadas (semilla)
+
+Pasaron el filtro COMPLETO: co-expresión con el eje CYP11B2 + intento de refutación adversarial + triage de evidencia faltante. `lead_priority` = prioridad para REVISIÓN experta (evidencia a favor × supervivencia a la refutación), **NO** probabilidad de éxito ni lab-readiness.
+
+| Gen | Prioridad | Lead score | Co-expr (eje) | Refutación | Pregunta más barata primero | Revisor |
+|---|---|---|---|---|---|---|
+| HTR4 | LEAD-FOR-REVIEW | 44.1 | 57.6 | WEAKENED | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| MC2R | DEFER | 22.1 | 88.4 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| LHCGR | DEFER | 18.1 | 16.9 | SURVIVES-SCRUTINY | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| ATP1A1 | DEFER | 16.5 | 34.1 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| KCNJ5 | DEFER | 12.2 | 49.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| NCAM1 | DEFER | 9.2 | 7.8 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| CXCR4 | DEFER | 8.5 | 40.1 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| CACNA1D | DEFER | 1.6 | 32.7 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| AGTR1 | DEFER | 0.5 | 9.4 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| CYP11B2 | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| DLK1 | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| GIPR | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+
+
+## Tier B — Hipótesis de descubrimiento genome-wide
+
+**Caveat fuerte:** son **CORRELACIÓN** con el eje de aldosterona-sintasa (CYP11B2) + evidencia pública DISPONIBLE para revisión. **AÚN NO pasan los gates de seguridad** (no hay datos de superficie / off-target para estos genes todavía). NO son presentación demostrada, NO son candidatos de-riesgados. Son nuevas hipótesis fuera de los 12 genes-semilla.
+
+_Top 15 de 40 (barrido de 20438 genes)._
+
+| Gen | Co-expr (eje) | Ligadura | APA vs normal (log2) | Estado hipótesis | Evidencia pública |
+|---|---|---|---|---|---|
+| CLRN1 | 89.2 | high | 1.971 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| ABCB4 | 86.6 | high | 1.602 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| PRKCH | 84.0 | high | 2.076 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| VPREB3 | 81.7 | high | 1.686 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| SLC24A3 | 78.2 | high | 1.183 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| NETO2 | 76.4 | high | 1.826 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| MCTP2 | 75.9 | high | 1.25 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| SACS | 75.7 | high | 1.38 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| TMEM110 | 75.4 | high | 1.079 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| LRRC39 | 75.0 | medium | 2.364 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| ENO3 | 74.2 | high | 1.16 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| ABCA5 | 74.1 | high | 1.473 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| MED12L | 74.0 | high | 0.975 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| MTMR4 | 73.8 | high | 1.114 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+| PPP4R4 | 72.5 | high | 1.12 | DISCOVERY-CORRELATION | HAS-PARTIAL-EXTERNAL-EVIDENCE |
+
+
+## Caveat GLOBAL (afecta a todos por igual)
+
+Estas limitaciones son del **dataset entero**, no de un candidato concreto; no cambian el ranking relativo, pero sí el techo de confianza:
+
+- Réplica en un 2do dataset APA independiente.
+
+## Qué NO prueba esta lista
+
+- NO prueba presentación natural (eso requiere MS-inmunopeptidómica).
+- NO prueba que el blanco esté en la superficie (requiere IHC).
+- NO prueba que la señal se replique (requiere un 2do dataset independiente).
+- NO hay ningún candidato lab-ready. La vía a más confianza es **evidencia externa** (2do dataset → contraste vs adrenal normal → superficie IHC → MS), no una bandera de software.

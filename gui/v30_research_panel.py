@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import os
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 from pathlib import Path
+
+import gui.i18n as i18n
 
 from v30_research.planner import DOC_REPORT, JSON_OUT, RESULTS, run_v30_plan
 from v30_research.executors.runner import run_all, run_task
@@ -29,58 +31,55 @@ class V30ResearchPanel(tk.Frame):
         header = tk.Frame(self, bg="#0f172a")
         header.pack(fill="x")
 
-        tk.Label(
+        self._title_lbl = tk.Label(
             header,
-            text="CONN-CURE v30 - Investigación por grupos de agentes",
+            text=i18n.t("v30_title"),
             font=("Segoe UI", 14, "bold"),
             bg="#0f172a",
             fg="#ffffff",
-        ).pack(side="left", padx=14, pady=10)
+        )
+        self._title_lbl.pack(side="left", padx=14, pady=10)
+        self._help_btn = tk.Button(
+            header, text=i18n.t("v30_help_btn"), command=self.show_help,
+            bg="#1e293b", fg="#ffffff", relief="flat", cursor="hand2")
+        self._help_btn.pack(side="right", padx=10)
 
-        tk.Label(
+        self._intro_lbl = tk.Label(
             self,
-            text=(
-                "V30 no maquilla 0 candidatos seguros. Convierte AMBER en tareas de evidencia, "
-                "briefs y paquetes de revisión. V30.2 es la entrada de evidencia biológica real."
-            ),
+            text=i18n.t("v30_intro"),
             font=("Segoe UI", 9),
             bg="#f8fafc",
             fg="#334155",
             wraplength=1120,
             justify="left",
-        ).pack(fill="x", padx=14, pady=(8, 4))
+        )
+        self._intro_lbl.pack(fill="x", padx=14, pady=(8, 4))
 
-        toolbar = tk.Frame(self, bg="#f8fafc")
-        toolbar.pack(fill="x", padx=10, pady=(4, 6))
-
-        row1 = tk.Frame(toolbar, bg="#f8fafc")
-        row1.pack(fill="x", pady=2)
-        row2 = tk.Frame(toolbar, bg="#f8fafc")
-        row2.pack(fill="x", pady=2)
-        row3 = tk.Frame(toolbar, bg="#f8fafc")
-        row3.pack(fill="x", pady=2)
-
-        self._section(row1, "Base v30", [
-            ("Generar plan", self._generate, "#2563eb"),
-            ("Abrir reporte", self._open_report, "#16a34a"),
-            ("Abrir resultados", self._open_results, "#475569"),
-            ("Abrir JSON", self._open_json, "#7c3aed"),
-        ]).pack(side="left", padx=4)
-
-        self._section(row2, "v30.1 Ejecutores", [
-            ("T06 Expert Packet", self._run_t06, "#dc2626"),
-            ("Ejecutar todo v30.1", self._run_all_executors, "#ea580c"),
-            ("Brief externo", self._generate_external_brief, "#0891b2"),
-            ("Paquete ZIP", self._build_outreach_package, "#0f766e"),
-        ]).pack(side="left", padx=4)
-
-        self._section(row3, "v30.2 Evidencia real / expansión", [
-            ("Crear plantillas", self._create_v30_2_templates, "#1d4ed8"),
-            ("Abrir carpeta evidencia", self._open_v30_2_evidence_folder, "#0369a1"),
-            ("Ingerir evidencia", self._ingest_v30_2_evidence, "#9333ea"),
-            ("Expandir candidatos", self._expand_v30_2_candidates, "#be123c"),
-            ("Ejecutar V30.2 todo", self._run_v30_2_all, "#334155"),
-        ]).pack(side="left", padx=4)
+        # Secciones definidas como datos (clave i18n) -> re-render en apply_lang.
+        self._sections_spec = [
+            ("v30_sec_base", [
+                ("v30_btn_genplan", self._generate, "#2563eb"),
+                ("v30_btn_openreport", self._open_report, "#16a34a"),
+                ("v30_btn_openresults", self._open_results, "#475569"),
+                ("v30_btn_openjson", self._open_json, "#7c3aed"),
+            ]),
+            ("v30_sec_exec", [
+                ("v30_btn_t06", self._run_t06, "#dc2626"),
+                ("v30_btn_runall", self._run_all_executors, "#ea580c"),
+                ("v30_btn_extbrief", self._generate_external_brief, "#0891b2"),
+                ("v30_btn_zip", self._build_outreach_package, "#0f766e"),
+            ]),
+            ("v30_sec_evidence", [
+                ("v30_btn_templates", self._create_v30_2_templates, "#1d4ed8"),
+                ("v30_btn_openevidence", self._open_v30_2_evidence_folder, "#0369a1"),
+                ("v30_btn_ingest", self._ingest_v30_2_evidence, "#9333ea"),
+                ("v30_btn_expand", self._expand_v30_2_candidates, "#be123c"),
+                ("v30_btn_runall2", self._run_v30_2_all, "#334155"),
+            ]),
+        ]
+        self._toolbar = tk.Frame(self, bg="#f8fafc")
+        self._toolbar.pack(fill="x", padx=10, pady=(4, 6))
+        self._render_toolbar()
 
         self.text = tk.Text(
             self,
@@ -95,19 +94,50 @@ class V30ResearchPanel(tk.Frame):
         self.text.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         self._write_intro()
 
-    def _section(self, parent, title, buttons):
+    def _render_toolbar(self):
+        """(Re)dibuja las secciones/botones en el idioma actual."""
+        for w in self._toolbar.winfo_children():
+            w.destroy()
+        for title_key, buttons in self._sections_spec:
+            row = tk.Frame(self._toolbar, bg="#f8fafc")
+            row.pack(fill="x", pady=2)
+            self._section(row, title_key, buttons).pack(side="left", padx=4)
+
+    def _section(self, parent, title_key, buttons):
         box = tk.LabelFrame(
             parent,
-            text=title,
+            text=i18n.t(title_key),
             bg="#f8fafc",
             fg="#0f172a",
             font=("Segoe UI", 8, "bold"),
             padx=5,
             pady=4,
         )
-        for label, command, color in buttons:
-            self._button(box, label, command, color).pack(side="left", padx=3, pady=2)
+        for label_key, command, color in buttons:
+            self._button(box, i18n.t(label_key), command, color).pack(
+                side="left", padx=3, pady=2)
         return box
+
+    def show_help(self):
+        top = tk.Toplevel(self)
+        top.title(i18n.t("v30_help_title"))
+        top.configure(bg="#0b1220")
+        top.geometry("720x520")
+        t = tk.Text(top, wrap="word", bg="#0b1220", fg="#e2e8f0",
+                    font=("Segoe UI", 10), relief="flat")
+        vsb = ttk.Scrollbar(top, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=vsb.set)
+        t.insert("end", i18n.t("v30_help_en") if i18n.is_english() else i18n.t("v30_help_es"))
+        t.configure(state="disabled")
+        vsb.pack(side="right", fill="y")
+        t.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+
+    def apply_lang(self):
+        self._title_lbl.configure(text=i18n.t("v30_title"))
+        self._intro_lbl.configure(text=i18n.t("v30_intro"))
+        self._help_btn.configure(text=i18n.t("v30_help_btn"))
+        self._render_toolbar()
+        self._write_intro()
 
     def _button(self, parent, text, command, bg):
         return tk.Button(
@@ -134,21 +164,7 @@ class V30ResearchPanel(tk.Frame):
 
     def _write_intro(self):
         self._clear()
-        self._write("CONN-CURE v30 - Research Agent Groups")
-        self._write("=" * 72)
-        self._write("")
-        self._write("Ruta recomendada:")
-        self._write("  1) Generar plan")
-        self._write("  2) T06 Expert Packet")
-        self._write("  3) Brief externo")
-        self._write("  4) Paquete ZIP")
-        self._write("  5) V30.2: Crear plantillas -> llenar CSV con evidencia real -> Ejecutar V30.2 todo")
-        self._write("")
-        self._write("Importante:")
-        self._write("  V30.2 no inventa evidencia. Si los CSV quedan vacíos o con ADD_REAL_...,")
-        self._write("  el sistema seguirá marcando falta MS / IHC / segundo dataset / Dim 5.")
-        self._write("")
-        self._write("Primer paso ahora: pulsa 'Crear plantillas' y luego 'Abrir carpeta evidencia'.")
+        self._write(i18n.t("v30_intro_text"))
 
     def _generate(self):
         try:

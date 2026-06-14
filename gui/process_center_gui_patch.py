@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import gui.i18n as i18n
+
 _PATCHED = False
 
 
@@ -19,7 +21,7 @@ def apply_process_center_gui_patch(MainWindow) -> None:
         try:
             self.process_center_panel = ProcessCenterPanel(self.notebook)
             idx = 3 if self.notebook.index("end") >= 3 else self.notebook.index("end")
-            self.notebook.insert(idx, self.process_center_panel, text="🧭 Procesos")
+            self.notebook.insert(idx, self.process_center_panel, text="🧭 " + i18n.t("nav_processes"))
         except Exception:
             pass
 

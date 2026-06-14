@@ -193,10 +193,15 @@ class StatusStrip(tk.Frame):
                     text=f"{_t('status_cycle', 'Ciclo')} {ciclo}")
 
             if tend:
-                trend_icon = "↗" if tend.lower().startswith("sub") else (
-                    "↘" if tend.lower().startswith("baj") else "→")
+                tl = tend.lower()
+                if tl.startswith("sub"):
+                    trend_icon, trend_word = "↗", _t("trend_rising", "subiendo")
+                elif tl.startswith("baj"):
+                    trend_icon, trend_word = "↘", _t("trend_falling", "bajando")
+                else:
+                    trend_icon, trend_word = "→", _t("trend_stable", "estable")
                 self._trend_lbl.configure(
-                    text=f"{_t('status_trend', 'Tendencia')} {trend_icon} {tend}")
+                    text=f"{_t('status_trend', 'Tendencia')} {trend_icon} {trend_word}")
 
             cocktail_path, cocktail_dt = _latest_cocktail()
             if cocktail_dt:

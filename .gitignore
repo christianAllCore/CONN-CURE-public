@@ -49,6 +49,13 @@ CONN_CURE_V3*.zip
 # Outputs generados del APA Predictive Model (se regeneran corriendo el modelo)
 branches/apa_predictive_model/reports/
 
+# Outputs generados de las ramas-agente de hipotesis (se regeneran al correrlas)
+branches/coexpression_hypothesis/reports/
+branches/adversarial_falsifier/reports/
+branches/wetlab_readiness/reports/
+# Anotacion completa GPL10739 descargada por fetch_platform (pesada, regenerable)
+branches/coexpression_hypothesis/data/GPL10739_full_probe_to_gene.json
+
 # Artefactos auditables / outputs pesados generados localmente
 # No subir ZIPs ni adjuntos generados al repo normal; usar release/respaldo auditable.
 dist/

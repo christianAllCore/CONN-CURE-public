@@ -122,22 +122,22 @@ class TimestampsPanel(tk.Frame):
         counters.pack(fill="x", padx=12, pady=(6, 6))
 
         self._lbl_total = tk.Label(
-            counters, text="Total: 0", fg="#ecf0f1", bg="#1c1f26",
+            counters, text=f"{i18n.t('ts_total')}: 0", fg="#ecf0f1", bg="#1c1f26",
             font=("Segoe UI", 10, "bold"))
         self._lbl_total.pack(side="left", padx=(0, 14))
 
         self._lbl_no = tk.Label(
-            counters, text="Sin estampar: 0", fg=COLOR_NO_OTS, bg="#1c1f26",
+            counters, text=f"{i18n.t('ts_unstamped')}: 0", fg=COLOR_NO_OTS, bg="#1c1f26",
             font=("Segoe UI", 10, "bold"))
         self._lbl_no.pack(side="left", padx=14)
 
         self._lbl_pend = tk.Label(
-            counters, text="Pendientes: 0", fg=COLOR_PENDING, bg="#1c1f26",
+            counters, text=f"{i18n.t('ts_pending')}: 0", fg=COLOR_PENDING, bg="#1c1f26",
             font=("Segoe UI", 10, "bold"))
         self._lbl_pend.pack(side="left", padx=14)
 
         self._lbl_conf = tk.Label(
-            counters, text="Confirmados: 0", fg=COLOR_CONFIRMED, bg="#1c1f26",
+            counters, text=f"{i18n.t('ts_confirmed')}: 0", fg=COLOR_CONFIRMED, bg="#1c1f26",
             font=("Segoe UI", 10, "bold"))
         self._lbl_conf.pack(side="left", padx=14)
 
@@ -240,7 +240,7 @@ class TimestampsPanel(tk.Frame):
     def _check_setup(self) -> bool:
         if not OTS_MANAGER.exists():
             messagebox.showerror(
-                "ots_manager no encontrado",
+                i18n.t("ts_ots_missing"),
                 f"No se encuentra:\n{OTS_MANAGER}\n\n"
                 "Verifica que IP_REGISTROS/_TOOLS/ots_manager/ existe."
             )
@@ -323,10 +323,11 @@ class TimestampsPanel(tk.Frame):
                 fname = line.split("[CONFIRMADO]")[0].strip()
                 self.tree.insert("", "end", values=(fname, "CONFIRMADO"), tags=("confirmed",))
 
-        self._lbl_total.configure(text=f"Total: {n_total}")
-        self._lbl_no.configure(text=f"Sin estampar: {n_no}")
-        self._lbl_pend.configure(text=f"Pendientes: {n_pe}")
-        self._lbl_conf.configure(text=f"Confirmados: {n_co}")
+        self._counts = (n_total, n_no, n_pe, n_co)   # para re-traducir en apply_lang
+        self._lbl_total.configure(text=f"{i18n.t('ts_total')}: {n_total}")
+        self._lbl_no.configure(text=f"{i18n.t('ts_unstamped')}: {n_no}")
+        self._lbl_pend.configure(text=f"{i18n.t('ts_pending')}: {n_pe}")
+        self._lbl_conf.configure(text=f"{i18n.t('ts_confirmed')}: {n_co}")
         self._log(f"[OK] {n_total} archivos | "
                   f"{n_no} sin estampar | {n_pe} pendientes | {n_co} confirmados",
                   "info")
@@ -382,7 +383,7 @@ class TimestampsPanel(tk.Frame):
         if not self._check_setup():
             return
         path = filedialog.askopenfilename(
-            title="Selecciona archivo a estampar",
+            title=i18n.t("ts_select_file"),
             initialdir=str(IP_REGISTROS),
         )
         if not path:
@@ -445,5 +446,10 @@ class TimestampsPanel(tk.Frame):
                                       "Archivo (relativo a IP_REGISTROS)"))
             self.tree.heading("status",
                               text=_t("notario_col_status", "Estado"))
+            nt, nn, npd, nc = getattr(self, "_counts", (0, 0, 0, 0))
+            self._lbl_total.configure(text=f"{i18n.t('ts_total')}: {nt}")
+            self._lbl_no.configure(text=f"{i18n.t('ts_unstamped')}: {nn}")
+            self._lbl_pend.configure(text=f"{i18n.t('ts_pending')}: {npd}")
+            self._lbl_conf.configure(text=f"{i18n.t('ts_confirmed')}: {nc}")
         except tk.TclError:
             pass
