@@ -116,3 +116,4 @@ README_V35*
 
 # Config de workflow editable por el usuario (defaults en codigo)
 workflow_config.json
+branches/theranostics/data/uniprot_subcellular_cache.json

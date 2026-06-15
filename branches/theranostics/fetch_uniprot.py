@@ -17,6 +17,7 @@ Ejecutar = consentimiento de red (opt-in). Base: real_targets.csv si existe
 from __future__ import annotations
 import csv
 import gzip
+import json
 import re
 import sys
 import time
@@ -36,6 +37,31 @@ REAL_TARGETS = EXAMPLES / "real_targets.csv"
 
 UNIPROT_URL = "https://rest.uniprot.org/uniprotkb/search"
 
+# Cache local gen->localizacion: hace los gates online REANUDABLES y rapidos en re-run
+# (no re-consulta UniProt por gen ya visto). Regenerable -> gitignored.
+_CACHE_FILE = HERE / "data" / "uniprot_subcellular_cache.json"
+_cache: Optional[dict] = None
+
+
+def _load_cache() -> dict:
+    global _cache
+    if _cache is None:
+        try:
+            _cache = json.loads(_CACHE_FILE.read_text(encoding="utf-8")) \
+                if _CACHE_FILE.exists() else {}
+        except Exception:  # noqa: BLE001 - cache corrupto -> vacio
+            _cache = {}
+    return _cache
+
+
+def _save_cache() -> None:
+    try:
+        _CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _CACHE_FILE.write_text(json.dumps(_cache, ensure_ascii=False, indent=0),
+                               encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+
 
 def clean_subcellular(raw: str) -> str:
     """'SUBCELLULAR LOCATION: Cell membrane {ECO...}; ...' -> 'Cell membrane'."""
@@ -47,21 +73,29 @@ def clean_subcellular(raw: str) -> str:
     return first
 
 
-def fetch_subcellular(gene: str, timeout: int = 30) -> str:
-    q = (f"gene_exact:{gene} AND organism_id:9606 AND reviewed:true")
+def fetch_subcellular(gene: str, timeout: int = 30, use_cache: bool = True) -> str:
+    g = str(gene).strip().upper()
+    cache = _load_cache()
+    if use_cache and g in cache:
+        return cache[g]
+    q = (f"gene_exact:{g} AND organism_id:9606 AND reviewed:true")
     url = (f"{UNIPROT_URL}?query={urllib.parse.quote(q)}"
            f"&fields=gene_names,cc_subcellular_location&format=tsv&size=1")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    raw = urllib.request.urlopen(req, timeout=timeout).read()
+    raw = urllib.request.urlopen(req, timeout=timeout).read()  # red: excepcion NO se cachea
     try:
         raw = gzip.decompress(raw)
     except Exception:
         pass
     text = raw.decode("utf-8", "replace").splitlines()
-    if len(text) < 2:
-        return ""
-    parts = text[1].split("\t")
-    return clean_subcellular(parts[1]) if len(parts) > 1 else ""
+    loc = ""
+    if len(text) >= 2:
+        parts = text[1].split("\t")
+        loc = clean_subcellular(parts[1]) if len(parts) > 1 else ""
+    if use_cache:  # solo se cachea una respuesta exitosa (incl. "" = sin dato real)
+        cache[g] = loc
+        _save_cache()
+    return loc
 
 
 def import_subcellular(base_csv: str | Path, out_csv: str | Path,
