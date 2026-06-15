@@ -182,11 +182,13 @@ def build_branch_status() -> dict:
     }
 
 
-def write_genome_wide_reports(top_n: int = 40, min_abs_corr: float = 0.5,
+def write_genome_wide_reports(top_n: int = 120, min_abs_corr: float = 0.5,
                               only_new: bool = True, fdr_alpha: float = 0.10) -> dict:
     """Barrido genome-wide (opt-in, pesado). Escribe summary/csv/html separados.
     Requiere fetch_platform corrido antes (mapa completo GPL10739).
-    min_abs_corr 0.5 = red MAS AMPLIA; el FDR (q-valor) controla el ruido."""
+    min_abs_corr 0.5 = red MAS AMPLIA; el FDR (q-valor) controla el ruido.
+    top_n=120: embudo AMPLIO (antes 40) para no perder candidatos robustos mas abajo;
+    la triple-replicacion + gates filtran despues. Mas hipotesis a revisar, sin inflar."""
     from .genome_wide import compute as gw_compute
     result = gw_compute(top_n=top_n, min_abs_corr=min_abs_corr, only_new=only_new,
                         fdr_alpha=fdr_alpha)

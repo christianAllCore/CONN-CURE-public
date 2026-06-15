@@ -195,7 +195,7 @@ def _md_table_b(rows: list[dict]) -> str:
     return head + body
 
 
-def render_markdown(data: Optional[dict] = None, top_b: int = 15) -> str:
+def render_markdown(data: Optional[dict] = None, top_b: int = 30) -> str:
     data = data or build_shortlist()
     a = data["tier_a_de_risked_seed"]
     b = data["tier_b_discovery_genomewide"]
