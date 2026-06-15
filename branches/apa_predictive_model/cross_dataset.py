@@ -24,7 +24,12 @@ THIRD = EXAMPLES / "third_apa_dataset.csv"
 COLUMNS = ["gene", "apa_vs_normal_log2", "source"]
 
 # Umbral: por debajo de esto la senal se considera "plana" (no concluyente).
-FLAT = 0.15
+# Configurable desde la GUI (workflow_config.json); fallback seguro a 0.15.
+try:
+    from branches.workflow_config import get as _wf
+    FLAT = float(_wf("cross_dataset_flat"))
+except Exception:  # noqa: BLE001
+    FLAT = 0.15
 
 
 def template_path() -> Path:

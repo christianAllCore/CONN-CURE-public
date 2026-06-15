@@ -182,14 +182,22 @@ def build_branch_status() -> dict:
     }
 
 
-def write_genome_wide_reports(top_n: int = 120, min_abs_corr: float = 0.5,
-                              only_new: bool = True, fdr_alpha: float = 0.10) -> dict:
+def write_genome_wide_reports(top_n: int | None = None, min_abs_corr: float | None = None,
+                              only_new: bool = True, fdr_alpha: float | None = None) -> dict:
     """Barrido genome-wide (opt-in, pesado). Escribe summary/csv/html separados.
     Requiere fetch_platform corrido antes (mapa completo GPL10739).
-    min_abs_corr 0.5 = red MAS AMPLIA; el FDR (q-valor) controla el ruido.
-    top_n=120: embudo AMPLIO (antes 40) para no perder candidatos robustos mas abajo;
+    Los parametros (top_n del embudo, min_abs_corr, fdr_alpha) son CONFIGURABLES desde
+    la GUI (workflow_config.json); si no se pasan, se leen de ahi con defaults seguros.
+    top_n por defecto = 120 (embudo AMPLIO): no perder candidatos robustos mas abajo;
     la triple-replicacion + gates filtran despues. Mas hipotesis a revisar, sin inflar."""
     from .genome_wide import compute as gw_compute
+    from branches.workflow_config import get as _wf
+    if top_n is None:
+        top_n = _wf("genome_wide_top_n")
+    if min_abs_corr is None:
+        min_abs_corr = _wf("genome_wide_min_abs_corr")
+    if fdr_alpha is None:
+        fdr_alpha = _wf("genome_wide_fdr_alpha")
     result = gw_compute(top_n=top_n, min_abs_corr=min_abs_corr, only_new=only_new,
                         fdr_alpha=fdr_alpha)
     REPORTS.mkdir(parents=True, exist_ok=True)

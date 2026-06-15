@@ -35,6 +35,8 @@ backups/light_patch_backup_*/
 *.bak
 *.bak_*
 *.swp
+*_backup
+*.v29_2_*backup
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -111,3 +113,6 @@ APLICAR_V35_1_HOTFIX*
 README_V34*
 README_V35*
 *.p12
+
+# Config de workflow editable por el usuario (defaults en codigo)
+workflow_config.json

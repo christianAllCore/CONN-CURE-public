@@ -96,6 +96,12 @@ def compute() -> dict:
     except Exception:
         second, third, FLAT = {}, {}, 0.15
 
+    try:
+        from branches.workflow_config import get as _wf
+        coexpr_thr = _wf("convergence_coexpr_threshold")
+    except Exception:  # noqa: BLE001
+        coexpr_thr = 45
+
     gw_by = {str(c.get("gene", "")).upper(): c for c in gw.get("candidates", [])}
     gate_pass = {str(c.get("gene", "")).upper()
                  for c in gates.get("candidates", [])
@@ -114,7 +120,7 @@ def compute() -> dict:
         diff = c.get("apa_vs_normal_log2", 0) or 0
         lines = []
         # 1) co-expresión (fuerte y/o en módulo)
-        if score >= 45 or gene in module_set:
+        if score >= coexpr_thr or gene in module_set:
             lines.append("co_expression")
         # 2) diferencial positivo
         if diff > 0:

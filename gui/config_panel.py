@@ -53,8 +53,10 @@ class ConfigPanel(ttk.Frame):
         self._email_list = [] # lista de strings para destinatarios
         self._i18n_labels = []   # [(widget, i18n_key)] -> re-traducir en apply_lang
         self._i18n_buttons = []  # [(widget, i18n_key)]
+        self._wf_vars = {}       # tk vars de los parametros de workflow (JSON)
         self._build_ui()
         self._cargar_valores()
+        self._cargar_workflow()
 
     # ── Construcción UI ──────────────────────────────────────────────────────
 
@@ -179,6 +181,9 @@ class ConfigPanel(ttk.Frame):
         _tooltip(cb, "cfg_tip_outreach")
         self._i18n_buttons.append((cb, "cfg_outreach_cb"))
         row += 1
+
+        # ── SECCIÓN: Workflow de descubrimiento (agentes, JSON configurable) ──
+        row = self._build_workflow_section(row)
 
         # ── BOTÓN GUARDAR ────────────────────────────────────────────────────
         ttk.Separator(self._inner).grid(row=row, column=0, columnspan=3,
@@ -417,3 +422,82 @@ class ConfigPanel(ttk.Frame):
         if messagebox.askyesno(i18n.t("cfg_reset_title"), i18n.t("cfg_reset_q")):
             self.cfg.resetear_gasto()
             messagebox.showinfo(i18n.t("cfg_reset_ok"), i18n.t("cfg_reset_done"))
+
+    # ── Workflow de descubrimiento (parametros de agentes, JSON) ───────────────
+
+    def _build_workflow_section(self, row):
+        """Sección editable de los parámetros de los agentes (workflow_config.json).
+        Independiente del config legacy: guarda/restaura JSON con validación."""
+        row = self._seccion("cfg_wf_section", row)
+        # (key_json, label_key, tip_key, (from,to,incr) o None=entry float)
+        specs = [
+            ("genome_wide_top_n", "cfg_wf_topn", "cfg_wf_tip_topn", (10, 2000, 10)),
+            ("genome_wide_min_abs_corr", "cfg_wf_mincorr", "cfg_wf_tip_mincorr", None),
+            ("genome_wide_fdr_alpha", "cfg_wf_fdr", "cfg_wf_tip_fdr", None),
+            ("cross_dataset_flat", "cfg_wf_flat", "cfg_wf_tip_flat", None),
+            ("convergence_coexpr_threshold", "cfg_wf_coexpr", "cfg_wf_tip_coexpr", (0, 100, 1)),
+        ]
+        for key, label_key, tip_key, spin in specs:
+            self._mk_label(label_key, row)
+            var = tk.StringVar()
+            self._wf_vars[key] = var
+            if spin:
+                w = ttk.Spinbox(self._inner, from_=spin[0], to=spin[1], increment=spin[2],
+                                textvariable=var, width=10, font=("Arial", 9))
+            else:
+                w = ttk.Entry(self._inner, textvariable=var, width=12, font=("Arial", 9))
+            w.grid(row=row, column=1, padx=5, pady=3, sticky="w")
+            _tooltip(w, tip_key)
+            row += 1
+        btn_save = tk.Button(self._inner, text=i18n.t("cfg_wf_save"),
+                             command=self._guardar_workflow, bg=SAVE_BG, fg=SAVE_FG,
+                             font=("Arial", 9, "bold"), relief="flat", padx=12, pady=4,
+                             cursor="hand2")
+        btn_save.grid(row=row, column=0, padx=15, pady=(6, 2), sticky="w")
+        self._i18n_buttons.append((btn_save, "cfg_wf_save"))
+        btn_reset = ttk.Button(self._inner, text=i18n.t("cfg_wf_reset"),
+                               command=self._reset_workflow)
+        btn_reset.grid(row=row, column=1, columnspan=2, padx=5, pady=(6, 2), sticky="w")
+        self._i18n_buttons.append((btn_reset, "cfg_wf_reset"))
+        return row + 1
+
+    def _cargar_workflow(self):
+        try:
+            from branches.workflow_config import load as _wf_load
+            vals = _wf_load()
+        except Exception:
+            return
+        for key, var in self._wf_vars.items():
+            if key in vals:
+                var.set(str(vals[key]))
+
+    def _guardar_workflow(self):
+        try:
+            from branches.workflow_config import save as _wf_save
+            cambios = {}
+            for key, var in self._wf_vars.items():
+                raw = var.get().strip()
+                if raw == "":
+                    continue
+                cambios[key] = raw  # workflow_config valida/coacciona tipo y rango
+            final = _wf_save(cambios)
+            # reflejar los valores ya validados (p.ej. fuera de rango -> default)
+            for key, var in self._wf_vars.items():
+                if key in final:
+                    var.set(str(final[key]))
+            messagebox.showinfo(i18n.t("cfg_saved_title"), i18n.t("cfg_wf_saved"))
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror(i18n.t("cfg_err_title"), str(e))
+
+    def _reset_workflow(self):
+        if not messagebox.askyesno(i18n.t("cfg_reset_title"), i18n.t("cfg_wf_reset_q")):
+            return
+        try:
+            from branches.workflow_config import reset_to_defaults as _wf_reset
+            vals = _wf_reset()
+            for key, var in self._wf_vars.items():
+                if key in vals:
+                    var.set(str(vals[key]))
+            messagebox.showinfo(i18n.t("cfg_reset_ok"), i18n.t("cfg_wf_reset_done"))
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror(i18n.t("cfg_err_title"), str(e))
