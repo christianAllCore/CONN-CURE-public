@@ -148,8 +148,14 @@ def run(online: bool = False) -> dict:
             surface = _surface_status(loc)
             time.sleep(0.2)   # cortesía rate-limit
         else:
-            loc = ""
-            surface = "unknown"
+            # Offline: reutiliza el cache de UniProt (dato real ya consultado, SIN red).
+            # Asi un re-run offline NO degrada un cribado online previo (reproducible).
+            try:
+                from branches.theranostics.fetch_uniprot import cached_subcellular
+                loc = cached_subcellular(gene) or ""
+            except Exception:
+                loc = ""
+            surface = _surface_status(loc) if loc else "unknown"
 
         kills, weakens = [], []
         if diff <= DIFF_WINDOW_RED:

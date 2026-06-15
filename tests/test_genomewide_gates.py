@@ -42,8 +42,12 @@ def test_run_offline_verdicts_and_never_lab_ready():
     for c in res["candidates"]:
         assert c["gate_verdict"] in VERDICTS
         assert c["lab_ready"] is False
-        # offline: superficie no consultada -> nadie PASSES (superficie desconocida)
-        assert c["gate_verdict"] != "PASSES-SCREENING"
+        # Offline reutiliza el cache de UniProt (dato real, sin red): puede haber PASSES
+        # si la superficie esta cacheada. INVARIANTE DURO: PASSES exige superficie
+        # accesible (yes), nunca con superficie 'no'/'unknown' -> sin falsos PASSES.
+        if c["gate_verdict"] == "PASSES-SCREENING":
+            assert c["surface_accessible"] == "yes"
+            assert "not_surface_accessible" not in c["killed_by"]
 
 
 def test_counts_consistent():

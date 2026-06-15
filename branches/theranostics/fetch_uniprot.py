@@ -73,6 +73,12 @@ def clean_subcellular(raw: str) -> str:
     return first
 
 
+def cached_subcellular(gene: str) -> Optional[str]:
+    """Localización SOLO desde el cache local (sin red). None si no está cacheada.
+    Permite que los gates offline reutilicen dato real ya consultado (reproducible)."""
+    return _load_cache().get(str(gene).strip().upper())
+
+
 def fetch_subcellular(gene: str, timeout: int = 30, use_cache: bool = True) -> str:
     g = str(gene).strip().upper()
     cache = _load_cache()
