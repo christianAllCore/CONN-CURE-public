@@ -13,7 +13,7 @@ import csv
 from pathlib import Path
 from typing import Optional
 
-from .cross_dataset import gene_consistency, load_second_dataset
+from .cross_dataset import load_independent_datasets, replication_count
 from .model import train_apa_model
 
 HERE = Path(__file__).resolve().parent
@@ -65,7 +65,7 @@ def validate_candidates(targets_csv: Optional[str] = None,
     model = model or train_apa_model() or {"model_available": False}
     coefs = model.get("coefficients", {}) if model.get("model_available") else {}
     hpa = _load_hpa()
-    second = load_second_dataset()
+    datasets = load_independent_datasets()  # 2do (GSE156931) + 3ro (GSE60042)
     path = Path(targets_csv) if targets_csv else REAL_TARGETS
     targets = list(csv.DictReader(path.open(encoding="utf-8", newline="")))
 
@@ -96,9 +96,20 @@ def validate_candidates(targets_csv: Optional[str] = None,
                    _lvl(t.get("liver_expression")), _lvl(t.get("cns_expression")))
         offt_pen = {3: "high", 2: "medium"}.get(offt, "low")
         importance = "n/a" if coef is None else _band(abs(coef), 0.40, 0.15)
-        # 4) cross-dataset consistency (confirmed/discordant/weak/not_available)
+        # 4) consistencia cross-dataset (ahora TRIPLE: 2do + 3ro independientes).
+        #    consistency = veredicto agregado; discordante si CUALQUIER dataset opone.
         primary_dir = coef if coef is not None else (None if fold != fold else fold)
-        consistency = gene_consistency(gene, primary_dir, second)
+        rep = replication_count(gene, primary_dir, datasets)
+        if rep["discordant"] > 0:
+            consistency = "discordant"
+        elif rep["triple"]:
+            consistency = "triple_confirmed"
+        elif rep["confirmed"] > 0:
+            consistency = "confirmed"
+        elif rep["available"] > 0:
+            consistency = "weak"
+        else:
+            consistency = "not_available"
         surface = _surface_evidence(t.get("subcellular_location", ""), hpa.get(gene, "unknown"))
 
         # 6) candidate validation score (0-100, COMPUTACIONAL)
@@ -107,7 +118,8 @@ def validate_candidates(targets_csv: Optional[str] = None,
         pts -= {"high": 25, "medium": 12, "low": 0}[offt_pen]
         pts += {"confirmed": 15, "annotated": 12, "unknown": 5, "no": 0}[surface]
         pts += {"high": 10, "medium": 5, "low": 0, "n/a": 0}[importance]
-        pts += {"confirmed": 6, "discordant": -10, "weak": 0, "not_available": 0}[consistency]
+        pts += {"triple_confirmed": 10, "confirmed": 6, "discordant": -10,
+                "weak": 0, "not_available": 0}[consistency]
         score = max(0, min(100, pts))
 
         # estado final (NUNCA lab-ready; tope GREEN_COMPUTATIONAL).
@@ -134,9 +146,9 @@ def validate_candidates(targets_csv: Optional[str] = None,
         if na_pen == "high":
             need.append("contraste real vs adrenal normal (PET/IHC)")
         if consistency in ("not_available", "weak"):
-            need.append("2do dataset APA independiente (consistencia)")
+            need.append("más datasets APA independientes (consistencia)")
         elif consistency == "discordant":
-            need.append("resolver DISCORDANCIA entre datasets")
+            need.append("resolver DISCORDANCIA entre datasets independientes")
         need.append("revision experta")
         next_evidence = "; ".join(need)
 
@@ -169,6 +181,10 @@ def validate_candidates(targets_csv: Optional[str] = None,
             "normal_adrenal_penalty": na_pen,
             "whole_body_offtarget_penalty": offt_pen,
             "cross_dataset_consistency": consistency,
+            "cross_dataset_confirmed_n": rep["confirmed"],
+            "cross_dataset_discordant_n": rep["discordant"],
+            "cross_dataset_available_n": rep["available"],
+            "cross_dataset_triple": rep["triple"],
             "model_importance": importance,
             "surface_evidence": surface,
             "candidate_validation_score": score,

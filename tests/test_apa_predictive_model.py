@@ -42,10 +42,15 @@ def test_green_computational_requires_confirmed_surface():
 
 
 def test_cross_dataset_axis_present_and_honest():
-    # sin 2do dataset, la consistencia es 'not_available' (no 'single_dataset' falso).
+    # consistencia agregada sobre datasets independientes (2do + 3ro). triple_confirmed
+    # = confirmado en todos los disponibles (>=2); discordant si CUALQUIERA opone.
     res = validate_candidates(model=FAKE_MODEL)
     vals = {c["cross_dataset_consistency"] for c in res["candidates"]}
-    assert vals <= {"confirmed", "discordant", "weak", "not_available"}
+    assert vals <= {"triple_confirmed", "confirmed", "discordant", "weak", "not_available"}
+    # honesto: si hay discordancia en algun dataset, no puede figurar como confirmado.
+    for c in res["candidates"]:
+        if c["cross_dataset_discordant_n"] > 0:
+            assert c["cross_dataset_consistency"] == "discordant"
 
 
 def test_negative_coef_is_demoted_to_red():

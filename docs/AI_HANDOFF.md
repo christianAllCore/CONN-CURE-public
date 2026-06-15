@@ -7,6 +7,41 @@
 
 ---
 
+## 2026-06-14 (tarde 3) - Claude (CLAUDE_SOLO): bilingue reportes + triple en semillas
+
+Commits: 4bc6e0d (3er dataset), c35b86b (shortlist consolidado), fb782e8 (reportes
+bilingues), + este (triple en re-ranking semillas). Suite 138 passed, smoke, guard OK.
+
+1) REPORTES DE AGENTES BILINGUES (hueco real de doble idioma):
+   - Mecanismo: GUI (research_roles_panel._run_step) pasa CONN_CURE_LANG al subprocess;
+     los reportes lo leen con branches/report_i18n.py (lang()/L()) sin importar gui.i18n.
+   - Aplicado: convergence.py (HTML) y shortlist.py (MD) en ES/EN. Default es.
+   - FALTA: genome-wide report.py, gates, external_evidence, module (mismo patron).
+
+2) SHORTLIST consolidado con triple-replicacion (Tier B): columna "Replicacion indep.",
+   orden triple-primero. CLRN1/ABCB4/PRKCH arriba; P2RY14/MTSS1 al fondo.
+
+3) TRIPLE-REPLICACION en el re-ranking de SEMILLAS (validate.py, Tier A/outreach):
+   antes solo 2do dataset -> ahora replication_count(2do+3ro). consistency agregada:
+   triple_confirmed (+10) / confirmed (+6) / discordant si CUALQUIERA opone (-10).
+   Resultado: HTR4(#1)/MC2R/KCNJ5/CYP11B2 = triple_confirmed; CACNA1D discordante en
+   AMBOS -> RED (driver clasico que NO replica, catch honesto); AGTR1 discordante -> RED.
+
+ESTRATEGIA "mas/mejores candidatos" (respondida al usuario, pendiente de ejecutar):
+   a) Ampliar embudo: convergencia/shortlist solo miran top-40 genome-wide; subir a
+      top-100/150 (pool real ~1883 con |r|>=0.5) afloraria mas triple-survivors.
+   b) 2do eje-ancla independiente (ademas de CYP11B2) con convergencia entre ejes.
+   c) Mas/mayores datasets = unico camino para dar poder al FDR (techo n pequeno).
+   d) Techo real = experimental (presentacion/superficie); software no lo da.
+
+PENDIENTE GUI: ayuda mas detallada (17 pantallas) + re-render en vivo al cambiar idioma;
+flujo/navegacion mas clara (pedir captura del punto confuso).
+
+DISCO (respondido): total 6.1G. .git 947M->132M (limpiado seguro). multiagente_conn/
+apps/ = 4.8G de apps/modelos externos (NetTCR-2.2 etc.) en el core PROTEGIDO (no tocar).
+
+---
+
 ## 2026-06-14 (tarde 2) - Claude (CLAUDE_SOLO): *** 3er DATASET APA + TRIPLE-REPLICACION ***
 
 OBJETIVO (elegido por el usuario): conseguir un 3er dataset independiente para exigir
