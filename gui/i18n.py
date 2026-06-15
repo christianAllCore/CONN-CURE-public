@@ -470,7 +470,7 @@ ES: dict = {
                                     "Al terminar abrira un HTML con la decision: falta 3D, "
                                     "validar otro Top 10 o shortlist consolidada."),
     # Dashboard — secciones
-    "sec_score":      "🎯  CURE CONFIDENCE SCORE",
+    "sec_score":      "🎯  CONFIANZA DE INVESTIGACIÓN",
     "sec_cycle":      "📊  ESTADO DEL CICLO",
     "sec_dims":       "🔬  DESGLOSE POR DIMENSIÓN",
     "sec_race":       "🏁  CARRERA DE ESTRATEGIAS — META: 85%",
@@ -1506,7 +1506,7 @@ EN: dict = {
                                     "When finished it opens an HTML with the decision: missing 3D, "
                                     "validate another Top 10 or consolidated shortlist."),
     # Dashboard — sections
-    "sec_score":      "🎯  CURE CONFIDENCE SCORE",
+    "sec_score":      "🎯  RESEARCH CONFIDENCE SCORE",
     "sec_cycle":      "📊  CYCLE STATUS",
     "sec_dims":       "🔬  DIMENSION BREAKDOWN",
     "sec_race":       "🏁  STRATEGY RACE — GOAL: 85%",

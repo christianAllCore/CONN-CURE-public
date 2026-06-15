@@ -311,20 +311,68 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
 
     "discovery_explainer": screen(
         "Cómo funciona / Descubrimiento", "How it works / Discovery",
-        "Explica conceptualmente el flujo de descubrimiento y los botones del proceso.",
-        "Conceptually explains the discovery workflow and process buttons.",
-        ["Lee el tour o flujo.", "Identifica qué motor produce cada salida.", "No confundas diagrama con validación.", "Pasa a Procesos para ejecutar."],
-        ["Read the tour or flow.", "Identify which engine produces each output.", "Do not confuse a diagram with validation.", "Move to Processes to execute."],
-        "Documentación visual y textos de i18n.",
-        "Visual documentation and i18n texts.",
-        "Comprensión del flujo.",
-        "Workflow understanding.",
-        "Primero: entender el flujo antes de ejecutar.",
-        "First: understand the flow before executing.",
-        "Usar el módulo operativo correspondiente.",
-        "Use the corresponding operational module.",
-        "Concepto → Módulo → Reporte",
-        "Concept → Module → Report",
+        ("Explica de punta a punta CÓMO se generan, filtran y priorizan los candidatos, "
+         "y POR QUÉ ninguno es lab-ready. Los agentes leen evidencia computacional "
+         "existente (datasets GEO, GTEx, UniProt/HPA), NO hacen experimentos. Todo es "
+         "hypothesis-generating, NO clínico, para revisión experta."),
+        ("Explains end-to-end HOW candidates are generated, filtered and prioritized, "
+         "and WHY none is lab-ready. The agents read existing computational evidence "
+         "(GEO datasets, GTEx, UniProt/HPA); they do NOT run experiments. Everything is "
+         "hypothesis-generating, NOT clinical, for expert review."),
+        ["LEER EVIDENCIA: los agentes leen expresión APA (GSE64957 primario) y la "
+         "comparan con adrenal normal. No inventan datos.",
+         "GENERAR: se buscan genes CO-EXPRESADOS con el eje de aldosterona-sintasa "
+         "(CYP11B2) en todo el transcriptoma (genome-wide) = hipótesis 'guilt-by-association'.",
+         "CONTROLAR RUIDO: cada gen lleva q-valor (FDR Benjamini-Hochberg). Ampliar el "
+         "abanico SIN ruido escondido.",
+         "REPLICAR: se confirma la dirección en datasets INDEPENDIENTES (2º GSE156931, "
+         "3º GSE60042). 'TRIPLE' = confirmado en los 3 = más robusto (menos ruido).",
+         "CRIBAR SEGURIDAD (gates): off-target en tejidos sanos (GTEx) + superficie "
+         "accesible (UniProt/HPA) + dirección correcta. Aquí un candidato puede BLOQUEARSE.",
+         "FALSIFICAR: el agente adversarial intenta REFUTAR cada candidato; el que "
+         "sobrevive es más creíble (no 'probado').",
+         "CONVERGER: se cuenta cuántas líneas INDEPENDIENTES lo apoyan; más líneas = "
+         "candidato más sólido para REVISIÓN, no mayor probabilidad de éxito.",
+         "POR QUÉ SE BLOQUEA: discordancia entre datasets, off-target alto, intracelular "
+         "(no superficie), o falta de evidencia → estado conservador, no se infla.",
+         "POR QUÉ GREEN-COMPUTACIONAL ≠ LAB-READY: GREEN solo dice que pasó los filtros "
+         "in silico; NO prueba presentación real (requiere MS-inmunopeptidómica) ni "
+         "superficie (requiere IHC). El máximo estado es EXPERT-REVIEW-READY."],
+        ["READ EVIDENCE: agents read APA expression (GSE64957 primary) and compare it "
+         "to normal adrenal. They do not invent data.",
+         "GENERATE: genes CO-EXPRESSED with the aldosterone-synthase axis (CYP11B2) are "
+         "searched transcriptome-wide (genome-wide) = 'guilt-by-association' hypotheses.",
+         "CONTROL NOISE: each gene carries a q-value (Benjamini-Hochberg FDR). Widen the "
+         "funnel WITHOUT hidden noise.",
+         "REPLICATE: the direction is confirmed in INDEPENDENT datasets (2nd GSE156931, "
+         "3rd GSE60042). 'TRIPLE' = confirmed in all 3 = more robust (less noise).",
+         "SAFETY SCREEN (gates): off-target in healthy tissue (GTEx) + accessible "
+         "surface (UniProt/HPA) + correct direction. Here a candidate may be BLOCKED.",
+         "FALSIFY: the adversarial agent tries to REFUTE each candidate; the one that "
+         "survives is more credible (not 'proven').",
+         "CONVERGE: count how many INDEPENDENT lines support it; more lines = a more "
+         "solid candidate for REVIEW, not a higher chance of success.",
+         "WHY IT GETS BLOCKED: discordance across datasets, high off-target, intracellular "
+         "(not surface), or missing evidence → conservative status, nothing inflated.",
+         "WHY GREEN-COMPUTATIONAL ≠ LAB-READY: GREEN only means it passed the in-silico "
+         "filters; it does NOT prove real presentation (requires MS-immunopeptidomics) nor "
+         "surface (requires IHC). The maximum status is EXPERT-REVIEW-READY."],
+        ("Datasets APA (GEO), GTEx (off-target), UniProt/HPA (superficie), reportes de los "
+         "agentes (co-expresión, gates, convergencia, shortlist)."),
+        ("APA datasets (GEO), GTEx (off-target), UniProt/HPA (surface), agent reports "
+         "(co-expression, gates, convergence, shortlist)."),
+        ("Hipótesis priorizadas en 2 niveles (Tier A de-riesgadas semilla, Tier B "
+         "descubrimiento) + estado por candidato + qué evidencia falta. NUNCA lab-ready."),
+        ("Two-tier prioritized hypotheses (Tier A de-risked seed, Tier B discovery) + "
+         "per-candidate status + what evidence is missing. NEVER lab-ready."),
+        "Primero: entender que esto PRIORIZA hipótesis para revisión, no las valida.",
+        "First: understand this PRIORITIZES hypotheses for review, it does not validate them.",
+        ("Siguiente: abrir el shortlist/convergencia (solo revisar) o correr los agentes "
+         "desde Procesos/Roles; la validación real es externa (replicación → IHC → MS)."),
+        ("Next: open the shortlist/convergence (review only) or run the agents from "
+         "Processes/Roles; real validation is external (replication → IHC → MS)."),
+        "Leer evidencia → Generar (co-expr) → FDR → Replicar (3 datasets) → Gates → Falsificar → Converger → REVISIÓN experta",
+        "Read evidence → Generate (co-expr) → FDR → Replicate (3 datasets) → Gates → Falsify → Converge → Expert REVIEW",
     ),
 
     "dashboard": screen(

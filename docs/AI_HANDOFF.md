@@ -7,6 +7,47 @@
 
 ---
 
+## 2026-06-15 - Claude (CLAUDE_SOLO): configurabilidad GUI + safety lang + ayuda + cleanup
+
+Tarea: "SAFE SOFTWARE ENGINEERING MODE — GUI configurability + bilingual + help".
+Commits: 9b10930 (configurabilidad) + cierre (safety+ayuda). Suite 138 passed, smoke
+11 tabs, guard 12/0/0, i18n ES==EN 748.
+
+CONFIGURABILIDAD (nuevo): branches/workflow_config.py = JSON (workflow_config.json,
+gitignored) con DEFAULTS + validacion tipo/rango + save/load/reset_to_defaults +
+safe-load (sin crash si falta/corrupto -> defaults, cero cambio por defecto). Secretos
+siguen en .env. Parametros expuestos (antes hardcodeados): genome_wide_top_n(120),
+min_abs_corr(0.5), fdr_alpha(0.10), cross_dataset_flat(0.15), convergence_coexpr(45).
+Wire con fallback: report.write_genome_wide_reports, cross_dataset.FLAT, convergence.
+GUI: nueva seccion "Workflow de descubrimiento" en config_panel (bilingüe, tooltips,
+Guardar workflow + Restaurar defaults, validacion reflejada en UI). +16 claves i18n.
+
+SAFETY LANGUAGE: "CURE CONFIDENCE SCORE" (card del dashboard, overclaim + sin traducir)
+-> ES "CONFIANZA DE INVESTIGACION" / EN "RESEARCH CONFIDENCE SCORE". Auditado el resto:
+"theranostic" NO es titulo principal (el mapa ya es "APA Discovery Map"); queda solo
+como termino descriptivo en ayuda y como columna de datos del pipeline (no se toca el
+contrato). "IEDB ¿ya validado?" es pregunta, no claim. lab-ready siempre negado/0.
+
+AYUDA: "Cómo funciona / Descubrimiento" (discovery_explainer) reescrita bilingüe y
+detallada (9 pasos): leer evidencia -> generar (co-expr) -> FDR -> replicar (3 datasets)
+-> gates -> falsificar -> converger; + POR QUE SE BLOQUEA + POR QUE GREEN != LAB-READY.
+
+CLEANUP: gui/main_window.py.v29_2_gui_backup -> backups/residual_cleanup_20260614/
+(destrackeado + INVENTORY.txt). gitignore: *_backup, *.v29_2_*backup, workflow_config.json.
+multiagente_conn/*.v29_2_*backup NO tocados (core protegido).
+
+PENDIENTE (de la tarea, honesto):
+- Reportes bilingües restantes: genome-wide, gates, external_evidence, module (patron
+  report_i18n ya probado; faltan estos 4).
+- Mas parametros configurables si se requiere (scoring/gates del modelo). Hoy expuestos
+  los 5 de mayor impacto.
+- Ayuda en vivo: las Toplevel de ayuda toman idioma al abrir; re-render en vivo pendiente.
+- Enriquecer las otras pantallas de ayuda (discovery + candidates ya ricas; ~15 medias).
+- Gates ONLINE sobre el embudo top-120 para convertir los 41 nuevos triple-replicados
+  en survivors (network).
+
+---
+
 ## 2026-06-14 (tarde 3) - Claude (CLAUDE_SOLO): bilingue reportes + triple en semillas
 
 Commits: 4bc6e0d (3er dataset), c35b86b (shortlist consolidado), fb782e8 (reportes
