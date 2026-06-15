@@ -43,8 +43,10 @@ PENDIENTE (de la tarea, honesto):
   los 5 de mayor impacto.
 - Ayuda en vivo: las Toplevel de ayuda toman idioma al abrir; re-render en vivo pendiente.
 - Enriquecer las otras pantallas de ayuda (discovery + candidates ya ricas; ~15 medias).
-- Gates ONLINE sobre el embudo top-120 para convertir los 41 nuevos triple-replicados
-  en survivors (network).
+- [HECHO 2026-06-15] Gates ONLINE sobre el embudo top-120: PASSES=6 (antes 0),
+  WEAKENED=37, FAILS=77. Convergencia: STRONG(5/5)=3 por primera vez (CLRN1, SEMA3D,
+  FBN2). 6 pasan el gate. Cache UniProt reanudable agregado. (commit 06b26d0)
+  -> Sigue NO lab-ready. Verificacion externa real (IHC/MS) sigue pendiente.
 
 ---
 
