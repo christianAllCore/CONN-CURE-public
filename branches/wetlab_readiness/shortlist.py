@@ -87,10 +87,20 @@ def _tier_b() -> dict:
                 "candidates": []}
     ev = _load_json(EV_SUMMARY) or {}
     ev_by_gene = {str(c.get("gene", "")).upper(): c for c in ev.get("candidates", [])}
+    # Replicacion en datasets independientes (2do GSE156931, 3ro GSE60042): sube los
+    # confirmados en varios estudios, baja los discordantes. Robustez, NO lab-ready.
+    try:
+        from branches.apa_predictive_model.cross_dataset import (
+            load_independent_datasets, replication_count)
+        datasets = load_independent_datasets()
+    except Exception:  # noqa: BLE001
+        datasets, replication_count = [], None
     rows = []
     for c in gw.get("candidates", []):
         g = str(c.get("gene", "")).upper()
         e = ev_by_gene.get(g, {})
+        rep = (replication_count(g, c.get("apa_vs_normal_log2"), datasets)
+               if (datasets and replication_count) else {})
         rows.append({
             "gene": c.get("gene"),
             "axis_linkage_score": c.get("axis_linkage_score"),
@@ -99,13 +109,26 @@ def _tier_b() -> dict:
             "hypothesis_status": c.get("hypothesis_status"),
             "evidence_label": e.get("evidence_label", "not_triaged"),
             "axes_available": e.get("axes_available", 0),
+            "independent_replications": rep.get("confirmed", 0),
+            "datasets_available": rep.get("available", 0),
+            "discordant_datasets": rep.get("discordant", 0),
+            "triple_replicated": bool(rep.get("triple")),
             "is_novel_vs_seed": c.get("is_novel_vs_seed", True),
             "stage": "discovery_correlation_not_through_safety_gates",
             "lab_ready": False,
         })
-    rows.sort(key=lambda r: (-(r.get("axis_linkage_score") or 0.0), str(r.get("gene"))))
+    # Orden: triple-replicados primero, luego # confirmaciones, menos discordancias,
+    # y finalmente fuerza de co-expresion con el eje.
+    rows.sort(key=lambda r: (
+        not r.get("triple_replicated"),
+        -(r.get("independent_replications") or 0),
+        (r.get("discordant_datasets") or 0),
+        -(r.get("axis_linkage_score") or 0.0),
+        str(r.get("gene")),
+    ))
     return {"available": True, "candidates": rows,
-            "n_scanned": gw.get("n_genes_scanned"), "dataset": gw.get("dataset")}
+            "n_scanned": gw.get("n_genes_scanned"), "dataset": gw.get("dataset"),
+            "n_independent_datasets": len(datasets)}
 
 
 def build_shortlist() -> dict:
@@ -133,12 +156,26 @@ def _md_table_a(rows: list[dict]) -> str:
     return head + body
 
 
+def _rep_label(r: dict) -> str:
+    """Etiqueta honesta de replicación cross-dataset para la tabla."""
+    n = r.get("independent_replications", 0)
+    avail = r.get("datasets_available", 0)
+    disc = r.get("discordant_datasets", 0)
+    if r.get("triple_replicated"):
+        return f"TRIPLE ({n}/{avail})"
+    if disc:
+        return f"discordante ({n} ok / {disc} disc.)"
+    if n:
+        return f"{n}/{avail} confirmado"
+    return "no replicado / NA"
+
+
 def _md_table_b(rows: list[dict]) -> str:
-    head = ("| Gen | Co-expr (eje) | Ligadura | APA vs normal (log2) | "
+    head = ("| Gen | Co-expr (eje) | Replicación indep. | APA vs normal (log2) | "
             "Estado hipótesis | Evidencia pública |\n"
             "|---|---|---|---|---|---|\n")
     body = "".join(
-        f"| {r['gene']} | {r['axis_linkage_score']} | {r['linkage']} | "
+        f"| {r['gene']} | {r['axis_linkage_score']} | {_rep_label(r)} | "
         f"{r['apa_vs_normal_log2']} | {r['hypothesis_status']} | {r['evidence_label']} |\n"
         for r in rows)
     return head + body
@@ -176,6 +213,12 @@ def render_markdown(data: Optional[dict] = None, top_b: int = 15) -> str:
         "genes todavía). NO son presentación demostrada, NO son candidatos "
         "de-riesgados. Son nuevas hipótesis fuera de los 12 genes-semilla.",
         "",
+        "La columna **Replicación indep.** indica en cuántos datasets APA "
+        "independientes (2º GSE156931 Illumina, 3º GSE60042 Agilent) se confirma la "
+        "misma dirección. `TRIPLE` = confirmado en ambos + la señal primaria; "
+        "`discordante` = al menos un dataset va en dirección opuesta (señal frágil). "
+        "Es ROBUSTEZ computacional contra el ruido, no presentación ni lab-ready.",
+        "",
     ]
     if b.get("available") and b.get("candidates"):
         rows = b["candidates"][:top_b]
@@ -197,9 +240,11 @@ def render_markdown(data: Optional[dict] = None, top_b: int = 15) -> str:
         "",
         "- NO prueba presentación natural (eso requiere MS-inmunopeptidómica).",
         "- NO prueba que el blanco esté en la superficie (requiere IHC).",
-        "- NO prueba que la señal se replique (requiere un 2do dataset independiente).",
+        "- La replicación cross-dataset (columna `Replicación indep.`) muestra que la "
+        "DIRECCIÓN se repite en estudios independientes — eso es robustez, pero NO "
+        "prueba presentación, superficie ni causalidad.",
         "- NO hay ningún candidato lab-ready. La vía a más confianza es **evidencia "
-        "externa** (2do dataset → contraste vs adrenal normal → superficie IHC → MS), "
+        "externa** (replicación → superficie IHC → MS-inmunopeptidómica), "
         "no una bandera de software.",
         "",
     ]
