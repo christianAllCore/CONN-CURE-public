@@ -35,6 +35,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from branches.report_i18n import L
+
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE / "reports"
 SUMMARY = REPORTS / "convergence_summary.json"
@@ -46,14 +48,25 @@ GATES_SUMMARY = CX / "genomewide_gates_summary.json"
 MODULE_SUMMARY = CX / "coexpression_module_summary.json"
 EV_SUMMARY = CX / "genomewide_external_evidence_summary.json"
 
-DISCLAIMER = (
-    "Señal in silico. CONVERGENCIA de evidencia INDEPENDIENTE (co-expresión + "
-    "diferencial + cribado de seguridad + evidencia pública) sobre los candidatos "
-    "genome-wide. Más líneas independientes = candidato más sólido (menos ruido), "
-    "NO mayor probabilidad de éxito. CORRELACIÓN/cribado, no presentación. NUNCA "
-    "lab-ready: el desbloqueo real sigue siendo evidencia externa (2do dataset → "
-    "contraste → IHC → MS)."
-)
+
+def _disclaimer() -> str:
+    return L(
+        ("Señal in silico. CONVERGENCIA de evidencia INDEPENDIENTE (co-expresión + "
+         "diferencial + cribado de seguridad + evidencia pública + replicación cross-"
+         "dataset) sobre los candidatos genome-wide. Más líneas independientes = "
+         "candidato más sólido (menos ruido), NO mayor probabilidad de éxito. "
+         "CORRELACIÓN/cribado, no presentación. NUNCA lab-ready: el desbloqueo real "
+         "sigue siendo evidencia externa (replicación → IHC → MS)."),
+        ("In-silico signal. CONVERGENCE of INDEPENDENT evidence (co-expression + "
+         "differential + safety screen + public evidence + cross-dataset replication) "
+         "over the genome-wide candidates. More independent lines = a more solid "
+         "candidate (less noise), NOT a higher chance of success. CORRELATION/screen, "
+         "not presentation. NEVER lab-ready: the real unlock is still external evidence "
+         "(replication → IHC → MS)."))
+
+
+# Compatibilidad: algunos consumidores leen el disclaimer como atributo de modulo.
+DISCLAIMER = _disclaimer()
 
 
 def _load(path: Path) -> dict:
@@ -194,7 +207,7 @@ def write_reports(result: Optional[dict] = None) -> dict:
     REPORTS.mkdir(parents=True, exist_ok=True)
     summary = {
         "generated": datetime.now().isoformat(timespec="seconds"),
-        "disclaimer": DISCLAIMER,
+        "disclaimer": _disclaimer(),
         "available": result.get("available", False),
         "reason": result.get("reason", ""),
         "counts": result.get("counts", {}),
@@ -211,8 +224,8 @@ def _html(summary: dict) -> str:
     if not summary.get("available"):
         return ("<!doctype html><html><head><meta charset='utf-8'><title>Convergence</title>"
                 "</head><body style='font-family:Segoe UI;background:#0b1220;color:#e2e8f0;"
-                f"padding:18px'><h2>Convergencia — sin datos</h2><p>{summary.get('reason','')}"
-                "</p></body></html>")
+                f"padding:18px'><h2>{L('Convergencia — sin datos','Convergence — no data')}</h2>"
+                f"<p>{summary.get('reason','')}</p></body></html>")
     rows = []
     for r in summary["candidates"][:30]:
         col = {"STRONG-CONVERGENCE": "#1e8449", "MODERATE-CONVERGENCE": "#d68910"}.get(
@@ -240,7 +253,7 @@ def _html(summary: dict) -> str:
         "table{border-collapse:collapse;width:100%}th,td{border:1px solid #1e3a5f;padding:6px;font-size:12px;text-align:left}"
         "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}"
         ".leg{color:#94a3b8;font-size:11px}</style></head><body>"
-        "<h2>Candidatos por CONVERGENCIA de evidencia independiente</h2>"
+        f"<h2>{L('Candidatos por CONVERGENCIA de evidencia independiente','Candidates by CONVERGENCE of independent evidence')}</h2>"
         f"<p class='dis'>{summary.get('disclaimer','')}</p>"
         f"<p><b>STRONG (5/5)={c.get('STRONG-CONVERGENCE',0)}</b> · "
         f"<b style='color:#34d399'>TRIPLE-SURVIVORS={c.get('TRIPLE-SURVIVORS',0)}</b> "
@@ -248,12 +261,11 @@ def _html(summary: dict) -> str:
         f"<span style='color:#38bdf8'>replicated-survivors={c.get('REPLICATED-SURVIVORS',0)}</span> · "
         f"MODERATE (3-4/5)={c.get('MODERATE-CONVERGENCE',0)} · "
         f"WEAK={c.get('WEAK-CONVERGENCE',0)} · lab-ready=0</p>"
-        "<p class='leg'>STRONG exige las 5 líneas incl. safety-PASS limpio (hoy suele ser 0 "
-        "= techo honesto de los datos). TRIPLE-SURVIVOR = confirmado en LOS 3 datasets "
-        "independientes (primario + GSE156931 + GSE60042) + sobrevive el gate (WEAKENED) + "
-        "≥4 líneas; es la prioridad de REVISIÓN más alta, NO lab-ready ni presentación.</p>"
-        "<table><tr><th>Gen</th><th>Convergencia</th><th>Prioridad</th><th>Líneas de evidencia</th>"
-        "<th>Co-expr (eje)</th><th>APA-normal log2</th><th>Cribado seguridad</th></tr>"
+        f"<p class='leg'>{L('STRONG exige las 5 líneas incl. safety-PASS limpio (hoy suele ser 0 = techo honesto de los datos). TRIPLE-SURVIVOR = confirmado en LOS 3 datasets independientes (primario + GSE156931 + GSE60042) + sobrevive el gate (WEAKENED) + ≥4 líneas; es la prioridad de REVISIÓN más alta, NO lab-ready ni presentación.', 'STRONG requires all 5 lines incl. a clean safety-PASS (today usually 0 = honest data ceiling). TRIPLE-SURVIVOR = confirmed in ALL 3 independent datasets (primary + GSE156931 + GSE60042) + survives the gate (WEAKENED) + ≥4 lines; it is the highest REVIEW priority, NOT lab-ready nor presentation.')}</p>"
+        f"<table><tr><th>{L('Gen','Gene')}</th><th>{L('Convergencia','Convergence')}</th>"
+        f"<th>{L('Prioridad','Priority')}</th><th>{L('Líneas de evidencia','Evidence lines')}</th>"
+        f"<th>{L('Co-expr (eje)','Co-expr (axis)')}</th><th>{L('APA-normal log2','APA-normal log2')}</th>"
+        f"<th>{L('Cribado seguridad','Safety screen')}</th></tr>"
         + "".join(rows) + "</table></body></html>")
 
 

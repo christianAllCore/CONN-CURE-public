@@ -201,6 +201,8 @@ class ResearchRolesPanel(tk.Frame):
                 env = dict(os.environ)
                 env["PYTHONIOENCODING"] = "utf-8"
                 env["PYTHONPATH"] = str(ROOT)
+                # Pasa el idioma activo de la GUI a los agentes para reportes bilingues.
+                env["CONN_CURE_LANG"] = "en" if i18n.is_english() else "es"
                 kw = dict(cwd=str(ROOT), stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                           errors="replace", env=env)
