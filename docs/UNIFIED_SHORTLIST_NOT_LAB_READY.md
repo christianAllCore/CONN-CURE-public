@@ -1,7 +1,7 @@
 # LISTA CORTA UNIFICADA — hipótesis priorizadas (NO lab-ready)
 
 > Documento COMPUTACIONAL, hypothesis-generating, NO clínico, NO validado, para revisión experta solamente. Sin secuencias, IC50, dosis ni protocolos. Ninguna hipótesis es lab-ready (por diseño). El estado máximo es revisión por experto.
-> Generado 2026-06-14T00:26:34.
+> Generado 2026-06-14T21:08:40.
 
 ## Tier A — Hipótesis de-riesgadas (semilla)
 
@@ -9,16 +9,16 @@ Pasaron el filtro COMPLETO: co-expresión con el eje CYP11B2 + intento de refuta
 
 | Gen | Prioridad | Lead score | Co-expr (eje) | Refutación | Pregunta más barata primero | Revisor |
 |---|---|---|---|---|---|---|
-| HTR4 | LEAD-FOR-REVIEW | 44.1 | 57.6 | WEAKENED | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
-| MC2R | DEFER | 22.1 | 88.4 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| HTR4 | LEAD-FOR-REVIEW | 44.1 | 57.6 | WEAKENED | ¿La proteína es detectable en la SUPERFICIE celular del tejido APA? | Patología / inmunohistoquímica adrenal |
+| MC2R | DEFER | 22.1 | 88.4 | LIKELY-FALSE | ¿Hay CONTRASTE de expresión APA vs adrenal normal en la misma muestra? | Patología adrenal con muestras zona-específicas (ZG/ZF vs APA) |
 | LHCGR | DEFER | 18.1 | 16.9 | SURVIVES-SCRUTINY | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
 | ATP1A1 | DEFER | 16.5 | 34.1 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
-| KCNJ5 | DEFER | 12.2 | 49.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| KCNJ5 | DEFER | 12.2 | 49.0 | LIKELY-FALSE | ¿Hay CONTRASTE de expresión APA vs adrenal normal en la misma muestra? | Patología adrenal con muestras zona-específicas (ZG/ZF vs APA) |
 | NCAM1 | DEFER | 9.2 | 7.8 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
-| CXCR4 | DEFER | 8.5 | 40.1 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| CXCR4 | DEFER | 8.5 | 40.1 | LIKELY-FALSE | ¿Hay CONTRASTE de expresión APA vs adrenal normal en la misma muestra? | Patología adrenal con muestras zona-específicas (ZG/ZF vs APA) |
 | CACNA1D | DEFER | 1.6 | 32.7 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
-| AGTR1 | DEFER | 0.5 | 9.4 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
-| CYP11B2 | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
+| AGTR1 | DEFER | 0.5 | 9.4 | LIKELY-FALSE | ¿Hay CONTRASTE de expresión APA vs adrenal normal en la misma muestra? | Patología adrenal con muestras zona-específicas (ZG/ZF vs APA) |
+| CYP11B2 | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿Hay CONTRASTE de expresión APA vs adrenal normal en la misma muestra? | Patología adrenal con muestras zona-específicas (ZG/ZF vs APA) |
 | DLK1 | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
 | GIPR | DEFER | 0.0 | 0.0 | LIKELY-FALSE | ¿La señal se REPLICA en un 2do dataset APA independiente? | Bioinformática / curador de datasets GEO-APA |
 

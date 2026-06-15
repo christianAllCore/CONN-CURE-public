@@ -7,6 +7,85 @@
 
 ---
 
+## 2026-06-14 (tarde 2) - Claude (CLAUDE_SOLO): *** 3er DATASET APA + TRIPLE-REPLICACION ***
+
+OBJETIVO (elegido por el usuario): conseguir un 3er dataset independiente para exigir
+triple-replicacion = "menos y mejores candidatos" sin inflar.
+
+SELECCION (investigada en GEO en vivo, no a ciegas):
+- GSE90867 (n=42) DESCARTADO: GPL21145 = MethylationEPIC (metilacion, no expresion).
+- GSE60043 DESCARTADO: GPL13534 = Methylation450 (metilacion).
+- GSE60042 ELEGIDO: 7 APA vs 7 adrenal adyacente (AAG), PAREADO, GPL14550 Agilent.
+  Cohorte y plataforma DISTINTAS a GSE64957 (primario) y GSE156931 (2do Illumina) =
+  replicacion independiente real. Valores ya en log2 (rango ~2..19, sin negativos).
+
+NUEVO: branches/apa_predictive_model/import_third_dataset.py (reproducible).
+- Descarga GSE60042 matrix (1.2MB) + anotacion GPL14550 por STREAMING del SOFT family
+  (no hay .annot.gz; se cachea probe->gen en data/GPL14550_probe2gene.tsv para offline).
+- log2FC = mean(APA)-mean(AAG). SANITY CYP11B2 = +2.4114 (UP en APA, correcto).
+- Salida: examples/third_apa_dataset.csv (22070 genes).
+
+cross_dataset.py extendido: load_third_dataset(), load_independent_datasets(),
+replication_count(gene, primary) -> {confirmed, discordant, available, total, triple}.
+
+convergence.py: 5a linea ahora = confirmado en >=1 dataset (2do O 3ro). NUEVOS flags:
+- triple_replicated = confirmado en AMBOS (2do Y 3ro) + primario.
+- triple_survivor = triple_replicated + gate WEAKENED + >=4 lineas (la CIMA del shortlist).
+- Orden: triple-survivors primero, luego replicated-survivors, gate, magnitud.
+
+RESULTADO (honesto, sin inflar): de 40 genome-wide -> 33 triple-replicated, 24
+TRIPLE-SURVIVORS. CLRN1 = #1 (confirmado en los 3). El 3er dataset HIZO TRABAJO REAL
+(falsacion):
+- FBN2 (era 1 de los 3 "STRONG" originales) -> plano en el 3ro (+0.10): DE-PRIORIZADO.
+- P2RY14 (top del eje module-eigengene) -> DISCORDANTE en el 3ro (-0.88): refutado.
+- MTSS1 -> discordante leve (-0.24).
+- CLRN1 y SEMA3D SOBREVIVEN la triple-replicacion.
+
+GUI: Scout (roles.py) ahora tiene pasos "Activar 2º dataset" y "Activar 3er dataset"
+(import_second/third) ejecutables desde la interfaz.
+
+VERIF: suite 138 passed, smoke 11 tabs, guard 12/0/0. test_convergence.py con
+invariantes de triple. NUNCA lab-ready: triple-replicacion = robustez, no exito.
+
+PENDIENTE OPCIONAL: extender el re-ranking del modelo / adversarial para usar
+replication_count (hoy usan solo gene_consistency vs 2do dataset).
+
+---
+
+## 2026-06-14 (tarde) - Claude (CLAUDE_SOLO): FIX bug de tiers en convergence.py
+
+CONTEXTO: revision pedida por el usuario ("que opines de lo ultimo que hizo Opus").
+Verifique el codigo (no solo confie en el resumen) y encontre un BUG real que la
+sesion previa dejo al subir STRONG de 4 -> 5 lineas:
+
+- `safety_screen` (pasar el gate) se dispara para 0/40 candidatos (gates: 0 PASSES,
+  30 WEAKENED, 10 FAILS = techo honesto de datos). => el max alcanzable son 4 lineas.
+- Por eso STRONG (que ahora exige 5) quedo MATEMATICAMENTE INALCANZABLE: paso de
+  STRONG=3 (CLRN1/SEMA3D/FBN2) a STRONG=0, enterrando los mejores en MODERATE.
+- cross_dataset se dispara para 34/40 => 34 genes con 4 lineas identicas = blob sin
+  separacion. La replicacion (el hallazgo real) quedo diluida.
+- Etiquetas HTML/CLI seguian diciendo "4/4"/"3/4" con score ya en /5 (contradiccion).
+- test_convergence.py asumia score<=4 y STRONG=>4: pasaba SOLO POR SUERTE (nadie llega
+  a 5); se habria roto al arreglar la logica. Tests verdes != comportamiento correcto.
+
+FIX (Opcion 1, recomendada y aprobada: honesto, sin inflar):
+- STRONG = 5/5 (incl. safety-PASS limpio) se MANTIENE; hoy = 0 a proposito (techo de
+  datos). No se baja el umbral para fabricar STRONGs.
+- NUEVO flag REPLICATED-SURVIVOR = cross-confirmado + gate WEAKENED (debilitador blando,
+  NO riesgo duro FAILS) + >=4 lineas. Hoy = 25; ordenados por magnitud (axis_linkage +
+  |cross_log2| + gate). CLRN1 = #1; SEMA3D/FBN2 presentes. Es PRIORIDAD DE REVISIon,
+  NO "fuerte" ni lab-ready.
+- Orden nuevo: -score, replicado-superviviente primero (dentro del mismo score), gate
+  rank, magnitud. Asi el blob de 34 ahora SE ORDENA (separacion real, no inflada).
+- Arregladas etiquetas HTML/CLI a /5 + leyenda explicando STRONG vacio honesto.
+- test_convergence.py actualizado: score 0-5, STRONG=>5 lineas, invariantes de
+  REPLICATED-SURVIVOR. Suite completa 138 passed, smoke 11 tabs, guard 12/0/0.
+
+ARCHIVOS: branches/wetlab_readiness/convergence.py, tests/test_convergence.py.
+La GUI solo abre el HTML (no muestra los conteos directamente) -> cambio autocontenido.
+
+---
+
 ## 2026-06-14 - Sesion Claude (CLAUDE_SOLO): *** 2do DATASET APA CONSEGUIDO Y ACTIVADO ***
 
 HITO: el cuello de botella historico (2do dataset independiente) RESUELTO.

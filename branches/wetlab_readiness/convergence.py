@@ -12,6 +12,18 @@ Tipos de evidencia (independientes entre si):
   3) safety_screen  — pasa el cribado de seguridad genome-wide (off-target GTEx bajo +
                       superficie accesible UniProt + dirección correcta).
   4) public_evidence— tiene evidencia pública disponible para revisión (GTEx/UniProt).
+  5) cross_dataset  — confirmado en >=1 dataset APA independiente (2do GSE156931 Illumina,
+                      3ro GSE60042 Agilent; misma dirección, UP en APA). La replicación es
+                      la evidencia mas fuerte vs ruido.
+
+TIER honesto: STRONG = 5/5 (incluye safety-PASS limpio). Con el techo de datos actual
+(ningun candidato pasa el gate limpio) STRONG suele ser 0 y se mantiene asi A PROPOSITO
+(no se infla). Para no perder los mejores candidatos cuando STRONG esta vacio se marca:
+  - REPLICATED-SURVIVOR = replicado en >=1 dataset + sobrevive el gate (WEAKENED =
+    debilitador blando, NO riesgo duro FAILS) + >=4 lineas.
+  - TRIPLE-SURVIVOR (la cima) = confirmado en LOS 3 datasets independientes (primario +
+    2do + 3ro) + sobrevive el gate + >=4 lineas. Es el shortlist mas afilado y honesto.
+Se ordenan por magnitud. Es PRIORIDAD DE REVISIÓN, no "fuerte" ni lab-ready.
 
 REGLA DURA: correlación/cribado computacional, NO presentación ni causalidad. NUNCA
 lab-ready. Convergencia alta = PRIORIDAD para revisión experta + evidencia externa,
@@ -61,12 +73,15 @@ def compute() -> dict:
     gates = _load(GATES_SUMMARY)
     module = _load(MODULE_SUMMARY)
     ev = _load(EV_SUMMARY)
-    # 5a linea independiente: confirmacion en un 2do dataset APA independiente.
+    # 5a linea independiente: confirmacion en datasets APA independientes (2do GSE156931
+    # Illumina, 3ro GSE60042 Agilent). Triple-replicacion = confirmado en AMBOS.
     try:
-        from branches.apa_predictive_model.cross_dataset import FLAT, load_second_dataset
+        from branches.apa_predictive_model.cross_dataset import (
+            FLAT, load_second_dataset, load_third_dataset)
         second = load_second_dataset()
+        third = load_third_dataset()
     except Exception:
-        second, FLAT = {}, 0.15
+        second, third, FLAT = {}, {}, 0.15
 
     gw_by = {str(c.get("gene", "")).upper(): c for c in gw.get("candidates", [])}
     gate_pass = {str(c.get("gene", "")).upper()
@@ -97,11 +112,18 @@ def compute() -> dict:
         # 4) evidencia pública disponible
         if gene in ev_avail:
             lines.append("public_evidence")
-        # 5) confirmado en un 2do dataset independiente (misma dirección, UP en APA)
+        # 5) confirmado en >=1 dataset independiente (misma dirección, UP en APA).
         d2 = second.get(gene)
-        cross_ok = (d2 is not None and abs(d2) >= FLAT and d2 > 0 and diff > 0)
+        d3 = third.get(gene)
+        c2 = (d2 is not None and abs(d2) >= FLAT and d2 > 0 and diff > 0)
+        c3 = (d3 is not None and abs(d3) >= FLAT and d3 > 0 and diff > 0)
+        n_repl = int(c2) + int(c3)
+        cross_ok = n_repl >= 1
         if cross_ok:
             lines.append("cross_dataset")
+        # Triple-replicacion: confirmado en AMBOS datasets independientes (2do Y 3ro),
+        # ademas de la senal primaria. Es la evidencia anti-ruido mas fuerte disponible.
+        triple_replicated = bool(c2 and c3)
 
         conv = len(lines)
         if conv >= 5:
@@ -110,28 +132,56 @@ def compute() -> dict:
             tier = "MODERATE-CONVERGENCE"
         else:
             tier = "WEAK-CONVERGENCE"
+        safety_label = ("PASS" if gene in gate_pass else
+                        "WEAKENED" if gene in gate_weak else "fail/na")
+        # Prioridad honesta cuando STRONG (5/5 con safety-PASS limpio) esta vacio por el
+        # techo de datos: replicado + sobrevive el gate (WEAKENED = debilitador blando,
+        # NO riesgo duro FAILS) + >=4 lineas. NO es "fuerte" ni lab-ready: es el
+        # subconjunto mas revisable. TRIPLE-SURVIVOR (replicado en 2do Y 3ro) es la cima.
+        replicated_survivor = bool(cross_ok and safety_label == "WEAKENED" and conv >= 4)
+        triple_survivor = bool(triple_replicated and safety_label == "WEAKENED" and conv >= 4)
         rows.append({
             "gene": gene,
             "convergence_score": conv,
             "convergence_tier": tier,
+            "replicated_survivor": replicated_survivor,
+            "triple_replicated": triple_replicated,
+            "triple_survivor": triple_survivor,
+            "n_independent_replications": n_repl,
             "evidence_lines": lines,
             "axis_linkage_score": score,
             "apa_vs_normal_log2": diff,
             "in_module": gene in module_set,
-            "safety_screen": ("PASS" if gene in gate_pass else
-                              "WEAKENED" if gene in gate_weak else "fail/na"),
+            "safety_screen": safety_label,
             "public_evidence": gene in ev_avail,
             "cross_dataset_confirmed": cross_ok,
             "cross_dataset_log2": d2,
+            "cross_dataset_log2_3": d3,
             "lab_ready": False,
             "note": ("Convergencia de evidencia independiente; mayor = más sólido para "
                      "REVISIÓN, NO lab-ready ni presentación demostrada."),
         })
-    rows.sort(key=lambda r: (-r["convergence_score"], -(r["axis_linkage_score"] or 0),
-                             r["gene"]))
+
+    def _gate_rank(r: dict) -> int:
+        return {"PASS": 0, "WEAKENED": 1, "fail/na": 2}.get(r["safety_screen"], 3)
+
+    # Orden: 1ro por score (no-creciente); dentro del mismo score, TRIPLE-supervivientes
+    # primero, luego replicados-supervivientes, mejor gate y magnitud (eje + replicacion).
+    rows.sort(key=lambda r: (
+        -r["convergence_score"],
+        not r["triple_survivor"],
+        not r["replicated_survivor"],
+        _gate_rank(r),
+        -(r["axis_linkage_score"] or 0),
+        -(abs(r["cross_dataset_log2"] or 0) + abs(r.get("cross_dataset_log2_3") or 0)),
+        r["gene"],
+    ))
     counts = {
         "generated": len(rows),
         "STRONG-CONVERGENCE": sum(1 for r in rows if r["convergence_tier"] == "STRONG-CONVERGENCE"),
+        "TRIPLE-REPLICATED": sum(1 for r in rows if r["triple_replicated"]),
+        "TRIPLE-SURVIVORS": sum(1 for r in rows if r["triple_survivor"]),
+        "REPLICATED-SURVIVORS": sum(1 for r in rows if r["replicated_survivor"]),
         "MODERATE-CONVERGENCE": sum(1 for r in rows if r["convergence_tier"] == "MODERATE-CONVERGENCE"),
         "WEAK-CONVERGENCE": sum(1 for r in rows if r["convergence_tier"] == "WEAK-CONVERGENCE"),
         "lab_ready": 0,
@@ -167,10 +217,19 @@ def _html(summary: dict) -> str:
     for r in summary["candidates"][:30]:
         col = {"STRONG-CONVERGENCE": "#1e8449", "MODERATE-CONVERGENCE": "#d68910"}.get(
             r["convergence_tier"], "#7f8c8d")
+        if r.get("triple_survivor"):
+            prio = "<span style='color:#34d399;font-weight:bold'>TRIPLE-SURVIVOR</span>"
+        elif r.get("triple_replicated"):
+            prio = "<span style='color:#34d399'>triple-replicated</span>"
+        elif r.get("replicated_survivor"):
+            prio = "<span style='color:#38bdf8'>replicated-survivor</span>"
+        else:
+            prio = "·"
         rows.append(
             "<tr>"
             f"<td>{r['gene']}</td>"
             f"<td style='color:{col};font-weight:bold'>{r['convergence_score']}/5 · {r['convergence_tier']}</td>"
+            f"<td>{prio}</td>"
             f"<td>{', '.join(r['evidence_lines'])}</td>"
             f"<td>{r['axis_linkage_score']}</td><td>{r['apa_vs_normal_log2']}</td>"
             f"<td>{r['safety_screen']}</td></tr>")
@@ -179,13 +238,21 @@ def _html(summary: dict) -> str:
         "<!doctype html><html><head><meta charset='utf-8'><title>Convergence candidates</title>"
         "<style>body{font-family:Segoe UI,Arial;background:#0b1220;color:#e2e8f0;padding:18px}"
         "table{border-collapse:collapse;width:100%}th,td{border:1px solid #1e3a5f;padding:6px;font-size:12px;text-align:left}"
-        "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}</style></head><body>"
+        "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}"
+        ".leg{color:#94a3b8;font-size:11px}</style></head><body>"
         "<h2>Candidatos por CONVERGENCIA de evidencia independiente</h2>"
         f"<p class='dis'>{summary.get('disclaimer','')}</p>"
-        f"<p><b>STRONG (4/4)={c.get('STRONG-CONVERGENCE',0)}</b> · "
-        f"MODERATE (3/4)={c.get('MODERATE-CONVERGENCE',0)} · "
+        f"<p><b>STRONG (5/5)={c.get('STRONG-CONVERGENCE',0)}</b> · "
+        f"<b style='color:#34d399'>TRIPLE-SURVIVORS={c.get('TRIPLE-SURVIVORS',0)}</b> "
+        f"(triple-replicated={c.get('TRIPLE-REPLICATED',0)}) · "
+        f"<span style='color:#38bdf8'>replicated-survivors={c.get('REPLICATED-SURVIVORS',0)}</span> · "
+        f"MODERATE (3-4/5)={c.get('MODERATE-CONVERGENCE',0)} · "
         f"WEAK={c.get('WEAK-CONVERGENCE',0)} · lab-ready=0</p>"
-        "<table><tr><th>Gen</th><th>Convergencia</th><th>Líneas de evidencia</th>"
+        "<p class='leg'>STRONG exige las 5 líneas incl. safety-PASS limpio (hoy suele ser 0 "
+        "= techo honesto de los datos). TRIPLE-SURVIVOR = confirmado en LOS 3 datasets "
+        "independientes (primario + GSE156931 + GSE60042) + sobrevive el gate (WEAKENED) + "
+        "≥4 líneas; es la prioridad de REVISIÓN más alta, NO lab-ready ni presentación.</p>"
+        "<table><tr><th>Gen</th><th>Convergencia</th><th>Prioridad</th><th>Líneas de evidencia</th>"
         "<th>Co-expr (eje)</th><th>APA-normal log2</th><th>Cribado seguridad</th></tr>"
         + "".join(rows) + "</table></body></html>")
 
@@ -198,15 +265,24 @@ def main(argv: list[str]) -> int:
     c = out["counts"]
     print(f"[convergence] reportes:\n  {out['summary']}\n  {out['html']}")
     print(f"[convergence] {c['generated']} candidatos: "
-          f"STRONG(4/4)={c['STRONG-CONVERGENCE']} MODERATE(3/4)={c['MODERATE-CONVERGENCE']} "
+          f"STRONG(5/5)={c['STRONG-CONVERGENCE']} "
+          f"TRIPLE-SURVIVORS={c.get('TRIPLE-SURVIVORS',0)} "
+          f"(triple-replicated={c.get('TRIPLE-REPLICATED',0)}) "
+          f"replicated-survivors={c.get('REPLICATED-SURVIVORS',0)} "
+          f"MODERATE(3-4/5)={c['MODERATE-CONVERGENCE']} "
           f"WEAK={c['WEAK-CONVERGENCE']} | lab-ready=0")
     import json as _json
     s = _json.loads(Path(out["summary"]).read_text(encoding="utf-8"))
-    top = [r for r in s["candidates"] if r["convergence_tier"] == "STRONG-CONVERGENCE"]
-    if top:
-        print("[convergence] STRONG (4/4 líneas independientes): "
-              + ", ".join(r["gene"] for r in top))
-    print("[convergence] Convergencia = más sólido para REVISIÓN, NO lab-ready ni presentación.")
+    triple = [r for r in s["candidates"] if r.get("triple_survivor")]
+    if triple:
+        print("[convergence] *** TRIPLE-SURVIVORS (confirmados en LOS 3 datasets "
+              "independientes + sobreviven el gate): " + ", ".join(r["gene"] for r in triple))
+    surv = [r for r in s["candidates"] if r.get("replicated_survivor")]
+    if surv:
+        print("[convergence] replicated-survivors (>=1 replicacion + gate WEAKENED, "
+              "ordenados por magnitud): " + ", ".join(r["gene"] for r in surv[:12]))
+    print(f"[convergence] STRONG (5/5) exige ademas safety-PASS limpio; hoy = "
+          f"{c['STRONG-CONVERGENCE']} (techo honesto de los datos, NO lab-ready).")
     return 0
 
 
