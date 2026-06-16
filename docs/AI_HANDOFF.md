@@ -7,6 +7,30 @@
 
 ---
 
+## 2026-06-15 (tarde 2) - Claude (CLAUDE_SOLO): rama teranostica sincronizada (cross-dataset)
+
+DECISION (delegada "lo que creas conveniente"): NO se agrego GSE8514 como 4o dataset
+(n=15, mas chico, ganancia marginal, cambiaria el STRONG=3 estable, re-peso al repo).
+En su lugar, lo de mayor valor: SINCRONIZAR la rama teranostica con la triple-replicacion.
+
+PROBLEMA: el portfolio teranostico listaba CACNA1D y AGTR1 como candidatos, pero la
+triple-replicacion los REFUTO (discordantes). La rama teranostica no usaba esa senal.
+
+HECHO:
+- theranostics/report.py: nueva columna cross_dataset_status por candidato via
+  replication_count (load_independent_datasets). Estados: triple/confirmed/discordant/
+  weak/na. Resultado: CACNA1D y AGTR1 -> DISCORDANT; MC2R/KCNJ5/HTR4/CYP11B2 -> triple.
+- Reporte teranostico AHORA BILINGUE (antes EN-only): disclaimer + titulos + columna +
+  nota explicativa, via report_i18n.L (toggle ES/EN verificado).
+- Ayuda: route_guidance "theranostics" (ES+EN) menciona la columna de replicacion.
+- GUI: la ruta teranostica del mapa ya ejecuta theranostics.report (los cambios salen al
+  "Abrir reporte"). Ejecutable desde la interfaz.
+
+Verif: suite 138 passed, smoke 11 tabs + toggle, guard 12/0/0, i18n ES==EN 748.
+GSE8514 queda disponible como 4o dataset si se decide (patron import_*_dataset listo).
+
+---
+
 ## 2026-06-15 (tarde) - Claude (CLAUDE_SOLO): dataset search + brief sanitizado + 3 tecnicos
 
 Pedido del usuario: "las 3" = (1) buscar dataset mas grande, (2) brief sanitizado correo

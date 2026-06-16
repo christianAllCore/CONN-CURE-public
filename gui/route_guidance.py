@@ -137,7 +137,7 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
         "etapa_actual": "Etapa 4/4 — Integracion diagnostico/accion",
         "tipo_ruta": "Pipeline computacional (datos reales)",
         "estado_visual": "Con datos; 0 candidatos primarios (honesto)",
-        "que_significa": "Integra descubrimiento de blanco de superficie + ligando + safety + modalidad (imagen/entrega/silencing).",
+        "que_significa": "Integra descubrimiento de blanco de superficie + ligando + safety + modalidad (imagen/entrega/silencing) + replicacion cross-dataset (columna que marca discordantes como CACNA1D/AGTR1).",
         "que_falta": "Ningun blanco cumple ventana fuerte + ligando clinico + internalizacion. Falta proteina in-situ (Dim 5) y mas datasets.",
         "por_que_importa": "Es la apuesta central, pero la barrera es la ventana molecular APA vs adrenal normal y la accionabilidad real del blanco.",
         "como_cumplirlo": [
@@ -403,7 +403,7 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
         "etapa_actual": "Stage 4/4 — Diagnosis/action integration",
         "tipo_ruta": "Computational pipeline (real data)",
         "estado_visual": "With data; 0 primary candidates (honest)",
-        "que_significa": "Integrates surface-target discovery + ligand + safety + modality (imaging/delivery/silencing).",
+        "que_significa": "Integrates surface-target discovery + ligand + safety + modality (imaging/delivery/silencing) + cross-dataset replication (a column flagging discordant ones like CACNA1D/AGTR1).",
         "que_falta": "No target meets strong window + clinical ligand + internalization. In-situ protein (Dim 5) and more datasets are missing.",
         "por_que_importa": "It is the central bet, but the barrier is the APA vs normal-adrenal molecular window and the real actionability of the target.",
         "como_cumplirlo": [

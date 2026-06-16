@@ -21,24 +21,56 @@ from .ligand_finder import load_ligands, best_ligand
 from .safety import evaluate_target_safety
 from .scorer import score_candidate
 from .._common.safety_gate_base import GateStatus
+from branches.report_i18n import L
+
+
+def _cross_status(gene: str, primary_dir, datasets) -> str:
+    """Estado de replicacion cross-dataset para un gen de la cartera teranostica.
+    Sincroniza la rama teranostica con la triple-replicacion del resto del pipeline."""
+    try:
+        from branches.apa_predictive_model.cross_dataset import replication_count
+        rep = replication_count(gene, primary_dir, datasets)
+    except Exception:  # noqa: BLE001
+        return "na"
+    if rep["discordant"] > 0:
+        return "discordant"
+    if rep["triple"]:
+        return "triple"
+    if rep["confirmed"] > 0:
+        return "confirmed"
+    if rep["available"] > 0:
+        return "weak"
+    return "na"
 
 HERE = Path(__file__).resolve().parent
 EXAMPLES_DIR = HERE / "examples"
 REPORTS_DIR = HERE / "reports"
 SUMMARY_PATH = REPORTS_DIR / "theranostic_summary.json"
 
-DISCLAIMER = (
-    "Computational hypothesis-generating signal only. GREEN = passed current "
-    "computational filters; it is NOT laboratory-ready and NOT biologically "
-    "validated. No biological presentation/efficacy is claimed; no doses, "
-    "synthesis or actionable protocols are produced. Expert review and wet-lab "
-    "validation required. Window = differential contrast APA vs normal adrenal "
-    "(same-tissue), not absolute absence."
-)
+
+def _disclaimer() -> str:
+    return L(
+        ("Solo señal computacional generadora de hipótesis. GREEN = pasó los filtros "
+         "computacionales actuales; NO es lab-ready NI está validado biológicamente. No se "
+         "afirma presentación/eficacia biológica; no se producen dosis, síntesis ni "
+         "protocolos accionables. Requiere revisión experta y validación de laboratorio. "
+         "Ventana = contraste diferencial APA vs adrenal normal (mismo tejido), no ausencia "
+         "absoluta."),
+        ("Computational hypothesis-generating signal only. GREEN = passed current "
+         "computational filters; it is NOT laboratory-ready and NOT biologically "
+         "validated. No biological presentation/efficacy is claimed; no doses, "
+         "synthesis or actionable protocols are produced. Expert review and wet-lab "
+         "validation required. Window = differential contrast APA vs normal adrenal "
+         "(same-tissue), not absolute absence."))
+
+
+# Compatibilidad: algunos consumidores leen el disclaimer como atributo de modulo.
+DISCLAIMER = _disclaimer()
 
 CSV_COLUMNS = [
     "candidate_id", "gene", "subcellular_location", "surface_accessible",
     "ligand", "ligand_modality", "ligand_evidence", "apa_vs_normal_log2",
+    "cross_dataset_status",
     "theranostic_readiness", "imaging_status", "delivery_status",
     "silencing_status", "ablation_status", "safety_color", "window_status",
     "coverage", "THERANOSTIC_FEASIBILITY_SCORE", "main_blocker",
@@ -66,6 +98,11 @@ def _row_blocker(results) -> str:
 def analyze(targets_path: str | Path, ligands_path: str | Path) -> dict[str, Any]:
     targets = load_targets(targets_path)
     ligands_by_target = load_ligands(ligands_path)
+    try:
+        from branches.apa_predictive_model.cross_dataset import load_independent_datasets
+        _datasets = load_independent_datasets()
+    except Exception:  # noqa: BLE001
+        _datasets = []
 
     rows: list[dict[str, Any]] = []
     for t in targets:
@@ -77,6 +114,8 @@ def analyze(targets_path: str | Path, ligands_path: str | Path) -> dict[str, Any
         row = {
             "candidate_id": t.get("target_id", ""),
             "gene": t.get("gene", ""),
+            "cross_dataset_status": _cross_status(
+                t.get("gene", ""), t.get("apa_vs_normal_log2"), _datasets),
             "protein_name": t.get("protein_name", ""),
             "subcellular_location": t.get("subcellular_location", ""),
             "surface_accessible": bool(t.get("surface_accessible", False)),
@@ -179,12 +218,21 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
             w.writerow({k: r.get(k, "") for k in CSV_COLUMNS})
 
 
+_XREP_LABEL = {
+    "triple": ("TRIPLE", "#34d399"), "confirmed": ("confirmado/confirmed", "#38bdf8"),
+    "discordant": ("DISCORDANTE/discordant", "#c0392b"),
+    "weak": ("débil/weak", "#7f8c8d"), "na": ("·", "#555"),
+}
+
+
 def _html_report(summary: dict[str, Any]) -> str:
     tr = []
     for row in summary.get("candidate_rows", []):
+        xtxt, xcol = _XREP_LABEL.get(row.get("cross_dataset_status", "na"), ("·", "#555"))
         tr.append(
             "<tr>"
             f"<td>{row.get('gene','')}</td>"
+            f"<td style='color:{xcol};font-weight:bold'>{xtxt}</td>"
             f"<td>{row.get('theranostic_readiness','')}</td>"
             f"<td>{row.get('apa_vs_normal_log2','')}</td>"
             f"<td>{row.get('ligand','')} [{row.get('ligand_evidence','')}]</td>"
@@ -196,17 +244,26 @@ def _html_report(summary: dict[str, Any]) -> str:
             f"<td>{row.get('main_blocker','')}</td>"
             "</tr>"
         )
+    xrep_note = L(
+        "Replicación indep. = consistencia de dirección en datasets APA independientes "
+        "(2º GSE156931, 3º GSE60042). DISCORDANTE = la dirección NO se repite (señal frágil; "
+        "p.ej. CACNA1D/AGTR1). Es robustez, no validación.",
+        "Indep. replication = direction consistency across independent APA datasets "
+        "(2nd GSE156931, 3rd GSE60042). DISCORDANT = the direction does NOT repeat (fragile "
+        "signal; e.g. CACNA1D/AGTR1). It is robustness, not validation.")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>APA Theranostic Target Portfolio</title></head>
 <body>
-<h1>APA Theranostic Target Discovery</h1>
-<p><b>{DISCLAIMER}</b></p>
-<p>Main data gap: {summary.get('main_data_gap','')}</p>
+<h1>{L('Descubrimiento de blancos teranósticos APA','APA Theranostic Target Discovery')}</h1>
+<p><b>{_disclaimer()}</b></p>
+<p style="color:#555;font-size:12px">{xrep_note}</p>
+<p>{L('Brecha principal de datos','Main data gap')}: {summary.get('main_data_gap','')}</p>
 <table border="1" cellpadding="4" cellspacing="0">
-<thead><tr><th>Gene</th><th>Readiness</th><th>APA-vs-normal log2</th><th>Ligand [evidence]</th>
-<th>Imaging</th><th>Delivery</th><th>Silencing</th><th>Off-target</th>
-<th>Coverage</th><th>Main blocker</th></tr></thead>
+<thead><tr><th>{L('Gen','Gene')}</th><th>{L('Replicación indep.','Indep. replication')}</th>
+<th>{L('Madurez','Readiness')}</th><th>APA-vs-normal log2</th><th>{L('Ligando [evidencia]','Ligand [evidence]')}</th>
+<th>{L('Imagen','Imaging')}</th><th>{L('Entrega','Delivery')}</th><th>{L('Silenciamiento','Silencing')}</th><th>Off-target</th>
+<th>{L('Cobertura','Coverage')}</th><th>{L('Bloqueo principal','Main blocker')}</th></tr></thead>
 <tbody>{''.join(tr)}</tbody>
 </table>
 </body></html>"""
@@ -218,7 +275,7 @@ def write_reports(analysis: dict[str, Any],
     out.mkdir(parents=True, exist_ok=True)
     summary = {**analysis,
                "generated_at": datetime.now().isoformat(timespec="seconds"),
-               "disclaimer": DISCLAIMER}
+               "disclaimer": _disclaimer()}
     json_path = out / "theranostic_summary.json"
     csv_path = out / "theranostic_portfolio.csv"
     html_path = out / "theranostic_report.html"

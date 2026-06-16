@@ -4,6 +4,7 @@
     {
       "candidate_id": "LIT003",
       "gene": "MC2R",
+      "cross_dataset_status": "triple",
       "protein_name": "ACTH receptor (melanocortin 2)",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -76,6 +77,7 @@
     {
       "candidate_id": "LIT010",
       "gene": "CACNA1D",
+      "cross_dataset_status": "discordant",
       "protein_name": "Voltage-gated Ca channel Cav1.3",
       "subcellular_location": "Membrane",
       "surface_accessible": true,
@@ -150,6 +152,7 @@
     {
       "candidate_id": "LIT006",
       "gene": "GIPR",
+      "cross_dataset_status": "na",
       "protein_name": "Gastric inhibitory polypeptide receptor",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -224,6 +227,7 @@
     {
       "candidate_id": "LIT004",
       "gene": "AGTR1",
+      "cross_dataset_status": "discordant",
       "protein_name": "Angiotensin II receptor type 1",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -298,6 +302,7 @@
     {
       "candidate_id": "LIT011",
       "gene": "KCNJ5",
+      "cross_dataset_status": "triple",
       "protein_name": "GIRK4 potassium channel",
       "subcellular_location": "Membrane",
       "surface_accessible": true,
@@ -370,6 +375,7 @@
     {
       "candidate_id": "LIT001",
       "gene": "CXCR4",
+      "cross_dataset_status": "na",
       "protein_name": "C-X-C chemokine receptor type 4",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -444,6 +450,7 @@
     {
       "candidate_id": "LIT005",
       "gene": "HTR4",
+      "cross_dataset_status": "triple",
       "protein_name": "5-HT4 serotonin receptor",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -516,6 +523,7 @@
     {
       "candidate_id": "LIT007",
       "gene": "LHCGR",
+      "cross_dataset_status": "na",
       "protein_name": "LH/choriogonadotropin receptor",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -588,6 +596,7 @@
     {
       "candidate_id": "LIT002",
       "gene": "CYP11B2",
+      "cross_dataset_status": "triple",
       "protein_name": "Aldosterone synthase",
       "subcellular_location": "Mitochondrion inner membrane",
       "surface_accessible": false,
@@ -664,6 +673,7 @@
     {
       "candidate_id": "LIT008",
       "gene": "DLK1",
+      "cross_dataset_status": "na",
       "protein_name": "Delta-like non-canonical Notch ligand 1",
       "subcellular_location": "Membrane",
       "surface_accessible": true,
@@ -736,6 +746,7 @@
     {
       "candidate_id": "LIT012",
       "gene": "NCAM1",
+      "cross_dataset_status": "confirmed",
       "protein_name": "Neural cell adhesion molecule (CD56)",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -812,6 +823,7 @@
     {
       "candidate_id": "LIT009",
       "gene": "ATP1A1",
+      "cross_dataset_status": "confirmed",
       "protein_name": "Na+/K+ ATPase alpha-1",
       "subcellular_location": "Cell membrane",
       "surface_accessible": true,
@@ -894,6 +906,6 @@
   "main_data_gap": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
   "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
   "diagnostic_first": true,
-  "generated_at": "2026-06-13T20:40:45",
+  "generated_at": "2026-06-15T22:02:29",
   "disclaimer": "Computational hypothesis-generating signal only. GREEN = passed current computational filters; it is NOT laboratory-ready and NOT biologically validated. No biological presentation/efficacy is claimed; no doses, synthesis or actionable protocols are produced. Expert review and wet-lab validation required. Window = differential contrast APA vs normal adrenal (same-tissue), not absolute absence."
 }
