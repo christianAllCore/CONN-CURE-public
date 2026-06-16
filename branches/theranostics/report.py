@@ -312,8 +312,13 @@ def build_branch_status(summary_path: str | Path = SUMMARY_PATH) -> dict[str, An
             safety[color] += 1
     best = max(rows, key=lambda r: float(r.get("THERANOSTIC_FEASIBILITY_SCORE", 0) or 0),
                default={})
+    # Madurez REAL (auto-consistente con el reporte): si hay cartera, los pasos
+    # computacionales estan completos (sigue siendo conceptual, NO lab-ready); si no,
+    # not_started. Evita la etiqueta vieja "not_started" del registry estatico.
+    maturity = "computational_portfolio_v1" if rows else "not_started"
     return {
         "status": "DATA_AVAILABLE" if rows else "NOT_STARTED",
+        "maturity_level": maturity,
         "readiness_score": float(best.get("THERANOSTIC_FEASIBILITY_SCORE", 0) or 0),
         "candidate_counts": {
             "generated": port.get("generated", len(rows)),
