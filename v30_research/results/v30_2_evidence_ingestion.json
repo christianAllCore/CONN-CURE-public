@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-15T22:07:16",
+  "generated_at": "2026-06-15T22:37:44",
   "schema_version": "v30.2",
   "disclaimer": "CONN-CURE v30.2 evidence ingestion uses user-provided/local evidence tables. It does not verify the truth of sources automatically and does not declare GREEN or LAB_READY candidates.",
   "evidence_file_used": "data\\v30_2_evidence\\v30_2_evidence_matrix_template.csv",
