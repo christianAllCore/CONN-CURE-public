@@ -871,6 +871,31 @@ class ContextHelpModal(tk.Toplevel):
         except Exception:
             pass
         self.build()
+        # Re-render EN VIVO al cambiar idioma con la ventana abierta (ES<->EN).
+        try:
+            i18n.on_change(self._relang)
+        except Exception:
+            pass
+
+    def _relang(self) -> None:
+        """Reconstruye el contenido en el idioma activo sin cerrar la ventana."""
+        try:
+            if not self.winfo_exists():
+                i18n.off(self._relang)
+                return
+            self.title("❔ " + TR(self.info["title"]))
+            for w in self.winfo_children():
+                w.destroy()
+            self.build()
+        except Exception:
+            pass
+
+    def destroy(self) -> None:  # noqa: D401 - limpia el listener al cerrar
+        try:
+            i18n.off(self._relang)
+        except Exception:
+            pass
+        super().destroy()
 
     def build(self) -> None:
         header = tk.Frame(self, bg=COL["head"])

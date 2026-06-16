@@ -2429,10 +2429,22 @@ class DiscoveryMapPanel(tk.Frame):
             out.configure(state="disabled")
 
         def _external_script_missing_message(script: Path) -> str:
+            try:
+                import gui.i18n as _i18n
+                english = _i18n.is_english()
+            except Exception:
+                english = False
+            if english:
+                return (
+                    "\n[notice] This local tool is not included in the auditable package:\n"
+                    f"  {script}\n"
+                    "This button depends on the sibling repo IP_REGISTROS on your PC. "
+                    "The auditable ZIP keeps the GUI/docs/tests, but not that local tool.\n"
+                )
             return (
-                "\n[aviso] herramienta local no incluida en paquete auditable:\n"
+                "\n[aviso] Esta herramienta local no está incluida en el paquete auditable:\n"
                 f"  {script}\n"
-                "Este boton depende del repo hermano IP_REGISTROS en tu PC. "
+                "Este botón depende del repo hermano IP_REGISTROS en tu PC. "
                 "El ZIP auditable conserva la GUI/docs/tests, pero no incluye esa herramienta local.\n"
             )
 

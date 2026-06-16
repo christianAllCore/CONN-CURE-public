@@ -1,6 +1,6 @@
 # CONN-CURE v30.2 - Evidence Ingestion Report
 
-Generated: 2026-06-15T17:59:59
+Generated: 2026-06-15T21:47:20
 
 > CONN-CURE v30.2 evidence ingestion uses user-provided/local evidence tables. It does not verify the truth of sources automatically and does not declare GREEN or LAB_READY candidates.
 

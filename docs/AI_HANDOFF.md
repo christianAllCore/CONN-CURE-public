@@ -7,6 +7,33 @@
 
 ---
 
+## 2026-06-15 (tarde) - Claude (CLAUDE_SOLO): dataset search + brief sanitizado + 3 tecnicos
+
+Pedido del usuario: "las 3" = (1) buscar dataset mas grande, (2) brief sanitizado correo
+abierto, (3) tecnico pendiente (reportes bilingues + external-path guards + ayuda en vivo).
+
+1) DATASET MAS GRANDE: NO existe cohorte APA pura mas grande (GEO en vivo). Grandes
+   (n=65-324) son tumores adrenocorticales MIXTOS, no APA. RNA-seq APA max n=24. Unico
+   nuevo limpio = GSE8514 (10 APA vs 5 normal, Affymetrix, 4a plataforma) pero n=15.
+   Conclusion: techo de n intrinseco (tejido raro). GSE8514 ofrecido como 4o dataset.
+
+2) BRIEF SANITIZADO: docs/EXPERT_BRIEF_OPEN_SANITIZED_2026-06-15.md (ES/EN). Sin
+   scores/rankings/secuencias; tono incertidumbre; sin cure/treatment/validated/lab-ready;
+   ni nombra los candidatos en abierto (mas conservador). El brief v30 viejo quedo obsoleto.
+
+3a) REPORTES BILINGUES: report.py (co-expresion + genome-wide + module), gates,
+    external_evidence -> disclaimers + titulos HTML en ES/EN via report_i18n.L (toggle OK).
+3b) EXTERNAL-PATH GUARDS: discovery_map composite_scorer (IP_REGISTROS) guard ahora
+    BILINGUE ("This local tool is not included in the auditable package" / ES). experts
+    tracker ya guardado; report-open en try/except (no crash). Test actualizado.
+3c) AYUDA EN VIVO: ContextHelpModal se re-renderiza al cambiar idioma con la ventana
+    abierta (i18n.on_change + nuevo i18n.off para limpiar listener al cerrar). Verificado.
+
+Commits: (dataset+brief), (reportes+guards+ayuda). Suite 138 passed, smoke 11 tabs,
+guard 12/0/0, i18n ES==EN 748.
+
+---
+
 ## 2026-06-15 - Claude (CLAUDE_SOLO): configurabilidad GUI + safety lang + ayuda + cleanup
 
 Tarea: "SAFE SOFTWARE ENGINEERING MODE — GUI configurability + bilingual + help".

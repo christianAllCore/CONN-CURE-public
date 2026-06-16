@@ -199,7 +199,9 @@ def test_visible_public_title_uses_molecular_not_theranostic():
 
 def test_external_script_missing_message_is_safe_text():
     src = (ROOT / "gui" / "discovery_map_panel.py").read_text(encoding="utf-8")
-    assert "herramienta local no incluida en paquete auditable" in src
+    # Guard bilingue: el boton externo no crashea, muestra mensaje claro ES + EN.
+    assert "no está incluida en el paquete auditable" in src      # ES
+    assert "not included in the auditable package" in src          # EN
     assert "[error] no existe el script" not in src
 
 

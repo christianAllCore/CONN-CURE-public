@@ -2110,3 +2110,11 @@ def is_english() -> bool:
 def on_change(callback):
     if callback not in _listeners:
         _listeners.append(callback)
+
+
+def off(callback):
+    """Quita un listener (p.ej. al cerrar una ventana) para evitar fugas."""
+    try:
+        _listeners.remove(callback)
+    except ValueError:
+        pass

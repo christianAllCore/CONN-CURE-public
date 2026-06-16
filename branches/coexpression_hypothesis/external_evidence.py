@@ -28,6 +28,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from branches.report_i18n import L
+
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE / "reports"
 GW_SUMMARY = REPORTS / "coexpression_genomewide_summary.json"
@@ -39,11 +41,20 @@ GTEX_GCT = HERE.parent / "theranostics" / "data" / "gtex_gene_median_tpm.gct.gz"
 # Forma léxica de símbolos NO claramente revisables (alias/ORF/LOC sin resolver).
 _UNRESOLVED_SYMBOL = re.compile(r"^(C\d+ORF\d+|LOC\d+|LINC\d+|ORF\d+)$", re.IGNORECASE)
 
-DISCLAIMER = (
-    "Señal in silico. Triage de DISPONIBILIDAD de evidencia pública (metadato): solo "
-    "registra si existe o falta evidencia para cada gen. NO interpreta biología, NO "
-    "lee valores, NO valida, NO es lab-ready. Estado máximo: revisión por experto."
-)
+
+def _disclaimer() -> str:
+    return L(
+        ("Señal in silico. Triage de DISPONIBILIDAD de evidencia pública (metadato): solo "
+         "registra si existe o falta evidencia para cada gen. NO interpreta biología, NO "
+         "lee valores, NO valida, NO es lab-ready. Estado máximo: revisión por experto."),
+        ("In-silico signal. AVAILABILITY triage of public evidence (metadata): it only "
+         "records whether evidence exists or is missing for each gene. It does NOT "
+         "interpret biology, NOT read values, NOT validate, NOT lab-ready. Maximum status: "
+         "expert review."))
+
+
+# Compatibilidad: algunos consumidores leen el disclaimer como atributo de modulo.
+DISCLAIMER = _disclaimer()
 
 
 def _load_candidates() -> list[dict]:
@@ -186,7 +197,7 @@ def write_reports(result: Optional[dict] = None, online: bool = False) -> dict:
     cands = result.get("candidates", [])
     summary = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "disclaimer": DISCLAIMER,
+        "disclaimer": _disclaimer(),
         "available": result.get("available", False),
         "reason": result.get("reason", ""),
         "online": result.get("online", False),

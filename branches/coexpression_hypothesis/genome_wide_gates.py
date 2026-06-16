@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Optional
 
 from branches.theranostics.config import tpm_thresholds
+from branches.report_i18n import L
 
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE / "reports"
@@ -42,12 +43,20 @@ DIFF_WINDOW_RED = 0.0    # <= esto = sin ventana (dirección equivocada)
 _VITAL_PREFIXES = ("Heart", "Brain", "Liver", "Kidney", "Lung", "Pancreas",
                    "Nerve", "Muscle")
 
-DISCLAIMER = (
-    "Señal in silico. SCREENING de seguridad (off-target GTEx + superficie UniProt + "
-    "dirección) sobre candidatos de DESCUBRIMIENTO genome-wide. 'PASSES-SCREENING' = "
-    "superó un cribado básico, NO es validación, NO es presentación natural, NO es "
-    "lab-ready. Sigue requiriendo evidencia externa (2do dataset, IHC, MS) + experto."
-)
+def _disclaimer() -> str:
+    return L(
+        ("Señal in silico. SCREENING de seguridad (off-target GTEx + superficie UniProt + "
+         "dirección) sobre candidatos de DESCUBRIMIENTO genome-wide. 'PASSES-SCREENING' = "
+         "superó un cribado básico, NO es validación, NO es presentación natural, NO es "
+         "lab-ready. Sigue requiriendo evidencia externa (2do dataset, IHC, MS) + experto."),
+        ("In-silico signal. Safety SCREENING (off-target GTEx + UniProt surface + "
+         "direction) over genome-wide DISCOVERY candidates. 'PASSES-SCREENING' = it passed "
+         "a basic screen, it is NOT validation, NOT natural presentation, NOT lab-ready. It "
+         "still requires external evidence (2nd dataset, IHC, MS) + expert review."))
+
+
+# Compatibilidad: algunos consumidores leen el disclaimer como atributo de modulo.
+DISCLAIMER = _disclaimer()
 
 
 def _gtex_offtarget() -> dict[str, dict]:
@@ -210,7 +219,7 @@ def write_reports(result: Optional[dict] = None, online: bool = False) -> dict:
     REPORTS.mkdir(parents=True, exist_ok=True)
     summary = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "disclaimer": DISCLAIMER,
+        "disclaimer": _disclaimer(),
         "available": result.get("available", False),
         "reason": result.get("reason", ""),
         "online": result.get("online", False),

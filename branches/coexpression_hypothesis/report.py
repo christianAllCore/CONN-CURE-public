@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 from .engine import AXIS_GENE, compute
+from branches.report_i18n import L
 
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE / "reports"
@@ -33,13 +34,22 @@ CSV_COLUMNS = [
     "next_evidence_needed",
 ]
 
-DISCLAIMER = (
-    "Señal in silico. Agente de EXPANSIÓN de hipótesis por CO-EXPRESIÓN con el eje "
-    f"de enfermedad ({AXIS_GENE}, aldosterona-sintasa) sobre GSE64957 (APA vs "
-    "adrenal normal ZG/ZF). Es CORRELACIÓN, no causalidad ni presentación natural. "
-    "NO valida para laboratorio; estado máximo EXPERT-REVIEW-READY. No cambia gates "
-    "ni asigna lab-ready."
-)
+def _disclaimer() -> str:
+    return L(
+        ("Señal in silico. Agente de EXPANSIÓN de hipótesis por CO-EXPRESIÓN con el eje "
+         f"de enfermedad ({AXIS_GENE}, aldosterona-sintasa) sobre GSE64957 (APA vs "
+         "adrenal normal ZG/ZF). Es CORRELACIÓN, no causalidad ni presentación natural. "
+         "NO valida para laboratorio; estado máximo EXPERT-REVIEW-READY. No cambia gates "
+         "ni asigna lab-ready."),
+        ("In-silico signal. Hypothesis EXPANSION agent by CO-EXPRESSION with the disease "
+         f"axis ({AXIS_GENE}, aldosterone synthase) over GSE64957 (APA vs normal adrenal "
+         "ZG/ZF). It is CORRELATION, not causality nor natural presentation. It does NOT "
+         "validate for the lab; maximum status EXPERT-REVIEW-READY. It does not change "
+         "gates nor assign lab-ready."))
+
+
+# Compatibilidad: algunos consumidores leen el disclaimer como atributo de modulo.
+DISCLAIMER = _disclaimer()
 
 
 def _counts(cands: list[dict]) -> dict:
@@ -61,7 +71,7 @@ def write_reports(result: Optional[dict] = None) -> dict:
     counts = _counts(cands)
     summary = {
         "generated": datetime.now().isoformat(timespec="seconds"),
-        "disclaimer": DISCLAIMER,
+        "disclaimer": _disclaimer(),
         "available": result.get("available", False),
         "reason": result.get("reason", ""),
         "dataset": result.get("dataset", ""),
@@ -97,8 +107,8 @@ def _html(summary: dict, counts: dict, cands: list[dict]) -> str:
             "<!doctype html><html><head><meta charset='utf-8'>"
             "<title>Co-expression Agent</title></head>"
             "<body style='font-family:Segoe UI;background:#0b1220;color:#e2e8f0;padding:18px'>"
-            "<h2>Agente de co-expresión — sin datos</h2>"
-            f"<p class='dis' style='color:#facc15'>{html.escape(DISCLAIMER)}</p>"
+            f"<h2>{L('Agente de co-expresión — sin datos','Co-expression agent — no data')}</h2>"
+            f"<p class='dis' style='color:#facc15'>{html.escape(_disclaimer())}</p>"
             f"<p>{html.escape(summary.get('reason',''))}</p></body></html>")
     rows = []
     for r in cands:
@@ -121,8 +131,8 @@ def _html(summary: dict, counts: dict, cands: list[dict]) -> str:
         "table{border-collapse:collapse;width:100%}th,td{border:1px solid #1e3a5f;padding:6px;font-size:13px;text-align:left}"
         "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}"
         ".gap{background:#1f2937;border:1px solid #f59e0b;padding:10px;margin:12px 0;border-radius:6px}</style></head><body>"
-        f"<h2>Agente de co-expresión — eje {html.escape(summary.get('axis_gene',''))}</h2>"
-        f"<p class='dis'>{html.escape(DISCLAIMER)}</p>"
+        f"<h2>{L('Agente de co-expresión — eje','Co-expression agent — axis')} {html.escape(summary.get('axis_gene',''))}</h2>"
+        f"<p class='dis'>{html.escape(_disclaimer())}</p>"
         f"<p>{html.escape(str(summary.get('dataset','')))} · APA={summary.get('n_apa')} "
         f"vs normal={summary.get('n_normal')} · pacientes={summary.get('n_patients')} · "
         f"EXPERT={counts['EXPERT-REVIEW-READY']} AMBER={counts['AMBER-HYPOTHESIS']} "
@@ -204,11 +214,15 @@ def write_genome_wide_reports(top_n: int | None = None, min_abs_corr: float | No
     cands = result.get("candidates", [])
     summary = {
         "generated": datetime.now().isoformat(timespec="seconds"),
-        "disclaimer": (
-            "Señal in silico. Barrido GENOME-WIDE de co-expresión con el eje CYP11B2 "
-            "sobre GSE64957 (todo el transcriptoma, no sólo la semilla). Es "
-            "CORRELACIÓN, no presentación. Cada candidato lleva q-valor (FDR "
-            "Benjamini-Hochberg): ampliar el abanico SIN ruido escondido. NUNCA lab-ready."),
+        "disclaimer": L(
+            ("Señal in silico. Barrido GENOME-WIDE de co-expresión con el eje CYP11B2 "
+             "sobre GSE64957 (todo el transcriptoma, no sólo la semilla). Es "
+             "CORRELACIÓN, no presentación. Cada candidato lleva q-valor (FDR "
+             "Benjamini-Hochberg): ampliar el abanico SIN ruido escondido. NUNCA lab-ready."),
+            ("In-silico signal. GENOME-WIDE co-expression scan with the CYP11B2 axis over "
+             "GSE64957 (the whole transcriptome, not just the seed). It is CORRELATION, "
+             "not presentation. Each candidate carries a q-value (Benjamini-Hochberg FDR): "
+             "widen the funnel WITHOUT hidden noise. NEVER lab-ready.")),
         "available": result.get("available", False),
         "reason": result.get("reason", ""),
         "axis_gene": result.get("axis_gene", AXIS_GENE),
@@ -245,7 +259,7 @@ def _gw_html(summary: dict, cands: list[dict]) -> str:
         return ("<!doctype html><html><head><meta charset='utf-8'>"
                 "<title>Genome-wide Co-expression</title></head>"
                 "<body style='font-family:Segoe UI;background:#0b1220;color:#e2e8f0;padding:18px'>"
-                "<h2>Barrido genome-wide — sin datos</h2>"
+                f"<h2>{L('Barrido genome-wide — sin datos','Genome-wide scan — no data')}</h2>"
                 f"<p>{html.escape(summary.get('reason',''))}</p></body></html>")
     rows = []
     for r in cands:
@@ -268,7 +282,7 @@ def _gw_html(summary: dict, cands: list[dict]) -> str:
         "<style>body{font-family:Segoe UI,Arial;background:#0b1220;color:#e2e8f0;padding:18px}"
         "table{border-collapse:collapse;width:100%}th,td{border:1px solid #1e3a5f;padding:6px;font-size:13px;text-align:left}"
         "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}</style></head><body>"
-        f"<h2>Barrido GENOME-WIDE de co-expresión — eje {html.escape(summary.get('axis_gene',''))}</h2>"
+        f"<h2>{L('Barrido GENOME-WIDE de co-expresión — eje','GENOME-WIDE co-expression scan — axis')} {html.escape(summary.get('axis_gene',''))}</h2>"
         f"<p class='dis'>{html.escape(summary.get('disclaimer',''))}</p>"
         f"<p>{html.escape(str(summary.get('dataset','')))} · genes barridos="
         f"{summary.get('n_genes_scanned')} · testeados={summary.get('n_genes_tested')} · "
@@ -297,12 +311,17 @@ def write_module_reports(module_k: int = 60, min_abs_corr: float = 0.5,
     REPORTS.mkdir(parents=True, exist_ok=True)
     summary = {
         "generated": datetime.now().isoformat(timespec="seconds"),
-        "disclaimer": (
-            "Señal in silico. EJE DENOISED (module eigengene, estilo WGCNA): el eje de "
-            "enfermedad se promedia sobre el módulo co-expresado con CYP11B2 para reducir "
-            "ruido de muestra pequeña. El MÓDULO es contexto (sus miembros definen el eje, "
-            "no son hallazgos nuevos). Los 'candidates' son genes FUERA del módulo "
-            "(descubrimiento honesto con FDR). CORRELACIÓN, no presentación. NUNCA lab-ready."),
+        "disclaimer": L(
+            ("Señal in silico. EJE DENOISED (module eigengene, estilo WGCNA): el eje de "
+             "enfermedad se promedia sobre el módulo co-expresado con CYP11B2 para reducir "
+             "ruido de muestra pequeña. El MÓDULO es contexto (sus miembros definen el eje, "
+             "no son hallazgos nuevos). Los 'candidates' son genes FUERA del módulo "
+             "(descubrimiento honesto con FDR). CORRELACIÓN, no presentación. NUNCA lab-ready."),
+            ("In-silico signal. DENOISED AXIS (module eigengene, WGCNA-style): the disease "
+             "axis is averaged over the module co-expressed with CYP11B2 to reduce "
+             "small-sample noise. The MODULE is context (its members define the axis, they "
+             "are not new findings). The 'candidates' are genes OUTSIDE the module (honest "
+             "FDR discovery). CORRELATION, not presentation. NEVER lab-ready.")),
         **{k: result.get(k) for k in (
             "available", "reason", "mode", "axis_gene", "module_size", "module_k",
             "module_genes", "module_note", "dataset", "n_apa", "n_normal",
@@ -325,7 +344,7 @@ def _mod_html(summary: dict) -> str:
         return ("<!doctype html><html><head><meta charset='utf-8'>"
                 "<title>Module eigengene</title></head>"
                 "<body style='font-family:Segoe UI;background:#0b1220;color:#e2e8f0;padding:18px'>"
-                "<h2>Eje denoised — sin datos</h2>"
+                f"<h2>{L('Eje denoised — sin datos','Denoised axis — no data')}</h2>"
                 f"<p>{html.escape(summary.get('reason',''))}</p></body></html>")
     mod = ", ".join(summary.get("module_genes", [])[:40])
     crows = []
@@ -345,7 +364,7 @@ def _mod_html(summary: dict) -> str:
         "th{background:#111827;color:#93c5fd}.dis{color:#facc15;font-size:12px}"
         ".mod{background:#0f172a;border:1px solid #1e3a5f;padding:10px;border-radius:6px;margin:10px 0}</style>"
         "</head><body>"
-        f"<h2>Eje de enfermedad DENOISED (module eigengene) — {html.escape(summary.get('axis_gene',''))}</h2>"
+        f"<h2>{L('Eje de enfermedad DENOISED (module eigengene) —','DENOISED disease axis (module eigengene) —')} {html.escape(summary.get('axis_gene',''))}</h2>"
         f"<p class='dis'>{html.escape(summary.get('disclaimer',''))}</p>"
         f"<div class='mod'><b>MÓDULO del eje ({summary.get('module_size')} genes, contexto — "
         "co-expresados con CYP11B2; NO son hallazgos nuevos):</b><br>" + html.escape(mod) + "</div>"
