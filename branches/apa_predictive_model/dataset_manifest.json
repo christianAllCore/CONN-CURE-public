@@ -1,0 +1,43 @@
+{
+  "generated": "2026-06-18T19:38:50",
+  "disclaimer": "Señal in silico. NO cura, NO tratamiento, NO validado, NO lab-ready. GREEN/score = solo computacional. Cada candidato tiene criterio de MUERTE. No gastar en wet-lab sin plan cheapest-first con STOP/GO.",
+  "cyp11b2_note": "CYP11B2 (aldosterona sintasa) DEBE subir en APA: control de sanidad por dataset.",
+  "datasets": [
+    {
+      "dataset_id": "GSE64957",
+      "role": "primary_model",
+      "platform": "Affymetrix GPL10739",
+      "comparison": "APA vs ZG/ZF (Conn's)",
+      "n_APA": 14,
+      "n_normal": 27,
+      "paired": false,
+      "genes_parsed": "12 seed (modelo) / matrix completo",
+      "cyp11b2_sanity": "PASS (model coef +0.91)",
+      "active": true,
+      "source": "GEO GSE64957"
+    },
+    {
+      "dataset_id": "GSE156931",
+      "role": "independent_replication",
+      "platform": "Illumina GPL6883",
+      "comparison": "APA vs AAG (adrenal adyacente)",
+      "paired": false,
+      "genes_parsed": 17544,
+      "cyp11b2_sanity": "PASS (up, log2FC 1.41)",
+      "active": true,
+      "source": "GEO GSE156931"
+    },
+    {
+      "dataset_id": "GSE60042",
+      "role": "independent_replication",
+      "platform": "Agilent GPL14550",
+      "comparison": "APA vs AAG (pareado)",
+      "paired": true,
+      "genes_parsed": 22070,
+      "cyp11b2_sanity": "PASS (up, log2FC 2.41)",
+      "active": true,
+      "source": "GEO GSE60042"
+    }
+  ],
+  "triple_replication_active": true
+}

@@ -4,6 +4,14 @@
 > Para revisión experta. No contiene protocolos, dosis ni síntesis.
 > Generado 2026-06-11 (Claude, `AI_MODE=CLAUDE_SOLO`).
 
+> **ACTUALIZACIÓN 2026-06 (de-risk audit):** la `single_dataset_fragility` que abajo
+> debilitaba a *todos* los candidatos por igual **ya NO aplica a los triple-confirmados.**
+> Hay 3 datasets independientes ACTIVOS (GSE64957 + GSE156931 + GSE60042); HTR4, MC2R,
+> CYP11B2 y KCNJ5 replican dirección en los 3 (`triple_confirmed`), mientras CACNA1D y
+> AGTR1 son DISCORDANTES (descartados). Veredicto de gasto vigente:
+> `docs/WETLAB_SPEND_DECISION_MATRIX.md` (HTR4 = único que justifica el experimento
+> barato IHC primero; ningún piloto pagado caro todavía; lab_ready=False).
+
 ---
 
 ## 0. Encuadre honesto (no negociable)

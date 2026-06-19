@@ -1,9 +1,27 @@
 # AI_CURRENT_TASK
 
-<<<<<<< HEAD
-# AI_CURRENT_TASK
-=======
-#>>>>>>> 0ffb787 (Expand)
+## 2026-06-10 - Claude (CLAUDE_SOLO): WET-LAB SPEND de-risk audit (triple-replicacion + matriz)
+
+De-risk antes de gastar en lab. NO cura, NO lab-ready, cada candidato con kill criterion.
+- Datasets: GSE64957 (modelo) + GSE156931 + GSE60042 ACTIVOS y NO vacios.
+  Triple-replicacion REAL. CYP11B2 sanity PASS en los 3 (control biologico).
+  NUEVO `branches/apa_predictive_model/dataset_manifest.json`.
+- NUEVO `branches/apa_predictive_model/derisk.py` -> `docs/WETLAB_SPEND_DECISION_MATRIX`
+  .{md,csv,html}: por candidato evidencia a favor/en contra, replicacion, superficie,
+  riesgos, experimento MAS BARATO, criterio de MUERTE, criterio GO, riesgo de
+  desperdiciar plata (LOW/MED/HIGH). lab_ready=False en todos.
+- Veredicto: HTR4 = unico riesgo LOW (vale el IHC barato primero). Muertos:
+  AGTR1, CACNA1D (DISCORDANTES entre datasets), ATP1A1/CXCR4/NCAM1 (off-target alto).
+  Ningun piloto pagado caro justificado. Peptido-HLA: NO gastar en T-cell hasta MS
+  de presentacion natural.
+- Consistencia: corregido APA_PREDICTIVE_MODEL.md y WETLAB_READINESS_GAP_ANALYSIS.md
+  (ya no "single dataset/not_available"; triple-replicacion activa). RESUELTO el
+  conflicto de merge que estaba en este archivo.
+- Tests: NUEVO tests/test_wetlab_derisk.py. pytest 147 OK, smoke 11 tabs.
+
+multiagente_conn intacto. Reglas duras respetadas.
+
+---
 
 ## 2026-06-16 - Claude (CLAUDE_SOLO): proyecto ABIERTO + responder correo (BLOQUEADO en input)
 

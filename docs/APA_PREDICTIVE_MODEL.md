@@ -22,9 +22,12 @@ paciente). A propósito simple y defendible — pocas muestras → nada de deep 
 1. **APA specificity** — del coeficiente del modelo (positivo = up en APA).
 2. **Normal-adrenal penalty** — ¿también alto en adrenal normal? (GTEx/real_targets).
 3. **Whole-body off-target penalty** — corazón/riñón/hígado/CNS (GTEx).
-4. **Cross-dataset consistency** — `confirmed` / `discordant` / `weak` /
-   `not_available`. Compara la dirección APA-vs-normal con un 2º dataset
-   independiente (ver abajo). Sin 2º dataset = `not_available` (honesto).
+4. **Cross-dataset consistency** — `triple_confirmed` / `confirmed` / `discordant`
+   / `weak` / `not_available`. Compara la dirección APA-vs-normal contra **2
+   datasets independientes ACTIVOS**: GSE156931 (Illumina) y GSE60042 (Agilent,
+   pareado). `triple_confirmed` = misma dirección en GSE64957 + los 2
+   independientes (CYP11B2 lo cumple, control de sanidad). `discordant` si
+   cualquiera opone (caso CACNA1D/AGTR1 → muertos).
 5. **Model importance** — |coef|: ¿el modelo realmente usa ese gen?
 6. **Candidate validation score** (0-100) + **final_status** + siguiente evidencia.
 
@@ -37,15 +40,13 @@ siempre False.
 - **EXPERT-REVIEW-READY** admite superficie **annotated**, pero deja la confirmación
   IHC/HPA como evidencia faltante (caso HTR4: condicionado, no confirmado).
 
-## 2º dataset (cross-dataset consistency)
-```
-python -m branches.apa_predictive_model --second-template   # crea plantilla
-# llenar examples/second_apa_dataset.csv con log2FC APA-vs-normal de OTRO estudio
-python -m branches.apa_predictive_model                      # re-corre con consistencia
-```
-Cuando el 2º dataset existe, el eje cambia de `not_available` a `confirmed`
-(misma dirección) / `discordant` (opuesta). Discordante baja el estado (no puede
-ser GREEN/EXPERT) — detecta señales de un solo dataset (sesgo/sonda defectuosa).
+## Datasets independientes (TRIPLE-replicación ACTIVA)
+A 2026-06 hay **3 datasets reales**: GSE64957 (modelo primario, Affymetrix),
+GSE156931 (Illumina, ~17.5k genes) y GSE60042 (Agilent pareado, ~22k genes).
+Ver `branches/apa_predictive_model/dataset_manifest.json` (con sanity CYP11B2 por
+dataset). `triple_confirmed` = la dirección se repite en los 3 → menos probable
+que sea ruido (NO más probable éxito wet-lab). Discordante = se descarta.
+Ya NO aplica "single_dataset_fragility" a los candidatos triple-confirmados.
 
 ## Uso (re-ejecutable)
 ```
@@ -69,6 +70,6 @@ en `dynamic_status.json` (sin tocar el layout del mapa).
   MS / IHC / proteína / tejido APA / revisión experta.
 
 ## Limitaciones (explícitas)
-Single dataset, microarray, n pequeño. Modelo lineal transparente. Es una capa de
+3 datasets (microarray, plataformas distintas), n pequeño. Modelo lineal transparente. Es una capa de
 **re-ranking computacional**, no validación biológica. El siguiente salto NO es más
 cómputo: es evidencia externa (2º dataset APA, IHC, MS, revisión experta).
