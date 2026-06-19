@@ -151,19 +151,29 @@ def build_branch_status() -> dict:
                + counts["AMBER-HYPOTHESIS"])
     auc = model.get("cv_auc")
     auc_txt = f"AUC CV {auc:.2f}" if isinstance(auc, (int, float)) else "modelo no disponible"
+    # Estado de replicacion REAL leido de los CSV (sin texto obsoleto "2do faltante").
+    from .cross_dataset import load_second_dataset, load_third_dataset
+    has2, has3 = bool(load_second_dataset()), bool(load_third_dataset())
+    if has2 and has3:
+        repl = ("cross-dataset replication ACTIVE (GSE156931 + GSE60042). "
+                "Remaining blockers: IHC/protein/surface, MS for peptide-HLA, expert review.")
+    else:
+        missing = ([] if has2 else ["GSE156931"]) + ([] if has3 else ["GSE60042"])
+        repl = f"cross-dataset replication INCOMPLETE — missing: {', '.join(missing)}."
     return {
         "status": "DATA_AVAILABLE" if model.get("model_available") else "NOT_STARTED",
         "candidate_counts": {"generated": counts["generated"], "primary": 0,
                              "reserve": reserve, "excluded": counts["RED"]},
         "readiness_score": round(float(auc) * 100, 1) if isinstance(auc, (int, float)) else 0.0,
         "best_candidate": best,
+        "dataset_replication": {"GSE156931": has2, "GSE60042": has3,
+                                "triple_active": has2 and has3},
         "main_blocker": (
             f"Modelo APA-vs-normal transparente ({auc_txt}, leave-one-patient-out). "
-            "Re-ranking COMPUTACIONAL; 0 lab-ready. Falta: 2do dataset APA, "
-            "IHC/proteina y validacion experimental (MS/tejido)."),
+            f"Re-ranking COMPUTACIONAL; 0 lab-ready. {repl}"),
         "next_action": (
-            "Usar el re-ranking para priorizar hipotesis a revision experta. "
-            "NO declarar validado: el modelo no reemplaza laboratorio."),
+            "Cheapest-first: IHC de HTR4 en APA vs adrenal normal (ver "
+            "docs/WETLAB_SPEND_DECISION_MATRIX.md). NO lab-ready; revision experta."),
     }
 
 

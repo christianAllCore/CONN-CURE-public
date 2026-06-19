@@ -1,7 +1,7 @@
 {
   "project": "CONN-CURE v2",
   "cycle": 28,
-  "last_update": "2026-06-18T19:47:01",
+  "last_update": "2026-06-18T20:06:06",
   "overall_readiness_index": 27.8,
   "best_current_route": "coexpression_hypothesis",
   "most_universal_route": "candidate_factory",
@@ -39,7 +39,7 @@
       "best_candidate": "MC2R",
       "main_blocker": "Factory now reads local sources, but broad external evidence/surfaceome/protein validation remains incomplete.",
       "next_action": "Add broader APA/ZG/ZF and surfaceome CSVs into branches/candidate_factory/data/ or run the upstream theranostic data steps, then rerun Candidate Factory.",
-      "last_change": "2026-06-18T19:47:01",
+      "last_change": "2026-06-18T20:06:06",
       "evidence_completeness": 35.0,
       "validation_requirement": "External evidence and expert review required; LAB-READY is never assigned automatically.",
       "apa_predictive_model": {
@@ -52,8 +52,13 @@
         },
         "readiness_score": 89.7,
         "best_candidate": "HTR4",
-        "main_blocker": "Modelo APA-vs-normal transparente (AUC CV 0.90, leave-one-patient-out). Re-ranking COMPUTACIONAL; 0 lab-ready. Falta: 2do dataset APA, IHC/proteina y validacion experimental (MS/tejido).",
-        "next_action": "Usar el re-ranking para priorizar hipotesis a revision experta. NO declarar validado: el modelo no reemplaza laboratorio."
+        "dataset_replication": {
+          "GSE156931": true,
+          "GSE60042": true,
+          "triple_active": true
+        },
+        "main_blocker": "Modelo APA-vs-normal transparente (AUC CV 0.90, leave-one-patient-out). Re-ranking COMPUTACIONAL; 0 lab-ready. cross-dataset replication ACTIVE (GSE156931 + GSE60042). Remaining blockers: IHC/protein/surface, MS for peptide-HLA, expert review.",
+        "next_action": "Cheapest-first: IHC de HTR4 en APA vs adrenal normal (ver docs/WETLAB_SPEND_DECISION_MATRIX.md). NO lab-ready; revision experta."
       }
     },
     {
@@ -115,7 +120,7 @@
       "best_candidate": "SYN_APA_003",
       "main_blocker": "Falta evidencia de inmunopeptidomica especifica de APA (presentacion natural). Es un hueco de datos, no un resultado.",
       "next_action": "Importar referencias publicas de atlas y, si hay, evidencia anonimizada APA/CYP11B2+; mantener todo como hipotesis.",
-      "last_change": "2026-06-18T19:47:01",
+      "last_change": "2026-06-18T20:06:06",
       "evidence_completeness": 35.0,
       "validation_requirement": "Natural presentation in APA tissue requires immunopeptidomics evidence"
     },
@@ -193,7 +198,7 @@
       "best_candidate": "LIT003",
       "main_blocker": "Pasos computacionales COMPLETOS (GTEx + UniProt + GSE64957). 0 candidatos primarios: ningun blanco tiene a la vez ventana fuerte (APA vs ZG/ZF >= 0.5 log2), ligando clinico/medido e internalizacion verificada. Mejor hipotesis de imagen: MC2R. Lo que falta ya NO es computacional: es validacion experimental.",
       "next_action": "Computacional hecho. Siguiente paso = experto/laboratorio (LC-MS / internalizacion / tejido APA). Opcional in silico: sumar mas datasets con 'import_apa'. Senal in silico, NO validacion.",
-      "last_change": "2026-06-18T19:47:01",
+      "last_change": "2026-06-18T20:06:07",
       "evidence_completeness": 35.0,
       "validation_requirement": "Surface-target expression in APA vs normal adrenal + ligand binding require experimental confirmation."
     },

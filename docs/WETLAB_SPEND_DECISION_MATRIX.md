@@ -2,7 +2,7 @@
 
 > Señal in silico. NO cura, NO tratamiento, NO validado, NO lab-ready. GREEN/score = solo computacional. Cada candidato tiene criterio de MUERTE. No gastar en wet-lab sin plan cheapest-first con STOP/GO.
 
-Generado: 2026-06-18T19:38:59
+Generado: 2026-06-18T20:06:05
 
 ## Datasets activos
 - **GSE64957** (primary_model, Affymetrix GPL10739): APA vs ZG/ZF (Conn's) · genes=12 seed (modelo) / matrix completo · CYP11B2 sanity=PASS (model coef +0.91) · active=True

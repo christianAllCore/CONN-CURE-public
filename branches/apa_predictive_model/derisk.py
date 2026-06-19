@@ -16,6 +16,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from . import data_loader
 from .cross_dataset import load_second_dataset, load_third_dataset
 from .validate import validate_candidates
 
@@ -49,8 +50,9 @@ def build_manifest() -> dict:
             {"dataset_id": "GSE64957", "role": "primary_model",
              "platform": "Affymetrix GPL10739", "comparison": "APA vs ZG/ZF (Conn's)",
              "n_APA": 14, "n_normal": 27, "paired": False,
-             "genes_parsed": "12 seed (modelo) / matrix completo",
-             "cyp11b2_sanity": "PASS (model coef +0.91)", "active": True,
+             "genes_parsed": "12 seed (modelo) / matrix completo" if data_loader.available() else 0,
+             "cyp11b2_sanity": "PASS (model coef +0.91)" if data_loader.available() else "N/A (matrix ausente)",
+             "active": data_loader.available(),
              "source": "GEO GSE64957"},
             {"dataset_id": "GSE156931", "role": "independent_replication",
              "platform": "Illumina GPL6883", "comparison": "APA vs AAG (adrenal adyacente)",

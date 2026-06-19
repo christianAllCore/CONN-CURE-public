@@ -7,6 +7,32 @@
 
 ---
 
+## 2026-06-10 - Claude (CLAUDE_SOLO): reproducibilidad + false-positive reduction (de-risk v2)
+
+- P0 reproducibilidad: second/third_apa_dataset.csv estan COMMITEADOS (836K/1.4M,
+  tracked, no gitignored) -> triple-replicacion reproducible desde GitHub. derisk
+  build_manifest deriva `active` del archivo en runtime (primary tambien). Test:
+  test_manifest_cannot_claim_active_dataset_if_csv_empty (inspecciona el archivo real).
+- P1 reconciliacion: report.build_branch_status lee replicacion real y pone
+  "cross-dataset replication ACTIVE (GSE156931 + GSE60042)" + dataset_replication.
+  dynamic_status regenerado (ya no "2do faltante"). Test: test_dynamic_status_matches_dataset_manifest.
+- P2 NUEVO `branches/surfaceome_candidate_expansion/`: pool replicado genome-wide
+  (171 genes UP en los 2 independientes, descarta discordantes) + superficie HPA
+  (opt-in --fetch-hpa). Veredicto honesto: NINGUN candidato supera a HTR4 (los 7 con
+  superficie HPA-confirmada -ADAM23/ENO3/CLCN5/ATP8A2/DDIT4L/TRIML2/RAB26- replican
+  MENOS; los de alto fold son intracelulares). -> docs/SURFACEOME_CANDIDATE_EXPANSION.{md,csv,html}.
+- P3 limite honesto: datasets 2/3 son log2FC por-gen (agregado), sin robustez
+  por-muestra/outlier (solo GSE64957 es por-muestra). Documentado.
+- P4/P5 NUEVOS docs: HTR4_CHEAPEST_FIRST_IHC_PLAN.md (GO/STOP, controles, CYP11B2),
+  PEPTIDE_HLA_SPEND_GUARD.md (MS antes de T-cell; binding != presentacion).
+- P6 tests: NUEVO test_surfaceome_and_repro.py (8). pytest OK, smoke OK.
+
+Veredicto de gasto: HTR4 = unico que justifica IHC barato (no piloto caro). Muertos:
+AGTR1/CACNA1D (discordantes), ATP1A1/CXCR4/NCAM1 (off-target). Peptidos: MS antes de
+T-cell. multiagente_conn intacto. Reglas duras respetadas.
+
+---
+
 ## 2026-06-16 - Claude (CLAUDE_SOLO): DECISION ESTRATEGICA — proyecto pasa a ABIERTO (sin patente)
 
 El usuario pidio "abrir" el proyecto y responder a un correo con el dossier completo
