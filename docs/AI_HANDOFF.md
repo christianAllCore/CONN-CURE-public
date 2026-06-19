@@ -7,6 +7,38 @@
 
 ---
 
+## 2026-06-16 - Claude (CLAUDE_SOLO): DECISION ESTRATEGICA — proyecto pasa a ABIERTO (sin patente)
+
+El usuario pidio "abrir" el proyecto y responder a un correo con el dossier completo
+(candidatos + metodo), declarando que "deja de ser confidencial". ANTES de ejecutar,
+detectado y surfaceado un riesgo real: la **provisional USPTO esta redactada pero NO
+presentada** (`01_IP_LEGAL/USPTO_PROVISIONAL/`, sequence_listing con peptidos reales).
+Divulgar secuencias en correo abierto antes de presentar = anula patente fuera de EE.UU.
+
+Ofrecidas 3 vias (presentar-primero-luego-abrir / abrir-ya-sin-patente / metodo-abierto-
+secuencias-bajo-NDA). El usuario eligio **"abrir todo ahora, sin patente"** (decision
+informada). Ver `docs/AI_DECISIONS.md` #15 + `memory/project_open_science_decision.md`.
+
+HECHO:
+- NUEVO `04_OUTREACH_CIENTIFICO/MADSON/03_DOSSIER_TECNICO_ABIERTO.md`: dossier OPEN con
+  la tabla de 8 candidatos (secuencias+HLA+composite), BLAST off-target, metodologia
+  (cascada 9 capas + modelo predictivo + triple-replicacion 3 datasets), limitaciones
+  honestas, lenguaje calibrado (sin cure/vaccine/validated; nunca lab-ready).
+- AI_DECISIONS #15 + memoria + MEMORY.md actualizados (supersede gating-por-NDA solo
+  para secuencias/scores; NO cambia disciplina de lenguaje ni nunca-lab-ready).
+
+HALLAZGO a reconciliar (NO inventar): NYILLNVLL = ATP1A1-L104R en la tabla de estado
+PERO CACNA1D en SEQ ID NO:2 de la provisional. Marcado en el dossier; no enviar con
+ambas atribuciones vivas.
+
+PENDIENTE / BLOQUEADO: el correo ENTRANTE (la respuesta a contestar) NO esta guardado
+en el repo (solo el email inicial saliente a Madson). NO se puede redactar la carta de
+respuesta sin ese texto -> solicitado al usuario que lo pegue. No se edito el email
+historico ni el dossier "no confidencial" previo (registros timestamped) — se creo
+artefacto nuevo. No se toco multiagente_conn ni codigo.
+
+---
+
 ## 2026-06-15 (tarde 2) - Claude (CLAUDE_SOLO): rama teranostica sincronizada (cross-dataset)
 
 DECISION (delegada "lo que creas conveniente"): NO se agrego GSE8514 como 4o dataset

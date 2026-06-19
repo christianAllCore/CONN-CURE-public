@@ -368,6 +368,39 @@ cómputo.
 
 ---
 
+## 15. Apertura del proyecto — ciencia abierta sin patente (2026-06-16)
+
+**Regla**: El usuario decidió el **2026-06-16** **abrir CONN-CURE** como contribución
+de ciencia abierta / publicación defensiva, **renunciando a la patente**. A partir de
+esta fecha, las secuencias peptídicas, restricciones HLA y scores cuantitativos **YA
+NO se gatean** en outreach abierto.
+
+**Por qué**: Se le informó que la provisional USPTO (`01_IP_LEGAL/USPTO_PROVISIONAL/`)
+está **redactada pero NO presentada**, y que divulgar antes de presentar anula la
+patente fuera de EE.UU. (novelty bar). Se le ofreció "presentar primero (~$70,
+prellenada) y abrir después"; eligió **abrir ya, sin patente**. La prioridad/fecha
+queda respaldada por OpenTimestamps (Bitcoin) + invention records firmados
+v27–v28.5.1-A + Copyright eCO #1-15173364301.
+
+**Cómo aplicar**:
+- ✅ Existe un dossier abierto: `04_OUTREACH_CIENTIFICO/MADSON/03_DOSSIER_TECNICO_ABIERTO.md`
+  (con secuencias, HLA, composite y metodología). Reutilizable para otros expertos.
+- ✅ Esto **supersede el gating-por-NDA/confidencialidad** de las reglas #3 y #8 y de
+  los dossiers "no confidenciales" previos, **solo en cuanto a divulgar secuencias/
+  scores**. La etiqueta "confidencial" en materiales nuevos ya no aplica.
+- ❌ **NO cambia** la disciplina de lenguaje (regla #9: nunca cure/vaccine/treatment/
+  validated/proven), el **nunca lab-ready** (regla #14), ni el tono de incertidumbre
+  (regla #4). Abrir ≠ sobre-afirmar.
+- ⚠️ **NO** tocar/borrar los `.ots`, invention records firmados ni el paquete USPTO
+  (siguen siendo la prueba de prioridad que sostiene la publicación abierta).
+- ✅ Discrepancia NYILLNVLL RESUELTA (2026-06-16): es **ATP1A1-L104R** (confirmado en
+  `_TOOLS/risk_calibration/stability_proxy.py`, ligand_cross_check, candidate_portfolio.json,
+  README estado). El `02_sequence_listing.txt` de la provisional (CACNA1D) era un TYPO.
+
+**Referencia**: sesión 2026-06-16 (Claude, CLAUDE_SOLO); `memory/project_open_science_decision.md`.
+
+---
+
 ## Decisiones futuras (placeholder)
 
 > Cuando tomes una decisión nueva, añádela aquí con formato:

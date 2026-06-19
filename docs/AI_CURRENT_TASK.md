@@ -5,6 +5,34 @@
 =======
 #>>>>>>> 0ffb787 (Expand)
 
+## 2026-06-16 - Claude (CLAUDE_SOLO): proyecto ABIERTO + responder correo (BLOQUEADO en input)
+
+Decision del usuario (informada): abrir CONN-CURE sin patente (provisional USPTO NO
+presentada). Ver AI_DECISIONS #15. Creado dossier abierto
+`04_OUTREACH_CIENTIFICO/MADSON/03_DOSSIER_TECNICO_ABIERTO.md` (secuencias+scores+metodo).
+
+CORREO IDENTIFICADO: NO era Madson. Es la **Primary Aldosteronism Foundation**
+(Michael McGowan) respondiendo al formulario "Contact Us" (referido por Grim);
+deriva a **John Giacona** (research coordinator), que contactara. Hand-off calido.
+
+HECHO ESTA SESION (continuacion):
+- NUEVO `04_OUTREACH_CIENTIFICO/PAF_FOUNDATION/`: 01_correo_entrante (archivado),
+  02_respuesta_christian_2026-06-16.md (carta EN, lista para Reply-All), generador +
+  03_DOSSIER_TECNICO_ABIERTO.pdf (9.4KB, generado OK con reportlab).
+- DISCREPANCIA NYILLNVLL RESUELTA: = ATP1A1-L104R (confirmado en stability_proxy.py,
+  ligand_cross_check, candidate_portfolio.json, README estado). El sequence_listing de
+  la provisional (CACNA1D) era TYPO; moot porque se abandona la patente. Dossier corregido.
+
+SIGUIENTE PASO (cuando el usuario confirme):
+1. Enviar: Gmail -> abrir correo de McGowan -> Responder a todos (mantiene a Giacona) ->
+   pegar cuerpo de 02_respuesta + adjuntar 03_DOSSIER_TECNICO_ABIERTO.pdf.
+2. Opcional: version "todo" con pLDDT/RMSD por candidato + sub-scores por dimension
+   (viven en 02_CONFIDENCIAL_TRADE_SECRET/ y _TOOLS/risk_calibration/results/).
+3. Opcional: reubicar el dossier abierto a 03_PUBLICO_NO_CONFIDENCIAL/ (es reusable,
+   hoy el .md esta en MADSON/ y el .pdf en PAF_FOUNDATION/).
+
+---
+
 ## 2026-06-09 - Claude (CLAUDE_SOLO): Evidence Matrix en la GUI (resultados desde la interfaz)
 
 Diagnostico: la tabla rica del modelo APA (6 ejes/why/next-evidence) vivia en
