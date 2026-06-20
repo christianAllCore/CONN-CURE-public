@@ -13,6 +13,48 @@ STEP_KEYS = {"gate", "go", "stop", "next", "adjustment"}
 
 
 VALIDATION_LADDERS_ES: dict[str, dict[str, Any]] = {
+    "diagnostic_stratification": {
+        "title": "Diagnostico accesible (huella esteroidea) - escalera STOP/GO",
+        "summary": "Validar un triage de subtipo accesible (sin AVS/PET) antes de cualquier uso.",
+        "steps": [
+            {"gate": "1. Asociacion publicada",
+             "go": "GO si la huella esteroidea (18-oxocortisol) separa KCNJ5 de CACNA1D/ATP en literatura.",
+             "stop": "STOP si la asociacion no esta replicada o es anecdotica.",
+             "next": "Conseguir panel LC-MS/MS local.",
+             "adjustment": "Marcar como hipotesis; no usar para clinica."},
+            {"gate": "2. Cohorte local genotipada",
+             "go": "GO si hay APA locales con genotipo conocido + panel de esteroides para calibrar.",
+             "stop": "STOP si no hay forma de calibrar el corte localmente.",
+             "next": "Calibrar el punto de corte de 18-oxocortisol.",
+             "adjustment": "Registrar el solapamiento entre subtipos y la incertidumbre."},
+            {"gate": "3. Triage, no diagnostico",
+             "go": "GO si se reporta como triage accesible con su incertidumbre.",
+             "stop": "STOP si se presenta como diagnostico o reemplazo de AVS/genotipado.",
+             "next": "Revision por experto + validacion clinica local.",
+             "adjustment": "Bajar la afirmacion a 'sugiere subtipo'; nunca lab-ready."},
+        ],
+    },
+    "neoantigen_catalog": {
+        "title": "Catalogo de neoantigenos - escalera STOP/GO",
+        "summary": "De mutacion recurrente a neoantigeno candidato, sin inventar y sin pasar de AMBER.",
+        "steps": [
+            {"gate": "1. Mutacion recurrente real",
+             "go": "GO si la mutacion esta documentada (ClinVar/COSMIC) como driver de APA.",
+             "stop": "STOP si es una variante no verificada o de prevalencia desconocida.",
+             "next": "Bajar la secuencia UniProt real.",
+             "adjustment": "Marcar la mutacion como por-verificar; no catalogarla como driver."},
+            {"gate": "2. Ventana desde secuencia REAL",
+             "go": "GO si las ventanas se generan de UniProt y el wild-type coincide.",
+             "stop": "STOP si no hay secuencia o el wild-type no coincide (isoforma).",
+             "next": "Prediccion de union HLA (NetMHCpan/MHCflurry).",
+             "adjustment": "Nunca inventar la secuencia; reportar el mismatch."},
+            {"gate": "3. Presentacion natural (MS)",
+             "go": "GO a OBSERVED solo si MS detecta el peptido en HLA de APA.",
+             "stop": "STOP en AMBER mientras solo haya prediccion; sin ensayos de celulas T.",
+             "next": "MS dirigida + control de reactividad cruzada con lo propio.",
+             "adjustment": "Mantener AMBER; bloquear gasto en T-cell hasta MS."},
+        ],
+    },
     "candidate_factory": {
         "title": "Fabrica de candidatos - escalera STOP/GO",
         "summary": (
@@ -371,6 +413,48 @@ VALIDATION_LADDERS_ES: dict[str, dict[str, Any]] = {
 
 
 VALIDATION_LADDERS_EN: dict[str, dict[str, Any]] = {
+    "diagnostic_stratification": {
+        "title": "Accessible diagnosis (steroid fingerprint) - STOP/GO ladder",
+        "summary": "Validate an accessible subtype triage (no AVS/PET) before any use.",
+        "steps": [
+            {"gate": "1. Published association",
+             "go": "GO if the steroid fingerprint (18-oxocortisol) separates KCNJ5 from CACNA1D/ATP in literature.",
+             "stop": "STOP if the association is not replicated or anecdotal.",
+             "next": "Obtain a local LC-MS/MS panel.",
+             "adjustment": "Mark as hypothesis; do not use clinically."},
+            {"gate": "2. Local genotyped cohort",
+             "go": "GO if there are local APAs with known genotype + steroid panel to calibrate.",
+             "stop": "STOP if there is no way to calibrate the cutoff locally.",
+             "next": "Calibrate the 18-oxocortisol cutoff.",
+             "adjustment": "Record subtype overlap and uncertainty."},
+            {"gate": "3. Triage, not diagnosis",
+             "go": "GO if reported as an accessible triage with its uncertainty.",
+             "stop": "STOP if presented as diagnosis or a replacement for AVS/genotyping.",
+             "next": "Expert review + local clinical validation.",
+             "adjustment": "Downgrade the claim to 'suggests subtype'; never lab-ready."},
+        ],
+    },
+    "neoantigen_catalog": {
+        "title": "Neoantigen catalog - STOP/GO ladder",
+        "summary": "From recurrent mutation to candidate neoantigen, without inventing and never beyond AMBER.",
+        "steps": [
+            {"gate": "1. Real recurrent mutation",
+             "go": "GO if the mutation is documented (ClinVar/COSMIC) as an APA driver.",
+             "stop": "STOP if it is an unverified variant or of unknown prevalence.",
+             "next": "Fetch the real UniProt sequence.",
+             "adjustment": "Mark the mutation as to-verify; do not catalog it as a driver."},
+            {"gate": "2. Window from REAL sequence",
+             "go": "GO if windows are generated from UniProt and the wild-type matches.",
+             "stop": "STOP if there is no sequence or the wild-type does not match (isoform).",
+             "next": "HLA binding prediction (NetMHCpan/MHCflurry).",
+             "adjustment": "Never invent the sequence; report the mismatch."},
+            {"gate": "3. Natural presentation (MS)",
+             "go": "GO to OBSERVED only if MS detects the peptide on APA HLA.",
+             "stop": "STOP at AMBER while only prediction exists; no T-cell assays.",
+             "next": "Targeted MS + self cross-reactivity control.",
+             "adjustment": "Keep AMBER; block T-cell spend until MS."},
+        ],
+    },
     "candidate_factory": {
         "title": "Candidate Factory - STOP/GO ladder",
         "summary": "Normalize local evidence first; then pick the next cheap external question.",

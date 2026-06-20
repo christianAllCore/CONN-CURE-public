@@ -1,7 +1,7 @@
 # LISTA CORTA UNIFICADA — hipótesis priorizadas (NO lab-ready)
 
 > Documento COMPUTACIONAL, hypothesis-generating, NO clínico, NO validado, para revisión experta solamente. Sin secuencias, IC50, dosis ni protocolos. Ninguna hipótesis es lab-ready (por diseño). El estado máximo es revisión por experto.
-> Generado 2026-06-20T13:35:22.
+> Generado 2026-06-20T16:00:22.
 
 ## Tier A — Hipótesis de-riesgadas (semilla)
 

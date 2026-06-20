@@ -1,5 +1,26 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 (cont.) - Claude (CLAUDE_SOLO): rama diagnostica + catalogo neoantigenos + GUI
+
+Pedido: explorar la rama diagnostica accesible (LATAM) y los neoantigenos para TODAS
+las mutaciones, integrados al mapa bilingue con ayuda. Hecho (aditivo, honesto):
+- **`branches/diagnostic_stratification/`**: subtipo de APA por HUELLA ESTEROIDEA
+  (18-oxocortisol por LC-MS/MS), accesible donde no hay AVS/PET (foco LATAM). Mapea
+  KCNJ5 (hibridos altos) vs CACNA1D/ATP (bajos). NO diagnostica, requiere validacion
+  local. -> docs/DIAGNOSTIC_STRATIFICATION.md. test (4).
+- **`branches/neoantigen_catalog/`**: cataloga 21 mutaciones driver recurrentes (6 genes),
+  4 ya cubiertas por peptide_hla, 17 por generar. Generador `mutant_windows` produce
+  ventanas SOLO desde secuencia UniProt REAL (no inventa; rechaza wt-mismatch). AMBER
+  hasta MS. -> docs/NEOANTIGEN_CATALOG.md. test (5).
+- **GUI bilingue**: ambas en ROUTE_EXEC_STEPS (ejecutables desde Process Center, label+
+  label_en), ROUTE_GUIDANCE + ROUTE_GUIDANCE_EN (ayuda ES/EN), y como nodos en
+  conn_cure_route_registry.json (15 rutas). status_builder OK, GUI importa OK.
+- Verificacion: 27 tests (contrato GUI + guidance + 2 ramas) + suite completa re-corriendo.
+
+PENDIENTE: commit+push. (Sigue pendiente decision ip_protector.py legacy.)
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): 3 ramas de especificidad + sanitizacion cura
 
 El usuario pidio "exponenciar" sin relajar gates. Recalibrado honesto: el motor del

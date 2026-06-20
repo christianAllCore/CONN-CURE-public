@@ -144,6 +144,16 @@ ROUTE_MODULE_ACTIONS = {
 # Cada paso: dict con icon(png), label, kind ("module" -> python -m target |
 # "script" -> python <ruta> con cwd). Corre como subprocess, salida en vivo.
 ROUTE_EXEC_STEPS = {
+    "diagnostic_stratification": [
+        {"icon": "report", "label": "1. Mapa subtipo APA por huella esteroidea (accesible, sin AVS/PET)",
+         "label_en": "1. APA subtype map by steroid fingerprint (accessible, no AVS/PET)",
+         "kind": "module", "target": "branches.diagnostic_stratification"},
+    ],
+    "neoantigen_catalog": [
+        {"icon": "report", "label": "1. Catalogo de neoantigenos (todas las mutaciones driver)",
+         "label_en": "1. Neoantigen catalog (all driver mutations)",
+         "kind": "module", "target": "branches.neoantigen_catalog"},
+    ],
     "candidate_factory": [
         {"icon": "download", "label": "1. GTEx seguridad tejido sano",
          "kind": "module", "target": "branches.theranostics.fetch_gtex"},

@@ -3286,3 +3286,30 @@ abandonada) -> editar o EXCLUIR del repo publico (decision usuario); NO editado 
 (b) Commit prolijo: working tree mezcla trabajo Codex (GUI bilingue + aggressive_search)
 + estas 3 ramas + sanitizacion; separar antes de push. (c) AI_MODE = CLAUDE_SOLO.
 
+---
+
+## 2026-06-20 (cont.) - Claude (CLAUDE_SOLO): rama diagnostica + neoantigenos + GUI bilingue
+
+Recalibracion de estrategia con el usuario: para LATAM la TERAPIA dirigida no es
+accesible (AVS/PET/intervencionismo no disponibles; o es pharma), pero el DIAGNOSTICO
+accesible si -> ahi esta su mejor aporte. Construido (aditivo, honesto, lab_ready=False):
+
+- `branches/diagnostic_stratification/`: subtipo de APA por HUELLA ESTEROIDEA
+  (18-oxocortisol por LC-MS/MS, accesible sin AVS/PET; foco LATAM). KCNJ5 = hibridos
+  altos; CACNA1D/ATP1A1/ATP2B3 = bajos. Capa hipotesis/literatura, NO diagnostica,
+  requiere validacion clinica local. docs/DIAGNOSTIC_STRATIFICATION.md. test (4).
+- `branches/neoantigen_catalog/`: 21 mutaciones driver recurrentes (KCNJ5/CACNA1D/
+  ATP1A1/ATP2B3/CACNA1H/CTNNB1); 4 ya cubiertas (peptide_hla), 17 por generar.
+  Generador `mutant_windows` produce ventanas SOLO desde secuencia UniProt REAL (UNIPROT
+  ids incluidos); rechaza wt-mismatch / fuera de rango -> NO inventa secuencias. Cada
+  neoantigeno AMBER hasta MS. docs/NEOANTIGEN_CATALOG.md. test (5).
+- Integracion GUI bilingue: ROUTE_EXEC_STEPS (label+label_en, ejecutables desde Process
+  Center que auto-descubre), ROUTE_GUIDANCE + ROUTE_GUIDANCE_EN (ayuda ES/EN), y nodos
+  en `dynamic_map/conn_cure_route_registry.json` (13 -> 15 rutas). status_builder OK,
+  GUI imports OK.
+- Verificacion: 27 dirigidos (GUI contract + guidance + 2 ramas) + suite completa.
+
+Concepto clave registrado para el usuario: neoantigeno = PRECISION (per-mutacion+HLA,
+no universal); universal = HTR4 + localizacion (imagen/entrega local) PERO eso necesita
+infra que LATAM no tiene -> el valor LATAM real es el DIAGNOSTICO accesible.
+

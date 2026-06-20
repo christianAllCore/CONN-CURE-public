@@ -6,18 +6,46 @@
       "route_id": "candidate_factory",
       "route_name": "Candidate Factory v1",
       "route_goal": "Ampliar el universo de hipótesis candidatas sin relajar gates ni declarar lab-ready automático.",
-      "inputs": ["Dataset registry", "Theranostic seed portfolio", "Future APA/ZG/ZF datasets", "Future surfaceome/protein evidence"],
-      "outputs": ["Normalized hypothesis portfolio", "RED/AMBER/GREEN-COMPUTATIONAL status", "Main blocker per hypothesis", "Next evidence needed"],
-      "scoring_dimensions": ["evidence_level", "surface_status", "apa_vs_zgzf", "healthy_tissue_risk", "ligand_status", "expert_review_readiness"],
-      "safety_gates": ["no_lab_ready_auto", "do_not_relax_existing_gates", "no_actionable_protocols"],
+      "inputs": [
+        "Dataset registry",
+        "Theranostic seed portfolio",
+        "Future APA/ZG/ZF datasets",
+        "Future surfaceome/protein evidence"
+      ],
+      "outputs": [
+        "Normalized hypothesis portfolio",
+        "RED/AMBER/GREEN-COMPUTATIONAL status",
+        "Main blocker per hypothesis",
+        "Next evidence needed"
+      ],
+      "scoring_dimensions": [
+        "evidence_level",
+        "surface_status",
+        "apa_vs_zgzf",
+        "healthy_tissue_risk",
+        "ligand_status",
+        "expert_review_readiness"
+      ],
+      "safety_gates": [
+        "no_lab_ready_auto",
+        "do_not_relax_existing_gates",
+        "no_actionable_protocols"
+      ],
       "maturity_level": "minimal_v1_seed_factory",
-      "dependencies": ["theranostics"],
+      "dependencies": [
+        "theranostics"
+      ],
       "visualization_color": "#f97316",
       "visualization_color_label": "orange_factory",
       "icon": "🏭",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "high",
-      "badges": ["hypothesis-factory", "no-lab-ready-auto", "seed-v1", "requires-broader-datasets"],
+      "badges": [
+        "hypothesis-factory",
+        "no-lab-ready-auto",
+        "seed-v1",
+        "requires-broader-datasets"
+      ],
       "enabled": true,
       "notes": "Implementación mínima: normaliza una cartera seed y prepara el paso a datasets amplios. No toca gates ni scoring existentes."
     },
@@ -25,18 +53,53 @@
       "route_id": "peptide_hla",
       "route_name": "Peptide-HLA / Neoantigen Route",
       "route_goal": "Identificar péptidos derivados de mutaciones APA potencialmente presentables por HLA clase I.",
-      "inputs": ["APA somatic driver mutations", "HLA class I alleles", "Steroidogenic protein context"],
-      "outputs": ["Native peptide candidates", "Cocktail (multi-epitope) hypothesis", "Anchor-enhanced research variants (NOT presentation candidates)"],
-      "scoring_dimensions": ["apa_relevance", "human_safety", "biological_plausibility", "experimental_feasibility", "evidence_quality", "expert_feedback_alignment", "cure_potential"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "cyp11b1_cortisol_safety", "steroidogenic_safety", "antigen_presentation_safety", "single_aa_discriminability_safety", "apa_tissue_feasibility_safety", "immune_safety"],
+      "inputs": [
+        "APA somatic driver mutations",
+        "HLA class I alleles",
+        "Steroidogenic protein context"
+      ],
+      "outputs": [
+        "Native peptide candidates",
+        "Cocktail (multi-epitope) hypothesis",
+        "Anchor-enhanced research variants (NOT presentation candidates)"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "human_safety",
+        "biological_plausibility",
+        "experimental_feasibility",
+        "evidence_quality",
+        "expert_feedback_alignment",
+        "cure_potential"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "cyp11b1_cortisol_safety",
+        "steroidogenic_safety",
+        "antigen_presentation_safety",
+        "single_aa_discriminability_safety",
+        "apa_tissue_feasibility_safety",
+        "immune_safety"
+      ],
       "maturity_level": "exploratory_high_difficulty",
-      "dependencies": ["multiagente_conn pipeline core", "IP_REGISTROS/_TOOLS/risk_calibration"],
+      "dependencies": [
+        "multiagente_conn pipeline core",
+        "IP_REGISTROS/_TOOLS/risk_calibration"
+      ],
       "visualization_color": "#16a085",
       "visualization_color_label": "teal",
       "icon": "🧬",
       "current_status": "EXPLORATORY_HIGH_RISK",
       "current_priority": "low",
-      "badges": ["HLA-dependent", "mutation-dependent", "natural-presentation-unproven", "requires-immunopeptidomics", "not-universal", "expert-concern-registered"],
+      "badges": [
+        "HLA-dependent",
+        "mutation-dependent",
+        "natural-presentation-unproven",
+        "requires-immunopeptidomics",
+        "not-universal",
+        "expert-concern-registered"
+      ],
       "enabled": true,
       "notes": "Rama existente. Tras feedback Gomez-Sanchez 2026-06-04, demoted de 'ruta principal' a 'exploratory high-difficulty'. Sigue viva. NO se borra."
     },
@@ -44,18 +107,53 @@
       "route_id": "apa_immunopeptidome_signature",
       "route_name": "APA Immunopeptidome Signature",
       "route_goal": "Comparar candidatos péptido-HLA contra atlas reales y referencias adrenal/APA para detectar una firma diferencial APA-like vs adrenal-normal-like.",
-      "inputs": ["CONN-CURE predicted peptide-HLA candidates", "Public HLA ligandome atlas tables", "Normal adrenal references", "APA/APCC/CYP11B2+ dataset metadata", "Future anonymized immunopeptidomics evidence"],
-      "outputs": ["Atlas match report", "Adrenal normal exclusion report", "APA differential signature report", "Top computational panel for expert review", "Data gaps report"],
-      "scoring_dimensions": ["atlas_exact_match", "atlas_near_match", "source_protein_evidence", "apa_differential_evidence", "adrenal_normal_exclusion", "wild_type_exclusion", "hla_motif_plausibility", "expert_review_readiness"],
-      "safety_gates": ["adrenal_normal_presented_peptide_risk", "essential_tissue_ligand_risk", "wild_type_ligand_risk", "privacy_local_only_gate", "not_biological_validation_language_gate"],
+      "inputs": [
+        "CONN-CURE predicted peptide-HLA candidates",
+        "Public HLA ligandome atlas tables",
+        "Normal adrenal references",
+        "APA/APCC/CYP11B2+ dataset metadata",
+        "Future anonymized immunopeptidomics evidence"
+      ],
+      "outputs": [
+        "Atlas match report",
+        "Adrenal normal exclusion report",
+        "APA differential signature report",
+        "Top computational panel for expert review",
+        "Data gaps report"
+      ],
+      "scoring_dimensions": [
+        "atlas_exact_match",
+        "atlas_near_match",
+        "source_protein_evidence",
+        "apa_differential_evidence",
+        "adrenal_normal_exclusion",
+        "wild_type_exclusion",
+        "hla_motif_plausibility",
+        "expert_review_readiness"
+      ],
+      "safety_gates": [
+        "adrenal_normal_presented_peptide_risk",
+        "essential_tissue_ligand_risk",
+        "wild_type_ligand_risk",
+        "privacy_local_only_gate",
+        "not_biological_validation_language_gate"
+      ],
       "maturity_level": "scaffold_with_synthetic_smoke_test",
-      "dependencies": ["peptide_hla", "apa_normal_safety_gate"],
+      "dependencies": [
+        "peptide_hla",
+        "apa_normal_safety_gate"
+      ],
       "visualization_color": "#7c3aed",
       "visualization_color_label": "cyan_violet",
       "icon": "IM",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "high",
-      "badges": ["atlas-supported-hypothesis", "differential-signature", "requires-APA-immunopeptidomics", "privacy-safe"],
+      "badges": [
+        "atlas-supported-hypothesis",
+        "differential-signature",
+        "requires-APA-immunopeptidomics",
+        "privacy-safe"
+      ],
       "enabled": true,
       "notes": "Nueva rama: no afirma presentación natural ni validación biológica; integra atlas y datasets sintéticos/locales."
     },
@@ -63,10 +161,30 @@
       "route_id": "universal_targets",
       "route_name": "Universal APA Target Discovery",
       "route_goal": "Identificar blancos moleculares comunes a tejido APA que NO dependan de mutación específica.",
-      "inputs": ["APA vs normal adrenal expression data", "CYP11B2-positive tissue markers", "Surface marker repositories"],
-      "outputs": ["Top 10-20 universal targets", "Top 30 reserve targets", "Expression evidence per target"],
-      "scoring_dimensions": ["apa_relevance", "selectivity_vs_normal_adrenal", "universality", "translational_potential", "evidence_quality", "human_safety"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "tissue_expression_safety", "steroidogenic_safety"],
+      "inputs": [
+        "APA vs normal adrenal expression data",
+        "CYP11B2-positive tissue markers",
+        "Surface marker repositories"
+      ],
+      "outputs": [
+        "Top 10-20 universal targets",
+        "Top 30 reserve targets",
+        "Expression evidence per target"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "selectivity_vs_normal_adrenal",
+        "universality",
+        "translational_potential",
+        "evidence_quality",
+        "human_safety"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "tissue_expression_safety",
+        "steroidogenic_safety"
+      ],
       "maturity_level": "not_started",
       "dependencies": [],
       "visualization_color": "#d68910",
@@ -74,7 +192,11 @@
       "icon": "🎯",
       "current_status": "NOT_STARTED",
       "current_priority": "high",
-      "badges": ["mutation-independent", "HLA-independent", "high-universality-potential"],
+      "badges": [
+        "mutation-independent",
+        "HLA-independent",
+        "high-universality-potential"
+      ],
       "enabled": true,
       "notes": "PROMOVIDA a alta prioridad tras feedback Gomez-Sanchez 2026-06-04."
     },
@@ -82,18 +204,42 @@
       "route_id": "imaging_tracers",
       "route_name": "Low-Cost Molecular Localization",
       "route_goal": "Buscar alternativas accesibles a Ga-68 PET para localizar tejido APA funcional.",
-      "inputs": ["Universal targets", "Imaging modality compatibility", "Regional accessibility (LATAM/Ecuador)"],
-      "outputs": ["Top 5-10 imaging candidates", "Top 15-20 reserve", "Cost tier estimates"],
-      "scoring_dimensions": ["apa_relevance", "selectivity_vs_normal_adrenal", "cost_accessibility", "localization_potential", "translational_potential"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "tissue_expression_safety"],
+      "inputs": [
+        "Universal targets",
+        "Imaging modality compatibility",
+        "Regional accessibility (LATAM/Ecuador)"
+      ],
+      "outputs": [
+        "Top 5-10 imaging candidates",
+        "Top 15-20 reserve",
+        "Cost tier estimates"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "selectivity_vs_normal_adrenal",
+        "cost_accessibility",
+        "localization_potential",
+        "translational_potential"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "tissue_expression_safety"
+      ],
       "maturity_level": "not_started",
-      "dependencies": ["universal_targets"],
+      "dependencies": [
+        "universal_targets"
+      ],
       "visualization_color": "#3498db",
       "visualization_color_label": "blue",
       "icon": "📡",
       "current_status": "NOT_STARTED",
       "current_priority": "high",
-      "badges": ["diagnostic", "low-cost-potential", "LATAM-feasibility-target"],
+      "badges": [
+        "diagnostic",
+        "low-cost-potential",
+        "LATAM-feasibility-target"
+      ],
       "enabled": true,
       "notes": "PROMOVIDA a alta prioridad. Ruta complementaria a universal_targets."
     },
@@ -101,18 +247,46 @@
       "route_id": "theranostics",
       "route_name": "Theranostic Route",
       "route_goal": "Vincular localización (diagnóstico) con concepto terapéutico — pares dx/tx.",
-      "inputs": ["imaging_tracers outputs", "universal_targets outputs", "Payload compatibility"],
-      "outputs": ["Top 5-10 theranostic pairs", "Top 10-20 reserve pairs"],
-      "scoring_dimensions": ["apa_relevance", "selectivity_vs_normal_adrenal", "localization_potential", "cure_potential", "reversibility_controllability", "translational_potential"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "cyp11b1_cortisol_safety", "steroidogenic_safety", "immune_safety"],
+      "inputs": [
+        "imaging_tracers outputs",
+        "universal_targets outputs",
+        "Payload compatibility"
+      ],
+      "outputs": [
+        "Top 5-10 theranostic pairs",
+        "Top 10-20 reserve pairs"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "selectivity_vs_normal_adrenal",
+        "localization_potential",
+        "cure_potential",
+        "reversibility_controllability",
+        "translational_potential"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "cyp11b1_cortisol_safety",
+        "steroidogenic_safety",
+        "immune_safety"
+      ],
       "maturity_level": "computational_portfolio_v1",
-      "dependencies": ["imaging_tracers", "universal_targets"],
+      "dependencies": [
+        "imaging_tracers",
+        "universal_targets"
+      ],
       "visualization_color": "#8e44ad",
       "visualization_color_label": "purple",
       "icon": "💊",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "high",
-      "badges": ["diagnostic+therapeutic", "conceptual-only", "no-synthesis", "no-dosage"],
+      "badges": [
+        "diagnostic+therapeutic",
+        "conceptual-only",
+        "no-synthesis",
+        "no-dosage"
+      ],
       "enabled": true,
       "notes": "Sólo nivel conceptual. NO síntesis, NO dosis."
     },
@@ -120,18 +294,41 @@
       "route_id": "targeted_delivery",
       "route_name": "Targeted Delivery",
       "route_goal": "Vehículos conceptuales de entrega selectiva a tejido APA-like.",
-      "inputs": ["universal_targets outputs", "Receptor-ligand pairs", "LNP/antibody/peptide carriers"],
-      "outputs": ["Top 5-10 delivery vehicles", "Top 10-20 reserve"],
-      "scoring_dimensions": ["apa_relevance", "selectivity_vs_normal_adrenal", "cost_accessibility", "experimental_feasibility", "translational_potential"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "tissue_expression_safety", "immune_safety"],
+      "inputs": [
+        "universal_targets outputs",
+        "Receptor-ligand pairs",
+        "LNP/antibody/peptide carriers"
+      ],
+      "outputs": [
+        "Top 5-10 delivery vehicles",
+        "Top 10-20 reserve"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "selectivity_vs_normal_adrenal",
+        "cost_accessibility",
+        "experimental_feasibility",
+        "translational_potential"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "tissue_expression_safety",
+        "immune_safety"
+      ],
       "maturity_level": "not_started",
-      "dependencies": ["universal_targets"],
+      "dependencies": [
+        "universal_targets"
+      ],
       "visualization_color": "#27ae60",
       "visualization_color_label": "green",
       "icon": "🚀",
       "current_status": "NOT_STARTED",
       "current_priority": "high",
-      "badges": ["conceptual-only", "off-target-mandatory"],
+      "badges": [
+        "conceptual-only",
+        "off-target-mandatory"
+      ],
       "enabled": true,
       "notes": "Off-target analysis obligatorio. Separar delivery vs therapeutic concept."
     },
@@ -139,18 +336,42 @@
       "route_id": "functional_silencing",
       "route_name": "Functional Silencing / Neutralization",
       "route_goal": "Hipótesis computacionales de neutralización funcional sin cirugía.",
-      "inputs": ["universal_targets", "Pathway databases", "siRNA/ASO target feasibility"],
-      "outputs": ["Top 5-10 silencing hypotheses", "Top 10-20 reserve"],
-      "scoring_dimensions": ["apa_relevance", "selectivity_vs_normal_adrenal", "reversibility_controllability", "experimental_feasibility", "human_safety"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "steroidogenic_safety", "cyp11b1_cortisol_safety"],
+      "inputs": [
+        "universal_targets",
+        "Pathway databases",
+        "siRNA/ASO target feasibility"
+      ],
+      "outputs": [
+        "Top 5-10 silencing hypotheses",
+        "Top 10-20 reserve"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "selectivity_vs_normal_adrenal",
+        "reversibility_controllability",
+        "experimental_feasibility",
+        "human_safety"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "steroidogenic_safety",
+        "cyp11b1_cortisol_safety"
+      ],
       "maturity_level": "not_started",
-      "dependencies": ["universal_targets"],
+      "dependencies": [
+        "universal_targets"
+      ],
       "visualization_color": "#f1c40f",
       "visualization_color_label": "yellow",
       "icon": "🔇",
       "current_status": "NOT_STARTED",
       "current_priority": "medium",
-      "badges": ["conceptual-only", "no-actionable-sequences", "no-gene-editing"],
+      "badges": [
+        "conceptual-only",
+        "no-actionable-sequences",
+        "no-gene-editing"
+      ],
       "enabled": true,
       "notes": "Solo hipótesis. NO secuencias siRNA/ASO accionables."
     },
@@ -158,10 +379,27 @@
       "route_id": "apa_normal_safety_gate",
       "route_name": "APA vs Normal Adrenal Safety (transversal)",
       "route_goal": "Gate transversal obligatorio para TODAS las branches que aspiren a terapia.",
-      "inputs": ["Any candidate from any therapeutic-aspiring branch"],
-      "outputs": ["green/amber/red/black classification", "exclusion reasons", "rescue possibilities"],
-      "scoring_dimensions": ["human_safety", "selectivity_vs_normal_adrenal", "safety_gate_clarity"],
-      "safety_gates": ["human_proteome_safety", "adrenal_safety", "cyp11b1_cortisol_safety", "steroidogenic_safety", "immune_safety", "tissue_expression_safety"],
+      "inputs": [
+        "Any candidate from any therapeutic-aspiring branch"
+      ],
+      "outputs": [
+        "green/amber/red/black classification",
+        "exclusion reasons",
+        "rescue possibilities"
+      ],
+      "scoring_dimensions": [
+        "human_safety",
+        "selectivity_vs_normal_adrenal",
+        "safety_gate_clarity"
+      ],
+      "safety_gates": [
+        "human_proteome_safety",
+        "adrenal_safety",
+        "cyp11b1_cortisol_safety",
+        "steroidogenic_safety",
+        "immune_safety",
+        "tissue_expression_safety"
+      ],
       "maturity_level": "not_started",
       "dependencies": [],
       "visualization_color": "#c0392b",
@@ -169,7 +407,11 @@
       "icon": "🛡",
       "current_status": "NOT_STARTED",
       "current_priority": "high",
-      "badges": ["transversal", "mandatory", "blocks-therapeutic-claims"],
+      "badges": [
+        "transversal",
+        "mandatory",
+        "blocks-therapeutic-claims"
+      ],
       "enabled": true,
       "notes": "Gate obligatorio que cualquier candidato con aspiración terapéutica debe pasar."
     },
@@ -177,9 +419,21 @@
       "route_id": "experimental_feasibility",
       "route_name": "Experimental Feasibility",
       "route_goal": "Definir el primer paso responsable de validación experimental por candidato.",
-      "inputs": ["Any candidate", "Sample availability", "Collaborator network"],
-      "outputs": ["First responsible experiment", "Sample/collaborator/cost/time estimate", "Go/No-Go criteria"],
-      "scoring_dimensions": ["experimental_feasibility", "cost_accessibility", "safety_gate_clarity"],
+      "inputs": [
+        "Any candidate",
+        "Sample availability",
+        "Collaborator network"
+      ],
+      "outputs": [
+        "First responsible experiment",
+        "Sample/collaborator/cost/time estimate",
+        "Go/No-Go criteria"
+      ],
+      "scoring_dimensions": [
+        "experimental_feasibility",
+        "cost_accessibility",
+        "safety_gate_clarity"
+      ],
       "safety_gates": [],
       "maturity_level": "not_started",
       "dependencies": [],
@@ -188,7 +442,10 @@
       "icon": "🧪",
       "current_status": "NOT_STARTED",
       "current_priority": "medium",
-      "badges": ["no-actionable-protocols", "hypothesis-only"],
+      "badges": [
+        "no-actionable-protocols",
+        "hypothesis-only"
+      ],
       "enabled": true,
       "notes": "Define la pregunta, NO el protocolo."
     },
@@ -196,18 +453,42 @@
       "route_id": "coexpression_hypothesis",
       "route_name": "Co-expression Hypothesis Agent",
       "route_goal": "Expandir el universo de hipótesis: qué genes co-varían con el eje de enfermedad (CYP11B2) en APA (guilt-by-association sobre GSE64957).",
-      "inputs": ["GSE64957 (APA vs ZG/ZF normal)", "APA predictive model coefficients", "Full GPL10739 platform annotation (pending, for genome-wide)"],
-      "outputs": ["Axis-linkage ranking", "AXIS-LINKED / WEAK / DISCARD hypotheses", "Genome-wide expansion gap"],
-      "scoring_dimensions": ["apa_relevance", "biological_plausibility", "evidence_quality", "novelty"],
-      "safety_gates": ["no_lab_ready_auto", "correlation_not_causation", "no_actionable_protocols"],
+      "inputs": [
+        "GSE64957 (APA vs ZG/ZF normal)",
+        "APA predictive model coefficients",
+        "Full GPL10739 platform annotation (pending, for genome-wide)"
+      ],
+      "outputs": [
+        "Axis-linkage ranking",
+        "AXIS-LINKED / WEAK / DISCARD hypotheses",
+        "Genome-wide expansion gap"
+      ],
+      "scoring_dimensions": [
+        "apa_relevance",
+        "biological_plausibility",
+        "evidence_quality",
+        "novelty"
+      ],
+      "safety_gates": [
+        "no_lab_ready_auto",
+        "correlation_not_causation",
+        "no_actionable_protocols"
+      ],
       "maturity_level": "data_driven_correlation_v1",
-      "dependencies": ["apa_predictive_model"],
+      "dependencies": [
+        "apa_predictive_model"
+      ],
       "visualization_color": "#0ea5e9",
       "visualization_color_label": "sky_blue",
       "icon": "🧠",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "medium",
-      "badges": ["hypothesis-expander", "correlation-only", "no-lab-ready-auto", "genome-wide-pending"],
+      "badges": [
+        "hypothesis-expander",
+        "correlation-only",
+        "no-lab-ready-auto",
+        "genome-wide-pending"
+      ],
       "enabled": true,
       "notes": "Agente de descubrimiento por co-expresión. Correlación, no presentación. Aditivo; no toca multiagente_conn ni el composite_scorer."
     },
@@ -215,18 +496,43 @@
       "route_id": "adversarial_falsifier",
       "route_name": "Adversarial Falsifier Agent",
       "route_goal": "De-riesgo: intentar REFUTAR cada hipótesis con pruebas de falsación computacionales y declarar cuál sobrevive al escrutinio.",
-      "inputs": ["APA predictive model per-gene signals", "real_targets.csv", "cross-dataset consistency", "HPA surface evidence"],
-      "outputs": ["SURVIVES-SCRUTINY / WEAKENED / LIKELY-FALSE verdict", "Kill criteria triggered per candidate", "Evidence that would settle each test"],
-      "scoring_dimensions": ["human_safety", "selectivity_vs_normal_adrenal", "safety_gate_clarity", "evidence_quality"],
-      "safety_gates": ["no_lab_ready_auto", "survives_scrutiny_is_not_validated", "do_not_relax_existing_gates"],
+      "inputs": [
+        "APA predictive model per-gene signals",
+        "real_targets.csv",
+        "cross-dataset consistency",
+        "HPA surface evidence"
+      ],
+      "outputs": [
+        "SURVIVES-SCRUTINY / WEAKENED / LIKELY-FALSE verdict",
+        "Kill criteria triggered per candidate",
+        "Evidence that would settle each test"
+      ],
+      "scoring_dimensions": [
+        "human_safety",
+        "selectivity_vs_normal_adrenal",
+        "safety_gate_clarity",
+        "evidence_quality"
+      ],
+      "safety_gates": [
+        "no_lab_ready_auto",
+        "survives_scrutiny_is_not_validated",
+        "do_not_relax_existing_gates"
+      ],
       "maturity_level": "red_team_v1",
-      "dependencies": ["apa_predictive_model"],
+      "dependencies": [
+        "apa_predictive_model"
+      ],
       "visualization_color": "#ef4444",
       "visualization_color_label": "red_team",
       "icon": "⚔️",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "medium",
-      "badges": ["red-team", "fail-less-stupidly", "no-lab-ready-auto", "reuses-existing-signals"],
+      "badges": [
+        "red-team",
+        "fail-less-stupidly",
+        "no-lab-ready-auto",
+        "reuses-existing-signals"
+      ],
       "enabled": true,
       "notes": "Agente abogado-del-diablo. 'Sobrevivir al escrutinio' no es validación. Reusa las señales del modelo APA; no duplica ciencia ni cambia gates."
     },
@@ -234,20 +540,131 @@
       "route_id": "wetlab_readiness",
       "route_name": "Wet-lab Readiness Agent",
       "route_goal": "Triage pre-wet-lab: ordenar qué evidencia externa falta por hipótesis para no gastar una oportunidad experimental cara en el candidato equivocado.",
-      "inputs": ["Adversarial falsifier verdicts", "APA predictive model signals", "External evidence catalog (closed)"],
-      "outputs": ["Readiness scorecard per candidate", "Cheapest first falsification question", "Suggested reviewer/assay class", "NEEDS-EXTERNAL-EVIDENCE / WEAK-DEFER verdict"],
-      "scoring_dimensions": ["experimental_feasibility", "cost_accessibility", "safety_gate_clarity"],
-      "safety_gates": ["no_lab_ready_auto", "question_not_protocol", "no_actionable_protocols"],
+      "inputs": [
+        "Adversarial falsifier verdicts",
+        "APA predictive model signals",
+        "External evidence catalog (closed)"
+      ],
+      "outputs": [
+        "Readiness scorecard per candidate",
+        "Cheapest first falsification question",
+        "Suggested reviewer/assay class",
+        "NEEDS-EXTERNAL-EVIDENCE / WEAK-DEFER verdict"
+      ],
+      "scoring_dimensions": [
+        "experimental_feasibility",
+        "cost_accessibility",
+        "safety_gate_clarity"
+      ],
+      "safety_gates": [
+        "no_lab_ready_auto",
+        "question_not_protocol",
+        "no_actionable_protocols"
+      ],
       "maturity_level": "readiness_triage_v1",
-      "dependencies": ["adversarial_falsifier", "apa_predictive_model"],
+      "dependencies": [
+        "adversarial_falsifier",
+        "apa_predictive_model"
+      ],
       "visualization_color": "#22c55e",
       "visualization_color_label": "readiness_green",
       "icon": "🧭",
       "current_status": "DATA_AVAILABLE",
       "current_priority": "high",
-      "badges": ["de-risking", "question-not-protocol", "never-ready", "cheapest-first"],
+      "badges": [
+        "de-risking",
+        "question-not-protocol",
+        "never-ready",
+        "cheapest-first"
+      ],
       "enabled": true,
       "notes": "Agente de preparación pre-wet-lab. Veredicto máximo NEEDS-EXTERNAL-EVIDENCE; nunca 'READY'. Define la pregunta, no el protocolo (sin dosis/síntesis)."
+    },
+    {
+      "route_id": "diagnostic_stratification",
+      "route_name": "Diagnostico accesible (huella esteroidea)",
+      "route_goal": "Estratificar el subtipo de APA con una senal accesible (huella esteroidea por LC-MS/MS) donde no hay AVS ni PET. Foco LATAM.",
+      "inputs": [
+        "Perfil de esteroides (18-oxocortisol) por LC-MS/MS",
+        "Literatura mutacion-subtipo",
+        "Cohorte local con genotipo (futuro)"
+      ],
+      "outputs": [
+        "Mapa subtipo -> huella esteroidea",
+        "Triage de subtipo accesible (no diagnostico)",
+        "Plan de validacion local barato"
+      ],
+      "scoring_dimensions": [
+        "accessibility",
+        "evidence_quality",
+        "subtype_discrimination"
+      ],
+      "safety_gates": [
+        "not_a_diagnostic_test",
+        "does_not_replace_avs_or_genotyping",
+        "no_lab_ready_auto"
+      ],
+      "maturity_level": "hypothesis_literature_layer",
+      "dependencies": [
+        "literature_evidence"
+      ],
+      "visualization_color": "#0ea5e9",
+      "visualization_color_label": "sky_diagnostic",
+      "icon": "DX",
+      "current_status": "DATA_AVAILABLE",
+      "current_priority": "high",
+      "badges": [
+        "accessible-latam",
+        "no-avs-no-pet",
+        "steroid-fingerprint",
+        "needs-local-validation",
+        "not-diagnostic"
+      ],
+      "enabled": true,
+      "notes": "Capa de hipotesis/literatura. Foco accesibilidad LATAM. NO diagnostica; requiere validacion clinica local."
+    },
+    {
+      "route_id": "neoantigen_catalog",
+      "route_name": "Catalogo de neoantigenos (todas las mutaciones)",
+      "route_goal": "Extender la ruta peptide-HLA a todas las mutaciones driver recurrentes; generar ventanas peptidicas desde UniProt real (no inventadas).",
+      "inputs": [
+        "Mutaciones driver recurrentes (ClinVar/COSMIC)",
+        "Secuencias UniProt reales",
+        "Alelos HLA clase I (futuro)"
+      ],
+      "outputs": [
+        "Catalogo mutacion -> neoantigeno candidato",
+        "Ventanas peptidicas desde secuencia real",
+        "Estado AMBER hasta MS"
+      ],
+      "scoring_dimensions": [
+        "mutation_recurrence",
+        "hla_binding_pending",
+        "presentation_evidence"
+      ],
+      "safety_gates": [
+        "no_invented_sequences",
+        "amber_until_ms",
+        "no_lab_ready_auto"
+      ],
+      "maturity_level": "exploratory_high_difficulty",
+      "dependencies": [
+        "peptide_hla"
+      ],
+      "visualization_color": "#8b5cf6",
+      "visualization_color_label": "violet_neoantigen",
+      "icon": "NEO",
+      "current_status": "DATA_AVAILABLE",
+      "current_priority": "medium",
+      "badges": [
+        "mutation-dependent",
+        "hla-dependent",
+        "natural-presentation-unproven",
+        "hotspot-panel",
+        "real-sequences-only"
+      ],
+      "enabled": true,
+      "notes": "Cataloga mutaciones recurrentes; secuencias de UniProt real, NO inventadas. AMBER hasta MS. KCNJ5 G151R/L168R = subtipo mas frecuente."
     }
   ]
 }

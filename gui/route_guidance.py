@@ -16,6 +16,48 @@ from __future__ import annotations
 from typing import Any
 
 ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
+    "diagnostic_stratification": {
+        "titulo": "Diagnostico accesible (huella esteroidea)",
+        "etapa_actual": "Etapa 1/4 - Triage de subtipo",
+        "tipo_ruta": "Capa de hipotesis/literatura (NO diagnostica)",
+        "estado_visual": "Mapa de literatura disponible; requiere validacion local",
+        "que_significa": "Propone una senal de bajo costo (18-oxocortisol por LC-MS/MS en sangre/orina) para sugerir el SUBTIPO de APA donde no hay AVS ni PET. Foco LATAM.",
+        "que_falta": "Falta una cohorte local con genotipo conocido para calibrar el punto de corte de 18-oxocortisol.",
+        "por_que_importa": "En LATAM el AVS y el PET-metomidato casi no estan disponibles; un test accesible de sangre/orina llena ese hueco para estratificar al paciente.",
+        "como_cumplirlo": [
+            "Revisar las asociaciones publicadas mutacion/subtipo -> huella esteroidea.",
+            "Conseguir un panel de esteroides por LC-MS/MS (lab de referencia regional).",
+            "Calibrar el corte de 18-oxocortisol con una cohorte local genotipada.",
+            "Registrar la incertidumbre: hay solapamiento; NO reemplaza AVS ni genotipado.",
+        ],
+        "accion_segura": "Usar solo como triage de hipotesis; NO para decisiones clinicas. NO reemplaza AVS ni genotipado.",
+        "botones": [
+            {"label": "Ejecutar pasos", "action": "exec_steps"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
+    "neoantigen_catalog": {
+        "titulo": "Catalogo de neoantigenos",
+        "etapa_actual": "Etapa 1/4 - Catalogo por mutacion",
+        "tipo_ruta": "Pipeline computacional local + literatura",
+        "estado_visual": "Catalogo disponible; secuencias de UniProt real; AMBER hasta MS",
+        "que_significa": "Extiende la ruta peptide-HLA a TODAS las mutaciones driver recurrentes (KCNJ5, CACNA1D, ATP1A1, ATP2B3, ...) y genera las ventanas peptidicas desde UniProt real, no inventadas.",
+        "que_falta": "Falta prediccion HLA (NetMHCpan/MHCflurry) y, sobre todo, MS de presentacion natural en tejido APA.",
+        "por_que_importa": "Un neoantigeno solo sirve si el paciente tiene ESA mutacion; un panel de hotspots cubre la mayoria sin necesitar 'todas' las mutaciones.",
+        "como_cumplirlo": [
+            "Catalogar las mutaciones recurrentes (verificar ClinVar/COSMIC).",
+            "Bajar la secuencia UniProt real y generar las ventanas (mutant_windows).",
+            "Predecir union HLA (NetMHCpan/MHCflurry).",
+            "Mantener AMBER hasta MS de presentacion; nunca inventar secuencias.",
+        ],
+        "accion_segura": "Mantener cada neoantigeno en AMBER hasta MS. Nunca inventar secuencias peptidicas.",
+        "botones": [
+            {"label": "Ejecutar pasos", "action": "exec_steps"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
     "universal_targets": {
         "titulo": "Blancos comunes",
         "etapa_actual": "Etapa 1/4 — Priorizacion exploratoria",
@@ -355,6 +397,38 @@ def _with_ladder_button(guidance: dict[str, Any], english: bool) -> dict[str, An
 
 # Traduccion EN por ruta (solo campos de texto; los botones se traducen via _BTN_EN).
 ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
+    "diagnostic_stratification": {
+        "titulo": "Accessible diagnosis (steroid fingerprint)",
+        "etapa_actual": "Stage 1/4 - Subtype triage",
+        "tipo_ruta": "Hypothesis/literature layer (NOT diagnostic)",
+        "estado_visual": "Literature map available; needs local validation",
+        "que_significa": "Proposes a low-cost signal (18-oxocortisol by LC-MS/MS in serum/urine) to suggest the APA SUBTYPE where AVS and PET are unavailable. LATAM focus.",
+        "que_falta": "A local cohort with known genotype is needed to calibrate the 18-oxocortisol cutoff.",
+        "por_que_importa": "In LATAM, AVS and metomidate-PET are barely available; an accessible blood/urine test fills that gap to stratify the patient.",
+        "como_cumplirlo": [
+            "Review published mutation/subtype -> steroid-fingerprint associations.",
+            "Obtain a steroid panel by LC-MS/MS (regional reference lab).",
+            "Calibrate the 18-oxocortisol cutoff with a local genotyped cohort.",
+            "Record the uncertainty: subtypes overlap; does NOT replace AVS or genotyping.",
+        ],
+        "accion_segura": "Use only as a hypothesis triage; NOT for clinical decisions. Does NOT replace AVS or genotyping.",
+    },
+    "neoantigen_catalog": {
+        "titulo": "Neoantigen catalog",
+        "etapa_actual": "Stage 1/4 - Per-mutation catalog",
+        "tipo_ruta": "Local computational pipeline + literature",
+        "estado_visual": "Catalog available; sequences from real UniProt; AMBER until MS",
+        "que_significa": "Extends the peptide-HLA route to ALL recurrent driver mutations (KCNJ5, CACNA1D, ATP1A1, ATP2B3, ...) and generates peptide windows from real UniProt, not invented.",
+        "que_falta": "HLA prediction (NetMHCpan/MHCflurry) is missing and, above all, presentation MS in APA tissue.",
+        "por_que_importa": "A neoantigen only works if the patient has THAT mutation; a hotspot panel covers most patients without needing 'all' mutations.",
+        "como_cumplirlo": [
+            "Catalog recurrent mutations (verify ClinVar/COSMIC).",
+            "Fetch the real UniProt sequence and generate windows (mutant_windows).",
+            "Predict HLA binding (NetMHCpan/MHCflurry).",
+            "Keep AMBER until presentation MS; never invent sequences.",
+        ],
+        "accion_segura": "Keep each neoantigen in AMBER until MS. Never invent peptide sequences.",
+    },
     "universal_targets": {
         "titulo": "Common targets",
         "etapa_actual": "Stage 1/4 — Exploratory prioritization",
