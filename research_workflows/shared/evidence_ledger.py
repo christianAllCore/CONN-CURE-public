@@ -19,9 +19,18 @@ def ensure_ledger_exists(path: Path = LEDGER_PATH) -> Path:
 
 
 def append_record(record: LedgerRecord | dict, path: Path = LEDGER_PATH) -> Path:
-    """Append one normalized record to the ledger."""
+    """Append one normalized record to the ledger.
+
+    Idempotent: a row identical to one already present is not re-appended, so
+    re-running the same profile (or the test suite) does not bloat the ledger
+    with duplicates.
+    """
     ensure_ledger_exists(path)
     normalized = record_to_dict(record)
+    key = tuple(str(normalized.get(col, "")) for col in LEDGER_COLUMNS)
+    for existing in load_records(path):
+        if tuple(str(existing.get(col, "")) for col in LEDGER_COLUMNS) == key:
+            return path
     with path.open("a", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(LEDGER_COLUMNS))
         writer.writerow(normalized)

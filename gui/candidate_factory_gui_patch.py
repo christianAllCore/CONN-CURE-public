@@ -70,8 +70,14 @@ def apply_candidate_factory_gui_patch() -> None:
             "target": "branches.aggressive_hypothesis_search",
         },
         {
+            "icon": "analysis",
+            "label": "8. Constructor conceptual molecular (sin SMILES/sintesis)",
+            "kind": "module",
+            "target": "branches.molecular_concept_constructor",
+        },
+        {
             "icon": "report",
-            "label": "8. Actualizar mapa dinamico",
+            "label": "9. Actualizar mapa dinamico",
             "kind": "module",
             "target": "dynamic_map.status_builder",
         },
@@ -82,15 +88,17 @@ def apply_candidate_factory_gui_patch() -> None:
         "teranostica, real_targets, GSE64957, HPA cross-check y CSVs adicionales en "
         "branches/candidate_factory/data/. Ejecuta los pasos en orden para ampliar "
         "hipotesis sin relajar gates. El paso 7 genera un plan agresivo opt-in "
-        "para explorar mas rutas y falsarlas. Mantiene 0 lab-ready automatico."
+        "para explorar mas rutas y falsarlas; el paso 8 construye arquetipos "
+        "abstractos sin salidas accionables. Mantiene 0 lab-ready automatico."
     )
     dmp.ROUTE_EXEC_NOTE_EN["candidate_factory"] = (
         "Candidate Factory v1 reads already-generated local sources: seed, "
         "theranostic portfolio, real_targets, GSE64957, HPA cross-check and "
         "additional CSVs in branches/candidate_factory/data/. Run the steps in "
         "order to broaden hypotheses without relaxing gates. Step 7 generates an "
-        "opt-in aggressive plan to explore more routes and falsify them. It keeps "
-        "0 automatic lab-ready candidates."
+        "opt-in aggressive plan to explore more routes and falsify them; step 8 "
+        "builds abstract archetypes without actionable outputs. It keeps 0 "
+        "automatic lab-ready candidates."
     )
 
     dmp.ROUTE_REPORT_HTML["candidate_factory"] = (
@@ -112,6 +120,8 @@ def apply_candidate_factory_gui_patch() -> None:
         "5. Regenerar cartera teranostica base": "5. Regenerate base theranostic portfolio",
         "6. Generar Candidate Factory ampliada": "6. Generate extended Candidate Factory",
         "7. Busqueda agresiva de hipotesis (opt-in)": "7. Aggressive hypothesis search (opt-in)",
+        "8. Constructor conceptual molecular (sin SMILES/sintesis)": "8. Molecular concept constructor (no SMILES/synthesis)",
+        "9. Actualizar mapa dinamico": "9. Update dynamic map",
         "8. Actualizar mapa dinamico": "8. Update dynamic map",
         "7. Actualizar mapa dinamico": "7. Update dynamic map",
     })

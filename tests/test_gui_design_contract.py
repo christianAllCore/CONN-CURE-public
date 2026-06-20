@@ -102,12 +102,16 @@ def test_main_map_is_process_flow_not_clickable_boxes() -> None:
         assert forbidden not in flow_src
         assert forbidden not in icon_src
 
-    assert len(ROUTE_FLOW_LABELS_ES) == 10
+    assert len(ROUTE_FLOW_LABELS_ES) == 16
     assert ROUTE_FLOW_LABELS_ES["universal_targets"][0] == "Blancos comunes"
     assert ROUTE_FLOW_LABELS_ES["apa_normal_safety_gate"][0] == "Filtro safety"
+    assert ROUTE_FLOW_LABELS_ES["diagnostic_stratification"][0] == "Triage subtipo"
+    assert ROUTE_FLOW_LABELS_ES["neoantigen_catalog"][0] == "Neoantigenos"
+    assert ROUTE_FLOW_LABELS_ES["molecular_concept_constructor"][0] == "Constructor"
     assert ROUTE_FLOW_LABELS_ES["apa_immunopeptidome_signature"][1] == "despues de HLA"
     assert ROUTE_FLOW_LABELS_ES["experimental_feasibility"][0] == "Revision"
     assert "_flow_route_layout" in flow_src
+    assert "_draw_secondary_route_strip" in flow_src
     assert "_draw_flow_dependencies" in flow_src
     assert "_show_route_hover" in icon_src
     # El titulo "FLUJO APA v2" y el panel "GUIA VISUAL" se quitaron a pedido
@@ -221,6 +225,10 @@ def test_process_center_runs_map_route_commands_from_gui() -> None:
     assert "def run_steps" in pc_src
     assert "pc_script_missing" in pc_src
     assert "kind == \"module\"" in pc_src
+    assert "CONN_CURE_LANG" in pc_src
+    assert "branches.diagnostic_stratification" in pc_src
+    assert "branches.neoantigen_catalog" in pc_src
+    assert "branches.molecular_concept_constructor" in pc_src
     assert "CREATE_NO_WINDOW" in pc_src
     assert "ROUTE_FLOW_LABELS_EN" in cf_patch
     assert "ROUTE_EXEC_NOTE_EN" in cf_patch
@@ -228,7 +236,12 @@ def test_process_center_runs_map_route_commands_from_gui() -> None:
     assert "branches.aggressive_hypothesis_search" in map_src
     assert "Aggressive hypothesis search" in map_src
     assert "branches.aggressive_hypothesis_search" in cf_patch
+    assert "branches.molecular_concept_constructor" in cf_patch
     assert "route_btn_stop_go" in map_src
+    assert "diagnostic_stratification.html" in map_src
+    assert "neoantigen_catalog.html" in map_src
+    assert "molecular_concept_constructor.html" in map_src
+    assert "CONN_CURE_LANG" in map_src
     assert "def _open_validation_ladder" in map_src
     assert "open_validation_ladder" in map_src
     assert "format_ladder" in map_src

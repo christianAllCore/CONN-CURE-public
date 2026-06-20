@@ -129,9 +129,10 @@ ROUTE_FAMILIES: list[dict[str, Any]] = [
         "commands": [
             "python -m branches.theranostics.report",
             "python -m branches.theranostics.rescue_matrix",
+            "python -m branches.molecular_concept_constructor",
         ],
-        "gate_es": "Cada modalidad debe tener su propio STOP/GO; sin co-blanco de superficie, entrega/silenciamiento sigue bloqueado.",
-        "gate_en": "Each modality needs its own STOP/GO; without a surface co-target, delivery/silencing remains blocked.",
+        "gate_es": "Cada modalidad debe tener su propio STOP/GO; el constructor solo emite arquetipos abstractos y bloquea estructuras/recetas.",
+        "gate_en": "Each modality needs its own STOP/GO; the constructor emits only abstract archetypes and blocks structures/recipes.",
     },
     {
         "id": "falsification",

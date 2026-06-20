@@ -80,6 +80,9 @@ UI_ASSET_FILES = {
 
 ROUTE_FLOW_LABELS_ES = {
     "candidate_factory": ("Fabrica", "candidatos"),
+    "diagnostic_stratification": ("Triage subtipo", "esteroides"),
+    "neoantigen_catalog": ("Neoantigenos", "hotspots"),
+    "molecular_concept_constructor": ("Constructor", "molecular"),
     "universal_targets": ("Blancos comunes", "inicio"),
     "apa_normal_safety_gate": ("Filtro safety", "APA vs adrenal"),
     "peptide_hla": ("Peptido-HLA", "paso base"),
@@ -89,10 +92,16 @@ ROUTE_FLOW_LABELS_ES = {
     "functional_silencing": ("Silenciamiento", "funcional"),
     "theranostics": ("Ruta", "teranostica"),
     "experimental_feasibility": ("Revision", "experta"),
+    "coexpression_hypothesis": ("Coexpresion", "genome-wide"),
+    "adversarial_falsifier": ("Falsificador", "adversarial"),
+    "wetlab_readiness": ("Pre-lab", "evidencia"),
 }
 
 ROUTE_FLOW_LABELS_EN = {
     "candidate_factory": ("Candidate Factory", "portfolio"),
+    "diagnostic_stratification": ("Subtype triage", "steroids"),
+    "neoantigen_catalog": ("Neoantigens", "hotspots"),
+    "molecular_concept_constructor": ("Constructor", "molecular"),
     "universal_targets": ("Common targets", "start"),
     "apa_normal_safety_gate": ("Safety filter", "APA vs adrenal"),
     "peptide_hla": ("Peptide-HLA", "base step"),
@@ -102,6 +111,9 @@ ROUTE_FLOW_LABELS_EN = {
     "functional_silencing": ("Silencing", "functional"),
     "theranostics": ("Theranostic", "route"),
     "experimental_feasibility": ("Review", "expert"),
+    "coexpression_hypothesis": ("Co-expression", "genome-wide"),
+    "adversarial_falsifier": ("Falsifier", "adversarial"),
+    "wetlab_readiness": ("Pre-lab", "evidence"),
 }
 
 
@@ -124,6 +136,7 @@ ROUTE_STAGE = {
     "targeted_delivery": 2,
     "functional_silencing": 3,
     "theranostics": 3,
+    "molecular_concept_constructor": 3,
     "experimental_feasibility": 4,
 }
 
@@ -144,6 +157,11 @@ ROUTE_MODULE_ACTIONS = {
 # Cada paso: dict con icon(png), label, kind ("module" -> python -m target |
 # "script" -> python <ruta> con cwd). Corre como subprocess, salida en vivo.
 ROUTE_EXEC_STEPS = {
+    "molecular_concept_constructor": [
+        {"icon": "analysis", "label": "1. Construir arquetipos moleculares abstractos (sin SMILES/sintesis)",
+         "label_en": "1. Build abstract molecular archetypes (no SMILES/synthesis)",
+         "kind": "module", "target": "branches.molecular_concept_constructor"},
+    ],
     "diagnostic_stratification": [
         {"icon": "report", "label": "1. Mapa subtipo APA por huella esteroidea (accesible, sin AVS/PET)",
          "label_en": "1. APA subtype map by steroid fingerprint (accessible, no AVS/PET)",
@@ -169,7 +187,9 @@ ROUTE_EXEC_STEPS = {
          "kind": "module", "target": "branches.candidate_factory.report"},
         {"icon": "analysis", "label": "7. Busqueda agresiva de hipotesis (opt-in)",
          "kind": "module", "target": "branches.aggressive_hypothesis_search"},
-        {"icon": "report", "label": "8. Actualizar mapa dinamico",
+        {"icon": "analysis", "label": "8. Constructor conceptual molecular (sin SMILES/sintesis)",
+         "kind": "module", "target": "branches.molecular_concept_constructor"},
+        {"icon": "report", "label": "9. Actualizar mapa dinamico",
          "kind": "module", "target": "dynamic_map.status_builder"},
     ],
     "theranostics": [
@@ -329,6 +349,12 @@ ROUTE_EXEC_NOTE_EN = {
 
 # Reporte HTML por ruta (boton "Abrir reporte" en el Centro de Procesos).
 ROUTE_REPORT_HTML = {
+    "diagnostic_stratification":
+        "branches/diagnostic_stratification/reports/diagnostic_stratification.html",
+    "neoantigen_catalog":
+        "branches/neoantigen_catalog/reports/neoantigen_catalog.html",
+    "molecular_concept_constructor":
+        "branches/molecular_concept_constructor/reports/molecular_concept_constructor.html",
     "candidate_factory": "branches/candidate_factory/reports/candidate_factory_report.html",
     "theranostics": "branches/theranostics/reports/theranostic_report.html",
     "apa_immunopeptidome_signature":
@@ -346,6 +372,7 @@ ROUTE_REPORT_HTML = {
 }
 
 ROUTE_DECISION_TEXT = {
+    "molecular_concept_constructor": "Convierte estrategias de sustancia en arquetipos abstractos con barreras STOP/GO; no emite estructuras ni recetas.",
     "candidate_factory": "Fabrica hipotesis desde multiples fuentes locales y coordina busqueda agresiva opt-in antes de pedir mas ciclos a los mismos agentes.",
     "universal_targets": "Primer filtro: buscar rasgos comunes de APA antes de depender de una mutacion.",
     "apa_normal_safety_gate": "Control de seguridad: pregunta si la senal APA se separa de adrenal normal.",
@@ -359,6 +386,7 @@ ROUTE_DECISION_TEXT = {
 }
 
 ROUTE_PREREQ_TEXT = {
+    "molecular_concept_constructor": "Depende de selectividad, safety, contraste APA vs adrenal normal y revision externa; bloquea salidas accionables.",
     "candidate_factory": "Usa GTEx, UniProt, GSE64957, HPA y CSVs externos si existen localmente. No relaja safety ni sobre-afirma.",
     "universal_targets": "Inicio: define blancos generales antes de rutas mas especificas.",
     "apa_normal_safety_gate": "Depende de una hipotesis/blanco previo; compara APA contra adrenal normal.",
@@ -554,6 +582,7 @@ COPY = {
         "route_hover_missing": "Falta",
         "route_hover_path": "Camino",
         "route_hover_action": "Accion",
+        "route_more_title": "Rutas adicionales",
     },
     "en": {
         "title": "CONN-CURE v2",
@@ -689,6 +718,7 @@ COPY = {
         "route_hover_missing": "Missing",
         "route_hover_path": "Path",
         "route_hover_action": "Action",
+        "route_more_title": "Additional routes",
     },
 }
 
@@ -709,6 +739,8 @@ _STEP_LABEL_EN: dict[str, str] = {
     "5. Regenerar cartera teranostica base": "5. Regenerate base theranostic portfolio",
     "6. Generar Candidate Factory ampliada": "6. Generate extended Candidate Factory",
     "7. Busqueda agresiva de hipotesis (opt-in)": "7. Aggressive hypothesis search (opt-in)",
+    "8. Constructor conceptual molecular (sin SMILES/sintesis)": "8. Molecular concept constructor (no SMILES/synthesis)",
+    "9. Actualizar mapa dinamico": "9. Update dynamic map",
     "8. Actualizar mapa dinamico": "8. Update dynamic map",
     "7. Actualizar mapa dinamico": "7. Update dynamic map",
     "1. Bajar GTEx (seguridad tejido sano)": "1. Download GTEx (healthy-tissue safety)",
@@ -1091,6 +1123,7 @@ class DiscoveryMapPanel(tk.Frame):
         self._draw_flow_dependencies(layout)
         for route, x, y, lane_width in layout:
             self._draw_flow_route_icon(route, x, y, lane_width)
+        self._draw_secondary_route_strip(w, h, layout)
 
         if h >= 560:
             self._draw_status_legend(margin, h - 56)
@@ -1135,6 +1168,69 @@ class DiscoveryMapPanel(tk.Frame):
                 y = icon_top + route_idx * row_gap
                 layout.append((route, step_x[stage_idx], y, lane_width))
         return layout
+
+    def _draw_secondary_route_strip(
+        self,
+        w: int,
+        h: int,
+        primary_layout: list[tuple[dict[str, Any], int, int, int]],
+    ) -> None:
+        primary_ids = {str(route.get("route_id", "")) for route, *_ in primary_layout}
+        routes = [
+            route for route in self.status.get("routes", [])
+            if str(route.get("route_id", "")) not in primary_ids
+        ]
+        if not routes:
+            return
+        margin = max(54, int(w * 0.055))
+        y = 148 if h >= 560 else 154
+        label_x = margin
+        self.canvas.create_text(
+            label_x, y - 22, anchor="nw", text=L("route_more_title"),
+            fill="#94a3b8", font=("Segoe UI", 7, "bold"),
+        )
+        available = max(420, w - margin * 2)
+        gap = 8
+        max_chips = min(len(routes), 6)
+        chip_w = max(118, min(176, int((available - gap * (max_chips - 1)) / max_chips)))
+        x = margin
+        for route in routes[:max_chips]:
+            self._draw_secondary_route_chip(route, x, y, chip_w, 34)
+            x += chip_w + gap
+
+    def _draw_secondary_route_chip(
+        self, route: dict[str, Any], x: int, y: int, w: int, h: int
+    ) -> None:
+        rid = str(route.get("route_id", ""))
+        meta = self.registry.get(rid, {})
+        color = meta.get("visualization_color") or "#94a3b8"
+        title, subtitle = _flow_label(rid, (_short(route.get("route_name", rid), 18), ""))
+        tag = f"secondary_route_{rid}"
+        self.canvas.create_rectangle(
+            x, y, x + w, y + h,
+            fill="#050b16", outline=_darken(color, 0.25), width=1,
+            tags=(tag,),
+        )
+        self.canvas.create_rectangle(x, y, x + 4, y + h, fill=color, outline=color, tags=(tag,))
+        self.canvas.create_oval(x + 11, y + 10, x + 23, y + 22,
+                                fill=self._status_color(str(route.get("status", ""))),
+                                outline="", tags=(tag,))
+        self.canvas.create_text(
+            x + 30, y + 5, anchor="nw", text=title,
+            fill="#e2e8f0", font=("Segoe UI", 7, "bold"),
+            width=w - 36, tags=(tag,),
+        )
+        self.canvas.create_text(
+            x + 30, y + 19, anchor="nw", text=subtitle or self._status_word(str(route.get("status", ""))),
+            fill="#94a3b8", font=("Segoe UI", 6),
+            width=w - 36, tags=(tag,),
+        )
+        self.canvas.tag_bind(tag, "<Button-1>",
+                             lambda _event, route_id=rid: self._open_route(route_id))
+        self.canvas.tag_bind(tag, "<Enter>",
+                             lambda _event: self.canvas.configure(cursor="hand2"))
+        self.canvas.tag_bind(tag, "<Leave>",
+                             lambda _event: self.canvas.configure(cursor=""))
 
     def _draw_flow_dependencies(self, layout: list[tuple[dict[str, Any], int, int, int]]) -> None:
         coords = {
@@ -2217,6 +2313,12 @@ class DiscoveryMapPanel(tk.Frame):
     def _route_evidence_label(self, route: dict[str, Any], meta: dict[str, Any]) -> str:
         rid = str(route.get("route_id", ""))
         if _lang() == "en":
+            if rid == "molecular_concept_constructor":
+                return "abstract archetypes"
+            if rid == "diagnostic_stratification":
+                return "steroid fingerprint"
+            if rid == "neoantigen_catalog":
+                return "real-sequence windows"
             if rid in {"peptide_hla", "apa_immunopeptidome_signature"}:
                 return "requires APA immunopeptidomics"
             if rid in {"universal_targets", "apa_normal_safety_gate"}:
@@ -2224,6 +2326,12 @@ class DiscoveryMapPanel(tk.Frame):
             if rid in {"imaging_tracers", "targeted_delivery"}:
                 return "selective localization"
             return "safety + feasibility"
+        if rid == "molecular_concept_constructor":
+            return "arquetipos abstractos"
+        if rid == "diagnostic_stratification":
+            return "huella esteroidea"
+        if rid == "neoantigen_catalog":
+            return "ventanas de secuencia real"
         if rid in {"peptide_hla", "apa_immunopeptidome_signature"}:
             return "requiere inmunopeptidomica APA"
         if rid in {"universal_targets", "apa_normal_safety_gate"}:
@@ -2742,6 +2850,7 @@ class DiscoveryMapPanel(tk.Frame):
                     env = dict(os.environ)
                     env["PYTHONIOENCODING"] = "utf-8"
                     env["PYTHONPATH"] = str(project_root)
+                    env["CONN_CURE_LANG"] = _lang()
                     kwargs: dict[str, Any] = dict(
                         cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                         text=True, encoding="utf-8", errors="replace", env=env)

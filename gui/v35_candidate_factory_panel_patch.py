@@ -24,6 +24,7 @@ CANONICAL_SUMMARY = CANONICAL_DIR / "candidate_factory_summary.json"
 CANONICAL_CSV = CANONICAL_DIR / "candidate_factory_portfolio.csv"
 CANONICAL_HTML = CANONICAL_DIR / "candidate_factory_report.html"
 AGGRESSIVE_HTML = ROOT / "branches" / "aggressive_hypothesis_search" / "reports" / "aggressive_hypothesis_search.html"
+CONSTRUCTOR_HTML = ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_concept_constructor.html"
 LEGACY_MD = ROOT / "docs" / "V29_CANDIDATE_FACTORY_REPORT.md"
 LEGACY_DIR = ROOT / "candidate_factory" / "results"
 
@@ -41,16 +42,18 @@ V35_TEXT = {
         "next_action": "Siguiente accion",
         "files": "Archivos canonicos:",
         "aggressive": "Plan agresivo opt-in",
+        "constructor": "Constructor conceptual molecular",
         "first_rows": "Primeras filas:",
-        "running": "Ejecutando Candidate Factory canonica + busqueda agresiva + legado v29.3...",
-        "updated": "Cartera canonica + plan agresivo actualizados. Cargando reporte canonico...",
+        "running": "Ejecutando Candidate Factory canonica + busqueda agresiva + constructor conceptual + legado v29.3...",
+        "updated": "Cartera canonica + plan agresivo + constructor conceptual actualizados. Cargando reporte canonico...",
         "run_error": "Error ejecutando Candidate Factory",
         "canonical_loaded": "Reporte canonico cargado: {path}",
         "legacy_loaded": "Reporte legado cargado: {path}",
         "missing_report": (
             "Aun no existe reporte canonico ni legado.\n"
             "Ejecuta la cartera. Se generara branches/candidate_factory/reports/*, "
-            "branches/aggressive_hypothesis_search/reports/* y candidate_factory/results/*.\n"
+            "branches/aggressive_hypothesis_search/reports/*, "
+            "branches/molecular_concept_constructor/reports/* y candidate_factory/results/*.\n"
         ),
         "missing_status": "Reporte no generado todavia.",
     },
@@ -67,16 +70,18 @@ V35_TEXT = {
         "next_action": "Next action",
         "files": "Canonical files:",
         "aggressive": "Opt-in aggressive plan",
+        "constructor": "Molecular concept constructor",
         "first_rows": "First rows:",
-        "running": "Running canonical Candidate Factory + aggressive search + legacy v29.3...",
-        "updated": "Canonical portfolio + aggressive plan updated. Loading canonical report...",
+        "running": "Running canonical Candidate Factory + aggressive search + concept constructor + legacy v29.3...",
+        "updated": "Canonical portfolio + aggressive plan + concept constructor updated. Loading canonical report...",
         "run_error": "Error running Candidate Factory",
         "canonical_loaded": "Canonical report loaded: {path}",
         "legacy_loaded": "Legacy report loaded: {path}",
         "missing_report": (
             "No canonical or legacy report exists yet.\n"
             "Run the portfolio. It will generate branches/candidate_factory/reports/*, "
-            "branches/aggressive_hypothesis_search/reports/* and candidate_factory/results/*.\n"
+            "branches/aggressive_hypothesis_search/reports/*, "
+            "branches/molecular_concept_constructor/reports/* and candidate_factory/results/*.\n"
         ),
         "missing_status": "Report has not been generated yet.",
     },
@@ -132,6 +137,7 @@ def _summarize_canonical() -> str:
         f"  csv:     {CANONICAL_CSV}",
         f"  html:    {CANONICAL_HTML}",
         f"  {_txt('aggressive')}: {AGGRESSIVE_HTML}",
+        f"  {_txt('constructor')}: {CONSTRUCTOR_HTML}",
         "",
         _txt("first_rows"),
     ])
@@ -160,6 +166,7 @@ def apply_v35_candidate_factory_panel_patch() -> None:
         cmds = [
             [sys.executable, "-m", "branches.candidate_factory.report"],
             [sys.executable, "-m", "branches.aggressive_hypothesis_search"],
+            [sys.executable, "-m", "branches.molecular_concept_constructor"],
             [sys.executable, "-m", "candidate_factory.portfolio_builder"],
             [sys.executable, "-m", "dynamic_map.status_builder"],
             [sys.executable, "scripts/v29_2_update_dynamic_status_runtime.py"],

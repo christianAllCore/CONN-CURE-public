@@ -28,6 +28,7 @@ def test_aggressive_hypothesis_search_is_opt_in_and_conservative() -> None:
         "branches.candidate_factory.report",
         "branches.coexpression_hypothesis --fetch-platform --genome-wide",
         "branches.coexpression_hypothesis.external_evidence --online",
+        "branches.molecular_concept_constructor",
         "branches.adversarial_falsifier",
         "branches.wetlab_readiness",
     ):

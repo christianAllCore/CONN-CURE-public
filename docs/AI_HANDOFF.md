@@ -3313,3 +3313,168 @@ Concepto clave registrado para el usuario: neoantigeno = PRECISION (per-mutacion
 no universal); universal = HTR4 + localizacion (imagen/entrega local) PERO eso necesita
 infra que LATAM no tiene -> el valor LATAM real es el DIAGNOSTICO accesible.
 
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): cierre bilingue GUI/mapa para rutas nuevas
+
+Contexto: el usuario pidio continuar tras auditoria profunda del estado post-Claude.
+Objetivo inmediato: cerrar huecos de doble idioma / GUI sin tocar el core protegido.
+
+Hecho:
+- `gui/process_center_panel.py`
+  - Los subprocess ahora reciben `CONN_CURE_LANG=en|es`.
+  - `diagnostic_stratification` y `neoantigen_catalog` se agregaron como pasos visibles
+    del grupo "Evaluar rutas cientificas".
+  - Sus HTML se agregaron al menu de reportes.
+- `gui/discovery_map_panel.py`
+  - Los subprocess de la ventana de ruta tambien reciben `CONN_CURE_LANG`.
+  - `ROUTE_REPORT_HTML` incluye los reportes de diagnostic/neoantigen.
+  - Se agregaron labels ES/EN para rutas nuevas y para rutas registradas que estaban
+    ocultas del flujo principal.
+  - Nueva franja "Rutas adicionales / Additional routes" muestra como chips clicables
+    las rutas registradas que no caben en el flujo principal de 2 nodos por etapa.
+  - Evidencia visual especifica para diagnostic (`huella esteroidea`) y neoantigen
+    (`ventanas de secuencia real`).
+- `dynamic_map/status_builder.py`
+  - Enriquecidos los bloques `diagnostic_stratification` y `neoantigen_catalog` en
+    `dynamic_status.json` con counts, readiness_score conservador, blocker, next_action
+    y validation_requirement.
+- Framing visible:
+  - "Diagnostico accesible" -> "Estratificacion accesible" en route guidance, STOP/GO,
+    registry y markdown generado. Se mantienen advertencias NO diagnostico/NO reemplaza.
+- `tests/test_gui_design_contract.py`
+  - Contrato actualizado para labels extra, reportes HTML nuevos y paso de idioma.
+
+Verificacion:
+- `pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_validation_ladders.py tests/test_diagnostic_stratification.py tests/test_neoantigen_catalog.py tests/test_aggressive_hypothesis_search.py`
+  -> 33 passed.
+- `pytest -q tests` -> 196 passed, 2 skipped (201.62s).
+- `pytest -q` desde raiz falla por recoleccion de `backups/light_patch_backup_*`
+  y `multiagente_conn/apps` (NetMHCpan con permisos/symlinks). Usar `pytest -q tests`.
+- `py_compile` de GUI/status_builder/ramas nuevas -> OK.
+- Smoke Tkinter oficial bloqueado por entorno Python/Tcl:
+  `_tkinter.TclError: Can't find a usable init.tcl...`, incluso seteando
+  `TCL_LIBRARY` y `TK_LIBRARY` a Python310/tcl/tcl8.6 y tk8.6.
+
+Estado / riesgos:
+- Arbol sigue sucio con artefactos generados previos y nuevos timestamps.
+- `research_workflows/reports/evidence_ledger.csv` tiene filas duplicadas generadas
+  (no nueva evidencia); limpiar antes de commit.
+- Legacy protegido `multiagente_conn/tools/ip_protector.py` y otros tools antiguos
+  siguen con framing vacuna/cura/tratamiento. No se tocaron en esta sesion por regla
+  de zona protegida; decidir sanitizar o excluir.
+
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): constructor conceptual molecular en pipeline
+
+Contexto: el usuario pidio que el pipeline no solo tenga falsificador, sino tambien
+un constructor de molecula/sustancia. Por seguridad y coherencia del proyecto, se
+implemento como constructor conceptual no accionable: arquetipos, no estructuras
+fabricables.
+
+Hecho:
+- Nueva rama `branches/molecular_concept_constructor/`:
+  - `engine.py`: construye 4 arquetipos abstractos (estrategias A-D), top 3 AMBER
+    para revision y una estrategia RED bloqueada (doble llave CYP11B2/B2-vs-B1).
+  - `__main__.py`: CLI `python -m branches.molecular_concept_constructor`.
+  - Guardrails duros: no estructuras, no SMILES, no secuencias, no dosis, no sintesis,
+    no cambios a gates/scoring/core, `lab_ready=False`, `constructible_now=False`.
+- Reportes:
+  - `docs/MOLECULAR_CONCEPT_CONSTRUCTOR.md` generado.
+  - HTML/JSON en `branches/molecular_concept_constructor/reports/` (gitignored).
+- Integracion GUI/mapa:
+  - `gui/discovery_map_panel.py`: nueva ruta `molecular_concept_constructor`,
+    label ES/EN, paso ejecutable, reporte HTML, evidencia visual, decision/prereq.
+  - `gui/process_center_panel.py`: comando visible en "Fabricar candidatos" y reporte
+    abrible.
+  - `gui/candidate_factory_gui_patch.py` y `gui/v35_candidate_factory_panel_patch.py`:
+    Candidate Factory ahora corre `aggressive_hypothesis_search` y luego
+    `molecular_concept_constructor` antes de actualizar mapa/status.
+  - `gui/route_guidance.py`: guia ES/EN completa.
+  - `gui/validation_ladders.py`: STOP/GO ES/EN para el constructor.
+- Integracion status:
+  - `dynamic_map/conn_cure_route_registry.json`: ruta registrada.
+  - `dynamic_map/status_builder.py`: augment dedicado via `engine.build_branch_status`.
+  - `dynamic_map/dynamic_status.json`: entrada nueva con generated=4, reserve=3,
+    excluded=1, amber=3, red=1, best=`htr4_photo_local_activation`.
+- `branches/aggressive_hypothesis_search/planner.py`: incluye el constructor en la
+  familia de rutas/modalidades como paso posterior.
+- `docs/AI_DECISIONS.md`: nueva regla #16, constructor conceptual = arquetipos, no
+  estructuras fabricables.
+- Tests:
+  - Nuevo `tests/test_molecular_concept_constructor.py`.
+  - Actualizados contratos GUI/aggressive search.
+
+Verificacion:
+- `python -m py_compile ...` -> OK.
+- `python -m json.tool dynamic_map/conn_cure_route_registry.json` -> OK.
+- Dirigidos:
+  `python -m pytest -q tests/test_molecular_concept_constructor.py tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_validation_ladders.py tests/test_aggressive_hypothesis_search.py`
+  -> 28 passed.
+- Completa valida: `python -m pytest -q tests` -> 200 passed, 2 skipped.
+- `git -c safe.directory=C:/DATA_LEAD_EC/PA_GUI diff --check` -> OK, solo avisos CRLF.
+- Smoke Tk oficial sigue bloqueado por Tcl local (`init.tcl` ausente); no es fallo del
+  cambio.
+
+Notas:
+- No se toco `multiagente_conn/`.
+- No limpiar reportes/timestamps/CSV generados previos sin instruccion; el arbol ya
+  venia sucio.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): repurposing Hipotesis 9 + 3 fronteras + limpieza
+
+Contexto: el usuario flipeo `AI_MODE` a CLAUDE_SOLO y pidio activar el pipeline de
+repurposing (Hipotesis 9: mTOR/genericos para hiperplasia bilateral, foco LATAM) dentro
+de `branches/molecular_concept_constructor/`, con integracion GUI y limpieza. Los prompts
+de origen (Gemini "Hip. 6-9" / "Mythos 5") pedian un `final_therapeutic_product.json`
+("perfect recipe") + netMHCpan sobre genericos + screening LINCS. Eso se corrigio.
+
+Hecho (todo aditivo, gates intactos, `lab_ready=False`):
+- **NUEVO `branches/molecular_concept_constructor/repurposing.py`**: catalogo de 6 hipotesis
+  con gate de selectividad POR MECANISMO (no todo es B2-vs-B1):
+  - mutation_targeted: `macrolide_kcnj5_mutant_block` (AMBER, la MEJOR fundada -literatura
+    real de macrolido bloqueando KCNJ5 mutante-), `dihydropyridine_ccb_cacna1d` (AMBER-LOW);
+  - metabolic: `metformin_ampk_mtor` (AMBER), `statin_cholesterol_substrate` (AMBER-LOW);
+  - pathway_targeted: `niclosamide_wnt_betacatenin` (AMBER-LOW, subset CTNNB1);
+  - combination: `metformin_plus_ccb_combo` (RED, sinergia DATA_GAP_BLOCKED).
+  Cada entrada cruza con neoantigen_catalog (drivers) y diagnostic_stratification (subtipo).
+  Bilingue (`L()`). Runnable: `python -m branches.molecular_concept_constructor.repurposing`.
+- **3 correcciones hardcodeadas como guards** (ver AI_DECISIONS #17):
+  1) inmunogenicidad = `NOT_APPLICABLE_SMALL_MOLECULE` (netMHCpan/PRIME no aplican a
+     moleculas pequenas, no tienen secuencia);
+  2) sinergia = `DATA_GAP_BLOCKED` (no hay LINCS L1000 local; no se inventa; combo en RED);
+  3) gate CYP11B2-vs-CYP11B1 = criterio conceptual, sin "% de cortisol" predicho.
+- **Integracion sin ruta nueva**: `engine.build_summary()` embebe `repurposing`; el
+  markdown/HTML del constructor muestran la tabla. Asi el boton de Process Center, el
+  reporte HTML y `dynamic_status` (status_builder) EXISTENTES lo muestran automaticamente.
+  Cero cambios al contrato GUI / registry (evita tocar ~10 archivos de cableado).
+- **NUEVO `tests/test_repurposing_catalog.py`** (4): honestidad (no fabrica synergy, N/A
+  inmuno, gate B2-vs-B1 sin %, combo RED, serializable, embebido en constructor).
+- **Limpieza quirurgica** (NO `git clean`; el fuente untracked de la rama se conserva):
+  - `evidence_ledger.csv`: 124 filas dup -> 3 unicas. CAUSA RAIZ: `append_record`
+    appendeaba siempre y el propio test suite corre profiles -> regrowth. FIX:
+    `research_workflows/shared/evidence_ledger.py` `append_record` ahora es IDEMPOTENTE
+    (no re-appendea fila identica). Verificado: corre 2x + suite y queda en 3 filas.
+  - `multiagente_conn/tools/ip_protector.py`: excluido del tracking (`.gitignore` +
+    `git rm --cached`; archivo conservado en disco). Decision recomendada: excluir, no
+    sanitizar a ciegas (legacy patente abandonada).
+
+Verificacion:
+- `python -m py_compile` (repurposing/engine/test) -> OK.
+- Dirigidos: `pytest -q tests/test_repurposing_catalog.py tests/test_molecular_concept_constructor.py
+  tests/test_gui_design_contract.py tests/test_aggressive_hypothesis_search.py` -> 24 passed.
+- `pytest -q tests/test_research_workflows_core.py ...` -> 16 passed (ledger idempotente).
+- **Completa: `python -m pytest -q tests` -> 206 passed, 0 fallos** (254s).
+- `status_builder` importa y construye con el catalogo embebido (`repurposing.total=4`).
+- Smoke Tk sigue bloqueado por Tcl local (`init.tcl`); no es fallo del cambio.
+
+Pendiente / siguiente:
+- COMMIT pendiente (no commiteado aun): incluye el fuente de la rama (Codex + esta sesion).
+  Antes de push, revisar que `branches/molecular_concept_constructor/reports/` y el untrack
+  de `ip_protector.py` queden bien (reports ya gitignored).
+- Opcional: conseguir/procesar LINCS L1000 real para desbloquear la combo (hoy RED).
+- H6/H7 (densidad/escudo dual) NO se agregaron por farmacologicamente fragiles; H8
+  (ablacion local) es modalidad clinica, no in-silico (catalogar, no "disenar").

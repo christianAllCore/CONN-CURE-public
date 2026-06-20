@@ -582,7 +582,7 @@
     },
     {
       "route_id": "diagnostic_stratification",
-      "route_name": "Diagnostico accesible (huella esteroidea)",
+      "route_name": "Estratificacion accesible (huella esteroidea)",
       "route_goal": "Estratificar el subtipo de APA con una senal accesible (huella esteroidea por LC-MS/MS) donde no hay AVS ni PET. Foco LATAM.",
       "inputs": [
         "Perfil de esteroides (18-oxocortisol) por LC-MS/MS",
@@ -665,6 +665,58 @@
       ],
       "enabled": true,
       "notes": "Cataloga mutaciones recurrentes; secuencias de UniProt real, NO inventadas. AMBER hasta MS. KCNJ5 G151R/L168R = subtipo mas frecuente."
+    },
+    {
+      "route_id": "molecular_concept_constructor",
+      "route_name": "Constructor conceptual molecular",
+      "route_goal": "Convertir estrategias de sustancia en arquetipos abstractos revisables, con compuertas STOP/GO y sin estructuras, SMILES, secuencias, dosis ni sintesis.",
+      "inputs": [
+        "HTR4 / selectivity hints",
+        "Theranostic and safety blockers",
+        "APA vs normal adrenal contrast requirements",
+        "External review requirements"
+      ],
+      "outputs": [
+        "Top 3 arquetipos abstractos para revision",
+        "Matriz de barreras de seguridad por estrategia",
+        "Preguntas baratas de falsacion",
+        "Lista de salidas bloqueadas (SMILES, secuencias, dosis, sintesis)"
+      ],
+      "scoring_dimensions": [
+        "external_control",
+        "bbb_exclusion",
+        "peripheral_offtarget_risk",
+        "apa_selectivity_debt",
+        "constructability_without_actionability"
+      ],
+      "safety_gates": [
+        "no_smiles",
+        "no_synthesis",
+        "no_payload_recipe",
+        "no_dose",
+        "no_actionable_sequences",
+        "expert_review_only"
+      ],
+      "maturity_level": "abstract_constructor_v1",
+      "dependencies": [
+        "selectivity_engine",
+        "theranostics",
+        "adversarial_falsifier"
+      ],
+      "visualization_color": "#14b8a6",
+      "visualization_color_label": "teal_constructor",
+      "icon": "MC",
+      "current_status": "DATA_AVAILABLE",
+      "current_priority": "high",
+      "badges": [
+        "abstract-only",
+        "no-smiles",
+        "no-synthesis",
+        "no-dose",
+        "expert-review"
+      ],
+      "enabled": true,
+      "notes": "Constructor de arquetipos, no de moleculas fabricables. Mantiene lab_ready=False y bloquea cualquier salida accionable."
     }
   ]
 }

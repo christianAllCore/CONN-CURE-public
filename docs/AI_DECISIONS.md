@@ -401,6 +401,65 @@ v27–v28.5.1-A + Copyright eCO #1-15173364301.
 
 ---
 
+## 16. Constructor conceptual molecular: arquetipos, no estructuras fabricables (2026-06-20)
+
+**Regla**: cualquier "constructor" de molecula/sustancia dentro de CONN-CURE
+debe emitir solo arquetipos abstractos, barreras de seguridad, preguntas de
+falsacion y criterios STOP/GO.
+
+**Por que**: el usuario necesita que el pipeline no se quede solo en falsificar;
+tambien debe razonar sobre que clase de sustancia seria necesaria. Pero el
+proyecto sigue siendo hypothesis-generating: no puede generar SMILES, estructuras,
+payloads, secuencias accionables, dosis ni rutas de sintesis.
+
+**Como aplicar**:
+- ✅ Permitido: clases abstractas (p. ej. "ligando HTR4 periferico con control
+  local"), matriz RED/AMBER, evidencia faltante, riesgo corazon/SNC/rinon,
+  contraste APA vs adrenal normal, revision experta.
+- ✅ Permitido: marcar estrategias bloqueadas, como doble llave CYP11B2, hasta
+  demostrar separacion B2-vs-B1.
+- ❌ Prohibido: SMILES, estructura exacta, warhead/payload concreto, grupo
+  escindible, receta, dosis, secuencia accionable o protocolo.
+- ❌ Prohibido: cambiar gates, scores o `lab_ready`; el constructor siempre deja
+  `lab_ready=False` y `primary=0`.
+
+**Referencia**: `branches/molecular_concept_constructor/` y
+`docs/MOLECULAR_CONCEPT_CONSTRUCTOR.md` (sesion Codex 2026-06-20).
+
+---
+
+## 17. Repurposing de genericos = small molecules; 3 fronteras de honestidad (2026-06-20)
+
+**Regla**: el catalogo de repurposing (Hipotesis 9, `branches/molecular_concept_constructor/repurposing.py`)
+es de HIPOTESIS de farmacos genericos para hiperplasia bilateral. Tres correcciones
+son obligatorias y estan hardcodeadas como guards; NO re-implementar la version
+"literal" de los prompts Gemini/Mythos 5:
+
+1. **netMHCpan/PRIME NO aplican a moleculas pequenas.** Predicen union peptido-MHC;
+   un generico no tiene secuencia. Campo = `NOT_APPLICABLE_SMALL_MOLECULE`. El suite
+   inmuno solo corre sobre la rama de peptidos/carrier-peptide.
+2. **No inventar sinergia LINCS L1000.** No hay dataset L1000 local. Campo de sinergia =
+   `DATA_GAP_BLOCKED`; la combinacion "1+1=5" queda RED hasta tener datos reales o
+   evidencia publicada (Europe PMC via `branches.literature_evidence`).
+3. **No predecir "% de cortisol".** El gate CYP11B2-vs-CYP11B1 es un criterio CONCEPTUAL
+   de muerte para revision experta, no un numero (no hay docking dual instalado).
+
+**Por que**: implementar el "final_therapeutic_product.json / perfect recipe" tal cual
+fabricaria evidencia y romperia el ADN del proyecto (nunca lab-ready). El valor honesto
+es catalogar hipotesis accesibles en LATAM, todas AMBER/RED, `lab_ready=False`.
+
+**Como aplicar**:
+- ✅ Repurposing como hipotesis con clase de farmaco generico, gate B2-vs-B1 conceptual,
+  accesibilidad LATAM como criterio (no score decimal inventado).
+- ✅ El catalogo se embebe en `molecular_concept_constructor` (ruta/boton/reporte ya
+  existentes lo muestran); tambien corre solo: `python -m branches.molecular_concept_constructor.repurposing`.
+- ❌ No pasar genericos por netMHCpan; no emitir numeros de sinergia o de cortisol.
+
+**Referencia**: `branches/molecular_concept_constructor/repurposing.py`,
+`tests/test_repurposing_catalog.py` (sesion Claude 2026-06-20).
+
+---
+
 ## Decisiones futuras (placeholder)
 
 > Cuando tomes una decisión nueva, añádela aquí con formato:

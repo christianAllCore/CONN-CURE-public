@@ -1,5 +1,112 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): repurposing Hipotesis 9 + 3 fronteras + limpieza
+
+Tarea: activar Hipotesis 9 (repurposing de genericos para hiperplasia bilateral, LATAM)
+dentro de `branches/molecular_concept_constructor/`, integrar y limpiar deuda.
+
+Hecho (gates intactos, `lab_ready=False`):
+- NUEVO `branches/molecular_concept_constructor/repurposing.py` (6 hipotesis con gate por
+  mecanismo): macrolido/KCNJ5 (la mas fundada, AMBER), CCB/CACNA1D, metformina/mTOR,
+  estatina, niclosamida/Wnt-CTNNB1, combo RED. Embebido en `engine.build_summary()` ->
+  lo muestra el boton/reporte/status existentes (sin ruta nueva).
+  Runnable: `python -m branches.molecular_concept_constructor.repurposing`.
+- 3 correcciones honestas hardcodeadas (AI_DECISIONS #17): inmuno N/A para small molecules,
+  sinergia LINCS = DATA_GAP_BLOCKED (no inventada), gate B2-vs-B1 conceptual (sin % cortisol).
+- NUEVO `tests/test_repurposing_catalog.py` (4).
+- Limpieza: `evidence_ledger.csv` 124->3 filas + `append_record` IDEMPOTENTE (research_workflows);
+  `ip_protector.py` excluido del tracking (.gitignore + `git rm --cached`, archivo conservado).
+- Verificacion: `pytest -q tests` -> **206 passed, 0 fallos**.
+
+PENDIENTE: commit+push (incluye fuente de la rama de Codex + esta sesion; aun sin commitear).
+Smoke Tk bloqueado por Tcl local (no es fallo de codigo).
+
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): constructor conceptual molecular integrado
+
+Pedido: "agregar al pipeline no solo el falsificador sino tambien crear el constructor
+de la molecula o sustancia". Se implemento con frontera segura: constructor SI, pero
+solo de arquetipos abstractos revisables; NO SMILES, NO estructura exacta, NO payload,
+NO dosis, NO sintesis, NO secuencias accionables.
+
+Hecho:
+- Nueva rama `branches/molecular_concept_constructor/` con CLI
+  `python -m branches.molecular_concept_constructor`.
+- El motor genera 4 arquetipos (estrategias A-D), promueve 3 AMBER a revision y deja
+  la doble-llave CYP11B2 en RED por riesgo B2-vs-B1. Siempre `lab_ready=False`,
+  `constructible_now=False`, `primary=0`, `green=0`.
+- Reportes: `docs/MOLECULAR_CONCEPT_CONSTRUCTOR.md` + HTML/JSON regenerables en
+  `branches/molecular_concept_constructor/reports/` (gitignored).
+- Integracion GUI bilingue:
+  - Mapa/route screen: labels ES/EN, reporte abrible, comando ejecutable y evidencia
+    "arquetipos abstractos / abstract archetypes".
+  - Process Center: boton `branches.molecular_concept_constructor`.
+  - Candidate Factory: el flujo ahora corre busqueda agresiva y despues constructor
+    conceptual antes de actualizar mapa.
+  - Guia `ROUTE_GUIDANCE` ES/EN + escalera STOP/GO ES/EN.
+- `dynamic_map/status_builder.py` ahora enriquece la nueva ruta; `dynamic_status.json`
+  muestra `generated=4`, `reserve=3`, `excluded=1`, `amber=3`, `red=1`,
+  `best_candidate=htr4_photo_local_activation`.
+- `branches/aggressive_hypothesis_search` incluye el constructor en la familia de
+  modalidades/rutas no quirurgicas como paso posterior.
+- Nueva regla en `docs/AI_DECISIONS.md` #16: constructor conceptual = arquetipos, no
+  estructuras fabricables.
+
+Verificacion:
+- `python -m py_compile ...` (nueva rama + GUI/status/tests tocados) -> OK.
+- `python -m json.tool dynamic_map/conn_cure_route_registry.json` -> OK.
+- `python -m pytest -q tests/test_molecular_concept_constructor.py tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_validation_ladders.py tests/test_aggressive_hypothesis_search.py` -> 28 passed.
+- `python -m pytest -q tests` -> 200 passed, 2 skipped.
+- `git -c safe.directory=C:/DATA_LEAD_EC/PA_GUI diff --check` -> OK; solo avisos CRLF.
+- Smoke Tk oficial sigue bloqueado por entorno local Tcl:
+  `_tkinter.TclError: Can't find a usable init.tcl...`.
+
+Pendiente real:
+- El arbol ya venia sucio con artefactos generados/timestamps de sesiones previas
+  (`research_workflows/reports/evidence_ledger.csv`, V30, etc.). No limpiar ni revertir
+  sin instruccion explicita.
+- Decidir sanitizar/excluir legacy protegido `multiagente_conn/tools/ip_protector.py`
+  sigue pendiente.
+
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): cierre de integracion bilingue GUI/mapa
+
+Pedido: continuar tras auditoria profunda del trabajo de Claude y terminar huecos de
+doble idioma / GUI para las rutas nuevas. Hecho:
+- GUI subprocess ahora hereda idioma activo via `CONN_CURE_LANG` tanto desde
+  `gui/process_center_panel.py` como desde la ventana de ruta en
+  `gui/discovery_map_panel.py`; los reportes `branches.report_i18n` ya no caen
+  siempre al espanol cuando la GUI esta en ingles.
+- `diagnostic_stratification` y `neoantigen_catalog` quedaron como comandos de
+  primera clase en Process Center y con reportes HTML abribles desde Process Center
+  y desde la pantalla de ruta.
+- El mapa visual conserva el flujo principal y agrega una franja bilingue de
+  "Rutas adicionales" para rutas registradas que antes quedaban invisibles por el
+  limite de 2 nodos por etapa (incluye safety overflow, coexpression/falsifier/
+  wetlab, diagnostica y neoantigenos).
+- `dynamic_map/status_builder.py` ahora enriquece `dynamic_status` para las dos
+  rutas nuevas: score conservador, counts, blocker, next_action y validation_requirement.
+- Framing visible suavizado: "Diagnostico accesible" -> "Estratificacion accesible"
+  en GUI/ladder/registry/reporte generado, manteniendo advertencias "NO diagnostico".
+
+Verificacion:
+- `python -m pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_validation_ladders.py tests/test_diagnostic_stratification.py tests/test_neoantigen_catalog.py tests/test_aggressive_hypothesis_search.py` -> 33 passed.
+- `python -m pytest -q tests` -> 196 passed, 2 skipped (201.62s).
+- `python -m pytest -q` desde raiz NO es una invocacion valida ahora: intenta recolectar
+  backups historicos y `multiagente_conn/apps` (NetMHCpan) con permisos/symlinks.
+- `python -m py_compile gui/discovery_map_panel.py gui/process_center_panel.py dynamic_map/status_builder.py branches/diagnostic_stratification/engine.py branches/neoantigen_catalog/engine.py` -> OK.
+- Smoke Tkinter del proyecto BLOQUEADO por entorno: `_tkinter.TclError: Can't find a usable init.tcl...` incluso con `TCL_LIBRARY`/`TK_LIBRARY` apuntando a Python310/tcl. No parece fallo de codigo.
+
+Pendiente real:
+- Decidir sanitizar/excluir legacy protegido `multiagente_conn/tools/ip_protector.py`
+  y otros tools antiguos con framing vacuna/cura/tratamiento.
+- Limpiar artefactos generados/timestamps y duplicados de `research_workflows/reports/evidence_ledger.csv`
+  antes de commit/push.
+
+---
+
 ## 2026-06-20 (cont.) - Claude (CLAUDE_SOLO): rama diagnostica + catalogo neoantigenos + GUI
 
 Pedido: explorar la rama diagnostica accesible (LATAM) y los neoantigenos para TODAS
@@ -17,7 +124,8 @@ las mutaciones, integrados al mapa bilingue con ayuda. Hecho (aditivo, honesto):
   conn_cure_route_registry.json (15 rutas). status_builder OK, GUI importa OK.
 - Verificacion: 27 tests (contrato GUI + guidance + 2 ramas) + suite completa re-corriendo.
 
-PENDIENTE: commit+push. (Sigue pendiente decision ip_protector.py legacy.)
+Nota Codex: commit+push de esta seccion fue confirmado despues en `3283e8f`.
+Sigue pendiente decision `ip_protector.py` legacy.
 
 ---
 

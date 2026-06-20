@@ -17,7 +17,7 @@ from typing import Any
 
 ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
     "diagnostic_stratification": {
-        "titulo": "Diagnostico accesible (huella esteroidea)",
+        "titulo": "Estratificacion accesible (huella esteroidea)",
         "etapa_actual": "Etapa 1/4 - Triage de subtipo",
         "tipo_ruta": "Capa de hipotesis/literatura (NO diagnostica)",
         "estado_visual": "Mapa de literatura disponible; requiere validacion local",
@@ -58,6 +58,28 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
         ],
         "has_computational_steps": True,
     },
+    "molecular_concept_constructor": {
+        "titulo": "Constructor conceptual molecular",
+        "etapa_actual": "Etapa 3/4 - Constructor abstracto",
+        "tipo_ruta": "Pipeline computacional local (no accionable)",
+        "estado_visual": "Arquetipos disponibles; 0 salidas fabricables",
+        "que_significa": "Convierte estrategias de sustancia en arquetipos abstractos: que blanco, que modalidad, que barrera de seguridad y que dato externo harian falta.",
+        "que_falta": "Falta evidencia externa de contraste APA vs adrenal normal y proteccion de corazon/SNC/rinon. No hay estructura, SMILES, dosis ni sintesis.",
+        "por_que_importa": "Evita quedarse solo en falsificador: ahora el pipeline tambien pregunta que clase de constructo seria necesaria, pero sin saltar a receta ni sobre-afirmar.",
+        "como_cumplirlo": [
+            "Ejecutar el constructor conceptual.",
+            "Revisar el top 3 de arquetipos AMBER y la estrategia RED bloqueada.",
+            "Cruzar cada arquetipo contra HTR4, selectividad, corazon/SNC/rinon y adrenal normal.",
+            "Usar la pregunta barata de cada arquetipo como criterio de falsacion.",
+        ],
+        "accion_segura": "Usar como backlog de arquitectura para revision experta; bloquear estructuras, SMILES, secuencias, dosis y sintesis.",
+        "botones": [
+            {"label": "Ejecutar pasos (constructor)", "action": "exec_steps"},
+            {"label": "Abrir Atlas Molecular", "action": "open_molecular_atlas"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
+    },
     "universal_targets": {
         "titulo": "Blancos comunes",
         "etapa_actual": "Etapa 1/4 — Priorizacion exploratoria",
@@ -86,7 +108,7 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
         "etapa_actual": "Etapa 1/4 - Normalizacion de cartera",
         "tipo_ruta": "Pipeline computacional local",
         "estado_visual": "Con datos; 0 primary automatico",
-        "que_significa": "Integra fuentes locales ya generadas (seed, cartera teranostica, GSE64957, HPA, GTEx/UniProt y CSVs externos) para fabricar hipotesis comparables.",
+        "que_significa": "Integra fuentes locales ya generadas (seed, cartera teranostica, GSE64957, HPA, GTEx/UniProt y CSVs externos) para fabricar hipotesis comparables y construir arquetipos abstractos revisables.",
         "que_falta": "Falta evidencia externa amplia (MS, IHC/proteina de superficie, 2do dataset APA independiente y revision experta).",
         "por_que_importa": "Evita pedir mas ciclos al mismo pipeline sin normalizar primero la evidencia que ya existe.",
         "como_cumplirlo": [
@@ -94,9 +116,10 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
             "Regenerar la cartera teranostica base.",
             "Generar Candidate Factory ampliada.",
             "Generar busqueda agresiva opt-in para abrir rutas nuevas y falsarlas.",
+            "Generar el constructor conceptual molecular para convertir rutas en arquetipos no accionables.",
             "Actualizar dynamic_status y revisar el reporte HTML.",
         ],
-        "accion_segura": "Ejecutar los pasos en orden y usar el plan agresivo solo como backlog de hipotesis para revision, no como lab-ready.",
+        "accion_segura": "Ejecutar los pasos en orden y usar el plan agresivo + constructor solo como backlog de hipotesis para revision, no como lab-ready.",
         "botones": [
             {"label": "Ejecutar pasos (factory)", "action": "exec_steps"},
             {"label": "Abrir Atlas Molecular", "action": "open_molecular_atlas"},
@@ -374,6 +397,7 @@ _BTN_EN: dict[str, str] = {
     "Ejecutar pasos (co-expresion)": "Run steps (co-expression)",
     "Ejecutar pasos (red-team)": "Run steps (red-team)",
     "Ejecutar pasos (triage + shortlist)": "Run steps (triage + shortlist)",
+    "Ejecutar pasos (constructor)": "Run steps (constructor)",
     "Ver escalera STOP/GO": "View STOP/GO ladder",
 }
 
@@ -398,7 +422,7 @@ def _with_ladder_button(guidance: dict[str, Any], english: bool) -> dict[str, An
 # Traduccion EN por ruta (solo campos de texto; los botones se traducen via _BTN_EN).
 ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
     "diagnostic_stratification": {
-        "titulo": "Accessible diagnosis (steroid fingerprint)",
+        "titulo": "Accessible stratification (steroid fingerprint)",
         "etapa_actual": "Stage 1/4 - Subtype triage",
         "tipo_ruta": "Hypothesis/literature layer (NOT diagnostic)",
         "estado_visual": "Literature map available; needs local validation",
@@ -429,6 +453,22 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
         ],
         "accion_segura": "Keep each neoantigen in AMBER until MS. Never invent peptide sequences.",
     },
+    "molecular_concept_constructor": {
+        "titulo": "Molecular concept constructor",
+        "etapa_actual": "Stage 3/4 - Abstract constructor",
+        "tipo_ruta": "Local computational pipeline (non-actionable)",
+        "estado_visual": "Archetypes available; 0 buildable outputs",
+        "que_significa": "Turns substance strategies into abstract archetypes: target, modality, safety barrier and external evidence needed.",
+        "que_falta": "External evidence is missing for APA vs normal-adrenal contrast and heart/CNS/kidney protection. No structure, SMILES, dose or synthesis is emitted.",
+        "por_que_importa": "Prevents the pipeline from stopping at falsification only: it also asks what class of construct would be needed, without jumping to recipes or overclaiming.",
+        "como_cumplirlo": [
+            "Run the concept constructor.",
+            "Review the top 3 AMBER archetypes and the blocked RED strategy.",
+            "Cross-check each archetype against HTR4, selectivity, heart/CNS/kidney and normal adrenal.",
+            "Use each archetype's cheap question as its falsification criterion.",
+        ],
+        "accion_segura": "Use as an architecture backlog for expert review; block structures, SMILES, sequences, dose and synthesis.",
+    },
     "universal_targets": {
         "titulo": "Common targets",
         "etapa_actual": "Stage 1/4 — Exploratory prioritization",
@@ -450,7 +490,7 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
         "etapa_actual": "Stage 1/4 - Portfolio normalization",
         "tipo_ruta": "Local computational pipeline",
         "estado_visual": "With data; 0 automatic primary candidates",
-        "que_significa": "Integrates already-generated local sources (seed, theranostic portfolio, GSE64957, HPA, GTEx/UniProt and external CSVs) to build comparable hypotheses.",
+        "que_significa": "Integrates already-generated local sources (seed, theranostic portfolio, GSE64957, HPA, GTEx/UniProt and external CSVs) to build comparable hypotheses and abstract reviewable archetypes.",
         "que_falta": "Broader external evidence is missing (MS, IHC/surface protein, a 2nd independent APA dataset and expert review).",
         "por_que_importa": "Avoids asking the same pipeline for more cycles before normalizing the evidence that already exists.",
         "como_cumplirlo": [
@@ -458,9 +498,10 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
             "Regenerate the base theranostic portfolio.",
             "Generate the extended Candidate Factory.",
             "Generate the opt-in aggressive search plan to open new routes and falsify them.",
+            "Generate the molecular concept constructor to turn routes into non-actionable archetypes.",
             "Update dynamic_status and review the HTML report.",
         ],
-        "accion_segura": "Run the steps in order and use the aggressive plan only as a review-hypothesis backlog, not lab-ready.",
+        "accion_segura": "Run the steps in order and use the aggressive plan + constructor only as a review-hypothesis backlog, not lab-ready.",
     },
     "apa_normal_safety_gate": {
         "titulo": "Safety filter",

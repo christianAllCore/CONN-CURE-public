@@ -14,7 +14,7 @@ STEP_KEYS = {"gate", "go", "stop", "next", "adjustment"}
 
 VALIDATION_LADDERS_ES: dict[str, dict[str, Any]] = {
     "diagnostic_stratification": {
-        "title": "Diagnostico accesible (huella esteroidea) - escalera STOP/GO",
+        "title": "Estratificacion accesible (huella esteroidea) - escalera STOP/GO",
         "summary": "Validar un triage de subtipo accesible (sin AVS/PET) antes de cualquier uso.",
         "steps": [
             {"gate": "1. Asociacion publicada",
@@ -53,6 +53,27 @@ VALIDATION_LADDERS_ES: dict[str, dict[str, Any]] = {
              "stop": "STOP en AMBER mientras solo haya prediccion; sin ensayos de celulas T.",
              "next": "MS dirigida + control de reactividad cruzada con lo propio.",
              "adjustment": "Mantener AMBER; bloquear gasto en T-cell hasta MS."},
+        ],
+    },
+    "molecular_concept_constructor": {
+        "title": "Constructor conceptual molecular - escalera STOP/GO",
+        "summary": "Construir arquetipos revisables sin emitir estructuras ni recetas.",
+        "steps": [
+            {"gate": "1. Guardrail de salida",
+             "go": "GO si el reporte solo contiene clases abstractas, barreras y preguntas de falsacion.",
+             "stop": "STOP si aparece estructura, SMILES, secuencia, dosis o sintesis.",
+             "next": "Revisar el top 3 AMBER.",
+             "adjustment": "Borrar salida accionable y bajar a arquetipo abstracto."},
+            {"gate": "2. Barrera HTR4 periferica",
+             "go": "GO si cada arquetipo declara riesgo corazon/SNC/rinon y el dato externo que lo resolveria.",
+             "stop": "STOP si la union a HTR4 se trata como selectividad APA suficiente.",
+             "next": "Pedir evidencia HTR4/proteina APA vs adrenal normal y tejidos criticos.",
+             "adjustment": "Volver al falsificador o bajar prioridad."},
+            {"gate": "3. Doble llave B2-vs-B1",
+             "go": "GO solo como RED documentado hasta demostrar separacion B2-vs-B1.",
+             "stop": "STOP si se propone grupo escindible o activacion concreta.",
+             "next": "Revision experta de paralogos; si no separa, la estrategia muere.",
+             "adjustment": "Mantener la estrategia como bloqueada, no como candidata."},
         ],
     },
     "candidate_factory": {
@@ -414,7 +435,7 @@ VALIDATION_LADDERS_ES: dict[str, dict[str, Any]] = {
 
 VALIDATION_LADDERS_EN: dict[str, dict[str, Any]] = {
     "diagnostic_stratification": {
-        "title": "Accessible diagnosis (steroid fingerprint) - STOP/GO ladder",
+        "title": "Accessible stratification (steroid fingerprint) - STOP/GO ladder",
         "summary": "Validate an accessible subtype triage (no AVS/PET) before any use.",
         "steps": [
             {"gate": "1. Published association",
@@ -453,6 +474,27 @@ VALIDATION_LADDERS_EN: dict[str, dict[str, Any]] = {
              "stop": "STOP at AMBER while only prediction exists; no T-cell assays.",
              "next": "Targeted MS + self cross-reactivity control.",
              "adjustment": "Keep AMBER; block T-cell spend until MS."},
+        ],
+    },
+    "molecular_concept_constructor": {
+        "title": "Molecular concept constructor - STOP/GO ladder",
+        "summary": "Build reviewable archetypes without emitting structures or recipes.",
+        "steps": [
+            {"gate": "1. Output guardrail",
+             "go": "GO if the report only contains abstract classes, barriers and falsification questions.",
+             "stop": "STOP if any structure, SMILES, sequence, dose or synthesis appears.",
+             "next": "Review the AMBER top 3.",
+             "adjustment": "Remove actionable output and downgrade to abstract archetype."},
+            {"gate": "2. Peripheral HTR4 barrier",
+             "go": "GO if each archetype states heart/CNS/kidney risk and the external data that would resolve it.",
+             "stop": "STOP if HTR4 binding is treated as sufficient APA selectivity.",
+             "next": "Request HTR4/protein evidence in APA vs normal adrenal and critical tissues.",
+             "adjustment": "Return to falsifier or lower priority."},
+            {"gate": "3. B2-vs-B1 dual key",
+             "go": "GO only as documented RED until B2-vs-B1 separation is shown.",
+             "stop": "STOP if a cleavable group or concrete activation is proposed.",
+             "next": "Paralog expert review; if it does not separate, the strategy dies.",
+             "adjustment": "Keep the strategy blocked, not candidate-like."},
         ],
     },
     "candidate_factory": {

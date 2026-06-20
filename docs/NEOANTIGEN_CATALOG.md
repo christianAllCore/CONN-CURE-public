@@ -2,7 +2,7 @@
 
 > Catalogo de hipotesis. Mutaciones recurrentes de literatura (verificar ClinVar/COSMIC). Las secuencias peptidicas se generan de UniProt REAL, no se inventan. Cada neoantigeno: PREDICHO -> AMBER hasta MS de presentacion. NO valida, NO lab_ready. Estado maximo: revision por experto.
 
-Generado: 2026-06-20T15:51:42
+Generado: 2026-06-20T16:30:38
 
 **Genes:** ATP1A1, ATP2B3, CACNA1D, CACNA1H, CTNNB1, KCNJ5
 

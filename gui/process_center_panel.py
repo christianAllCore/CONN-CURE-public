@@ -44,6 +44,8 @@ PROCESS_GROUPS = [
         "why_es": "Recalcula rutas existentes sin relajar filtros ni promover candidatos.",
         "why_en": "Recomputes existing routes without relaxing filters or promoting candidates.",
         "steps": [
+            ("Estratificacion accesible por esteroides", "Accessible steroid stratification", "branches.diagnostic_stratification"),
+            ("Catalogo de neoantigenos", "Neoantigen catalog", "branches.neoantigen_catalog"),
             ("Cartera teranóstica", "Theranostic portfolio", "branches.theranostics.report"),
             ("Firma inmunopeptidómica APA", "APA immunopeptidome signature", "branches.immunopeptidomics_atlas.report"),
         ],
@@ -56,6 +58,7 @@ PROCESS_GROUPS = [
         "steps": [
             ("Candidate Factory ampliada", "Extended Candidate Factory", "branches.candidate_factory.report"),
             ("Busqueda agresiva de hipotesis", "Aggressive hypothesis search", "branches.aggressive_hypothesis_search"),
+            ("Constructor conceptual molecular", "Molecular concept constructor", "branches.molecular_concept_constructor"),
         ],
     },
     {
@@ -70,9 +73,12 @@ PROCESS_GROUPS = [
 ]
 
 REPORTS = [
+    ("Accessible Stratification HTML", PROJECT_ROOT / "branches" / "diagnostic_stratification" / "reports" / "diagnostic_stratification.html"),
+    ("Neoantigen Catalog HTML", PROJECT_ROOT / "branches" / "neoantigen_catalog" / "reports" / "neoantigen_catalog.html"),
     ("Candidate Factory HTML", PROJECT_ROOT / "branches" / "candidate_factory" / "reports" / "candidate_factory_report.html"),
     ("Candidate Factory CSV", PROJECT_ROOT / "branches" / "candidate_factory" / "reports" / "candidate_factory_portfolio.csv"),
     ("Aggressive Hypothesis Search", PROJECT_ROOT / "branches" / "aggressive_hypothesis_search" / "reports" / "aggressive_hypothesis_search.html"),
+    ("Molecular Concept Constructor", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_concept_constructor.html"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]
@@ -323,6 +329,7 @@ class ProcessCenterPanel(tk.Frame):
                 env = dict(os.environ)
                 env["PYTHONIOENCODING"] = "utf-8"
                 env["PYTHONPATH"] = str(PROJECT_ROOT)
+                env["CONN_CURE_LANG"] = "en" if _eng() else "es"
                 kwargs: dict[str, Any] = dict(
                     cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace", env=env)

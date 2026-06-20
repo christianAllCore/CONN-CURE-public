@@ -120,8 +120,13 @@ workflow_config.json
 multiagente_conn/borradores_email/
 v30_research/outreach_package/
 
+# Legacy de la patente abandonada con framing "cura/curative" (excluir del repo publico,
+# no sanitizar a ciegas). Decision: AI_CURRENT_TASK / AI_DECISIONS.
+multiagente_conn/tools/ip_protector.py
+
 branches/selectivity_engine/reports/
 branches/literature_evidence/reports/
 branches/combinatorial_specificity/reports/
 branches/diagnostic_stratification/reports/
 branches/neoantigen_catalog/reports/
+branches/molecular_concept_constructor/reports/

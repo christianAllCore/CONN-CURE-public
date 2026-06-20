@@ -135,8 +135,8 @@ def build_summary() -> dict:
 
 
 def build_markdown(summary: dict) -> str:
-    out = [L("# DIAGNOSTICO ACCESIBLE: subtipo de APA por huella esteroidea",
-             "# ACCESSIBLE DIAGNOSIS: APA subtype by steroid fingerprint"), "",
+    out = [L("# ESTRATIFICACION ACCESIBLE: subtipo de APA por huella esteroidea",
+             "# ACCESSIBLE STRATIFICATION: APA subtype by steroid fingerprint"), "",
            f"> {summary['disclaimer']}", "",
            f"{L('Generado', 'Generated')}: {summary['generated']}", "",
            f"**{L('Objetivo', 'Goal')}:** {summary['goal']}", "",

@@ -1,8 +1,8 @@
-# DIAGNOSTICO ACCESIBLE: subtipo de APA por huella esteroidea
+# ESTRATIFICACION ACCESIBLE: subtipo de APA por huella esteroidea
 
 > Capa de hipotesis/literatura. NO es un test diagnostico, NO reemplaza AVS ni genotipado, hay solapamiento entre subtipos. Requiere validacion clinica local. Estado maximo: revision por experto.
 
-Generado: 2026-06-20T15:51:42
+Generado: 2026-06-20T16:30:37
 
 **Objetivo:** Estratificar subtipo de APA con una senal accesible (huella esteroidea) donde no hay AVS ni PET. Util sobre todo para LATAM.
 

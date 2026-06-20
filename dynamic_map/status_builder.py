@@ -77,6 +77,24 @@ def _build_route_block(route: Route) -> dict:
         except Exception:
             pass
 
+    if route.route_id == "diagnostic_stratification":
+        try:
+            _augment_diagnostic_stratification(block)
+        except Exception:
+            pass
+
+    if route.route_id == "neoantigen_catalog":
+        try:
+            _augment_neoantigen_catalog(block)
+        except Exception:
+            pass
+
+    if route.route_id == "molecular_concept_constructor":
+        try:
+            _augment_molecular_concept_constructor(block)
+        except Exception:
+            pass
+
     if route.route_id == "coexpression_hypothesis":
         try:
             _augment_branch(block, "branches.coexpression_hypothesis.report")
@@ -242,6 +260,85 @@ def _augment_theranostics(block: dict) -> None:
         pass
     block.update(build_branch_status())
     block["route_name"] = "Theranostic Route"
+
+
+def _augment_diagnostic_stratification(block: dict) -> None:
+    import json as _json
+    from branches.diagnostic_stratification import engine
+
+    try:
+        summary = _json.loads(engine.SUMMARY_JSON.read_text(encoding="utf-8"))
+    except Exception:
+        summary = engine.build_summary()
+    subtypes = summary.get("subtypes", []) or []
+    n = len(subtypes)
+    block.update({
+        "status": "DATA_AVAILABLE",
+        "readiness_score": 18.0,
+        "candidate_counts": {
+            "generated": n,
+            "primary": 0,
+            "reserve": n,
+            "documented": n,
+            "excluded": 0,
+        },
+        "safety": {"green": 0, "amber": n, "red": 0, "black": 0},
+        "best_candidate": summary.get("key_analyte", "18-oxocortisol"),
+        "main_blocker": (
+            "Requires a local APA cohort with known genotype and LC-MS/MS steroid panel; "
+            "triage only, not a diagnostic replacement."
+        ),
+        "next_action": (
+            "Calibrate the 18-oxocortisol cutoff locally and keep the route at expert review."
+        ),
+        "last_change": summary.get("generated", ""),
+        "evidence_completeness": 30.0,
+        "validation_requirement": (
+            "Local genotyped APA cohort + LC-MS/MS steroid panel; does not replace AVS/genotyping."
+        ),
+    })
+
+
+def _augment_neoantigen_catalog(block: dict) -> None:
+    import json as _json
+    from branches.neoantigen_catalog import engine
+
+    try:
+        summary = _json.loads(engine.SUMMARY_JSON.read_text(encoding="utf-8"))
+    except Exception:
+        summary = engine.build_summary()
+    total = int(summary.get("total_mutations", 0) or 0)
+    covered = int(summary.get("covered_in_project", 0) or 0)
+    missing = int(summary.get("needs_generation", 0) or 0)
+    block.update({
+        "status": "DATA_AVAILABLE",
+        "readiness_score": 22.0,
+        "candidate_counts": {
+            "generated": total,
+            "primary": 0,
+            "reserve": missing,
+            "documented": covered,
+            "excluded": 0,
+        },
+        "safety": {"green": 0, "amber": total, "red": 0, "black": 0},
+        "best_candidate": "hotspot panel",
+        "main_blocker": (
+            "HLA binding predictions and natural presentation MS are still missing; "
+            "all entries remain AMBER."
+        ),
+        "next_action": (
+            "Fetch real UniProt sequences, generate windows, run HLA prediction, then require MS."
+        ),
+        "last_change": summary.get("generated", ""),
+        "evidence_completeness": 25.0,
+        "validation_requirement": "HLA prediction plus APA HLA-ligand MS; no invented sequences.",
+    })
+
+
+def _augment_molecular_concept_constructor(block: dict) -> None:
+    from branches.molecular_concept_constructor import engine
+
+    block.update(engine.build_branch_status())
 
 
 def _global_hypothesis_summary() -> dict:
