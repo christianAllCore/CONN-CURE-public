@@ -217,7 +217,7 @@ SCREEN_HELP = {
                 "Lee Automatic LAB_READY.",
                 "Lee Top route y Best Current Path.",
                 "Lee Main blocker.",
-                "Si aparece PET_IMAGING, interprétalo como ruta de localización/diagnóstico a revisar, no como terapia.",
+                "Si aparece PET_IMAGING, interprétalo como ruta de localización/diagnóstico a revisar, no como acción directa.",
                 "Abre reporte completo y paquete experto.",
             ]),
             nums([

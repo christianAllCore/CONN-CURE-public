@@ -3,7 +3,7 @@
 ## VARIABLE PRINCIPAL
 
 ```
-AI_MODE = CLAUDE_SOLO
+AI_MODE = CODEX_SOLO
 ```
 
 ## Valores permitidos

@@ -2,7 +2,7 @@
 
 Surfaces the rich APA model candidate table IN THE GUI (no hidden-only files):
 the 6 evidence axes, why-status, next-evidence and lab_ready=False per candidate.
-Conservative: computational hypotheses for expert review. NEVER lab-ready/safe/cure.
+Conservative: computational hypotheses for expert review. NEVER lab-ready or safety-established.
 The V35 patch may override run_factory/load_report/open_results; this _build keeps
 self.status/self.text so those overrides keep working.
 """
@@ -55,7 +55,7 @@ HELP_ES = (
     "  Estado: RED / AMBER-HYPOTHESIS / GREEN-COMPUTATIONAL / EXPERT-REVIEW-READY.\n"
     "  Hacé clic en una fila para ver POR QUÉ ese estado y QUÉ EVIDENCIA FALTA.\n\n"
     "LO QUE ESTA PANTALLA *NO* PRUEBA:\n"
-    "  No es lab-ready. No es 'seguro'. No es validación biológica. No es cura.\n"
+    "  No es lab-ready. No establece seguridad ni evidencia biológica.\n"
     "  El máximo estado es EXPERT-REVIEW-READY (hipótesis para revisión experta).\n"
     "  lab_ready = False siempre, hasta que haya evidencia externa real (IHC/MS)."
 )
@@ -77,7 +77,7 @@ HELP_EN = (
     "  Surface = confirmed (HPA) > annotated > unknown > no.\n"
     "  Click a row to see WHY that status and WHAT EVIDENCE IS MISSING.\n\n"
     "WHAT this screen does *NOT* prove:\n"
-    "  Not lab-ready. Not 'safe'. Not biological validation. Not a cure.\n"
+    "  Not lab-ready. Safety and biological evidence are not established.\n"
     "  Max status is EXPERT-REVIEW-READY (hypotheses for expert review).\n"
     "  lab_ready = False always, until real external evidence exists (IHC/MS)."
 )

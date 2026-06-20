@@ -204,13 +204,13 @@ class DashboardPanel(tk.Frame):
         # ── Fila 0 izq: Score global ─────────────────────────────────────────
         card_score = self._card(p, i18n.t("sec_score"), 0, 0, columnspan=1,
             header_tooltip=(
-                "CURE CONFIDENCE SCORE — Puntuación global 0–100\n\n"
-                "Mide el avance computacional hacia una cura viable del Síndrome de Conn.\n"
+                "IN-SILICO MATURITY SCORE — Puntuación global 0–100\n\n"
+                "Mide el avance computacional hacia una hipótesis revisable de Síndrome de Conn.\n"
                 "Se calcula ponderando 8 dimensiones de la investigación.\n\n"
                 "  < 40   Evidencia insuficiente\n"
                 " 40–60   Prometedor, faltan validaciones\n"
                 " 60–85   Sólido, optimizar y completar\n"
-                " ≥ 85    META: recomendar paso a laboratorio físico\n\n"
+                " ≥ 85    META: preparar revisión experta conservadora\n\n"
                 "El dashboard se actualiza automáticamente cada 2 segundos."))
         card_score.columnconfigure(0, weight=1)
 
@@ -234,10 +234,10 @@ class DashboardPanel(tk.Frame):
         _tip(self._score_refresh_btn,
              "Recalcular el score global ahora mismo.\n\n"
              "Lee el estado actual de todos los agentes (sin llamar a APIs)\n"
-             "y reconstruye el Cure Confidence Score desde los JSONs locales.\n"
+             "y reconstruye el In-silico Maturity Score desde los JSONs locales.\n"
              "Útil cuando el proceso no está corriendo y querés ver el valor real.")
         _tip(self._score_label,
-             "CURE CONFIDENCE SCORE (0–100)\n\n"
+             "IN-SILICO MATURITY SCORE (0–100)\n\n"
              "Puntuación global que pondera todas las dimensiones de la investigación.\n\n"
              "  0–40  → Evidencia insuficiente. Continuar investigando.\n"
              " 40–60  → Prometedor. Faltan validaciones clave.\n"
@@ -287,7 +287,7 @@ class DashboardPanel(tk.Frame):
              "El presupuesto máximo se configura en la pestaña Configuración."),
             ("prob",      i18n.t("m_prob"),      "0%",
              "Score global expresado como porcentaje de avance.\n"
-             "Equivale al CURE Confidence Score / 100.\n"
+             "Equivale al In-silico Maturity Score / 100.\n"
              "Meta: 85% para recomendar el paso a laboratorio físico."),
             ("hallazgos", i18n.t("m_hallazgos"), "0",
              "Número total de hallazgos científicos relevantes acumulados.\n"
@@ -366,7 +366,7 @@ class DashboardPanel(tk.Frame):
                 "Cada barra muestra los puntos obtenidos / máximo posible.\n"
                 "La suma de todos los máximos = 100 puntos.\n\n"
                 "  Inmunología    25 pts — epítopos, HLA binding, CD8+/CD4+\n"
-                "  Vacuna ARNm    20 pts — constructo, LNP, estabilidad\n"
+                "  Diseño ARNm    20 pts — constructo, LNP, estabilidad\n"
                 "  Genómica       15 pts — mutaciones KCNJ5/CYP11B2/CACNA1D\n"
                 "  Bioinformática 15 pts — docking, AlphaFold, dinámica molecular\n"
                 "  Seguridad      10 pts — off-targets, toxicidad, PBPK ratio\n"
@@ -380,13 +380,13 @@ class DashboardPanel(tk.Frame):
         dims = [
             ("inmunologia",    "Inmunología",    25, COLOR_C,
              "INMUNOLOGÍA (peso: 25/100)\n\n"
-             "Evalúa la calidad de los epítopos diseñados para la vacuna.\n"
+             "Evalúa la calidad de epítopos como hipótesis peptide-HLA.\n"
              "Incluye: predicción de unión HLA-I/II, activación CD8+/CD4+,\n"
              "score de inmunogenicidad, diversidad de cobertura HLA,\n"
              "y ausencia de secuencias autoinmunes (tolerancia)."),
-            ("vacuna_arnm",    "Vacuna ARNm",    20, COLOR_A,
-             "VACUNA ARNm (peso: 20/100)\n\n"
-             "Evalúa el constructo de ARNm multi-epítopo.\n"
+            ("mrna_design",    "Diseño ARNm",    20, COLOR_A,
+             "DISEÑO ARNm (peso: 20/100)\n\n"
+             "Evalúa un constructo ARNm multi-epítopo como comparación in silico.\n"
              "Incluye: optimización de codones, estructura secundaria del ARN,\n"
              "eficiencia de traducción, estabilidad del ARNm,\n"
              "encapsulación en LNP (nanopartículas lípidas) y targeting adrenal."),
@@ -404,11 +404,11 @@ class DashboardPanel(tk.Frame):
              "y análisis de redes de interacción proteína-proteína."),
             ("seguridad_mecanica","Seguridad",   10, "#ef5350",
              "SEGURIDAD (peso: 10/100)\n\n"
-             "Análisis de riesgos de la terapia propuesta.\n"
+             "Análisis de riesgos de la hipótesis propuesta.\n"
              "Incluye: off-targets (similitud con proteínas humanas normales),\n"
              "toxicidad predictiva (ADMET), riesgo de reactividad cruzada,\n"
              "ratio APA/fasciculata en modelo PBPK (riesgo cortisol),\n"
-             "y análisis de seguridad inmunoterapia."),
+             "y análisis de seguridad inmunológica."),
             ("farmacologia",   "Farmacología",   10, "#66bb6a",
              "FARMACOLOGÍA (peso: 10/100)\n\n"
              "Propiedades farmacocinéticas y farmacodinámicas.\n"
@@ -425,9 +425,9 @@ class DashboardPanel(tk.Frame):
              "y síntesis IA de los hallazgos más relevantes."),
             ("clinica",        "Clínica",         5, "#78909c",
              "CLÍNICA (peso: 5/100)\n\n"
-             "Viabilidad y contexto clínico de la terapia.\n"
+             "Contexto clínico y límites de interpretación.\n"
              "Incluye: revisión de ensayos clínicos relacionados (ClinicalTrials.gov),\n"
-             "comparadores activos y analogias clinicas, sin claim terapeutico cerrado,\n"
+             "comparadores activos y analogias clinicas, sin sobre-afirmacion cerrada,\n"
              "criterios de selección de pacientes con Síndrome de Conn,\n"
              "y requerimientos regulatorios para un IND (Investigational New Drug)."),
         ]
@@ -452,7 +452,7 @@ class DashboardPanel(tk.Frame):
         # ── Fila 2 der: Carrera de estrategias ───────────────────────────────
         card_race = self._card(p, i18n.t("sec_race"), 2, 1,
             header_tooltip=(
-                "CARRERA DE ESTRATEGIAS — Competición entre 3 diseños de vacuna\n\n"
+                "CARRERA DE ESTRATEGIAS — Comparación entre 3 hipótesis computacionales\n\n"
                 "Las tres estrategias compiten para ser la primera en alcanzar\n"
                 "un score compuesto de 0.85 (85%), umbral para recomendar wet-lab.\n\n"
                 "  [A] KCNJ5-G151R Neoantígeno  — Neoantígeno específico de mutación\n"
@@ -474,22 +474,22 @@ class DashboardPanel(tk.Frame):
              "Ventaja: Alta especificidad tumoral (neoantígeno real, no TAA).\n"
              "Limitación: Solo cubre el ~40% de pacientes KCNJ5-mutantes.\n\n"
              "Score: Combinación ponderada de inmunogenicidad + seguridad + viabilidad.\n"
-             "Meta: 0.85 (85%) para recomendar paso a laboratorio físico."),
+             "Meta: 0.85 (85%) para preparar revisión externa conservadora."),
             ("B", "CYP11B2 Tumor-Associated",  COLOR_B,
              "ESTRATEGIA B — CYP11B2 Tumor-Associated Antigen\n\n"
              "Diana: CYP11B2 (aldosteron sintasa), enzima sobreexpresada en el APA.\n"
              "No es una mutación — es un antígeno asociado a tumor (TAA).\n\n"
              "Mecanismo: CYP11B2 se expresa muy poco en tejido normal fuera de la\n"
-             "zona glomerulosa; el APA lo sobreexpresa masivamente → ventana terapéutica.\n\n"
+             "zona glomerulosa; el APA lo sobreexpresa masivamente → ventana diferencial.\n\n"
              "Ventaja: Cubre todos los subtipos de APA (no depende de mutación KCNJ5).\n"
              "Limitación: Riesgo de off-target en zona glomerulosa normal; menor\n"
              "especificidad que un neoantígeno real.\n\n"
-             "Score compuesto 0–1 | Meta: 0.85 para pasar a wet-lab."),
+             "Score compuesto 0–1 | Meta: 0.85 para revisión externa."),
             ("C", "Dual KCNJ5+CYP11B2+CACNA1D", COLOR_C,
              "ESTRATEGIA C — Triple diana combinada\n\n"
              "Diana: Combinación de KCNJ5-G151R + CYP11B2 + CACNA1D (canal de calcio).\n"
              "CACNA1D: mutado en ~10% de APA, activador del canal L-type → hipersecreción.\n\n"
-             "Mecanismo: Vacuna multi-epítopo atacando tres dianas simultáneamente.\n"
+             "Mecanismo: hipótesis multi-epítopo comparando tres dianas simultáneamente.\n"
              "Mayor cobertura de pacientes y menor escape tumoral.\n\n"
              "Ventaja: Cobertura máxima (~85–90% de APA por al menos una diana).\n"
              "           Dificulta el escape tumoral por presión multi-diana.\n"
@@ -571,8 +571,8 @@ class DashboardPanel(tk.Frame):
              "Lista de los hallazgos científicos más relevantes encontrados en el último ciclo.\n"
              "Formato: [Agente] Tipo: Descripción\n\n"
              "Tipos de hallazgo:\n"
-             "  EPÍTOPO        → Péptido candidato para la vacuna identificado\n"
-             "  DIANA          → Gen/proteína validado como diana terapéutica\n"
+             "  EPÍTOPO        → Péptido-HLA candidato identificado\n"
+             "  DIANA          → Gen/proteína priorizado como hipótesis revisable\n"
              "  DOCKING        → Resultado de simulación de unión molecular\n"
              "  BIBLIOGRAFÍA   → Paper relevante encontrado y analizado\n"
              "  SEGURIDAD      → Análisis de riesgo / off-target completado\n"

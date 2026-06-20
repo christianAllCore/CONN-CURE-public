@@ -383,6 +383,7 @@ class MainWindow:
 
         # ℹ️ Ayuda
         info_frame = self._build_info_tab()
+        self._info_frame = info_frame
         self.notebook.add(info_frame, text=i18n.t("tab_help"))
 
         # ── Status Strip persistente + Breadcrumb arriba del notebook ─────
@@ -849,7 +850,7 @@ class MainWindow:
             "My name is Christian Zamora Flores, a researcher from Ecuador.\n\n"
             "I have developed a multi-agent AI system that analyzed peer-reviewed "
             "papers on Primary Aldosteronism and generated a preliminary in silico "
-            "research hypothesis for non-surgical APA treatment.\n\n"
+            "research hypothesis for non-surgical APA localization/review.\n\n"
             "The current dossier is AMBER, not synthesis-ready:\n"
             "  • only safety-audited strict epitope candidates are core candidates\n"
             "  • Baxdrostat is treated as an active comparator / bridge context\n"
@@ -2049,12 +2050,25 @@ class MainWindow:
         # Hot-reload hint (solo cuando detenido)
         if not self.runner.is_running():
             self._lbl_hotreload.configure(text=i18n.t("info_hotreload"))
-        # Tabs top-level.
-        for idx, key in enumerate(["tab_discovery_map", "tab_stages",
-                                    "tab_etapa0", "tab_etapa1",
-                                    "tab_etapa2", "tab_etapa3", "tab_etapa4",
-                                    "tab_help"]):
-            self.notebook.tab(idx, text=i18n.t(key))
+        # Tabs top-level. Usar referencias de widget, no indices fijos: parches como
+        # Centro de Procesos insertan tabs y no deben desalinear el idioma.
+        def _retab(obj, key: str, prefix: str = "") -> None:
+            if obj is None:
+                return
+            try:
+                self.notebook.tab(obj, text=prefix + i18n.t(key))
+            except Exception:
+                pass
+
+        _retab(getattr(self, "discovery_map_panel", None), "tab_discovery_map")
+        _retab(getattr(self, "stages_panel", None), "tab_stages")
+        _retab(getattr(self, "candidate_factory_panel", None), "tab_candidates")
+        _retab(getattr(self, "research_roles_panel", None), "tab_roles")
+        _retab(getattr(self, "v30_research_panel", None), "tab_v30")
+        for num, wrapper in getattr(self, "_etapa_wrappers", {}).items():
+            _retab(wrapper, f"tab_etapa{num}")
+        _retab(getattr(self, "process_center_panel", None), "nav_processes", "🧭 ")
+        _retab(getattr(self, "_info_frame", None), "tab_help")
         # Barra de estado inferior — etiquetas traducibles
         for key, (lbl, i18n_key) in self._sb_labels.items():
             lbl.configure(text=f"{i18n.t(i18n_key)}: ")

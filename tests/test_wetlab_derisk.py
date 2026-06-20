@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from branches.apa_predictive_model import cross_dataset, derisk  # noqa: E402
+from branches.apa_predictive_model.sample_robustness import is_robust  # noqa: E402
 from branches.apa_predictive_model.validate import validate_candidates  # noqa: E402
 
 
@@ -87,3 +88,40 @@ def test_dataset_manifest_internally_consistent():
     # triple-replicacion solo si los 2 independientes estan activos
     independents = [d for d in active if d["role"] == "independent_replication"]
     assert man["triple_replication_active"] == (len(independents) >= 2)
+
+
+def test_low_ihc_risk_does_not_unlock_expensive_lab():
+    rows = {r["candidate"]: r for r in derisk.build_rows()}
+    htr4 = rows["HTR4"]
+    assert htr4["risk_for_cheap_IHC"] == "LOW"
+    assert htr4["wasted_money_risk"] == "LOW"
+    assert htr4["risk_for_PET_or_ligand"].startswith("HIGH")
+    assert htr4["risk_for_delivery_or_ablation"].startswith("HIGH")
+    assert "IHC" in htr4["allowed_next_spend"]
+    assert "PET" in htr4["blocked_spend"]
+    assert htr4["lab_ready"] is False
+
+
+def test_peptide_hla_driver_rows_block_tcell_until_ms():
+    rows = {r["candidate"]: r for r in derisk.build_rows()}
+    for gene in ("CACNA1D", "KCNJ5", "ATP1A1"):
+        row = rows[gene]
+        assert row["risk_for_T_cell_assay"].startswith("HIGH")
+        assert "MS" in row["risk_for_T_cell_assay"]
+
+
+def test_low_waste_risk_requires_per_sample_robustness():
+    for row in derisk.build_rows():
+        if row["wasted_money_risk"] == "LOW":
+            assert is_robust(row["candidate"])
+            assert row["sample_consistency_score"] != "n/a"
+            assert row["outlier_sensitivity"] == "low"
+            assert row["probe_mapping_confidence"] != "low"
+
+
+def test_no_triple_confirmed_without_two_nonempty_replication_csvs():
+    independent = cross_dataset.load_independent_datasets()
+    if len(independent) >= 2:
+        return
+    for candidate in validate_candidates()["candidates"]:
+        assert candidate["cross_dataset_consistency"] != "triple_confirmed"

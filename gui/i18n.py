@@ -79,7 +79,7 @@ ES: dict = {
     "mi_vl_md_status":  "🔍  Estado runs MD Kaggle (running/complete) + auto-download",
     "mi_vl_md_asistente": "🪄  Asistente subida MANUAL a Kaggle (web, sin token)",
     "mi_vl_h2pan":      "🐭  NetH2pan — viabilidad experimento ratón (cross-binding H-2)",
-    "mi_vl_iedb":       "🔎  IEDB lookup — ¿ya validado experimentalmente?",
+    "mi_vl_iedb":       "🔎  IEDB lookup — ¿hay evidencia experimental?",
     "mi_vl_nettcr":     "🎯  NetTCR-2.2 — predicción reconocimiento TCR (WSL local)",
     # ── Seguridad biologica avanzada (nuevas) ──
     "mi_vl_blast":      "🚨  BLAST proteoma humano (filtro #1 antes de wet-lab)",
@@ -137,7 +137,7 @@ ES: dict = {
     # Pestana Etapas (dashboard de flujo)
     "stages_title":       "🧭 CONN-CURE — Flujo del Proyecto",
     "stages_btn_refresh": "Refrescar estado",
-    "stages_footer":      "Regla: completar etapas en orden. Solo hablar de 'therapeutic concept' DESPUÉS de validar Etapa 2 + Etapa 3 con datos reales.",
+    "stages_footer":      "Regla: completar etapas en orden. Solo hablar de hipótesis revisable DESPUÉS de revisar Etapa 2 + Etapa 3 con datos reales.",
     "stages_next_actions_prefix": "⚠️  Próximas acciones recomendadas:",
     "stages_all_running":         "✓  Todas las etapas están en marcha. Mantén ciclo: outreach + risk + IP defense.",
     "stages_next_action_label":   "→ Próxima acción:",
@@ -699,7 +699,7 @@ PARA INSTALAR SYSTEM TRAY:
     "v3d_btn_esm":      "⚡ ESMFold automático",
     "v3d_btn_import":   "📥 Importar PDB/CIF (cerrar loop)",
     "v3d_import_title": "Importar estructura descargada de AlphaFold/ColabFold",
-    "v3d_no_candidates": "Sin candidatos validados — corre primero 'VALIDAR MHC' en la barra superior",
+    "v3d_no_candidates": "Sin candidatos cribados — corre primero 'VALIDAR MHC' en la barra superior",
     "v3d_no_source":    "(sin fuente cargada)",
     "v3d_no_sel":       "Selecciona al menos un péptido en la tabla.",
     "v3d_loaded":       "{n} candidatos cargados — selecciona y elige acción.",
@@ -715,7 +715,7 @@ PARA INSTALAR SYSTEM TRAY:
     "roles_header":      "🧩 Roles de Investigación — ejecutables desde la interfaz",
     "roles_help_btn":    "❓ Ayuda / Help",
     "roles_reminder":    "Hipótesis computacionales para revisión experta · "
-                         "lab_ready = False · no es cura / seguro / validación",
+                         "lab_ready = False · seguridad y evidencia biológica no establecidas",
     "roles_log_intro":   "Elegí un rol y un paso para ejecutar. La salida aparece acá.\n",
     "roles_busy":        "\n[ocupado] esperá a que termine el paso actual.\n",
     "roles_fin":         "\n[fin] código: {code}\n",
@@ -867,12 +867,17 @@ PARA INSTALAR SYSTEM TRAY:
     "pc_help_title":     "Ayuda / Help — Centro de Procesos",
     "pc_console_title":  "Consola de ejecución",
     "pc_console_ready":  "Centro listo. Ejecuta paso por paso o el flujo seguro completo.\n",
-    "pc_running":        "\n=== Ejecutando: python -m {m} ===\n",
+    "pc_running":        "\n=== Ejecutando: {m} ===\n",
     "pc_exit":           "[exit code] {code}\n",
     "pc_stopped":        "Flujo detenido por error. Revisa la salida anterior.\n",
     "pc_done":           ("\nProceso finalizado. Ahora revisa mapa, Candidate Factory "
                           "y Brief visual.\n"),
     "pc_btn_run":        "Ejecutar",
+    "pc_route_label":    "Comandos por ruta del mapa:",
+    "pc_btn_run_route":  "Ejecutar ruta seleccionada",
+    "pc_route_none":     "No hay pasos ejecutables para esta ruta; usa checklist/revision experta.",
+    "pc_script_missing": ("Herramienta local no encontrada: {path}\n"
+                          "Puede depender del repo hermano IP_REGISTROS en esta PC.\n"),
     "pc_reports_msg_title": "Reportes",
     "pc_reports_none":   "Aún no hay reportes generados. Ejecuta el flujo primero.",
     "pc_reports_window": "Reportes CONN-CURE",
@@ -975,7 +980,7 @@ PARA INSTALAR SYSTEM TRAY:
     "cf_btn_report": "📄 Abrir reporte HTML",
     "cf_btn_dossier": "📋 Abrir ficha",
     "cf_reminder": ("Hipótesis computacionales para revisión experta · lab_ready = "
-                    "False · GREEN-COMPUTATIONAL ≠ lab-ready · no es cura/validación"),
+                    "False · GREEN-COMPUTATIONAL ≠ lab-ready · evidencia externa pendiente"),
     "cf_status_ready": "Listo. Clic en una fila para ver por qué su estado.",
     # Dashboard
     "dash_apis": "🚦  Estado APIs",
@@ -1120,7 +1125,7 @@ EN: dict = {
     "mi_vl_md_status":  "🔍  MD Kaggle runs status (running/complete) + auto-download",
     "mi_vl_md_asistente": "🪄  MANUAL upload assistant for Kaggle (web, no token)",
     "mi_vl_h2pan":      "🐭  NetH2pan — mouse experiment viability (H-2 cross-binding)",
-    "mi_vl_iedb":       "🔎  IEDB lookup — already validated experimentally?",
+    "mi_vl_iedb":       "🔎  IEDB lookup — is there experimental evidence?",
     "mi_vl_nettcr":     "🎯  NetTCR-2.2 — TCR recognition prediction (WSL local)",
     "mi_vl_blast":      "🚨  BLAST human proteome (safety filter #1 before wet-lab)",
     "mi_vl_segbio":     "🛡️  Safety assistant: VaxiJen+AllerCatPro+ToxinPred+AlphaFold",
@@ -1174,7 +1179,7 @@ EN: dict = {
     # Stages dashboard
     "stages_title":       "🧭 CONN-CURE — Project Flow",
     "stages_btn_refresh": "Refresh status",
-    "stages_footer":      "Rule: complete stages in order. Only talk about 'therapeutic concept' AFTER validating Stage 2 + Stage 3 with real data.",
+    "stages_footer":      "Rule: complete stages in order. Only talk about a reviewable hypothesis AFTER reviewing Stage 2 + Stage 3 with real data.",
     "stages_next_actions_prefix": "⚠️  Recommended next actions:",
     "stages_all_running":         "✓  All stages are running. Keep cycling: outreach + risk + IP defense.",
     "stages_next_action_label":   "→ Next action:",
@@ -1735,7 +1740,7 @@ TO INSTALL SYSTEM TRAY:
     "v3d_btn_esm":      "⚡ ESMFold automatic",
     "v3d_btn_import":   "📥 Import PDB/CIF (close loop)",
     "v3d_import_title": "Import structure downloaded from AlphaFold/ColabFold",
-    "v3d_no_candidates": "No validated candidates — first run 'VALIDATE MHC' in the top bar",
+    "v3d_no_candidates": "No screened candidates — first run 'VALIDATE MHC' in the top bar",
     "v3d_no_source":    "(no source loaded)",
     "v3d_no_sel":       "Select at least one peptide in the table.",
     "v3d_loaded":       "{n} candidates loaded — select and pick an action.",
@@ -1751,7 +1756,7 @@ TO INSTALL SYSTEM TRAY:
     "roles_header":      "🧩 Research Roles — runnable from the interface",
     "roles_help_btn":    "❓ Help / Ayuda",
     "roles_reminder":    "Computational hypotheses for expert review · "
-                         "lab_ready = False · not a cure / safe / validation",
+                         "lab_ready = False · safety and biological evidence not established",
     "roles_log_intro":   "Pick a role and a step to run. Output appears here.\n",
     "roles_busy":        "\n[busy] wait for the current step to finish.\n",
     "roles_fin":         "\n[done] exit code: {code}\n",
@@ -1903,12 +1908,17 @@ TO INSTALL SYSTEM TRAY:
     "pc_help_title":     "Help / Ayuda — Process Center",
     "pc_console_title":  "Execution console",
     "pc_console_ready":  "Center ready. Run step by step or the full safe flow.\n",
-    "pc_running":        "\n=== Running: python -m {m} ===\n",
+    "pc_running":        "\n=== Running: {m} ===\n",
     "pc_exit":           "[exit code] {code}\n",
     "pc_stopped":        "Flow stopped by an error. Check the output above.\n",
     "pc_done":           ("\nProcess finished. Now review the map, Candidate Factory "
                           "and visual Brief.\n"),
     "pc_btn_run":        "Run",
+    "pc_route_label":    "Map route commands:",
+    "pc_btn_run_route":  "Run selected route",
+    "pc_route_none":     "No executable steps for this route; use checklist/expert review.",
+    "pc_script_missing": ("Local tool not found: {path}\n"
+                          "It may depend on the sibling IP_REGISTROS repo on this PC.\n"),
     "pc_reports_msg_title": "Reports",
     "pc_reports_none":   "No reports generated yet. Run the flow first.",
     "pc_reports_window": "CONN-CURE Reports",
@@ -2010,7 +2020,7 @@ TO INSTALL SYSTEM TRAY:
     "cf_btn_report": "📄 Open HTML report",
     "cf_btn_dossier": "📋 Open dossier",
     "cf_reminder": ("Computational hypotheses for expert review · lab_ready = False · "
-                    "GREEN-COMPUTATIONAL ≠ lab-ready · not a cure/validation"),
+                    "GREEN-COMPUTATIONAL ≠ lab-ready · external evidence pending"),
     "cf_status_ready": "Ready. Click a row to see why its status.",
     # Dashboard
     "dash_apis": "🚦  API status",

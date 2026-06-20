@@ -63,8 +63,6 @@ branches/coexpression_hypothesis/data/GPL10739_full_probe_to_gene.json
 dist/
 *.zip
 *.sha256
-*.pdf
-*.cif
 
 # Imagenes pesadas de output (los cif/pdf/zip NO van a git)
 assets/diagrams/*.png.tmp

@@ -21,8 +21,10 @@ def apply_candidate_factory_gui_patch() -> None:
         return
 
     dmp.ROUTE_FLOW_LABELS_ES["candidate_factory"] = ("Fabrica", "candidatos")
+    dmp.ROUTE_FLOW_LABELS_EN["candidate_factory"] = ("Candidate Factory", "portfolio")
     dmp.ROUTE_STAGE["candidate_factory"] = 0
     dmp.ROUTE_MODULE_ACTIONS["candidate_factory"] = ("Abrir cartera factory", "analysis")
+    dmp.ROUTE_MODULE_ACTIONS_EN["Abrir cartera factory"] = "Open Candidate Factory portfolio"
 
     dmp.ROUTE_EXEC_STEPS["candidate_factory"] = [
         {
@@ -75,6 +77,13 @@ def apply_candidate_factory_gui_patch() -> None:
         "branches/candidate_factory/data/. Ejecuta los pasos en orden para ampliar "
         "hipotesis sin relajar gates. Mantiene 0 lab-ready automatico."
     )
+    dmp.ROUTE_EXEC_NOTE_EN["candidate_factory"] = (
+        "Candidate Factory v1 reads already-generated local sources: seed, "
+        "theranostic portfolio, real_targets, GSE64957, HPA cross-check and "
+        "additional CSVs in branches/candidate_factory/data/. Run the steps in "
+        "order to broaden hypotheses without relaxing gates. It keeps 0 automatic "
+        "lab-ready candidates."
+    )
 
     dmp.ROUTE_REPORT_HTML["candidate_factory"] = (
         "branches/candidate_factory/reports/candidate_factory_report.html"
@@ -85,5 +94,14 @@ def apply_candidate_factory_gui_patch() -> None:
     )
 
     dmp.ROUTE_PREREQ_TEXT["candidate_factory"] = (
-        "Usa GTEx, UniProt, GSE64957, HPA y CSVs externos si existen localmente. No relaja safety ni declara cura."
+        "Usa GTEx, UniProt, GSE64957, HPA y CSVs externos si existen localmente. No relaja safety ni sobre-afirma."
     )
+    dmp._STEP_LABEL_EN.update({
+        "1. GTEx seguridad tejido sano": "1. GTEx healthy-tissue safety",
+        "2. UniProt localizacion subcelular": "2. UniProt subcellular localization",
+        "3. GSE64957 APA vs ZG/ZF": "3. GSE64957 APA vs ZG/ZF",
+        "4. HPA / surfaceome cross-check": "4. HPA / surfaceome cross-check",
+        "5. Regenerar cartera teranostica base": "5. Regenerate base theranostic portfolio",
+        "6. Generar Candidate Factory ampliada": "6. Generate extended Candidate Factory",
+        "7. Actualizar mapa dinamico": "7. Update dynamic map",
+    })

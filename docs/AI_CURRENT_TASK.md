@@ -1,5 +1,93 @@
 # AI_CURRENT_TASK
 
+## 2026-06-19 - Codex (CODEX_SOLO): comandos GUI + auditoria bilingue amplia
+
+Objetivo del usuario: "los comandos deben poder ejecutarse en GUI" y revisar cada
+detalle visible para que CONN-CURE sea una aplicacion doble idioma.
+
+Hecho sin tocar `multiagente_conn/`:
+- `gui/process_center_panel.py`: el Centro de Procesos ahora tiene selector de
+  "comandos por ruta del mapa" y puede ejecutar cualquier ruta de `ROUTE_EXEC_STEPS`
+  o alias (`python -m ...` y scripts locales) con salida en vivo.
+- `gui/discovery_map_panel.py`: Candidate Factory queda en el catalogo base del mapa
+  (10 rutas), con 7 pasos ejecutables, labels EN/ES, notas EN/ES, report HTML y
+  botones que dicen `Run steps` solo si hay motor real; si no, `Open checklist`.
+- `gui/main_window.py`: relabel de tabs por referencia de widget, no por indice fijo,
+  para que la pestana Procesos no desordene idiomas al alternar ES/EN.
+- `gui/route_guidance.py` + `gui/candidate_factory_gui_patch.py`: Candidate Factory
+  tiene guia completa ES/EN y pasos traducidos.
+- Auditoria de textos visibles: Dashboard, Roles, Candidate Factory, Brief visual,
+  Stages, Experts/Roadmap, Outreach y ayuda V34.3/V34.2 limpian lenguaje viejo y
+  usan framing conservador (hipotesis/revision/evidencia externa).
+- `tests/test_gui_design_contract.py`: contratos nuevos para comandos GUI por ruta,
+  relabel de tabs sin indices fijos y ausencia de claims prohibidos en fuentes GUI
+  activas (excepto sanitizadores internos / nombre propio CONN-CURE).
+
+Verificacion:
+- `pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_ui_conservative_audit.py`
+  = 31 passed, 2 skipped.
+- `pytest tests -q` = 163 passed, 2 skipped.
+- Verificacion sin Tk: 11 rutas ejecutables/alias, `candidate_factory` con 7 pasos,
+  ES `Ejecutar pasos / Fabrica de candidatos`, EN `Run steps / Candidate Factory`.
+- Smoke Tk completo sigue bloqueado por entorno local Tcl: falta `init.tcl` en
+  `Python310\tcl\tcl8.6`.
+
+Pendiente real:
+- Si se quiere "cero restos" tambien en paneles historicos inactivos/sanitizadores,
+  hacerlo con cuidado porque algunos contienen esas palabras para bloquearlas.
+
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): cierre bilingue EN/ES en mapa de rutas
+
+Objetivo del usuario: terminar el doble idioma bilingue visible en la pantalla
+`PROCESO DE RUTA / ROUTE PROCESS`, especialmente al estar en modo EN.
+
+Hecho sin tocar `multiagente_conn/`:
+- `gui/discovery_map_panel.py`: pantalla activa de ruta usa claves i18n para titulo,
+  volver, pasos Input/Evidence/Blocker/Output, panel de decision, linea de estado,
+  hover cards y barra inferior.
+- `gui/brief_no_confidencial.py`: boton naranja del header queda suscrito al cambio
+  de idioma; override de barra inferior usa `Run steps`, `Visual brief`, `Update map`,
+  `Back to flow` en EN.
+- `tests/test_gui_design_contract.py`: contrato nuevo para evitar que la vista activa
+  vuelva a hardcodear textos espanoles.
+
+Verificacion:
+- `python -m py_compile gui/discovery_map_panel.py gui/brief_no_confidencial.py tests/test_gui_design_contract.py`
+- `pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py` = 13 passed.
+- `pytest tests -q` = 160 passed, 2 skipped.
+- Smoke Tk no pudo arrancar por entorno local: falta `init.tcl` en la instalacion de
+  Python/Tcl, no por error de codigo. Verificacion i18n sin ventana OK:
+  ES `PROCESO DE RUTA / Ejecutar pasos`; EN `ROUTE PROCESS / Run steps / Visual brief`.
+
+Pendiente: si el usuario quiere, revisar despues textos internos del generador
+`brief_no_confidencial` que producen el documento en espanol; la UI principal ya
+queda bilingue en la ruta senalada.
+
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): cierre de tests para de-risk false-positive killer
+
+Se reviso el ultimo texto de Claude: quedo cortado tras agregar robustez por-muestra,
+doble riesgo IHC barato vs gasto caro, docs HTR4/peptide-HLA y surfaceome.
+
+Codex cerro la brecha de pruebas sin tocar `multiagente_conn/`:
+- `tests/test_wetlab_derisk.py`: HTR4 LOW solo para IHC, PET/ligando y delivery siguen
+  HIGH; genes peptide-HLA bloquean T-cell hasta MS; LOW exige robustez por-muestra;
+  no triple_confirmed sin dos datasets independientes no vacios.
+- `tests/test_surfaceome_and_repro.py`: dynamic status vs manifest; surfaceome bloquea
+  gasto caro hasta IHC.
+
+Verificacion: `pytest -q tests/test_wetlab_derisk.py tests/test_surfaceome_and_repro.py`
+= 23 passed. `pytest tests -q` = 159 passed, 2 skipped.
+
+Pendiente de higiene: el working tree contiene cambios reales de Claude + reportes/cache
+regenerados por pruebas (`candidate_factory`, `theranostics`, V30/research_workflows,
+V35 audit). No limpiar con restore sin aprobacion explicita del usuario.
+
+---
+
 ## 2026-06-10 - Claude (CLAUDE_SOLO): WET-LAB SPEND de-risk audit (triple-replicacion + matriz)
 
 De-risk antes de gastar en lab. NO cura, NO lab-ready, cada candidato con kill criterion.

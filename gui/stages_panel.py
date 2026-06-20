@@ -254,8 +254,8 @@ class StagesPanel(tk.Frame):
         footer.pack_propagate(False)
         tk.Label(footer,
                  text=_t("stages_footer",
-                         "Regla: completar etapas en orden. Solo hablar de 'therapeutic concept' "
-                         "DESPUÉS de validar Etapa 2 + Etapa 3 con datos reales."),
+                         "Regla: completar etapas en orden. Solo hablar de hipotesis revisable "
+                         "DESPUES de revisar Etapa 2 + Etapa 3 con datos reales."),
                  font=("Segoe UI", 9, "italic"),
                  fg="#bdc3c7", bg="#0e1116").pack(pady=10)
 

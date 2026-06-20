@@ -3,7 +3,7 @@
 Muestra los roles (Scout/Gatekeeper/Reviewer/Reporter/QA + agentes), cada paso
 ejecutable desde la interfaz con salida en vivo, el ESTADO del modelo, un
 file-picker para cargar un 2do dataset APA, y ayuda bilingue. Nada autonomo: todo
-se dispara a mano y la salida es visible. NUNCA lab-ready / seguro / cura.
+se dispara a mano y la salida es visible. NUNCA lab-ready ni seguridad establecida.
 
 Multiidioma (ES/EN): toda la chrome usa i18n.t(); las etiquetas de rol/paso usan
 roles.localized(). apply_lang() re-renderiza todo al cambiar idioma.
@@ -31,7 +31,7 @@ HELP_ES = (
     "salida completa.\n\n"
     "  🔭 Scout: recolecta/cruza evidencia (HPA, GEO en vivo).\n"
     "  🛡️ Gatekeeper: entrena el modelo APA y aplica los gates de seguridad/estado.\n"
-    "  🔍 Reviewer: audita que no se afirme cura/seguro/validado/lab-ready.\n"
+    "  🔍 Reviewer: audita que no se afirme seguridad/evidencia/lab-ready.\n"
     "  📊 Reporter: reconstruye el mapa y deja los reportes visibles.\n"
     "  ✅ QA: corre los tests/guards.\n"
     "  🧠 Hypothesis Expander: co-expresión con el eje + barrido genome-wide.\n"
@@ -41,8 +41,8 @@ HELP_ES = (
     "cartera teranóstica (evidencia externa para cruzar). NO lo vuelve lab-ready.\n\n"
     "SOBRE EL MODELO: entrena en SEGUNDOS cada vez que corrés Gatekeeper y escribe\n"
     "su resultado. NO queda 'entrenando' en segundo plano.\n\n"
-    "ESTO *NO* PRUEBA: no es lab-ready, no es seguro, no es validación biológica,\n"
-    "no es cura. El máximo estado es EXPERT-REVIEW-READY (hipótesis para experto)."
+    "ESTO *NO* PRUEBA: no es lab-ready, no establece seguridad ni evidencia biológica.\n"
+    "El máximo estado es EXPERT-REVIEW-READY (hipótesis para experto)."
 )
 
 HELP_EN = (
@@ -50,7 +50,7 @@ HELP_EN = (
     "They are NOT autonomous agents: you trigger each step and see the full output.\n\n"
     "  🔭 Scout: collects/cross-checks evidence (HPA, live GEO).\n"
     "  🛡️ Gatekeeper: trains the APA model and applies safety/status gates.\n"
-    "  🔍 Reviewer: audits there is no cure/safe/validated/lab-ready claim.\n"
+    "  🔍 Reviewer: audits there is no safety/evidence/lab-ready claim.\n"
     "  📊 Reporter: rebuilds the map and keeps reports visible.\n"
     "  ✅ QA: runs tests/guards.\n"
     "  🧠 Hypothesis Expander: axis co-expression + genome-wide scan.\n"
@@ -60,8 +60,8 @@ HELP_EN = (
     "the theranostic portfolio (external evidence to cross-check). NOT lab-ready.\n\n"
     "ABOUT THE MODEL: it trains in SECONDS every time you run Gatekeeper and writes\n"
     "its result. It does NOT keep training in the background.\n\n"
-    "THIS DOES *NOT* PROVE: not lab-ready, not safe, not biological validation, not\n"
-    "a cure. Max status is EXPERT-REVIEW-READY (hypothesis for an expert)."
+    "THIS DOES *NOT* PROVE: not lab-ready; safety and biological evidence are not\n"
+    "established. Max status is EXPERT-REVIEW-READY (hypothesis for an expert)."
 )
 
 

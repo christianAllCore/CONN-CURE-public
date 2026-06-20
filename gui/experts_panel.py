@@ -5,7 +5,7 @@ Contiene tres sub-vistas en notebook anidado:
 
   1. 📋 Feedback Tracker  — registro de expertos contactados, respuestas y acciones
   2. 🧪 Biological Models — matriz de modelos experimentales (APA tissue, HAC15, etc.)
-  3. 🗺️ Experimental Roadmap — flujo: computational → presentation → immunogenicity → terapia
+  3. 🗺️ Experimental Roadmap — flujo: computational → presentation → immunogenicity → external review
 
 Refleja la separacion Presentation / Immunogenicity como rutas distintas.
 """
@@ -447,12 +447,12 @@ ROADMAP = """
                                       |
                                       v
                     +-------------------------------------+
-                    |    THERAPEUTIC CONCEPT              |
-                    |    (only after ALL above validated) |
+                    |    EXTERNAL REVIEW PACKAGE          |
+                    |    (only after ALL evidence gates)  |
                     +-------------------------------------+
 
 REGLAS:
-- NUNCA hablar de "therapeutic" o "vaccine" antes del paso final.
+- NUNCA sobre-afirmar antes de evidencia externa.
 - Ruta A se valida ANTES que Ruta B (immunopept es mas barata y definitiva).
 - Cada flecha hacia abajo = decision con datos reales, NO suposicion.
 - Si Ruta A da negativo → reformular hipotesis, no continuar a Ruta B.

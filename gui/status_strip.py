@@ -212,7 +212,7 @@ class StatusStrip(tk.Frame):
 
             # Fase conservadora derivada SOLO del score de madurez computacional.
             # Se IGNORA la narrativa sobre-optimista del pipeline (fase_simple:
-            # "La cura existe...", "Probando en pacientes...") que es in silico.
+            # Frases sobre-afirmativas heredadas que no corresponden a salida in silico.
             fase_clean = sanitize_text(phase_from_score(score_val))
             if len(fase_clean) > 78:
                 fase_clean = fase_clean[:75] + "..."

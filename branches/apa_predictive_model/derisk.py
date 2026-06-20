@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import data_loader
 from .cross_dataset import load_second_dataset, load_third_dataset
+from .sample_robustness import compute_robustness, is_robust
 from .validate import validate_candidates
 
 HERE = Path(__file__).resolve().parent
@@ -79,15 +80,44 @@ def write_manifest() -> Path:
 # ---------------- Matriz de decision de gasto ----------------
 
 def _waste_risk(c: dict) -> str:
-    """Riesgo de DESPERDICIAR plata de lab. Alto = no gastar todavia."""
-    if c["final_status"] == "RED":
+    """Riesgo de DESPERDICIAR el experimento BARATO (IHC). Alto = no gastar.
+
+    Un candidato NO puede ser LOW si no es robusto por-muestra (outlier/probe/
+    inconsistencia entre pacientes) o si es discordante entre datasets.
+    """
+    if c["final_status"] == "RED" or c["cross_dataset_consistency"] == "discordant":
         return "HIGH"
+    if not is_robust(c["gene"]):
+        return "HIGH"          # falso positivo por-muestra (outlier/probe/inconsistente)
     triple = c["cross_dataset_consistency"] == "triple_confirmed"
     if (c["final_status"] == "EXPERT-REVIEW-READY" and triple
             and c["whole_body_offtarget_penalty"] == "low"
-            and c["normal_adrenal_penalty"] != "high"):
+            and c["normal_adrenal_penalty"] != "high"
+            and c["surface_evidence"] != "no"):
         return "LOW"
     return "MEDIUM"
+
+
+def _dual_risk(c: dict, ihc_risk: str) -> dict:
+    """P2: separar riesgo del experimento BARATO (IHC) del LAB CARO. El caro queda
+    BLOQUEADO hasta que el barato pase (en software nunca hay resultado de IHC)."""
+    is_pep = c["gene"] in PEPTIDE_DRIVER_GENES
+    if ihc_risk == "LOW":
+        allowed = "IHC barato (APA vs adrenal normal)"
+    elif c["surface_evidence"] == "no" and ihc_risk != "HIGH":
+        allowed = "IHC confirmatoria de marcador (intracelular)"
+    else:
+        allowed = "NINGUNO — no gastar"
+    return {
+        "risk_for_cheap_IHC": ihc_risk,
+        "risk_for_PET_or_ligand": "HIGH (bloqueado hasta que IHC confirme membrana + APA>normal)",
+        "risk_for_delivery_or_ablation": "HIGH (sin evidencia de internalizacion)",
+        "risk_for_T_cell_assay": ("HIGH (ruta peptido-HLA: bloqueado hasta MS de presentacion)"
+                                  if is_pep else "N/A (no es ruta peptido-HLA)"),
+        "allowed_next_spend": allowed,
+        "blocked_spend": ("PET / ligando / anticuerpo / entrega / ablacion (hasta IHC); "
+                          "ensayos de celulas T (hasta MS de presentacion natural)"),
+    }
 
 
 def _route(c: dict) -> str:
@@ -134,9 +164,12 @@ def _go_criterion(c: dict) -> str:
 
 def build_rows() -> list[dict]:
     res = validate_candidates()
+    rob = compute_robustness()
     out = []
     for c in res["candidates"]:
-        out.append({
+        ihc_risk = _waste_risk(c)
+        rb = rob.get(c["gene"], {})
+        row = {
             "candidate": c["gene"],
             "route": _route(c),
             "status": c["final_status"],
@@ -149,12 +182,21 @@ def build_rows() -> list[dict]:
             "surface": c["surface_evidence"],
             "normal_adrenal_risk": c["normal_adrenal_penalty"],
             "offtarget_risk": c["whole_body_offtarget_penalty"],
+            # P3 robustez por-muestra (GSE64957)
+            "sample_consistency_score": rb.get("sample_consistency_score", "n/a"),
+            "fraction_apa_above_normal_median": rb.get("fraction_apa_above_normal_median", "n/a"),
+            "lopo_direction_stability": rb.get("lopo_direction_stability", "n/a"),
+            "outlier_sensitivity": rb.get("outlier_sensitivity", "n/a"),
+            "probe_count": rb.get("probe_count", "n/a"),
+            "probe_mapping_confidence": rb.get("probe_mapping_confidence", "n/a"),
             "cheapest_next_experiment": _cheapest_experiment(c),
             "kill_criterion": _kill_criterion(c),
             "go_criterion": _go_criterion(c),
-            "wasted_money_risk": _waste_risk(c),
+            "wasted_money_risk": ihc_risk,   # = risk_for_cheap_IHC (compat)
             "lab_ready": False,
-        })
+        }
+        row.update(_dual_risk(c, ihc_risk))
+        out.append(row)
     # ordenar: menor riesgo de desperdicio primero, luego score implicito por estado
     order = {"LOW": 0, "MEDIUM": 1, "HIGH": 2}
     out.sort(key=lambda r: (order[r["wasted_money_risk"]], r["candidate"]))

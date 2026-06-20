@@ -41,3 +41,12 @@ Un consejo razonable fue "arranca el wet-lab con ELISpot". Es válido como test
 funcional, pero el guard de **gasto** es más estricto: **probar presentación (MS)
 antes** de pagar ensayos de células T. Si hay MS pública o tejido disponible, ese es
 el primer dólar bien gastado; el ELISpot viene después.
+
+## Lista de gasto BLOQUEADO (explícito) hasta probar presentación por MS
+- ❌ **No ELISpot.**
+- ❌ **No tetrámeros.**
+- ❌ **No ningún ensayo de células T.**
+- ❌ **No panel de síntesis de péptidos para trabajo de células T** (peptide synthesis panel).
+- ✅ Primero: **tipado HLA + inmunopeptidómica MS** (o búsqueda de inmunopeptidoma APA público).
+- ☠️ Si la MS **no detecta** el péptido en el HLA de APA → **el candidato MUERE.**
+- ⚠️ **Binding predicho NO es presentación natural.** lab_ready=False.

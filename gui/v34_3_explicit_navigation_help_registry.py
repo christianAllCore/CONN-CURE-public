@@ -188,8 +188,8 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
          "Common mistake: repeating cycles when the blocker is EXTERNAL evidence (MS/IHC/2nd dataset) — that is NOT fixed by recomputing.",
          "Limit: the map shows COMPUTATIONAL status, not validation. A GREEN node ≠ lab-ready.",
          "Next: if the gap is external evidence, open V33/Experts or the expert package."],
-        "dynamic_status.json, reportes, Candidate Factory, Big Data, Cure Path y Safety.",
-        "dynamic_status.json, reports, Candidate Factory, Big Data, Cure Path and Safety.",
+        "dynamic_status.json, reportes, Candidate Factory, Big Data, Review Path y Safety.",
+        "dynamic_status.json, reports, Candidate Factory, Big Data, Review Path and Safety.",
         "Mapa de estado, etapa actual, bloqueo y siguiente acción segura.",
         "Status map, current stage, blocker and next safe action.",
         "Primero: mirar la barra superior y el nodo/etapa marcada como pendiente.",
@@ -398,7 +398,7 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
          "CRIBAR SEGURIDAD (gates): off-target en tejidos sanos (GTEx) + superficie "
          "accesible (UniProt/HPA) + dirección correcta. Aquí un candidato puede BLOQUEARSE.",
          "FALSIFICAR: el agente adversarial intenta REFUTAR cada candidato; el que "
-         "sobrevive es más creíble (no 'probado').",
+         "sobrevive es más creíble (no establecido externamente).",
          "CONVERGER: se cuenta cuántas líneas INDEPENDIENTES lo apoyan; más líneas = "
          "candidato más sólido para REVISIÓN, no mayor probabilidad de éxito.",
          "POR QUÉ SE BLOQUEA: discordancia entre datasets, off-target alto, intracelular "
@@ -417,7 +417,7 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
          "SAFETY SCREEN (gates): off-target in healthy tissue (GTEx) + accessible "
          "surface (UniProt/HPA) + correct direction. Here a candidate may be BLOCKED.",
          "FALSIFY: the adversarial agent tries to REFUTE each candidate; the one that "
-         "survives is more credible (not 'proven').",
+         "survives is more credible (not externally established).",
          "CONVERGE: count how many INDEPENDENT lines support it; more lines = a more "
          "solid candidate for REVIEW, not a higher chance of success.",
          "WHY IT GETS BLOCKED: discordance across datasets, high off-target, intracellular "
@@ -657,19 +657,19 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
 
     "outreach": screen(
         "Outreach", "Outreach",
-        "Prepara comunicación externa conservadora y seguimiento. No debe pedir tratamiento ni prometer resultados.",
-        "Prepares conservative external communication and tracking. It must not request treatment or promise outcomes.",
+        "Prepara comunicación externa conservadora y seguimiento. No debe pedir intervención clínica ni prometer resultados.",
+        "Prepares conservative external communication and tracking. It must not request clinical intervention or promise outcomes.",
         ["Genera o abre el brief NO confidencial (sin scores/secuencias) antes de redactar.",
-         "Prepara el email/plantilla en tono conservador: NO pidas tratamiento, NO prometas resultados.",
+         "Prepara el email/plantilla en tono conservador: NO pidas intervención clínica, NO prometas resultados.",
          "Revisa el destinatario y que el contenido esté sanitizado (reglas de IP).",
-         "PROHIBIDO en abierto: 'cura', 'validado', 'lab-ready', 'terapéutico'; y secuencias/IC50/rankings.",
+         "PROHIBIDO en abierto: sobre-afirmaciones, lab-ready, secuencias/IC50/rankings.",
          "El email se envía en el idioma visible de la GUI — revísalo antes de enviar.",
          "Error común: adjuntar el anexo estructural o la tabla de candidatos en el primer contacto.",
          "Siguiente: registra la respuesta; actualiza evidencia solo si hay fundamento real."],
         ["Generate or open the NON-confidential brief (no scores/sequences) before drafting.",
-         "Prepare the email/template in a conservative tone: do NOT request treatment, do NOT promise outcomes.",
+         "Prepare the email/template in a conservative tone: do NOT request clinical intervention, do NOT promise outcomes.",
          "Check the recipient and that the content is sanitized (IP rules).",
-         "FORBIDDEN in open email: 'cure', 'validated', 'lab-ready', 'therapeutic'; and sequences/IC50/rankings.",
+         "FORBIDDEN in open email: over-claims, lab-ready language, sequences/IC50/rankings.",
          "The email is sent in the GUI's visible language — review it before sending.",
          "Common mistake: attaching the structural annex or the candidate table in the first contact.",
          "Next: record the response; update evidence only if there is real grounding."],

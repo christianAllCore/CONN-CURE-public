@@ -78,6 +78,7 @@ UI_ASSET_FILES = {
 }
 
 ROUTE_FLOW_LABELS_ES = {
+    "candidate_factory": ("Fabrica", "candidatos"),
     "universal_targets": ("Blancos comunes", "inicio"),
     "apa_normal_safety_gate": ("Filtro safety", "APA vs adrenal"),
     "peptide_hla": ("Peptido-HLA", "paso base"),
@@ -90,6 +91,7 @@ ROUTE_FLOW_LABELS_ES = {
 }
 
 ROUTE_FLOW_LABELS_EN = {
+    "candidate_factory": ("Candidate Factory", "portfolio"),
     "universal_targets": ("Common targets", "start"),
     "apa_normal_safety_gate": ("Safety filter", "APA vs adrenal"),
     "peptide_hla": ("Peptide-HLA", "base step"),
@@ -112,6 +114,7 @@ def _flow_label(rid, default):
     return src.get(rid, default)
 
 ROUTE_STAGE = {
+    "candidate_factory": 0,
     "universal_targets": 0,
     "apa_normal_safety_gate": 0,
     "peptide_hla": 1,
@@ -124,6 +127,7 @@ ROUTE_STAGE = {
 }
 
 ROUTE_MODULE_ACTIONS = {
+    "candidate_factory": ("Abrir cartera factory", "analysis"),
     "universal_targets": ("Abrir Atlas / analisis", "analysis"),
     "apa_normal_safety_gate": ("Abrir Risk Calibration", "risk"),
     "peptide_hla": ("Abrir Risk Calibration", "risk"),
@@ -139,6 +143,22 @@ ROUTE_MODULE_ACTIONS = {
 # Cada paso: dict con icon(png), label, kind ("module" -> python -m target |
 # "script" -> python <ruta> con cwd). Corre como subprocess, salida en vivo.
 ROUTE_EXEC_STEPS = {
+    "candidate_factory": [
+        {"icon": "download", "label": "1. GTEx seguridad tejido sano",
+         "kind": "module", "target": "branches.theranostics.fetch_gtex"},
+        {"icon": "download", "label": "2. UniProt localizacion subcelular",
+         "kind": "module", "target": "branches.theranostics.fetch_uniprot"},
+        {"icon": "download", "label": "3. GSE64957 APA vs ZG/ZF",
+         "kind": "module", "target": "branches.theranostics.geo_apa"},
+        {"icon": "download", "label": "4. HPA / surfaceome cross-check",
+         "kind": "module", "target": "branches.theranostics.fetch_hpa"},
+        {"icon": "report", "label": "5. Regenerar cartera teranostica base",
+         "kind": "module", "target": "branches.theranostics.report"},
+        {"icon": "report", "label": "6. Generar Candidate Factory ampliada",
+         "kind": "module", "target": "branches.candidate_factory.report"},
+        {"icon": "report", "label": "7. Actualizar mapa dinamico",
+         "kind": "module", "target": "dynamic_map.status_builder"},
+    ],
     "theranostics": [
         {"icon": "download", "label": "1. Bajar GTEx (seguridad tejido sano)",
          "kind": "module", "target": "branches.theranostics.fetch_gtex"},
@@ -232,6 +252,12 @@ ROUTE_EXEC_ALIASES = {
 
 # Nota explicativa por ruta (cabecera del Centro de Procesos).
 ROUTE_EXEC_NOTE = {
+    "candidate_factory": (
+        "Candidate Factory v1 ahora lee fuentes locales ya generadas: seed, cartera "
+        "teranostica, real_targets, GSE64957, HPA cross-check y CSVs adicionales en "
+        "branches/candidate_factory/data/. Ejecuta los pasos en orden para ampliar "
+        "hipotesis sin relajar gates. Mantiene 0 lab-ready automatico."
+    ),
     "peptide_hla": (
         "Los pasos computacionales de peptido-HLA SON el PIPELINE BASE del inicio "
         "(MHCflurry, NetMHCpan, NetCHOP/TAP, BLAST, IEDB, AlphaFold pMHC) + Risk "
@@ -253,8 +279,42 @@ ROUTE_EXEC_NOTE = {
         "mira silencing_status en el reporte. Senal in silico, NO validacion."),
 }
 
+ROUTE_EXEC_NOTE_EN = {
+    "candidate_factory": (
+        "Candidate Factory v1 reads already-generated local sources: seed, "
+        "theranostic portfolio, real_targets, GSE64957, HPA cross-check and "
+        "additional CSVs in branches/candidate_factory/data/. Run the steps in "
+        "order to broaden hypotheses without relaxing gates. It keeps 0 automatic "
+        "lab-ready candidates."
+    ),
+    "peptide_hla": (
+        "The peptide-HLA computational steps are the BASE pipeline from the first "
+        "stage (MHCflurry, NetMHCpan, NetCHOP/TAP, BLAST, IEDB, AlphaFold pMHC) "
+        "+ Risk Calibration. They already ran, which is why candidates/scores "
+        "exist. To rerun the full protected pipeline use START CONTINUOUS in the "
+        "top bar. Here you can re-aggregate the composite. The missing piece is "
+        "not more computation: it is MS immunopeptidomics evidence."
+    ),
+    "theranostics": (
+        "Runs the data steps in order: GTEx, UniProt, GSE64957 and portfolio "
+        "regeneration. When it finishes, click Update map."
+    ),
+    "apa_immunopeptidome_signature": (
+        "Runs the differential signature analysis (synthetic/local). When it "
+        "finishes, click Update map."
+    ),
+    "functional_silencing": (
+        "Silencing (siRNA/ASO) is evaluated inside the theranostic engine "
+        "(silencing_status per candidate). Hard rule: an intracellular target "
+        "needs a surface co-target for directed delivery; otherwise it stays RED. "
+        "Run the steps and review silencing_status in the report. In-silico "
+        "signal, not validation."
+    ),
+}
+
 # Reporte HTML por ruta (boton "Abrir reporte" en el Centro de Procesos).
 ROUTE_REPORT_HTML = {
+    "candidate_factory": "branches/candidate_factory/reports/candidate_factory_report.html",
     "theranostics": "branches/theranostics/reports/theranostic_report.html",
     "apa_immunopeptidome_signature":
         "branches/immunopeptidomics_atlas/reports/atlas_match_report.html",
@@ -271,6 +331,7 @@ ROUTE_REPORT_HTML = {
 }
 
 ROUTE_DECISION_TEXT = {
+    "candidate_factory": "Fabrica hipotesis desde multiples fuentes locales antes de pedir mas ciclos a los mismos agentes.",
     "universal_targets": "Primer filtro: buscar rasgos comunes de APA antes de depender de una mutacion.",
     "apa_normal_safety_gate": "Control de seguridad: pregunta si la senal APA se separa de adrenal normal.",
     "peptide_hla": "Rama base HLA: genera candidatos peptido-HLA y los prioriza como hipotesis.",
@@ -283,6 +344,7 @@ ROUTE_DECISION_TEXT = {
 }
 
 ROUTE_PREREQ_TEXT = {
+    "candidate_factory": "Usa GTEx, UniProt, GSE64957, HPA y CSVs externos si existen localmente. No relaja safety ni sobre-afirma.",
     "universal_targets": "Inicio: define blancos generales antes de rutas mas especificas.",
     "apa_normal_safety_gate": "Depende de una hipotesis/blanco previo; compara APA contra adrenal normal.",
     "peptide_hla": "Base de la rama HLA: genera candidatos peptido-HLA y los filtra.",
@@ -294,12 +356,30 @@ ROUTE_PREREQ_TEXT = {
     "experimental_feasibility": "Cierra el ciclo: decide que merece revision experta.",
 }
 
+ROUTE_MODULE_ACTIONS_EN = {
+    "Abrir cartera factory": "Open Candidate Factory portfolio",
+    "Abrir Atlas / analisis": "Open Atlas / analysis",
+    "Abrir Risk Calibration": "Open Risk Calibration",
+    "Abrir Atlas Molecular": "Open Molecular Atlas",
+    "Abrir revision experta": "Open expert review",
+    "Abrir Outreach / expertos": "Open Outreach / experts",
+    "Abrir Expertos": "Open Experts",
+}
+
 STAGE_HOVER_TEXT = {
     0: ("PREDICCION", "Primero se proponen hipotesis y se descartan rutas obviamente debiles."),
     1: ("ATLAS", "Despues se buscan senales de presentacion natural o referencias publicas/locales."),
     2: ("LOCALIZACION", "Aqui se pregunta si la ruta ayuda a distinguir tejido APA de tejido normal."),
     3: ("SEGURIDAD", "Aqui se revisa riesgo contra adrenal normal u off-target biologico."),
     4: ("REVISION", "La salida es una decision para revision experta, no una conclusion biologica."),
+}
+
+STAGE_HOVER_TEXT_EN = {
+    0: ("PREDICTION", "First, hypotheses are proposed and obviously weak routes are discarded."),
+    1: ("ATLAS", "Then the map looks for natural-presentation signals or public/local references."),
+    2: ("LOCALIZATION", "Here the question is whether the route helps distinguish APA from normal tissue."),
+    3: ("SAFETY", "Here risk against normal adrenal tissue or biological off-target signal is reviewed."),
+    4: ("REVIEW", "The output is a decision for expert review, not a biological conclusion."),
 }
 
 
@@ -407,6 +487,55 @@ COPY = {
         "map_not_validation": "No es validacion biologica; define que falta para revision experta.",
         "map_insilico_signal": "Senal in silico: muestra decision, bloqueo y modulo recomendado.",
         "map_route_decision": "DECISION DE LA RUTA",
+        "route_process_title": "PROCESO DE RUTA",
+        "route_back_flow": "< volver al flujo",
+        "route_default_subtitle": "hipotesis computacional",
+        "route_step_input": "Entrada",
+        "route_step_evidence": "Evidencia",
+        "route_step_blocker": "Bloqueo",
+        "route_step_output": "Salida",
+        "route_detail_prediction": "prediccion in silico",
+        "route_expert_review_pending": "revision experta pendiente",
+        "route_col_meaning": "Que significa",
+        "route_col_missing": "Que falta",
+        "route_col_safe_action": "Accion segura",
+        "route_col_why": "Por que importa",
+        "route_col_how": "Como cumplirlo",
+        "route_status_label": "Estado",
+        "route_candidates_label": "Candidatos",
+        "route_primary": "primarios",
+        "route_generated": "generados",
+        "route_green": "verde",
+        "route_amber": "ambar",
+        "route_red": "rojo",
+        "route_btn_run_steps": "Ejecutar pasos",
+        "route_btn_checklist": "Abrir checklist",
+        "route_btn_update_map": "Actualizar mapa",
+        "route_btn_back_flow": "Volver al flujo",
+        "route_fallback_review": "Abrir revision experta",
+        "route_signal_note": "Senal in silico - NO es validacion biologica.",
+        "route_pick_prompt": "Elige un boton abajo. Senal in silico - NO validacion biologica.",
+        "route_alias_note": "Esta modalidad se recalcula dentro de '{alias}'. Los pasos de abajo corren ese motor.",
+        "route_done_ok": "OK. Vuelve al mapa y pulsa 'Actualizar mapa'.",
+        "route_done_error": "Revisa el error de arriba.",
+        "route_exit_code": "codigo",
+        "route_nav_atlas": "Abriendo Atlas Molecular...",
+        "route_nav_risk": "Abriendo Risk Calibration...",
+        "route_nav_outreach": "Abriendo Outreach / Expertos...",
+        "route_checklist_title": "CHECKLIST (como cumplirlo):",
+        "route_pending_marked": "Ruta marcada como HIPOTESIS PENDIENTE (nota de estado; NO cambia el score).",
+        "route_pending_toast": "Hipotesis pendiente",
+        "route_report_opened": "reporte abierto",
+        "route_report_missing": "el reporte aun no existe; corre los pasos primero.",
+        "route_window_title": "Centro de Procesos",
+        "route_no_blocker": "sin bloqueo registrado",
+        "route_exploratory_review": "Ruta exploratoria para revision experta.",
+        "route_requires_expert_review": "Requiere revision experta.",
+        "route_hover_what": "Que es",
+        "route_hover_done": "Hecho",
+        "route_hover_missing": "Falta",
+        "route_hover_path": "Camino",
+        "route_hover_action": "Accion",
     },
     "en": {
         "title": "CONN-CURE v2",
@@ -490,6 +619,55 @@ COPY = {
         "map_not_validation": "Not biological validation; it defines what is missing for expert review.",
         "map_insilico_signal": "In-silico signal: shows the decision, blocker and recommended module.",
         "map_route_decision": "ROUTE DECISION",
+        "route_process_title": "ROUTE PROCESS",
+        "route_back_flow": "< back to flow",
+        "route_default_subtitle": "computational hypothesis",
+        "route_step_input": "Input",
+        "route_step_evidence": "Evidence",
+        "route_step_blocker": "Blocker",
+        "route_step_output": "Output",
+        "route_detail_prediction": "in-silico prediction",
+        "route_expert_review_pending": "expert review pending",
+        "route_col_meaning": "What it means",
+        "route_col_missing": "What is missing",
+        "route_col_safe_action": "Safe action",
+        "route_col_why": "Why it matters",
+        "route_col_how": "How to complete it",
+        "route_status_label": "Status",
+        "route_candidates_label": "Candidates",
+        "route_primary": "primary",
+        "route_generated": "generated",
+        "route_green": "green",
+        "route_amber": "amber",
+        "route_red": "red",
+        "route_btn_run_steps": "Run steps",
+        "route_btn_checklist": "Open checklist",
+        "route_btn_update_map": "Update map",
+        "route_btn_back_flow": "Back to flow",
+        "route_fallback_review": "Open expert review",
+        "route_signal_note": "In-silico signal - NOT biological validation.",
+        "route_pick_prompt": "Choose a button below. In-silico signal - NOT biological validation.",
+        "route_alias_note": "This modality is recalculated inside '{alias}'. The steps below run that engine.",
+        "route_done_ok": "OK. Return to the map and click 'Update map'.",
+        "route_done_error": "Review the error above.",
+        "route_exit_code": "code",
+        "route_nav_atlas": "Opening Molecular Atlas...",
+        "route_nav_risk": "Opening Risk Calibration...",
+        "route_nav_outreach": "Opening Outreach / Experts...",
+        "route_checklist_title": "CHECKLIST (how to complete it):",
+        "route_pending_marked": "Route marked as PENDING HYPOTHESIS (status note; does NOT change score).",
+        "route_pending_toast": "Pending hypothesis",
+        "route_report_opened": "report opened",
+        "route_report_missing": "the report does not exist yet; run the steps first.",
+        "route_window_title": "Process Center",
+        "route_no_blocker": "no blocker recorded",
+        "route_exploratory_review": "Exploratory route for expert review.",
+        "route_requires_expert_review": "Requires expert review.",
+        "route_hover_what": "What it is",
+        "route_hover_done": "Done",
+        "route_hover_missing": "Missing",
+        "route_hover_path": "Path",
+        "route_hover_action": "Action",
     },
 }
 
@@ -503,6 +681,13 @@ def _lang() -> str:
 
 # Etiquetas EN de los pasos del Centro de Procesos (ES canonico en ROUTE_EXEC_STEPS).
 _STEP_LABEL_EN: dict[str, str] = {
+    "1. GTEx seguridad tejido sano": "1. GTEx healthy-tissue safety",
+    "2. UniProt localizacion subcelular": "2. UniProt subcellular localization",
+    "3. GSE64957 APA vs ZG/ZF": "3. GSE64957 APA vs ZG/ZF",
+    "4. HPA / surfaceome cross-check": "4. HPA / surfaceome cross-check",
+    "5. Regenerar cartera teranostica base": "5. Regenerate base theranostic portfolio",
+    "6. Generar Candidate Factory ampliada": "6. Generate extended Candidate Factory",
+    "7. Actualizar mapa dinamico": "7. Update dynamic map",
     "1. Bajar GTEx (seguridad tejido sano)": "1. Download GTEx (healthy-tissue safety)",
     "2. UniProt (localizacion subcelular)": "2. UniProt (subcellular localization)",
     "3. APA vs ZG/ZF (GSE64957)": "3. APA vs ZG/ZF (GSE64957)",
@@ -542,6 +727,18 @@ def _step_label(step: dict) -> str:
 
 def L(key: str) -> str:
     return COPY[_lang()].get(key, key)
+
+
+def _route_action_label(label: str) -> str:
+    if _lang() == "en":
+        return ROUTE_MODULE_ACTIONS_EN.get(label, label)
+    return label
+
+
+def _route_exec_note(route_id: str) -> str:
+    if _lang() == "en":
+        return ROUTE_EXEC_NOTE_EN.get(route_id, ROUTE_EXEC_NOTE.get(route_id, ""))
+    return ROUTE_EXEC_NOTE.get(route_id, "")
 
 
 def _score(value: Any) -> str:
@@ -990,7 +1187,8 @@ class DiscoveryMapPanel(tk.Frame):
                              add="+")
 
     def _show_stage_hover(self, stage_idx: int, cx: int, cy: int) -> None:
-        title, body = STAGE_HOVER_TEXT.get(stage_idx, ("FASE", ""))
+        hover_text = STAGE_HOVER_TEXT_EN if _lang() == "en" else STAGE_HOVER_TEXT
+        title, body = hover_text.get(stage_idx, ("STAGE" if _lang() == "en" else "FASE", ""))
         self._show_hover_card(
             cx, cy,
             title,
@@ -1005,16 +1203,18 @@ class DiscoveryMapPanel(tk.Frame):
             rid, (_short(route.get("route_name", rid), 26), "")
         )
         counts = route.get("candidate_counts", {}) or {}
-        blocker = str(route.get("main_blocker") or "sin bloqueo registrado").replace("_", " ")
-        next_action = route.get("next_action") or "revision experta pendiente"
+        guidance = get_guidance(rid)
+        blocker = str(guidance.get("que_falta") or route.get("main_blocker") or L("route_no_blocker")).replace("_", " ")
+        next_action = guidance.get("accion_segura") or route.get("next_action") or L("route_expert_review_pending")
+        candidate_text = f"{counts.get('primary', 0)} {L('route_primary')} / {counts.get('generated', 0)} {L('route_generated')}"
         body = (
             f"{subtitle}\n\n"
-            f"Que es:  {ROUTE_DECISION_TEXT.get(rid, 'Ruta exploratoria.')}\n\n"
-            f"Hecho:  {self._status_word(str(route.get('status', '')))}; "
-            f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados.\n\n"
-            f"Falta:  {_short(blocker, 150)}\n\n"
-            f"Camino:  {ROUTE_PREREQ_TEXT.get(rid, 'Requiere revision experta.')}\n\n"
-            f"Accion:  {_short(next_action, 140)}"
+            f"{L('route_hover_what')}:  {guidance.get('que_significa') or ROUTE_DECISION_TEXT.get(rid, L('route_exploratory_review'))}\n\n"
+            f"{L('route_hover_done')}:  {self._status_word(str(route.get('status', '')))}; "
+            f"{candidate_text}.\n\n"
+            f"{L('route_hover_missing')}:  {_short(blocker, 150)}\n\n"
+            f"{L('route_hover_path')}:  {guidance.get('tipo_ruta') or ROUTE_PREREQ_TEXT.get(rid, L('route_requires_expert_review'))}\n\n"
+            f"{L('route_hover_action')}:  {_short(next_action, 140)}"
         )
         self._show_hover_card(cx, cy + 106, title, body, color)
 
@@ -1993,6 +2193,14 @@ class DiscoveryMapPanel(tk.Frame):
 
     def _route_evidence_label(self, route: dict[str, Any], meta: dict[str, Any]) -> str:
         rid = str(route.get("route_id", ""))
+        if _lang() == "en":
+            if rid in {"peptide_hla", "apa_immunopeptidome_signature"}:
+                return "requires APA immunopeptidomics"
+            if rid in {"universal_targets", "apa_normal_safety_gate"}:
+                return "compare APA vs normal adrenal"
+            if rid in {"imaging_tracers", "targeted_delivery"}:
+                return "selective localization"
+            return "safety + feasibility"
         if rid in {"peptide_hla", "apa_immunopeptidome_signature"}:
             return "requiere inmunopeptidomica APA"
         if rid in {"universal_targets", "apa_normal_safety_gate"}:
@@ -2039,16 +2247,16 @@ class DiscoveryMapPanel(tk.Frame):
             rid, (_short(route.get("route_name", rid), 26), "")
         )
 
-        self._draw_text_action(34, 26, "< volver al flujo", "back")
+        self._draw_text_action(34, 26, L("route_back_flow"), "back")
         self.canvas.create_text(
             34, 72, anchor="nw",
-            text=f"PROCESO DE RUTA - {title}",
+            text=f"{L('route_process_title')} - {title}",
             fill=color, font=("Segoe UI", 17, "bold"),
             width=w - 80,
         )
         self.canvas.create_text(
             34, 102, anchor="nw",
-            text=subtitle or "hipotesis computacional",
+            text=subtitle or L("route_default_subtitle"),
             fill="#cbd5e1", font=("Segoe UI", 10, "bold"),
             width=w - 80,
         )
@@ -2096,11 +2304,13 @@ class DiscoveryMapPanel(tk.Frame):
         safe_w = max(520, w)
         start_x = x
         end_x = x + safe_w
+        rid = str(route.get("route_id", ""))
+        guidance = get_guidance(rid)
         steps = [
-            ("1", "Entrada", "prediccion in silico"),
-            ("2", "Evidencia", self._route_evidence_label(route, meta)),
-            ("3", "Bloqueo", _short(str(route.get("main_blocker") or meta.get("notes") or "-").replace("_", " "), 64)),
-            ("4", "Salida", _short(str(route.get("next_action") or "revision experta"), 64)),
+            ("1", L("route_step_input"), L("route_detail_prediction")),
+            ("2", L("route_step_evidence"), self._route_evidence_label(route, meta)),
+            ("3", L("route_step_blocker"), _short(str(guidance.get("que_falta") or route.get("main_blocker") or meta.get("notes") or "-").replace("_", " "), 64)),
+            ("4", L("route_step_output"), _short(str(guidance.get("accion_segura") or route.get("next_action") or L("route_expert_review_pending")), 64)),
         ]
         gap = (end_x - start_x) / max(1, len(steps) - 1)
         self.canvas.create_line(
@@ -2132,13 +2342,14 @@ class DiscoveryMapPanel(tk.Frame):
                                    meta: dict[str, Any], color: str,
                                    max_bottom: int | None = None) -> None:
         rid = str(route.get("route_id", ""))
+        guidance = get_guidance(rid)
         counts = route.get("candidate_counts", {}) or {}
         safety = route.get("safety", {}) or {}
-        blocker = route.get("main_blocker") or meta.get("notes") or "sin bloqueo registrado"
-        next_action = route.get("next_action") or "revision experta pendiente"
+        blocker = guidance.get("que_falta") or route.get("main_blocker") or meta.get("notes") or L("route_no_blocker")
+        next_action = guidance.get("accion_segura") or route.get("next_action") or L("route_expert_review_pending")
         status = self._status_word(str(route.get("status", "")))
-        candidate_text = f"{counts.get('primary', 0)} primarios / {counts.get('generated', 0)} generados"
-        safety_text = f"verde {safety.get('green', 0)} | ambar {safety.get('amber', 0)} | rojo {safety.get('red', 0)}"
+        candidate_text = f"{counts.get('primary', 0)} {L('route_primary')} / {counts.get('generated', 0)} {L('route_generated')}"
+        safety_text = f"{L('route_green')} {safety.get('green', 0)} | {L('route_amber')} {safety.get('amber', 0)} | {L('route_red')} {safety.get('red', 0)}"
 
         # El panel termina por encima de la barra de botones (max_bottom). Si no se
         # pasa, cae al comportamiento previo. Nunca colisiona con los botones.
@@ -2155,9 +2366,9 @@ class DiscoveryMapPanel(tk.Frame):
 
         col_w = max(210, int((w - 44) / 3))
         columns = [
-            ("Que significa", ROUTE_DECISION_TEXT.get(rid, "Ruta exploratoria para revision experta.")),
-            ("Que falta", _short(str(blocker).replace("_", " "), 200)),
-            ("Accion segura", _short(str(next_action), 200)),
+            (L("route_col_meaning"), guidance.get("que_significa") or ROUTE_DECISION_TEXT.get(rid, L("route_exploratory_review"))),
+            (L("route_col_missing"), _short(str(blocker).replace("_", " "), 200)),
+            (L("route_col_safe_action"), _short(str(next_action), 200)),
         ]
         for idx, (label, body) in enumerate(columns):
             xx = x + 16 + idx * col_w
@@ -2175,7 +2386,7 @@ class DiscoveryMapPanel(tk.Frame):
         stat_y = y + panel_h - 22
         self.canvas.create_text(
             x + 16, stat_y, anchor="nw",
-            text=f"Estado: {status}     Candidatos: {candidate_text}     Off-target sub-gate: {safety_text}",
+            text=f"{L('route_status_label')}: {status}     {L('route_candidates_label')}: {candidate_text}     Off-target sub-gate: {safety_text}",
             fill="#94a3b8", font=("Segoe UI", 9),
             width=w - 32,
         )
@@ -2184,13 +2395,17 @@ class DiscoveryMapPanel(tk.Frame):
                                route: dict[str, Any], color: str) -> None:
         rid = str(route.get("route_id", ""))
         module_label, target = ROUTE_MODULE_ACTIONS.get(
-            rid, ("Abrir revision experta", "experts")
+            rid, (L("route_fallback_review"), "experts")
         )
-        buttons = [("▶ Ejecutar pasos", "exec", rid, GREEN)]
+        module_label = _route_action_label(module_label)
+        exec_label = L("route_btn_run_steps") if (
+            rid in ROUTE_EXEC_STEPS or rid in ROUTE_EXEC_ALIASES
+        ) else L("route_btn_checklist")
+        buttons = [(f"▶ {exec_label}", "exec", rid, GREEN)]
         buttons += [
             (module_label, "navigate", target, color),
-            ("Actualizar mapa", "action", "refresh", "#38bdf8"),
-            ("Volver al flujo", "action", "back", "#94a3b8"),
+            (L("route_btn_update_map"), "action", "refresh", "#38bdf8"),
+            (L("route_btn_back_flow"), "action", "back", "#94a3b8"),
         ]
         n = len(buttons)
         gap = 12
@@ -2357,18 +2572,17 @@ class DiscoveryMapPanel(tk.Frame):
         PNG a color. Tras correr -> 'Actualizar mapa'. Senal in silico, no validacion.
         """
         steps = ROUTE_EXEC_STEPS.get(route_id, [])
-        note = ROUTE_EXEC_NOTE.get(route_id, "")
+        note = _route_exec_note(route_id)
         # Modalidad sin motor propio -> usa los pasos de la ruta-alias (no placebo).
         alias = ROUTE_EXEC_ALIASES.get(route_id)
         if not steps and alias:
             steps = ROUTE_EXEC_STEPS.get(alias, [])
             alias_label = get_guidance(alias).get("titulo", alias)
-            note = (f"Esta modalidad se RECALCULA dentro de '{alias_label}'. "
-                    "Los pasos de abajo corren ese motor. " + note).strip()
+            note = (L("route_alias_note").format(alias=alias_label) + " " + note).strip()
         project_root = Path(__file__).resolve().parents[1]
         icons_dir = project_root / "gui" / "assets" / "icons"
         top = tk.Toplevel(self)
-        top.title(f"Centro de Procesos - {route_id}")
+        top.title(f"{L('route_window_title')} - {route_id}")
         top.configure(bg="#0b1220")
         top.geometry("900x640")
 
@@ -2398,7 +2612,7 @@ class DiscoveryMapPanel(tk.Frame):
         tk.Label(top, text=f"{g['etapa_actual']}  ·  {g['tipo_ruta']}",
                  bg="#0b1220", fg="#7dd3fc", font=("Segoe UI", 9, "bold")).pack(
                      anchor="w", padx=14)
-        tk.Label(top, text=note or "Senal in silico - NO es validacion biologica.",
+        tk.Label(top, text=note or L("route_signal_note"),
                  bg="#0b1220", fg="#94a3b8", font=("Segoe UI", 8),
                  wraplength=860, justify="left").pack(anchor="w", padx=14, pady=(0, 4))
 
@@ -2408,13 +2622,13 @@ class DiscoveryMapPanel(tk.Frame):
                       font=("Consolas", 9), height=18, wrap="word", relief="flat")
         out.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         briefing = (
-            f"QUE SIGNIFICA:\n  {g['que_significa']}\n\n"
-            f"QUE FALTA:\n  {g['que_falta']}\n\n"
-            f"POR QUE IMPORTA:\n  {g['por_que_importa']}\n\n"
-            "COMO CUMPLIRLO:\n"
+            f"{L('route_col_meaning').upper()}:\n  {g['que_significa']}\n\n"
+            f"{L('route_col_missing').upper()}:\n  {g['que_falta']}\n\n"
+            f"{L('route_col_why').upper()}:\n  {g['por_que_importa']}\n\n"
+            f"{L('route_col_how').upper()}:\n"
             + "".join(f"  {i}. {p}\n" for i, p in enumerate(g["como_cumplirlo"], 1))
-            + f"\nACCION SEGURA:\n  {g['accion_segura']}\n\n"
-            "(Elegi un boton abajo. Senal in silico - NO validacion biologica.)\n"
+            + f"\n{L('route_col_safe_action').upper()}:\n  {g['accion_segura']}\n\n"
+            f"({L('route_pick_prompt')})\n"
         )
         out.insert("end", briefing)
         out.configure(state="disabled")
@@ -2499,9 +2713,9 @@ class DiscoveryMapPanel(tk.Frame):
                         if isinstance(item, tuple) and item and item[0] == "__done__":
                             code = item[1]
                             ok = code == 0
-                            append(f"\n[fin] codigo: {code}\n" + (
-                                "OK. Volve al mapa y 'Actualizar mapa'.\n" if ok
-                                else "Revisa el error de arriba.\n"))
+                            append(f"\n[fin] {L('route_exit_code')}: {code}\n" + (
+                                L("route_done_ok") + "\n" if ok
+                                else L("route_done_error") + "\n"))
                             state["running"] = False
                             for b in step_buttons:
                                 b.configure(state="normal")
@@ -2533,20 +2747,19 @@ class DiscoveryMapPanel(tk.Frame):
         def do_action(action: str) -> None:
             if action == "open_molecular_atlas":
                 self._navigate("analysis")
-                append("\n[nav] Abriendo Atlas Molecular...\n")
+                append(f"\n[nav] {L('route_nav_atlas')}\n")
             elif action == "open_risk":
                 self._navigate("risk")
-                append("\n[nav] Abriendo Risk Calibration...\n")
+                append(f"\n[nav] {L('route_nav_risk')}\n")
             elif action == "open_outreach":
                 self._navigate("experts")
-                append("\n[nav] Abriendo Outreach / Expertos...\n")
+                append(f"\n[nav] {L('route_nav_outreach')}\n")
             elif action == "open_checklist":
-                append("\nCHECKLIST (como cumplirlo):\n"
+                append(f"\n{L('route_checklist_title')}\n"
                        + "".join(f"  [ ] {p}\n" for p in g["como_cumplirlo"]))
             elif action == "mark_hypothesis_pending":
-                self._toast("Marcado como hipotesis pendiente")
-                append("\n[estado] Ruta marcada como HIPOTESIS PENDIENTE "
-                       "(nota de estado; NO cambia el score).\n")
+                self._toast(L("route_pending_toast"))
+                append(f"\n[estado] {L('route_pending_marked')}\n")
             elif action == "back_to_map":
                 try:
                     top.destroy()
@@ -2589,9 +2802,9 @@ class DiscoveryMapPanel(tk.Frame):
                     except Exception:
                         import webbrowser
                         webbrowser.open(report_path.as_uri())
-                    append(f"\n[reporte] abierto: {report_path.name}\n")
+                    append(f"\n[reporte] {L('route_report_opened')}: {report_path.name}\n")
                 else:
-                    append("\n[reporte] aun no existe; corre los pasos primero.\n")
+                    append(f"\n[reporte] {L('route_report_missing')}\n")
 
             _rep_lbl = ("Open report (HTML)" if _lang() == "en"
                         else "Abrir reporte (HTML)")

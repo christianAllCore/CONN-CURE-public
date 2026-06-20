@@ -58,7 +58,7 @@ HELP = {
 "title":B("Cure Path Finder","Cure Path Finder"), "match":["CURE PATH FINDER"],
 "flow":B("Predicciones → PET / MS / IHC / Safety → Best Current Path → Expert Package","Predictions → PET / MS / IHC / Safety → Best Current Path → Expert Package"),
 "what":B("Prioriza la ruta de avance más razonable según evidencia y bloqueadores.","Prioritizes the most reasonable route according to evidence and blockers."),
-"steps":B(nums(["Leer Automatic LAB_READY.","Leer Best Current Path y Top route.","Leer Main blocker y Next required evidence.","Si es PET_IMAGING, es localización/diagnóstico a revisar, no terapia.","Abrir reporte y paquete experto."]),
+"steps":B(nums(["Leer Automatic LAB_READY.","Leer Best Current Path y Top route.","Leer Main blocker y Next required evidence.","Si es PET_IMAGING, es localización/diagnóstico a revisar, no acción directa.","Abrir reporte y paquete experto."]),
           nums(["Read Automatic LAB_READY.","Read Best Current Path and Top route.","Read Main blocker and Next required evidence.","If PET_IMAGING, it is localization/diagnostic review, not therapy.","Open report and expert package."])),
 "buttons":[("PET score",B("Prioridad PET/localización.","PET/localization priority.")),("Homing/localizador",B("Hipótesis de localización molecular.","Molecular localization hypothesis.")),("Peptide-HLA MS priority",B("Prioriza brecha MS.","Prioritizes MS gap.")),("Best Current Cure Path",B("Ruta prioritaria actual.","Current prioritized route."))],
 "io":B("Entrada: predictions, portfolio, safety, DATA_GAP. Salida: ruta, blocker, evidencia requerida.","Input: predictions, portfolio, safety, DATA_GAP. Output: route, blocker, required evidence."),

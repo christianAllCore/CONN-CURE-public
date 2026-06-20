@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import re
 import sys
 from pathlib import Path
 
@@ -101,7 +102,7 @@ def test_main_map_is_process_flow_not_clickable_boxes() -> None:
         assert forbidden not in flow_src
         assert forbidden not in icon_src
 
-    assert len(ROUTE_FLOW_LABELS_ES) == 9
+    assert len(ROUTE_FLOW_LABELS_ES) == 10
     assert ROUTE_FLOW_LABELS_ES["universal_targets"][0] == "Blancos comunes"
     assert ROUTE_FLOW_LABELS_ES["apa_normal_safety_gate"][0] == "Filtro safety"
     assert ROUTE_FLOW_LABELS_ES["apa_immunopeptidome_signature"][1] == "despues de HLA"
@@ -155,7 +156,7 @@ def test_main_flow_route_labels_do_not_overlap() -> None:
 def test_route_screen_is_process_not_dense_info_panel() -> None:
     route_src = inspect.getsource(DiscoveryMapPanel._draw_route_screen)
 
-    assert "PROCESO DE RUTA" in route_src
+    assert "route_process_title" in route_src
     assert "_draw_route_step_flow" in route_src
     assert "_draw_route_decision_panel" in route_src
     assert "_draw_route_action_bar" in route_src
@@ -170,6 +171,92 @@ def test_route_screen_is_process_not_dense_info_panel() -> None:
         "Snapshot",
     ):
         assert forbidden not in route_src
+
+
+def test_active_route_view_uses_bilingual_keys_not_fixed_spanish() -> None:
+    step_src = inspect.getsource(DiscoveryMapPanel._draw_route_step_flow)
+    decision_src = inspect.getsource(DiscoveryMapPanel._draw_route_decision_panel)
+    hover_src = inspect.getsource(DiscoveryMapPanel._show_route_hover)
+    brief_src = _read("gui/brief_no_confidencial.py")
+
+    for key in (
+        "route_step_input",
+        "route_step_evidence",
+        "route_step_blocker",
+        "route_step_output",
+    ):
+        assert key in step_src
+    for fixed in ("Entrada", "Evidencia", "Bloqueo", "Salida", "prediccion in silico"):
+        assert fixed not in step_src
+
+    for key in (
+        "route_col_meaning",
+        "route_col_missing",
+        "route_col_safe_action",
+        "route_status_label",
+        "route_candidates_label",
+    ):
+        assert key in decision_src
+    for fixed in ("Que significa", "Que falta", "Accion segura", "Estado:", "Candidatos:"):
+        assert fixed not in decision_src
+
+    assert "route_hover_what" in hover_src
+    assert "route_hover_action" in hover_src
+    assert "Que es:" not in hover_src
+    assert 'i18n.t("br_brief_visual")' in brief_src
+    assert "route_btn_update_map" in brief_src
+    assert "route_btn_back_flow" in brief_src
+
+
+def test_process_center_runs_map_route_commands_from_gui() -> None:
+    pc_src = _read("gui/process_center_panel.py")
+    cf_patch = _read("gui/candidate_factory_gui_patch.py")
+
+    assert "def run_route" in pc_src
+    assert "ROUTE_EXEC_STEPS" in pc_src
+    assert "ROUTE_EXEC_ALIASES" in pc_src
+    assert "def run_steps" in pc_src
+    assert "pc_script_missing" in pc_src
+    assert "kind == \"module\"" in pc_src
+    assert "CREATE_NO_WINDOW" in pc_src
+    assert "ROUTE_FLOW_LABELS_EN" in cf_patch
+    assert "ROUTE_EXEC_NOTE_EN" in cf_patch
+    assert "_STEP_LABEL_EN" in cf_patch
+
+
+def test_main_window_relabels_tabs_by_widget_not_fixed_index() -> None:
+    main_window = _read("gui/main_window.py")
+
+    assert "def _retab" in main_window
+    assert "_info_frame" in main_window
+    assert "process_center_panel" in main_window
+    assert 'enumerate(["tab_discovery_map"' not in main_window
+
+
+def test_visible_gui_text_avoids_forbidden_research_claim_words() -> None:
+    forbidden = re.compile(
+        r"\b(cure|cura|treatment|tratamiento|validated|validado|proven|probado|"
+        r"vaccine|vacuna|terapia|terapeutica|terapeutico|therapeutic concept)\b",
+        re.IGNORECASE,
+    )
+    active_sources = [
+        "gui/dashboard_panel.py",
+        "gui/i18n.py",
+        "gui/candidate_factory_panel.py",
+        "gui/brief_no_confidencial.py",
+        "gui/research_roles_panel.py",
+        "gui/stages_panel.py",
+        "gui/main_window.py",
+        "gui/experts_panel.py",
+        "gui/outreach_panel.py",
+        "gui/route_guidance.py",
+        "gui/v34_3_explicit_navigation_help_registry.py",
+    ]
+    for rel in active_sources:
+        for lineno, line in enumerate(_read(rel).splitlines(), start=1):
+            if "CONN-CURE" in line or "conn-cure" in line:
+                continue
+            assert forbidden.search(line) is None, f"{rel}:{lineno}: {line.strip()}"
 
 
 def test_top_menus_are_grouped_cascades_not_flat_headers() -> None:

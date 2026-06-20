@@ -37,7 +37,7 @@ TIPS = {
     "flujo completo seguro": ("Ejecuta el flujo conservador sin declarar LAB_READY.", "Runs the conservative workflow without declaring LAB_READY."),
     "flujo seguro": ("Actualiza artefactos sin relajar gates.", "Updates artifacts without relaxing gates."),
     "ejecutar big data": ("Actualiza predicciones computacionales; no es evidencia experimental.", "Updates computational predictions; not experimental evidence."),
-    "ejecutar cure path": ("Ordena rutas PET/MS/IHC/safety para revisión.", "Ranks PET/MS/IHC/safety routes for review."),
+    "ejecutar review path": ("Ordena rutas PET/MS/IHC/safety para revisión.", "Ranks PET/MS/IHC/safety routes for review."),
     "candidate factory": ("Normaliza hipótesis; no promueve a LAB_READY.", "Normalizes hypotheses; does not promote to LAB_READY."),
     "abrir resultados": ("Abre reportes para revisión experta.", "Opens reports for expert review."),
     "ejecutar v33": ("Convierte brechas en preguntas y plantillas.", "Converts gaps into questions and templates."),

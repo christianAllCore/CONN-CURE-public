@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import webbrowser
+import os
 from pathlib import Path
 from typing import Any
 
@@ -125,6 +126,23 @@ class ProcessCenterPanel(tk.Frame):
         self._btn_clear.pack(side="left", padx=4)
         self._i18n_buttons.append((self._btn_clear, "pc_btn_clear"))
 
+        route_bar = tk.Frame(self, bg="#07101d")
+        route_bar.pack(fill="x", padx=14, pady=(0, 10))
+        self._route_label = tk.Label(
+            route_bar, text=i18n.t("pc_route_label"), bg="#07101d",
+            fg="#cbd5e1", font=("Segoe UI", 9, "bold"))
+        self._route_label.pack(side="left", padx=(4, 8))
+        self._route_var = tk.StringVar()
+        self._route_combo = ttk.Combobox(
+            route_bar, textvariable=self._route_var, state="readonly", width=46)
+        self._route_combo.pack(side="left", padx=4)
+        self._route_choices: dict[str, str] = {}
+        self._btn_route = self._make_button(
+            route_bar, i18n.t("pc_btn_run_route"), self.run_selected_route, "#7c3aed")
+        self._btn_route.pack(side="left", padx=4)
+        self._i18n_buttons.append((self._btn_route, "pc_btn_run_route"))
+        self._refresh_route_picker()
+
         body = tk.Frame(self, bg="#07101d")
         body.pack(fill="both", expand=True, padx=14, pady=(0, 14))
 
@@ -148,8 +166,16 @@ class ProcessCenterPanel(tk.Frame):
         for w in self._left.winfo_children():
             w.destroy()
         # Quitar de la lista de botones los que pertenecian a tarjetas viejas.
-        self._buttons = [b for b in self._buttons if b in (
-            self._btn_all, self._btn_status, self._btn_reports, self._btn_clear)]
+        persistent = tuple(
+            b for b in (
+                getattr(self, "_btn_all", None),
+                getattr(self, "_btn_status", None),
+                getattr(self, "_btn_reports", None),
+                getattr(self, "_btn_clear", None),
+                getattr(self, "_btn_route", None),
+            ) if b is not None
+        )
+        self._buttons = [b for b in self._buttons if b in persistent]
         for group in PROCESS_GROUPS:
             self._group_card(self._left, group)
 
@@ -208,6 +234,48 @@ class ProcessCenterPanel(tk.Frame):
             pass
         self.after(120, self._drain_queue)
 
+    def _route_catalog(self) -> list[tuple[str, str]]:
+        try:
+            from gui import discovery_map_panel as dmp
+            ids = set(dmp.ROUTE_EXEC_STEPS) | set(dmp.ROUTE_EXEC_ALIASES)
+            def sort_key(rid: str) -> tuple[int, str]:
+                title = dmp.get_guidance(rid).get("titulo", rid)
+                return (dmp.ROUTE_STAGE.get(rid, 99), str(title).lower())
+            return [(rid, str(dmp.get_guidance(rid).get("titulo", rid)))
+                    for rid in sorted(ids, key=sort_key)]
+        except Exception:
+            return []
+
+    def _refresh_route_picker(self) -> None:
+        routes = self._route_catalog()
+        self._route_choices = {f"{title}  [{rid}]": rid for rid, title in routes}
+        values = list(self._route_choices)
+        self._route_combo.configure(values=values)
+        current = self._route_var.get()
+        if values and current not in self._route_choices:
+            self._route_var.set(values[0])
+
+    def run_selected_route(self) -> None:
+        rid = self._route_choices.get(self._route_var.get(), "")
+        if rid:
+            self.run_route(rid)
+
+    def run_route(self, route_id: str) -> None:
+        try:
+            from gui import discovery_map_panel as dmp
+            steps = list(dmp.ROUTE_EXEC_STEPS.get(route_id, []))
+            alias = dmp.ROUTE_EXEC_ALIASES.get(route_id)
+            if not steps and alias:
+                steps = list(dmp.ROUTE_EXEC_STEPS.get(alias, []))
+            if not steps:
+                self._write(i18n.t("pc_route_none") + "\n")
+                return
+            title = dmp.get_guidance(route_id).get("titulo", route_id)
+            self._write(f"\n--- {title} [{route_id}] ---\n")
+            self.run_steps(steps)
+        except Exception as exc:
+            self._write(f"ERROR {route_id}: {exc}\n")
+
     def run_all(self) -> None:
         modules = []
         for group in PROCESS_GROUPS:
@@ -215,21 +283,52 @@ class ProcessCenterPanel(tk.Frame):
         self.run_modules(modules)
 
     def run_modules(self, modules: list[str]) -> None:
+        self.run_steps([{"kind": "module", "target": module} for module in modules])
+
+    def run_steps(self, steps: list[dict[str, Any]]) -> None:
         if self._running:
             return
         self._set_busy(True)
-        thread = threading.Thread(target=self._worker, args=(modules,), daemon=True)
+        thread = threading.Thread(target=self._worker, args=(steps,), daemon=True)
         thread.start()
 
-    def _worker(self, modules: list[str]) -> None:
-        for module in modules:
-            self._queue.put(("out", i18n.t("pc_running").format(m=module)))
-            cmd = [sys.executable, "-m", module]
+    def _command_for_step(self, step: dict[str, Any]) -> tuple[list[str], str, str] | None:
+        kind = step.get("kind", "module")
+        if kind == "module":
+            target = str(step.get("target", ""))
+            args = [str(a) for a in step.get("args", [])]
+            cmd = [sys.executable, "-u", "-m", target, *args]
+            shown = "python -m " + " ".join([target, *args]).strip()
+            return cmd, str(PROJECT_ROOT), shown
+        target_path = (PROJECT_ROOT / str(step.get("target", ""))).resolve()
+        cwd = (PROJECT_ROOT / str(step.get("cwd", "."))).resolve()
+        if not target_path.exists():
+            self._queue.put(("out", i18n.t("pc_script_missing").format(path=target_path)))
+            return None
+        args = [str(a) for a in step.get("args", [])]
+        cmd = [sys.executable, "-u", str(target_path), *args]
+        shown = "python " + " ".join([str(target_path), *args]).strip()
+        return cmd, str(cwd), shown
+
+    def _worker(self, steps: list[dict[str, Any]]) -> None:
+        for step in steps:
+            command = self._command_for_step(step)
+            if command is None:
+                continue
+            cmd, cwd, shown = command
+            self._queue.put(("out", i18n.t("pc_running").format(m=shown)))
             try:
+                env = dict(os.environ)
+                env["PYTHONIOENCODING"] = "utf-8"
+                env["PYTHONPATH"] = str(PROJECT_ROOT)
+                kwargs: dict[str, Any] = dict(
+                    cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    text=True, encoding="utf-8", errors="replace", env=env)
+                flag = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                if flag:
+                    kwargs["creationflags"] = flag
                 proc = subprocess.Popen(
-                    cmd, cwd=str(PROJECT_ROOT), stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                    errors="replace")
+                    cmd, **kwargs)
                 assert proc.stdout is not None
                 for line in proc.stdout:
                     self._queue.put(("out", line))
@@ -239,7 +338,7 @@ class ProcessCenterPanel(tk.Frame):
                     self._queue.put(("out", i18n.t("pc_stopped")))
                     break
             except Exception as exc:
-                self._queue.put(("out", f"ERROR {module}: {exc}\n"))
+                self._queue.put(("out", f"ERROR {shown}: {exc}\n"))
                 break
         self._queue.put(("done", i18n.t("pc_done")))
 
@@ -280,9 +379,17 @@ class ProcessCenterPanel(tk.Frame):
         self._subtitle_lbl.configure(text=i18n.t("pc_subtitle"))
         self._help_btn.configure(text=i18n.t("pc_help_btn"))
         self._console_title_lbl.configure(text=i18n.t("pc_console_title"))
+        self._route_label.configure(text=i18n.t("pc_route_label"))
         for btn, key in self._i18n_buttons:
             try:
                 btn.configure(text=i18n.t(key))
             except Exception:
                 pass
+        current_route = self._route_choices.get(self._route_var.get(), "")
+        self._refresh_route_picker()
+        if current_route:
+            for label, rid in self._route_choices.items():
+                if rid == current_route:
+                    self._route_var.set(label)
+                    break
         self._render_cards()

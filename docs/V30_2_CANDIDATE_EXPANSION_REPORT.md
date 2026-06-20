@@ -1,6 +1,6 @@
 # CONN-CURE v30.2 - Controlled Candidate Expansion Report
 
-Generated: 2026-06-18T20:10:29
+Generated: 2026-06-18T21:35:38
 
 > CONN-CURE v30.2 controlled expansion generates review queues from user-provided real variant/HLA context. It does not validate binding, natural presentation, safety, or lab readiness.
 

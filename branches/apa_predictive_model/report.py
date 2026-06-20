@@ -154,12 +154,14 @@ def build_branch_status() -> dict:
     # Estado de replicacion REAL leido de los CSV (sin texto obsoleto "2do faltante").
     from .cross_dataset import load_second_dataset, load_third_dataset
     has2, has3 = bool(load_second_dataset()), bool(load_third_dataset())
-    if has2 and has3:
+    repl_status = ("triple_active" if (has2 and has3) else
+                   "second_only" if has2 else "third_only" if has3 else "none")
+    missing = ([] if has2 else ["GSE156931"]) + ([] if has3 else ["GSE60042"])
+    if repl_status == "triple_active":
         repl = ("cross-dataset replication ACTIVE (GSE156931 + GSE60042). "
                 "Remaining blockers: IHC/protein/surface, MS for peptide-HLA, expert review.")
     else:
-        missing = ([] if has2 else ["GSE156931"]) + ([] if has3 else ["GSE60042"])
-        repl = f"cross-dataset replication INCOMPLETE — missing: {', '.join(missing)}."
+        repl = f"cross-dataset replication {repl_status} — missing: {', '.join(missing) or 'none'}."
     return {
         "status": "DATA_AVAILABLE" if model.get("model_available") else "NOT_STARTED",
         "candidate_counts": {"generated": counts["generated"], "primary": 0,
@@ -167,7 +169,8 @@ def build_branch_status() -> dict:
         "readiness_score": round(float(auc) * 100, 1) if isinstance(auc, (int, float)) else 0.0,
         "best_candidate": best,
         "dataset_replication": {"GSE156931": has2, "GSE60042": has3,
-                                "triple_active": has2 and has3},
+                                "triple_active": has2 and has3,
+                                "replication_status": repl_status, "missing": missing},
         "main_blocker": (
             f"Modelo APA-vs-normal transparente ({auc_txt}, leave-one-patient-out). "
             f"Re-ranking COMPUTACIONAL; 0 lab-ready. {repl}"),

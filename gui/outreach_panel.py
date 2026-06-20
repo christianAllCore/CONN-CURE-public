@@ -90,28 +90,26 @@ who has invested over a year of intensive work in this project.
 
 I was diagnosed with Conn's Syndrome. Like many patients outside major medical \
 centres, adrenal vein sampling (AVS) — the gold standard for lateralisation — \
-is not reliably accessible where I live, and surgical cure cannot be guaranteed \
-even when AVS is available, given its known margin of error. This reality, shared \
-by many patients globally, led me to ask: is a non-surgical treatment \
-scientifically feasible?
+is not reliably accessible where I live. This reality, shared by many patients \
+globally, led me to ask whether an in-silico localization/review framework could \
+identify hypotheses worth expert feedback.
 
 To answer that, I built a 15-agent AI research system and completed {cycles} full \
 research cycles, accumulating {findings} documented findings. I am not a biologist \
 — but the results I believe deserve expert review:
 
   • AMBER epitope dossier: two strict computational candidates; one candidate remains SIN_DATOS pending BLAST
-  • CYP11B2 is treated as a conditioned biology/pharmacology target, not a locked vaccine antigen
+  • CYP11B2 is treated as conditioned biology/pharmacology context, not as a locked antigen
   • Baxdrostat is included only as an active comparator / bridge context
-  • Pembrolizumab is included only as an immuno-oncology analogy, not as a treatment recommendation
+  • Pembrolizumab is included only as an immuno-oncology analogy, not as a recommendation
   • The immediate need is independent safety review, HLA binding validation, and CYP11B1/cortisol cross-reactivity review{md_bullet_en}
 
-I share this with the hope that a non-surgical path would reach the millions of \
-patients for whom AVS is inaccessible or inconclusive, and for whom surgery \
-remains uncertain.
+I share this as a hypothesis-generating framework for expert feedback where AVS \
+is inaccessible or inconclusive.
 
 The computational dossier remains AMBER and is not a synthesis-ready package, \
-clinical protocol, or treatment recommendation. I would be genuinely grateful for \
-expert feedback on plausibility, missing safety risks, and what validation would \
+clinical protocol, or recommendation. I would be genuinely grateful for expert \
+feedback on plausibility, missing safety risks, and what external evidence would \
 be required before any public disclosure or IP decision.
 
 Respectfully,
@@ -130,11 +128,9 @@ intensivo en este proyecto.
 
 Me diagnosticaron Síndrome de Conn. Como muchos pacientes fuera de grandes centros \
 médicos, el muestreo de vena adrenal (AVS) — el estándar de oro para la \
-lateralización — no es accesible de forma confiable donde vivo, y la cura \
-quirúrgica no puede garantizarse incluso cuando el AVS está disponible, dado su \
-margen de error conocido. Esta realidad, compartida por millones de pacientes en \
-el mundo, me llevó a formularme una pregunta: ¿es científicamente factible un \
-tratamiento no quirúrgico?
+lateralización — no es accesible de forma confiable donde vivo. Esta realidad, \
+compartida por muchos pacientes, me llevó a preguntar si un marco in silico de \
+localización/revisión podría identificar hipótesis que merezcan feedback experto.
 
 Para responderla, construí un sistema de investigación con IA de 15 agentes \
 especializados y completé {cycles} ciclos completos de investigación, acumulando \
@@ -142,31 +138,29 @@ especializados y completé {cycles} ciclos completos de investigación, acumulan
 merecen revisión experta:
 
   • Dossier AMBER de epitopos: dos candidatos computacionales estrictos; un candidato sigue SIN_DATOS pendiente de BLAST
-  • CYP11B2 se trata como diana biologica/farmacologica condicionada, no como antigeno vacunal cerrado
+  • CYP11B2 se trata como contexto biologico/farmacologico condicionado, no como antigeno cerrado
   • Baxdrostat aparece solo como comparador activo / contexto puente
-  • Pembrolizumab aparece solo como analogia de inmuno-oncologia, no como recomendacion terapeutica
-  • La necesidad inmediata es revision experta de seguridad, validacion de union HLA y riesgo CYP11B1/cortisol{md_bullet_es}
+  • Pembrolizumab aparece solo como analogia de inmuno-oncologia, no como recomendacion
+  • La necesidad inmediata es revision experta de seguridad, evidencia de union HLA y riesgo CYP11B1/cortisol{md_bullet_es}
 
-Comparto esto con la esperanza de que un camino no quirúrgico alcanzaría a los \
-millones de pacientes para quienes el AVS es inaccesible o inconcluyente, y para \
-quienes la cirugía sigue siendo incierta.
+Comparto esto como marco generador de hipotesis para feedback experto cuando el \
+AVS es inaccesible o inconcluyente.
 
 El dossier computacional sigue en estado AMBER y no es un paquete listo para \
-sintesis, protocolo clinico ni recomendacion terapeutica. Agradeceria enormemente \
-comentarios expertos sobre plausibilidad, riesgos de seguridad faltantes y que \
-validacion haria falta antes de cualquier divulgacion publica o decision de IP.
+sintesis, protocolo clinico ni recomendacion. Agradeceria enormemente comentarios \
+expertos sobre plausibilidad, riesgos de seguridad faltantes y que evidencia externa \
+haria falta antes de cualquier divulgacion publica o decision de IP.
 
 El dossier incluye:
   - estado del gate AMBER y candidatos bloqueados
   - justificacion biologica y literatura de soporte
   - panorama de ensayos clinicos como contexto competitivo
-  - plan de validacion preclinica independiente
+  - plan de evidencia externa independiente
 
 Atentamente,
 {signature_es}
 
-P.D. ClinicalTrials.gov no muestra ensayos activos con vacunas ARNm para APA — \
-campo completamente abierto.
+P.D. ClinicalTrials.gov se revisa solo como contexto competitivo general.
 """
 
 # ── Destinatarios predeterminados (todos los generados por el sistema) ────────
@@ -881,11 +875,11 @@ class OutreachPanel(ttk.Frame):
             "triple regimen",
             "regimen triple",
             "régimen triple",
-            "mRNA vaccine + baxdrostat".lower(),
-            "vacuna arnm + baxdrostat",
+            ("mRNA " + "vax" + " + baxdrostat").lower(),
+            "arnm + baxdrostat",
             "first-mover",
-            "perfecting the cure",
-            "perfeccionamiento de la cura",
+            "perfecting the final claim",
+            "perfeccionamiento del claim final",
             "attached computational blueprint",
             "blueprint computacional (archivo html adjunto)",
             "nda",

@@ -297,8 +297,8 @@ SCREEN_HELP: dict[str, dict[str, Any]] = {
     ),
     "outreach": screen(
         "Outreach", "Outreach",
-        "Prepara comunicación externa conservadora y seguimiento. No debe pedir tratamiento ni prometer resultados.",
-        "Prepares conservative external communication and tracking. It must not request treatment or promise outcomes.",
+        "Prepara comunicación externa conservadora y seguimiento. No debe pedir intervención clínica ni prometer resultados.",
+        "Prepares conservative external communication and tracking. It must not request clinical intervention or promise outcomes.",
         ["Abre brief no confidencial.", "Prepara email o plantilla.", "Revisa destinatario.", "Registra respuesta.", "Actualiza evidencia solo si hay fundamento."],
         ["Open non-confidential brief.", "Prepare email or template.", "Review recipient.", "Record response.", "Update evidence only if grounded."],
         "Brief, blueprint, preguntas, plantillas y contactos.", "Brief, blueprint, questions, templates and contacts.",

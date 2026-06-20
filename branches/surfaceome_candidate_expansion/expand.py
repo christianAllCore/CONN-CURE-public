@@ -153,6 +153,8 @@ def build_rows(fetch_hpa: bool = False, top: int = 60) -> dict:
                 "GO a IHC solo si HPA sugiere membrana plasmatica; aun asi revision "
                 "experta, NO lab-ready."),
             "wasted_money_risk": waste,
+            "risk_for_cheap_IHC": waste,
+            "risk_for_expensive_lab": "HIGH (PET/ligando/entrega bloqueados hasta IHC)",
             "lab_ready": False,
         })
     return {"htr4_mean_log2fc": htr4_mean, "pool_size": len(pool), "rows": out}

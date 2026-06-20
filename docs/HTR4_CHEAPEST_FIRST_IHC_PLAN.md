@@ -47,3 +47,12 @@ blanco teranóstico. (Podría sobrevivir como marcador, pero no como target de s
 HTR4 en superficie de APA, ventana clara vs normal, patrón consistente en varias
 muestras → recién ahí: revisión experta + evaluar si existe ligando/anticuerpo viable.
 **Aun así NO es lab-ready**: es la siguiente hipótesis a de-riskear, no una terapia.
+
+## Resumen de gasto (explícito)
+- **HTR4 NO está validado. HTR4 NO es lab-ready.** Es una hipótesis computacional.
+- **Solo vale el IHC barato primero.** lab_ready=False.
+- ☠️ **HTR4 muere** si el IHC no muestra proteína de membrana en APA.
+- ☠️ **HTR4 muere como terapéutico** si la adrenal normal es igual/mayor.
+- ❌ **No gastar en PET / ligando / anticuerpo antes del IHC.**
+- Controles requeridos: APA, adrenal adyacente, corteza normal/ZG/ZF si hay,
+  **CYP11B2 (control positivo)**, controles de tejido negativo / anticuerpo.

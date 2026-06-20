@@ -299,7 +299,7 @@ pre {{ white-space:pre-wrap; background:#020617; border:1px solid #1f3554; borde
   <section class="hero">
     <div class="kicker">CONN-CURE · Brief no confidencial</div>
     <h1>Veredicto conservador: 0 lab-ready, 0 primary</h1>
-    <div class="subtitle">Salida computacional in silico para trazabilidad y revisión externa. El diseño comunica claramente qué está completo, qué fue excluido, qué queda AMBER/RED y cuál es la acción segura. No declara cura ni validación biológica.</div>
+    <div class="subtitle">Salida computacional in silico para trazabilidad y revisión externa. El diseño comunica claramente qué está completo, qué fue excluido, qué queda AMBER/RED y cuál es la acción segura. No establece seguridad ni evidencia biológica.</div>
     <div class="verdict">
       <span class="v-red">0 terapéuticos seguros</span>
       <span class="v-red">0 lab-ready</span>
@@ -510,6 +510,18 @@ def apply_runtime_patch() -> None:
                         activebackground="#fbbf24", activeforeground="#111827",
                     )
                     self._btn_no_lab_brief.pack(side="right", padx=3, pady=10)
+                if hasattr(self, "_btn_no_lab_brief"):
+                    self._btn_no_lab_brief.configure(text=i18n.t("br_brief_visual"))
+                    if not getattr(self, "_no_lab_brief_i18n_registered", False):
+                        def _refresh_no_lab_brief_label():  # noqa: ANN202
+                            try:
+                                self._btn_no_lab_brief.configure(text=i18n.t("br_brief_visual"))
+                            except Exception:
+                                pass
+
+                        self._refresh_no_lab_brief_label = _refresh_no_lab_brief_label
+                        i18n.on_change(self._refresh_no_lab_brief_label)
+                        self._no_lab_brief_i18n_registered = True
             except Exception:
                 pass
 
@@ -543,7 +555,8 @@ def apply_runtime_patch() -> None:
             if action == "brief":
                 show_brief_dialog(self)
                 try:
-                    self._toast("Brief visual generado", "#f59e0b")
+                    msg = "Visual brief generated" if i18n.is_english() else "Brief visual generado"
+                    self._toast(msg, "#f59e0b")
                 except Exception:
                     pass
                 return
@@ -553,13 +566,17 @@ def apply_runtime_patch() -> None:
 
         def _patched_draw_route_action_bar(self, x: int, y: int, w: int, route: dict[str, Any], color: str) -> None:
             rid = str(route.get("route_id", ""))
-            module_label, target = dmp.ROUTE_MODULE_ACTIONS.get(rid, ("Abrir revisión experta", "experts"))
+            module_label, target = dmp.ROUTE_MODULE_ACTIONS.get(rid, (dmp.L("route_fallback_review"), "experts"))
+            module_label = dmp._route_action_label(module_label)
+            exec_label = dmp.L("route_btn_run_steps") if (
+                rid in dmp.ROUTE_EXEC_STEPS or rid in dmp.ROUTE_EXEC_ALIASES
+            ) else dmp.L("route_btn_checklist")
             buttons = [
-                ("▶ Ejecutar pasos", "exec", rid, dmp.GREEN),
-                ("📄 Brief visual", "action", "brief", "#f59e0b"),
+                (f"▶ {exec_label}", "exec", rid, dmp.GREEN),
+                (i18n.t("br_brief_visual"), "action", "brief", "#f59e0b"),
                 (module_label, "navigate", target, color),
-                ("Actualizar mapa", "action", "refresh", "#38bdf8"),
-                ("Volver", "action", "back", "#94a3b8"),
+                (dmp.L("route_btn_update_map"), "action", "refresh", "#38bdf8"),
+                (dmp.L("route_btn_back_flow"), "action", "back", "#94a3b8"),
             ]
             gap = 8
             n = len(buttons)

@@ -57,6 +57,23 @@ def test_dynamic_status_matches_dataset_manifest():
         assert "replication active" in s["main_blocker"].lower()
 
 
+def test_dynamic_status_dataset_text_matches_manifest():
+    from branches.apa_predictive_model.report import SUMMARY, build_branch_status
+    if not SUMMARY.exists():
+        pytest.skip("modelo no corrido (sin summary cache)")
+    manifest = derisk.build_manifest()
+    status = build_branch_status()
+    rep = status["dataset_replication"]
+    by_id = {d["dataset_id"]: d for d in manifest["datasets"]}
+    assert rep["GSE156931"] == by_id["GSE156931"]["active"]
+    assert rep["GSE60042"] == by_id["GSE60042"]["active"]
+    assert rep["triple_active"] == manifest["triple_replication_active"]
+    if manifest["triple_replication_active"]:
+        assert rep["replication_status"] == "triple_active"
+        assert rep["missing"] == []
+        assert "replication active" in status["main_blocker"].lower()
+
+
 def test_surfaceome_candidates_have_per_dataset_values():
     res = surf_rows(fetch_hpa=False)
     for r in res["rows"][:20]:
@@ -104,3 +121,11 @@ def test_no_expensive_wetlab_recommendation_without_cheapest_first():
     for r in derisk.build_rows() + surf_rows(fetch_hpa=False)["rows"]:
         c = r["cheapest_next_experiment"].lower()
         assert any(k in c for k in cheap), f"1er paso no es cheapest-first: {c}"
+
+
+def test_surfaceome_expensive_lab_blocked_until_ihc():
+    for r in surf_rows(fetch_hpa=False)["rows"]:
+        assert r["risk_for_cheap_IHC"] == r["wasted_money_risk"]
+        assert r["risk_for_expensive_lab"].startswith("HIGH")
+        assert "IHC" in r["risk_for_expensive_lab"]
+        assert r["lab_ready"] is False

@@ -3009,3 +3009,101 @@ Cambios realizados:
 - Integrados botones V30.2 en GUI: plantillas, evidencia, expansion, todo.
 - No se declara GREEN ni LAB_READY automaticamente.
 
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): cierre de tests post-Claude para false-positive killer
+
+Contexto: el usuario pego el ultimo trabajo de Claude. Claude habia quedado cortado
+tras agregar `branches/apa_predictive_model/sample_robustness.py`, endurecer
+`derisk.py` con robustez por-muestra + doble riesgo (IHC barato vs gasto caro),
+actualizar `report.py`, `surfaceome_candidate_expansion/expand.py` y docs de HTR4/
+peptide-HLA.
+
+Hecho por Codex:
+- Agregados tests de contrato en `tests/test_wetlab_derisk.py`:
+  HTR4 puede ser LOW solo para IHC; PET/ligando/delivery siguen HIGH; peptide-HLA
+  bloquea T-cell hasta MS; LOW exige `is_robust`; no `triple_confirmed` sin dos
+  datasets independientes no vacios.
+- Agregados tests en `tests/test_surfaceome_and_repro.py`:
+  `dataset_replication` coincide con `dataset_manifest`; surfaceome mantiene
+  `risk_for_expensive_lab` HIGH hasta IHC.
+- No se toco `multiagente_conn/`.
+
+Verificacion:
+- `pytest -q tests/test_wetlab_derisk.py tests/test_surfaceome_and_repro.py` -> 23 passed.
+- `pytest tests -q` -> 159 passed, 2 skipped.
+
+Nota de higiene:
+- Working tree sigue sucio por cambios reales de Claude y reportes/cache regenerados
+  por pruebas. No ejecutar `git restore` masivo sin aprobacion explicita del usuario.
+
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): cierre bilingue EN/ES en Dynamic Map route screen
+
+Contexto: el usuario marco en captura que, en modo EN, la pantalla de ruta todavia
+mezclaba textos espanoles (`PROCESO DE RUTA`, `Entrada/Evidencia/Bloqueo/Salida`,
+`Que falta`, `Ejecutar pasos`, `Volver`) con ingles.
+
+Hecho:
+- `gui/discovery_map_panel.py`: la pantalla activa de ruta ahora usa `L(...)` y
+  `get_guidance(...)` para titulo, link de retorno, steps, panel de decision,
+  status line, action bar y route/stage hover cards. Se agregaron fallbacks EN/ES
+  para no volver a mezclar idioma en rutas desconocidas.
+- `gui/brief_no_confidencial.py`: el boton naranja del header actualiza su texto al
+  cambiar idioma; el override de action bar del brief usa `Run steps`, `Visual brief`,
+  `Update map`, `Back to flow` cuando EN esta activo.
+- `tests/test_gui_design_contract.py`: contrato nuevo para que las funciones activas
+  no vuelvan a hardcodear los textos espanoles principales.
+
+Verificacion:
+- `python -m py_compile gui/discovery_map_panel.py gui/brief_no_confidencial.py tests/test_gui_design_contract.py` OK.
+- `pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py` -> 13 passed.
+- `pytest tests -q` -> 160 passed, 2 skipped.
+- Verificacion sin ventana: ES devuelve `PROCESO DE RUTA / Ejecutar pasos`; EN devuelve
+  `ROUTE PROCESS / Run steps / Visual brief`.
+
+Limitacion:
+- Smoke Tk completo fallo antes de construir la GUI por entorno local Tcl:
+  `TclError: Can't find a usable init.tcl`. No indica fallo del cambio.
+- `multiagente_conn/` no fue tocado.
+
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): comandos ejecutables desde GUI + auditoria bilingue amplia
+
+Contexto: el usuario pidio que los comandos puedan ejecutarse desde GUI y que la
+aplicacion sea doble idioma en cada detalle visible.
+
+Hecho:
+- `gui/process_center_panel.py`: agregado selector bilingue de rutas del mapa. Ahora
+  el Centro de Procesos puede ejecutar cualquier ruta de `ROUTE_EXEC_STEPS` o alias,
+  incluyendo `script` con cwd y `module` con args, con stdout en vivo y `CREATE_NO_WINDOW`.
+- `gui/discovery_map_panel.py`: `candidate_factory` se registro en el catalogo base
+  (10 rutas) con 7 pasos ejecutables, labels EN, notas EN/ES, report HTML y action
+  bar honesta: `Run steps` si hay motor real, `Open checklist` si es compuerta.
+- `gui/main_window.py`: tabs top-level se re-etiquetan por widget, no por indice fijo;
+  esto evita que la pestana Procesos desordene los textos al cambiar idioma.
+- `gui/route_guidance.py` y `gui/candidate_factory_gui_patch.py`: guia completa de
+  Candidate Factory en ES/EN.
+- Auditoria de lenguaje visible en GUI activa: Dashboard, Roles, Candidate Factory,
+  Brief visual, Stages, Experts/Roadmap, Outreach y ayuda V34.3/V34.2 eliminan
+  vocabulario sobre-afirmativo viejo y usan hipotesis/revision/evidencia externa.
+- `tests/test_gui_design_contract.py`: nuevos contratos para comandos por ruta,
+  tabs sin indices fijos y textos GUI activos sin claims prohibidos (dejando fuera
+  sanitizadores internos y el nombre propio CONN-CURE).
+
+Verificacion:
+- `pytest -q tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_ui_conservative_audit.py`
+  -> 31 passed, 2 skipped.
+- `pytest tests -q` -> 163 passed, 2 skipped.
+- Verificacion sin Tk: 11 rutas ejecutables/alias; `candidate_factory` tiene 7 pasos;
+  ES/EN cambian correctamente (`Ejecutar pasos` -> `Run steps`).
+- Smoke Tk sigue bloqueado por entorno local Tcl (`init.tcl` ausente), antes de
+  construir la GUI.
+
+Notas:
+- `multiagente_conn/` no fue tocado.
+- Quedan menciones de vocabulario prohibido solo en sanitizadores/listas internas
+  que existen para detectar y bloquear textos legacy; no son copy visible normal.
+

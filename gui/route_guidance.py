@@ -6,8 +6,7 @@ sin salida (incluso las que no tienen pipeline computacional muestran un
 checklist y a quien pedir evidencia).
 
 Lenguaje conservador (regla del proyecto): hipotesis in silico, pendiente de
-evidencia, requiere validacion experimental / revision experta. NO afirma cura,
-tratamiento, validado ni terapia.
+evidencia externa y revision experta. NO sobre-afirma.
 
 `botones` usa claves de accion que `discovery_map_panel` despacha:
   exec_steps | open_molecular_atlas | open_risk | open_outreach |
@@ -39,6 +38,28 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
             {"label": "Volver al mapa", "action": "back_to_map"},
         ],
         "has_computational_steps": False,
+    },
+    "candidate_factory": {
+        "titulo": "Fabrica de candidatos",
+        "etapa_actual": "Etapa 1/4 - Normalizacion de cartera",
+        "tipo_ruta": "Pipeline computacional local",
+        "estado_visual": "Con datos; 0 primary automatico",
+        "que_significa": "Integra fuentes locales ya generadas (seed, cartera teranostica, GSE64957, HPA, GTEx/UniProt y CSVs externos) para fabricar hipotesis comparables.",
+        "que_falta": "Falta evidencia externa amplia (MS, IHC/proteina de superficie, 2do dataset APA independiente y revision experta).",
+        "por_que_importa": "Evita pedir mas ciclos al mismo pipeline sin normalizar primero la evidencia que ya existe.",
+        "como_cumplirlo": [
+            "Actualizar GTEx, UniProt, GSE64957 y HPA si cambiaron los datos.",
+            "Regenerar la cartera teranostica base.",
+            "Generar Candidate Factory ampliada.",
+            "Actualizar dynamic_status y revisar el reporte HTML.",
+        ],
+        "accion_segura": "Ejecutar los pasos en orden y mantener el resultado como hipotesis para revision, no como lab-ready.",
+        "botones": [
+            {"label": "Ejecutar pasos (factory)", "action": "exec_steps"},
+            {"label": "Abrir Atlas Molecular", "action": "open_molecular_atlas"},
+            {"label": "Volver al mapa", "action": "back_to_map"},
+        ],
+        "has_computational_steps": True,
     },
     "apa_normal_safety_gate": {
         "titulo": "Filtro safety",
@@ -306,6 +327,7 @@ _BTN_EN: dict[str, str] = {
     "Ejecutar pasos (composite)": "Run steps (composite)",
     "Ejecutar pasos (firma)": "Run steps (signature)",
     "Ejecutar pasos (teranostico)": "Run steps (theranostic)",
+    "Ejecutar pasos (factory)": "Run steps (factory)",
     "Ejecutar pasos (co-expresion)": "Run steps (co-expression)",
     "Ejecutar pasos (red-team)": "Run steps (red-team)",
     "Ejecutar pasos (triage + shortlist)": "Run steps (triage + shortlist)",
@@ -333,6 +355,22 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
             "Record the uncertainty if there is not enough data.",
         ],
         "accion_segura": "Do not run an empty pipeline. Open atlas / checklist and request external evidence.",
+    },
+    "candidate_factory": {
+        "titulo": "Candidate Factory",
+        "etapa_actual": "Stage 1/4 - Portfolio normalization",
+        "tipo_ruta": "Local computational pipeline",
+        "estado_visual": "With data; 0 automatic primary candidates",
+        "que_significa": "Integrates already-generated local sources (seed, theranostic portfolio, GSE64957, HPA, GTEx/UniProt and external CSVs) to build comparable hypotheses.",
+        "que_falta": "Broader external evidence is missing (MS, IHC/surface protein, a 2nd independent APA dataset and expert review).",
+        "por_que_importa": "Avoids asking the same pipeline for more cycles before normalizing the evidence that already exists.",
+        "como_cumplirlo": [
+            "Refresh GTEx, UniProt, GSE64957 and HPA if data changed.",
+            "Regenerate the base theranostic portfolio.",
+            "Generate the extended Candidate Factory.",
+            "Update dynamic_status and review the HTML report.",
+        ],
+        "accion_segura": "Run the steps in order and keep the result as a review hypothesis, not lab-ready.",
     },
     "apa_normal_safety_gate": {
         "titulo": "Safety filter",
