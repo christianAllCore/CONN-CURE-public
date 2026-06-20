@@ -114,3 +114,7 @@ README_V35*
 
 # Config de workflow editable por el usuario (defaults en codigo)
 workflow_config.json
+
+# Contenido privado de outreach (NO publicar): correos a cientificos, USPTO, paquetes internos
+multiagente_conn/borradores_email/
+v30_research/outreach_package/

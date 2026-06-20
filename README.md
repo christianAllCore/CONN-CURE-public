@@ -1,7 +1,22 @@
 # CONN-CURE PA GUI
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 > Plataforma **in silico** para exploración, falsación y priorización de hipótesis computacionales en Adenoma Productor de Aldosterona (APA / Síndrome de Conn).  
-> **No es validación biológica, no es recomendación clínica, no contiene candidato terapéutico lab-ready y no afirma cura.**
+> **No es validación biológica, no es recomendación clínica, no contiene candidato terapéutico lab-ready y no afirma cura.** Ver [DISCLAIMER.md](DISCLAIMER.md).
+
+## 🤝 Colaboración abierta (open science)
+
+Este es un proyecto **abierto**: expertos de cualquier disciplina pueden ayudar a
+mejorarlo. **No se edita el repo directamente** — el flujo seguro es:
+
+1. Hacé un **fork** (tu copia) → 2. trabajá en una rama → 3. abrí un **Pull Request**
+→ 4. un mantenedor lo revisa y lo integra si encaja.
+
+Antes de empezar, leé **[CONTRIBUTING.md](CONTRIBUTING.md)** (incluye las reglas duras:
+nada de "cura/validado/lab-ready", todo hipótesis para revisión experta) y el
+**[Código de Conducta](CODE_OF_CONDUCT.md)**. Reportes de seguridad: **[SECURITY.md](SECURITY.md)**.
+Licencia: **[Apache-2.0](LICENSE)**.
 
 ## Estado científico actual
 
