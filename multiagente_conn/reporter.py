@@ -62,7 +62,7 @@ def enviar_email(asunto: str, cuerpo_html: str, archivos_adjuntos: list[Path] = 
 <body>
 <h1>CONN-CURE &mdash; Reporte del Sistema Multi-Agente</h1>
 <p><strong>Fecha:</strong> {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
-<p><strong>Objetivo:</strong> Encontrar la cura para el Adenoma del Sindrome de Conn (APA)</p>
+<p><strong>Objetivo:</strong> Priorizar hipotesis in silico sobre APA para revision experta</p>
 <hr>
 {cuerpo_html}
 <div class="footer">
@@ -150,7 +150,7 @@ def generar_html_reporte(
   <li>Descargar dataset GEO GSE60042 (RNA-seq de APA) y ejecutar análisis diferencial en Galaxy</li>
   <li>Acceder a IEDB.org y ejecutar predicción NetMHCpan con péptidos de KCNJ5-G151R</li>
   <li>Descargar AutoDock Vina + PyMOL y preparar docking de baxdrostat vs CYP11B2 (AlphaFold)</li>
-  <li>Contactar laboratorio con células NCI-H295R para validación in vitro</li>
+  <li>Contactar laboratorio con celulas NCI-H295R para revisar que evidencia externa seria necesaria</li>
   <li>Revisar artículos identificados como TOP PRIORITY en los resultados adjuntos</li>
 </ol>
 </div>
@@ -158,11 +158,11 @@ def generar_html_reporte(
 <h2>🗺️ Hoja de Ruta — Estado Actual</h2>
 <table>
 <tr><th>Fase</th><th>Estado</th><th>Acción</th></tr>
-<tr><td>Análisis computacional</td><td>🟡 En progreso</td><td>Completar pipeline GEO → NetMHCpan → diseño ARNm</td></tr>
-<tr><td>Diseño ARNm</td><td>🟢 Diseñado in silico</td><td>Validar estructura secundaria con NUPACK</td></tr>
-<tr><td>Validación in vitro</td><td>🔴 Pendiente</td><td>Obtener células H295R + sintetizar ARNm</td></tr>
-<tr><td>Validación in vivo</td><td>🔴 Pendiente</td><td>Requiere laboratorio y financiamiento</td></tr>
-<tr><td>Ensayo clínico Fase I</td><td>🔴 Pendiente</td><td>Requiere IND + CDMO + $5-15M</td></tr>
+<tr><td>Analisis computacional</td><td>🟡 En progreso</td><td>Completar pipeline GEO - NetMHCpan - rutas ARNm conceptuales</td></tr>
+<tr><td>Diseno ARNm conceptual</td><td>🟡 Hipotesis</td><td>Revisar estructura secundaria con NUPACK si la ruta lo requiere</td></tr>
+<tr><td>Evidencia externa in vitro</td><td>🔴 Pendiente</td><td>Requiere colaborador, controles y pregunta falsable</td></tr>
+<tr><td>Evidencia externa in vivo</td><td>🔴 Pendiente</td><td>No avanzar sin evidencia previa suficiente</td></tr>
+<tr><td>Ruta regulatoria</td><td>🔴 No aplica aun</td><td>Solo revisar despues de evidencia externa robusta</td></tr>
 </table>
 """
     return html
@@ -170,29 +170,29 @@ def generar_html_reporte(
 
 def enviar_reporte_inicial() -> bool:
     """Envía el primer email cuando el sistema arranca."""
-    asunto = "🔬 CONN-CURE Sistema Iniciado — Búsqueda de Cura para Síndrome de Conn ACTIVA"
+    asunto = "🔬 CONN-CURE iniciado - hipotesis APA in silico"
     html = """
 <div class="importante">
 <h2>✅ El Sistema Multi-Agente CONN-CURE ha sido activado</h2>
-<p>8 agentes de inteligencia artificial especializados están trabajando en paralelo para
-encontrar la cura para el Adenoma del Síndrome de Conn (Hiperaldosteronismo Primario).</p>
+<p>8 agentes de inteligencia artificial especializados estan trabajando en paralelo para
+priorizar hipotesis APA in silico y documentar que evidencia externa falta.</p>
 </div>
 
 <h2>🤖 Agentes Activos</h2>
 <ul>
   <li>📚 Agente 1 — Literatura Científica (PubMed, bioRxiv, Europe PMC)</li>
   <li>🧬 Agente 2 — Genómica Molecular (KCNJ5, CYP11B2, CACNA1D, ATP1A1)</li>
-  <li>💉 Agente 3 — Diseño ARNm Terapéutico (secuencias, LNP, neoantígenos)</li>
+  <li>💉 Agente 3 — Diseño ARNm conceptual (secuencias, LNP, neoantigenos)</li>
   <li>🛡️ Agente 4 — Inmunología y Respuesta Inmune (CTL, NK, epítopos)</li>
   <li>💻 Agente 5 — Bioinformática Computacional (AlphaFold, docking, TCGA)</li>
-  <li>📋 Agente 6 — Ensayos Clínicos y Regulatorio (FDA, IND, Orphan Drug)</li>
+  <li>📋 Agente 6 — Revision clinica/regulatoria como contexto</li>
   <li>💊 Agente 7 — Farmacología y Drug Repurposing (baxdrostat, combinaciones)</li>
   <li>🏆 Agente 8 — Director Científico (síntesis y blueprint definitivo)</li>
 </ul>
 
 <h2>🎯 Objetivo Central</h2>
-<p>Diseñar una <strong>vacuna/terapia de ARNm</strong> que active el sistema inmune para
-destruir selectivamente el adenoma productor de aldosterona, sin necesidad de adrenalectomía.</p>
+<p>Generar <strong>hipotesis ARNm / peptido-HLA</strong> y rutas de evidencia externa
+para revision experta, sin asumir seguridad ni uso directo.</p>
 
 <h2>⏰ Próximo Reporte</h2>
 <p>Recibirás un reporte detallado cada 8 horas con los hallazgos más importantes.</p>

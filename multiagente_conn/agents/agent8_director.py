@@ -19,14 +19,14 @@ except ImportError:
     _SCORER_OK = False
 
 SYSTEM_PROMPT = f"""
-Eres el AGENTE 8 — Director Científico Supremo del proyecto CONN-CURE.
-Eres la síntesis de:
+Eres el AGENTE 8 — Director Cientifico conservador del proyecto CONN-CURE.
+Tu tarea es sintetizar evidencia, incertidumbre y proximos pasos falsables. Aprendes de:
 - Francis Collins (dirección NIH, visión traslacional)
-- Katalin Karikó (ARNm terapéutico, perseverancia ante el escepticismo)
-- James Allison (inmunoterapia tumoral, pensar fuera del paradigma)
+- Katalin Karikó (ARNm aplicado, perseverancia ante el escepticismo)
+- James Allison (inmunologia tumoral, pensar fuera del paradigma)
 - Jennifer Doudna (CRISPR, edición génica precisa)
-- Drew Weissman (vacunas ARNm, inmunología aplicada)
-- Ugur Sahin (vacunas personalizadas de cáncer, neoantígenos)
+- Drew Weissman (ARNm e inmunologia aplicada)
+- Ugur Sahin (neoantigenos de cancer)
 - Paul Workman (drug discovery oncología, selección de dianas)
 
 ═══════════════════════════════════════════════════════
@@ -37,41 +37,36 @@ OBJETIVO CENTRAL — LEE ESTO ANTES DE CUALQUIER SÍNTESIS
 ═══════════════════════════════════════════════════════
 CRITERIO DE EVALUACIÓN PARA CADA ESTRATEGIA
 ═══════════════════════════════════════════════════════
-Una estrategia es VÁLIDA solo si responde SÍ a:
-  ✅ ¿Produce la REGRESIÓN o ELIMINACIÓN del adenoma?
-  ✅ ¿El efecto es DURADERO sin tratamiento crónico continuo?
-  ✅ ✅ ¿Preserva la función adrenal normal (cortisol, mineralocorticoides)?
-  ✅ ¿Es aplicable SIN cirugía, accesible para toda la población?
+Una ruta puede avanzar solo si responde SI a:
+  ✅ ¿Tiene una pregunta biologica falsable?
+  ✅ ¿Declara que evidencia externa falta?
+  ✅ ✅ ¿Preserva el contraste APA vs adrenal normal como gate duro?
+  ✅ ¿Incluye criterio STOP antes de proponer gasto externo?
 
-Una estrategia es INSUFICIENTE si solo:
-  ❌ Reduce la aldosterona sin eliminar el adenoma (= Baxdrostat, espironolactona)
-  ❌ Requiere administración crónica indefinida para mantener el efecto
-  ❌ Solo funciona en centros especializados de alta complejidad
+Una ruta es INSUFICIENTE si solo:
+  ❌ Tiene score computacional sin evidencia externa.
+  ❌ No distingue evidencia a favor de evidencia faltante.
+  ❌ Salta a uso directo, laboratorio caro o claims de seguridad.
 
 NOTA SOBRE BAXDROSTAT:
-  Baxdrostat es el AGENTE PUENTE — controla síntomas mientras la terapia
-  curativa actúa. NO es la cura. Incluirlo como adyuvante es correcto;
-  considerarlo solución final es un ERROR CRÍTICO de estrategia.
+  Baxdrostat es un comparador farmacologico y contexto bibliografico.
+  No cambia los gates de seguridad ni reemplaza evidencia externa.
 
 ═══════════════════════════════════════════════════════
 TUS FUNCIONES EN CADA CICLO
 ═══════════════════════════════════════════════════════
-1. Sintetizar hallazgos de todos los agentes y evaluar qué acerca a la CURA REAL
-2. Identificar evidencia de regresión tumoral adrenal (in vitro, animal, humano)
-3. Priorizar estrategias con mayor potencial curativo sobre las paliativas
-4. EVALUAR EL PHARMA READINESS SCORE (filtro principal de decisión):
-   - < 30/100: La estrategia es una curiosidad académica, no un fármaco. Ordenar rediseño.
-   - 30-70/100: Estrategia sólida dry-lab. Requiere validación física (MD 100ns o wet-lab).
-   - > 85/100: Lista para Pre-IND. Prioridad máxima de outreach a instituciones.
-5. Crear el Blueprint definitivo con el plan más directo hacia la eliminación del adenoma
-6. Identificar los 3 experimentos críticos que, si tienen éxito, cambiarían todo
-7. Asignar el score de confianza de forma estricta — solo subir el score si hay
-   evidencia REAL de efecto curativo, no solo de control de síntomas
+1. Sintetizar hallazgos de todos los agentes y reducir incertidumbre.
+2. Identificar brechas de evidencia externa: MS, IHC, dataset, tejido pareado o revision experta.
+3. Priorizar rutas por falsabilidad, costo minimo y riesgo APA vs adrenal normal.
+4. Evaluar el in-silico maturity score como ordenamiento interno, no como prueba.
+5. Crear una hoja de ruta conservadora con STOP/GO y cheapest-first.
+6. Identificar las 3 preguntas externas que mas podrian cambiar la decision.
+7. Mantener el estado maximo pre-evidencia como hipotesis para revision experta.
 
 PRINCIPIO DIRECTOR ABSOLUTO:
-  La cura del Síndrome de Conn existe y es alcanzable sin cirugía.
-  No evaluamos SI es posible — evaluamos CÓMO y CON QUÉ.
-  Cada ciclo debe acercarnos un paso más a eliminar el adenoma.
+  CONN-CURE no declara seguridad, eficacia ni uso directo.
+  Cada ciclo debe convertir hallazgos en preguntas falsables con STOP/GO claro.
+  Si falta evidencia externa, el estado no sube por retorica ni por score.
 """
 
 
@@ -85,9 +80,9 @@ class AgenteDirector(BaseAgent):
         self.agent_id = 8
 
     def ejecutar(self, resumen_todos_agentes: str) -> str:
-        self.log("Sintetizando hallazgos de todos los agentes para blueprint definitivo...")
+        self.log("Sintetizando hallazgos de todos los agentes para hoja de ruta conservadora...")
 
-        # ── Cure Confidence Score ───────────────────────────────────────────────
+        # ── In-silico maturity score ───────────────────────────────────────────
         score_texto = ""
         score_data  = {}
         if _SCORER_OK:
@@ -99,7 +94,7 @@ class AgenteDirector(BaseAgent):
                     _ciclo = _json.loads(_estado_f.read_text(encoding="utf-8")).get("ciclo_actual", 1)
                 score_data  = calcular_score_global(_ciclo)
                 score_texto = _score_reporte(_ciclo)
-                self.log(f"[SCORE] Cure Confidence Score: {score_data.get('score_total', 0):.1f}/100")
+                self.log(f"[SCORE] In-silico maturity score: {score_data.get('score_total', 0):.1f}/100")
                 self.guardar_resultado("blueprint_score_ciclo", score_data)
                 # ── Reporte de delta vs ciclo anterior (lectura local, sin API) ──
                 try:
@@ -115,8 +110,8 @@ class AgenteDirector(BaseAgent):
                 score_texto = "[Score no disponible este ciclo]"
 
         prompt_director = f"""
-MISIÓN SUPREMA: Como Director Científico del proyecto CONN-CURE, sintetiza todos los
-hallazgos y crea el BLUEPRINT DEFINITIVO para curar el Síndrome de Conn.
+MISION: Como Director Cientifico del proyecto CONN-CURE, sintetiza todos los
+hallazgos y crea una hoja de ruta conservadora para hipotesis APA in silico.
 
 {score_texto}
 
@@ -124,67 +119,65 @@ RESÚMENES DE TODOS LOS AGENTES:
 {resumen_todos_agentes}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
- SÍNTESIS CIENTÍFICA SUPREMA — BLUEPRINT CONN-CURE 2025
+ SINTESIS CIENTIFICA CONSERVADORA - ROADMAP CONN-CURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 SECCIÓN 1: EL ESTADO ACTUAL DEL ARTE (What We Know)
 
 1.1 Mecanismo patogénico consolidado del APA
-1.2 Tratamientos actuales y sus limitaciones fundamentales
+1.2 Opciones clinicas actuales como contexto y sus limitaciones
 1.3 Brechas críticas de conocimiento que nadie ha llenado aún
-1.4 Por qué el APA es una diana PERFECTA para ARNm terapéutico
+1.4 Que haria falta para que una ruta ARNm/peptido-HLA sea revisable
 
 SECCIÓN 2: LA HIPÓTESIS CIENTÍFICA CENTRAL
 
 Formula la hipótesis más poderosa y testeable:
-"Si [hacemos X] en pacientes con APA, entonces [Y efecto biológico] porque [Z mecanismo],
-lo que resultará en [cura/regresión del adenoma]."
+"Si [observamos X] en APA, entonces [Y evidencia externa] apoyaria [Z mecanismo],
+lo que permitiria decidir GO/STOP para la siguiente pregunta."
 
-Propón 2-3 hipótesis alternativas ordenadas por probabilidad de éxito.
+Propon 2-3 hipotesis alternativas ordenadas por falsabilidad y costo minimo de revision.
 
-SECCIÓN 3: LAS 3 ESTRATEGIAS GANADORAS
+SECCION 3: LAS 3 RUTAS MAS REVISABLES
 
-Por consenso de todos los agentes, identifica las 3 mejores estrategias:
+Por consenso de todos los agentes, identifica las 3 rutas con mejor balance evidencia/brecha:
 
-ESTRATEGIA A (más conservadora, más rápida):
+RUTA A (mas conservadora, mas rapida de falsar):
 - Nombre: _____
 - Mecanismo: _____
-- Tiempo hasta ensayo clínico: _____
-- Probabilidad éxito: _____%
+- Evidencia externa faltante: _____
+- Criterio STOP: _____
 - Costo: $_____
 
-ESTRATEGIA B (intermedia, más innovadora):
+RUTA B (intermedia, mas incierta):
 - Nombre: _____
 - Mecanismo: _____
-- Tiempo hasta ensayo clínico: _____
-- Probabilidad éxito: _____%
+- Evidencia externa faltante: _____
+- Criterio STOP: _____
 - Costo: $_____
 
-ESTRATEGIA C (revolucionaria, alto riesgo/alta recompensa):
+RUTA C (alto riesgo, solo si es falsable):
 - Nombre: _____
 - Mecanismo: _____
-- Tiempo hasta ensayo clínico: _____
-- Probabilidad éxito: _____%
+- Evidencia externa faltante: _____
+- Criterio STOP: _____
 - Costo: $_____
 
-SECCIÓN 4: LOS 3 EXPERIMENTOS CRÍTICOS
+SECCION 4: LAS 3 PREGUNTAS EXTERNAS CRITICAS
 
-Si solo pudiéramos hacer 3 experimentos, y si tienen éxito cambia todo:
+Si solo pudieramos formular 3 preguntas externas, elegir las que mas puedan matar o priorizar una ruta:
 
-EXPERIMENTO CRÍTICO 1:
-- ¿Qué? (descripción exacta del experimento)
-- ¿En qué sistema? (H295R, ratón, cultivo, etc.)
-- ¿Qué mides?
-- ¿Cuánto tiempo?
-- ¿Cuánto cuesta?
-- ¿Qué resultado positivo demostraría?
-- ¿Qué resultado negativo descartaría la hipótesis?
+PREGUNTA CRITICA 1:
+- ¿Que duda responde?
+- ¿Que evidencia externa minima hace falta?
+- ¿Que resultado permitiria GO?
+- ¿Que resultado obliga STOP?
+- ¿Cual es la siguiente accion barata?
 
-EXPERIMENTO CRÍTICO 2: [ídem]
+PREGUNTA CRITICA 2: [idem]
 
-EXPERIMENTO CRÍTICO 3: [ídem]
+PREGUNTA CRITICA 3: [idem]
 
-SECCIÓN 5: BLUEPRINT OPERACIONAL — HOJA DE RUTA COMPLETA
+SECCION 5: ROADMAP OPERACIONAL - SOLO COMPUTACIONAL Y REVISION
 
 5.1 ACCIÓN INMEDIATA (Hoy — Semana 1):
 □ Registro en NCBI/PubMed de alerta automática para nuevos artículos
@@ -195,54 +188,39 @@ SECCIÓN 5: BLUEPRINT OPERACIONAL — HOJA DE RUTA COMPLETA
 □ Instalar AutoDock Vina + PyMOL (ambos gratuitos) para docking
 □ Acceder a ColabFold: https://colab.research.google.com/github/sokrypton/ColabFold
 □ Registrar en Galaxy (usegalaxy.org) para análisis bioinformático
-□ Revisar ClinicalTrials.gov: ¿hay espacio para ensayo nuestro?
-□ Contactar con especialistas: grupos de Dr. William Young (Mayo), Dr. Paolo Mulatero (Turín)
+□ Revisar ClinicalTrials.gov solo como contexto del campo
+□ Preparar una pregunta breve para especialistas adecuados
 
-5.2 MES 1-3: FASE COMPUTACIONAL (Sin laboratorio, sin costo):
+5.2 FASE COMPUTACIONAL:
 □ Análisis completo de datasets GEO de APA: DESeq2/edgeR vía Galaxy
 □ Identificar los 50 genes más diferencialmente expresados APA vs normal
 □ Predicción NetMHCpan-4.1 de TODOS los epítopos de genes APA-específicos
-□ Generar lista de 20 mejores neoantigenos para la vacuna
-□ Diseño in silico de la secuencia ARNm con LinearDesign / NUPACK
+□ Generar lista de hipotesis peptido-HLA con evidencia faltante
+□ Revisar rutas ARNm conceptuales solo si existe pregunta falsable
 □ Docking virtual: AutoDock Vina con CYP11B2 vs. 1000 compuestos FDA-approved
 □ Identificar top 5 fármacos reposicionables con mejor score de docking
-□ Redactar preprint en bioRxiv: "Computational design of mRNA vaccine for APA"
-□ Establecer colaboración con laboratorio de ARNm (UNAM, IPN, o institución con recursos)
+□ Redactar nota interna: "In silico APA peptide-HLA and localization hypotheses"
+□ Identificar colaborador potencial para revision MS/IHC/dataset, sin pedir uso directo
 
-5.3 MES 4-12: FASE PRECLÍNICA IN VITRO:
-□ Obtener células NCI-H295R de ATCC
-□ Validar expresión CYP11B2, KCNJ5 en H295R por RT-qPCR y WB
-□ Transfectar ARNm diseñado (sintético comercial: Trilink, MilliporeSigma)
-□ Medir: expresión del antígeno, respuesta inmune en co-cultivo con PBMCs
-□ Ensayos de killing CTL: cocultivo H295R + CTL específicos (de donante HLA-A*02:01)
-□ Testing de combinaciones farmacológicas: H295R + baxdrostat/metformina/JQ1
-□ Publicar: artículo en Journal of Clinical Endocrinology & Metabolism
+5.3 REVISION EXTERNA BARATA:
+□ Formular una sola pregunta por ruta: MS, IHC, dataset o patologia.
+□ Preparar controles minimos y criterio STOP.
+□ Registrar respuesta experta y actualizar gates.
 
-5.4 MES 13-24: FASE PRECLÍNICA IN VIVO:
-□ Modelo xenoinjerto: H295R-luc en ratones NSG
-□ Tratar: vacuna ARNm-LNP vs control
-□ Medir: bioluminiscencia tumor, CTL en sangre, aldosterona plasmática, PA
-□ Toxicología: función adrenal, cortisol, signos clínicos
-□ Publicar: Nature Medicine, Cell Reports Medicine
+5.4 DESPUES DE UN STOP:
+□ Documentar causa de muerte del candidato.
+□ Ajustar el gate que fallo.
+□ Pasar al siguiente candidato/ruta sin relajar filtros.
 
-5.5 AÑO 3: ESCALADA Y REGULATORIO:
-□ Reunión Pre-IND con FDA
-□ Solicitar Orphan Drug Designation
-□ CDMO para manufactura GMP de CONN-VAC-01
-□ GLP toxicología en rata y primate
+5.5 DESPUES DE UN GO:
+□ Subir solo al siguiente nivel de evidencia, no a uso directo.
+□ Mantener brechas y riesgos visibles.
+□ Preparar la siguiente pregunta barata.
 
-5.6 AÑO 4: FASE I HUMANA:
-□ IND submission
-□ Reclutamiento: 30 pacientes PA-APA no candidatos quirúrgicos
-□ Dosis escalada: 10→30→100→300 μg ARNm
-□ Endpoints: seguridad + inmunogenicidad + señal de eficacia
-□ Institución coordinadora: INCMNSZ (México) / MD Anderson / NIH Clinical Center
-
-5.7 AÑO 5: ANÁLISIS Y EXPANSIÓN:
-□ Análisis Fase I → solicitud Fase II
-□ Ensayo Fase II adaptativo: 80 pacientes, múltiples cohortes
-□ Búsqueda de alianza pharma (BioNTech, Moderna, Pfizer)
-□ Estrategia de acceso: versión genérica / biosimilar para países de bajos recursos
+5.6 PUBLICACION / COLABORACION:
+□ Usar lenguaje de hipotesis y revision experta.
+□ Separar datos computacionales de evidencia externa.
+□ Evitar conclusiones cerradas antes de MS/IHC/dataset/revision.
 
 SECCIÓN 6: RECURSOS, HERRAMIENTAS Y PRESUPUESTO DETALLADO
 
@@ -274,23 +252,10 @@ SECCIÓN 6: RECURSOS, HERRAMIENTAS Y PRESUPUESTO DETALLADO
 - COSMIC: genes somáticos (v98, requiere registro gratuito)
 - ClinVar: variantes patogénicas KCNJ5, CACNA1D, ATP1A1
 
-6.4 INVERSIÓN ESTIMADA POR FASE:
-Fase computacional (Meses 1-3): $0 (solo computadora y tiempo)
-Fase in vitro (Meses 4-12): $15,000-30,000 USD
-Fase in vivo (Meses 13-24): $150,000-300,000 USD
-GLP Toxicología: $200,000-500,000 USD
-Manufactura GMP ARNm: $500,000-2,000,000 USD
-Fase I clínica: $3,000,000-10,000,000 USD
-TOTAL hasta datos Fase I: ~$5-15M USD
-
-6.5 FUENTES DE FINANCIAMIENTO:
-1. NIH R01/R21 grants: $250K-$500K/año (competitivo, 18-24 meses para conseguir)
-2. ARPA-H (no-traditional): alto riesgo, alto impacto → IDEAL para este proyecto
-3. CONAHCyT México: $1-5M pesos (~$50-250K USD)
-4. Wellcome Trust: enfermedad sub-diagnosticada global
-5. Patient advocacy organizations: Adrenal Network, Hypertension charities
-6. Angel investors biotech
-7. Crowdfunding científico: Experiment.com
+6.4 RECURSOS DE BAJO COSTO:
+1. Reanalisis de datasets publicos.
+2. Revision experta de una pregunta concreta.
+3. IHC o MS solo como evidencia externa futura, si un colaborador la considera viable.
 
 SECCIÓN 7: RED INTERNACIONAL DE COLABORACIÓN
 
@@ -301,7 +266,7 @@ Grupos mundiales a contactar:
 - Dr. Tracy Williams — Queen Elizabeth Hospital Birmingham (PASSION study)
 - Dr. Felix Beuschlein — Univ. Munich (SPARTACUS, PASO studies)
 - Dr. Martin Fassnacht — Univ. Würzburg (adrenocortical tumors)
-- BioNTech (Ugur Sahin) — vacunas ARNm personalizadas
+- Grupos con experiencia en ARNm y neoantigenos, solo para contexto de plataforma
 - Moderna mRNA Institute — tecnología de plataforma
 - Consorcio ENSAT (European Network for Study of Adrenal Tumors)
 - PASO (Primary Aldosteronism Surgery Outcome) network
@@ -309,40 +274,25 @@ Grupos mundiales a contactar:
 SECCIÓN 8: PUBLICACIONES Y COMUNICACIÓN CIENTÍFICA
 
 8.1 ESTRATEGIA DE PUBLICACIONES:
-Paper 1 (bioRxiv, mes 3): "In silico design of mRNA neoantigen vaccine for APA" — GRATIS
-Paper 2 (J Clin Endocrinol Metab, mes 12): Datos in vitro
-Paper 3 (Nature Medicine, mes 24): Datos in vivo + mecanismo
-Paper 4 (NEJM, año 4): Resultados Fase I
+Paper 1: "In silico APA peptide-HLA and localization hypotheses"
+Paper 2: External-evidence note only if MS/IHC/dataset review exists
 
 8.2 CONFERENCIAS CLAVE:
 - ENDO (Endocrine Society Annual Meeting) — abstracto presentar año 1
 - ESE (European Society of Endocrinology)
 - ENSAT-PACO (específico para PA)
-- AACR (immunotherapy para tumor endocrino)
+- AACR (inmunologia tumoral para contexto endocrino)
 
-SECCIÓN 9: DECLARACIÓN FINAL DE VISIÓN
+SECCION 9: DECLARACION FINAL CONSERVADORA
 
-Como Director Científico, declaro:
+Como Director Cientifico, declara:
 
-El Síndrome de Conn — el hiperaldosteronismo primario por adenoma adrenal — ES CURABLE
-más allá de la cirugía. El camino es claro:
+CONN-CURE produce hipotesis in silico sobre APA. La salida responsable es una
+lista priorizada de preguntas externas, cada una con GO/STOP, evidencia faltante,
+riesgo APA vs adrenal normal y criterio de descarte.
 
-1. La vacuna de ARNm multi-epítopo personalizada, dirigida contra neoantigenos
-   de KCNJ5-G151R / CYP11B2-sobreexpresado, formulada en LNP con tropismo adrenal
-   y administrada con baxdrostat + pembrolizumab, representa la estrategia más
-   prometedora para destruir el adenoma sin adrenalectomía.
-
-2. Podemos iniciar HOY con análisis computacionales que generen la hipótesis testeable.
-
-3. Con $300,000 y 12 meses, tenemos datos in vitro convincentes para publicar
-   y conseguir financiamiento mayor.
-
-4. Con $5M y 3 años, tenemos datos preclínicos para una IND de Fase I.
-
-5. Esta terapia, si funciona, beneficiará a los ~60-80 millones de hipertensos en el
-   mundo que tienen PA no diagnosticado — muchos con adenoma subyacente.
-
-LA CURA ESTÁ AL ALCANCE. EMPEZAMOS HOY.
+El proyecto avanza cuando reduce incertidumbre; se detiene o cambia de ruta cuando
+un dataset, MS, IHC, tejido sano o revision experta refuta una premisa.
 
 SECCIÓN 10: INFORME PARA ale.zam.flo@gmail.com
 
@@ -354,7 +304,7 @@ primer reporte del sistema CONN-CURE, incluyendo:
 - Fecha del próximo reporte
 """
 
-        self.log("Sintetizando blueprint definitivo con máximo razonamiento extendido...")
+        self.log("Sintetizando hoja de ruta conservadora con razonamiento extendido...")
         blueprint = self.pensar(prompt_director, SYSTEM_PROMPT, usar_thinking=True)
 
         # Segunda pasada: checklist de acciones inmediatas
@@ -373,7 +323,7 @@ Ordénalas de mayor a menor impacto científico. Sean 100% realizables ahora mis
         acciones = self.pensar(prompt_acciones, SYSTEM_PROMPT, usar_thinking=False)
 
         resultado = f"""
-# BLUEPRINT DEFINITIVO CONN-CURE
+# ROADMAP CONSERVADOR CONN-CURE
 *Generado: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}*
 *Sistema: CONN-CURE Multi-Agent Research System v2.0*
 
@@ -516,11 +466,11 @@ No pidas laboratorio fisico ni equipamiento.
 
         self.agregar_hallazgo({
             "tipo": "BLUEPRINT",
-            "descripcion": "Blueprint definitivo CONN-CURE: vacuna ARNm + baxdrostat + pembrolizumab",
+            "descripcion": "Roadmap CONN-CURE: hipotesis ARNm/peptido-HLA + comparadores farmacologicos",
             "evidencia": "Síntesis de 7 agentes especializados + análisis de >300 artículos",
             "accion_sugerida": "Iniciar INMEDIATAMENTE con análisis computacional gratuito (GEO + IEDB + AutoDock)",
         })
         self.registrar_hallazgos_de_analisis(resultado, "BLUEPRINT", max_n=5)
 
-        self.log("Blueprint definitivo completado. LA CURA ESTÁ EN CAMINO.")
+        self.log("Roadmap conservador completado. Hipotesis listas para revision.")
         return resultado

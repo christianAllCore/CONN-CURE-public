@@ -1,136 +1,110 @@
-# SCIENCE.md — Current Scientific Hypotheses and Evidence
-*CONN-CURE Research System · Updated: 2026-05-15 · Cycle #7*
+# SCIENCE.md - Current scientific framing
+
+*CONN-CURE research system - public-facing conservative note*
 
 ---
 
-## Primary Hypothesis
+## Project frame
 
-**An mRNA vaccine encoding the KCNJ5-G151R neoantigen, combined with CYP11B2-targeted immunotherapy, can eliminate aldosterone-producing adenomas (APA) in Conn's Syndrome without surgical adrenalectomy.**
+CONN-CURE is an in-silico, hypothesis-generating framework for aldosterone-
+producing adenoma (APA). It prioritizes biological questions that may be worth
+expert review, especially where a cheap external test can falsify a candidate.
 
----
-
-## Evidence Supporting the Primary Hypothesis
-
-### 1. KCNJ5 G151R is a high-frequency, tumor-specific neoantigen
-- **Frequency:** ~35-40% of APAs carry somatic KCNJ5 mutations (G151R most common)
-- **Tumor specificity:** G151R occurs only in somatic cells of the adenoma — not in normal adrenal tissue
-- **Immunogenicity hypothesis:** G151R creates a peptide (FSIRGLLFV) not present in the normal proteome, theoretically recognizable by HLA-A*02:01-restricted CTLs
-- **Evidence level:** High (multiple independent cohort studies; ClinVar confirmed pathogenic)
-- **Key reference:** Choi M et al., Science 2011; Azizan EA et al., NEJM 2013
-
-### 2. CYP11B2 is overexpressed in >90% of APAs regardless of somatic mutation
-- **Expression:** CYP11B2 (aldosterone synthase) mRNA is 10-100x overexpressed in APA vs normal adrenal
-- **Tumor-associated antigen (TAA):** Not a neoantigen but a highly enriched target
-- **Therapeutic relevance:** Anti-CYP11B2 immune response could cover KCNJ5-wildtype APAs
-- **Evidence level:** High (RNA-seq data, immunohistochemistry, GEO datasets)
-- **Caveat:** CYP11B2 is expressed in normal zona glomerulosa — autoimmune risk must be assessed
-
-### 3. Baxdrostat achieves selective CYP11B2 inhibition
-- **Mechanism:** Selective CYP11B2 inhibitor (IC50 = 3.7 nM; >1000x selectivity vs CYP11B1)
-- **Clinical data:** FDA-approved 2024 for resistant hypertension; reduces aldosterone >60%
-- **Combination rationale:** Baxdrostat reduces aldosterone immediately while vaccine primes CTL response
-- **Evidence level:** High (Phase III clinical trial data, FDA approval)
-
-### 4. PD-L1 expression suggests checkpoint therapy may work
-- **Finding:** APA microenvironment shows PD-L1 expression on tumor cells
-- **Implication:** Anti-PD-1 therapy (Pembrolizumab) could restore anti-tumor immune response
-- **Evidence level:** Moderate (small series, needs validation)
-- **Analogous evidence:** Pembrolizumab approved for adrenocortical carcinoma (similar tumor type)
-
-### 5. LNP delivery with adrenal tropism is theoretically achievable
-- **Mechanism:** Adrenal cortex overexpresses LDL receptor (LDL-R) and SR-BI (scavenger receptor)
-- **LNP design:** ApoE-doped ionizable LNPs exploit LDL-R pathway for adrenal targeting
-- **Evidence level:** Low (hypothesis based on receptor biology; no direct in vivo data for LNP-adrenal)
-- **Key unknown:** Liver vs adrenal LNP distribution ratio (needs in vivo experiment)
+This document does not establish biological safety, clinical use, or experimental
+evidence. It is a map of open questions.
 
 ---
 
-## Top 5 Vaccine Epitope Candidates (Current In Silico Ranking)
+## Current route families
 
-| Rank | Peptide | Gene | Mutation | HLA | Score (NetMHCpan) | Type |
-|---|---|---|---|---|---|---|
-| 1 | FSIRGLLFV | KCNJ5 | G151R | HLA-A*02:01 | 0.45 (predicted) | Neoantigen |
-| 2 | SIRGLLFY | KCNJ5 | G151R | HLA-A*02:01 | 0.52 (predicted) | Neoantigen |
-| 3 | ALMTPVTTL | CYP11B2 | Overexpression | HLA-A*02:01 | 0.38 (predicted) | TAA |
-| 4 | KYPFAELCQ | CACNA1D | S410L | HLA-A*02:01 | 0.61 (predicted) | Neoantigen |
-| 5 | FSIRGLLFYLGRVSE | KCNJ5 | G151R | HLA-DR | 0.41 (predicted) | CD4+ Neoantigen |
+### 1. Peptide-HLA hypotheses
 
-*All scores are in silico predictions. Experimental validation required.*
+Computational outputs can nominate APA driver-mutation peptides and compatible
+HLA contexts. The blocking question is whether any peptide is naturally presented
+on HLA in APA tissue.
 
----
+Required next evidence:
 
-## mRNA Vaccine Cassette Design (Current Best Candidate)
+- HLA typing of the relevant APA tissue/sample.
+- MS immunopeptidomics before any T-cell assay.
+- Mutant-vs-wild-type comparison to assess cross-reactivity risk.
 
-```
-Structure:
-[5'UTR-hBg] - [Signal peptide] - [CD4+1]-GPGPG-[CD8+1]-AAY-[CD8+2]-AAY-[CD4+2]-GPGPG-[CD8+3]-KK-[TLR4]-[3'UTR-hBg]-[PolyA-120nt]
+STOP condition:
 
-RNA modifications:
-  - Cap: ARCA (m7GpppG)
-  - Uridine → N1-methylpseudouridine (m1Ψ) — reduces innate immunogenicity
-  - Codon-optimized for human dendritic cells
+- MS does not detect the peptide in suitable APA tissue.
+- A cellular response cannot distinguish mutant from wild-type.
 
-Delivery system:
-  - Ionizable LNP (MC3-analog formulation)
-  - ApoE-doped for LDL-R/SR-BI targeting of adrenal cortex
-  - Target: aldosterone-producing cells of zona glomerulosa
-```
+### 2. Surface / localization hypotheses
 
----
+Targets such as HTR4 or other surfaceome candidates are treated as localization
+or review hypotheses until protein-level evidence exists.
 
-## Open Questions (Priority for Collaborators)
+Required next evidence:
 
-1. **Does FSIRGLLFV actually bind HLA-A*02:01?**
-   → Needs: NetMHCpan experimental validation or mass spectrometry of APA tumor lysates
-   → Who can help: Immunology lab with HLA-peptide binding assay capability
+- IHC/protein-in-situ on APA and paired normal/adjacent adrenal where possible.
+- CYP11B2 staining or equivalent tissue-orientation control.
+- Normal-adrenal and vital-organ off-target review.
 
-2. **What is the LNP distribution ratio liver:adrenal in vivo?**
-   → Needs: Mouse/rat experiment with fluorescently labeled LNPs
-   → Who can help: Lab with animal model access and flow cytometry
+STOP condition:
 
-3. **Are there tumor-infiltrating lymphocytes (TILs) in APA tissue?**
-   → Needs: Multiplex IHC on APA surgical specimens
-   → Who can help: Pathology lab with APA tissue bank
+- No surface protein in APA.
+- Equal or higher signal in normal adrenal.
+- Critical healthy tissue signal dominates.
 
-4. **Does KCNJ5-G151R create a peptide visible to T cells?**
-   → Needs: NCI-H295R cells transfected with KCNJ5-G151R + co-culture with HLA-A*02:01+ T cells
-   → Who can help: Any immunology lab with cell culture
+### 3. Discovery expansion
 
-5. **What is the APA single-cell immune landscape?**
-   → Needs: scRNA-seq of fresh APA surgical specimens with paired normal adrenal
-   → Public data: GEO GSE90745 (available but limited APA samples)
+Genome-wide co-expression and candidate-factory routes expand the candidate
+universe beyond seed genes. Expansion is useful only if every hit keeps its
+replication status, evidence gap and death criterion.
 
----
+Required next evidence:
 
-## What the AI System CANNOT Do (Needs Laboratory)
+- Independent dataset direction check.
+- Surface/protein or public-evidence triage.
+- Red-team falsification before pre-lab prioritization.
 
-- Measure actual peptide-MHC binding affinity (needs mass spectrometry or T2 cell assay)
-- Test vaccine in NCI-H295R cells (needs cell culture facility)
-- Measure aldosterone in response to vaccine (needs ELISA + cell culture)
-- Validate adrenal LNP targeting (needs animal model)
-- Confirm T cell killing of APA cells (needs CTL assay)
+STOP condition:
+
+- Discordant independent datasets.
+- Outlier-driven signal.
+- No falsifiable external question.
 
 ---
 
-## Drug Repurposing Candidates (Additional to Vaccine)
+## Known benchmark signals
 
-| Drug | Target | Evidence Level | APA Relevance |
-|---|---|---|---|
-| Baxdrostat (CIN-107) | CYP11B2 | High | Direct — FDA approved for aldosteronism |
-| Pembrolizumab | PD-1 | Moderate | ACC analogous; PD-L1 in APA microenvironment |
-| Metformin | AMPK/CYP11B2 | Low-Moderate | AMPK reduces CYP11B2 transcription in H295R |
-| JQ1 (BET inhibitor) | BRD4/CTNNB1 targets | Low | Reduces WNT targets in adrenal cells |
-| Osilodrostat | CYP11B2/CYP11B1 | Moderate | Less selective than Baxdrostat |
+The system should recover stable APA biology before asking anyone to believe a
+new hypothesis. Examples used as sanity checks:
 
----
+- CYP11B2 enrichment in APA context.
+- Known APA driver genes and subtype context.
+- Dataset replication direction across GSE64957, GSE156931 and GSE60042 where
+  available.
 
-## How to Add a Finding to This Document
-
-If you are a collaborator with relevant data:
-1. Open a GitHub Issue titled `[FINDING] Your finding title`
-2. Describe: what you found, how you measured it, sample size, p-value if applicable
-3. We will evaluate and integrate it into the next research cycle
+If a new run fails to recover stable biology, the run is not interpreted as a
+credible source of new candidates.
 
 ---
 
-*This document is updated automatically at the end of each research cycle by Agent 8 (Director). Last manual review: 2026-05-15*
+## What the system cannot do
+
+- It cannot show natural peptide presentation without MS data.
+- It cannot show protein localization in tissue without IHC/protein evidence.
+- It cannot establish safety from a score.
+- It cannot replace expert review.
+
+---
+
+## Collaborator questions
+
+1. Is there APA/adrenal immunopeptidomics with HLA typing that can be reviewed or
+   reanalyzed?
+2. Can HTR4 or another surface candidate be tested by IHC on APA plus paired
+   adrenal controls?
+3. Are there additional APA-vs-normal adrenal datasets suitable for independent
+   replication?
+4. Which route has the cheapest decisive external test first?
+
+See also: `docs/STOP_GO_VALIDATION_LADDERS.md`,
+`docs/HTR4_CHEAPEST_FIRST_IHC_PLAN.md`, and
+`docs/PEPTIDE_HLA_SPEND_GUARD.md`.

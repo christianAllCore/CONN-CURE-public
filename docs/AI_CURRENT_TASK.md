@@ -1,5 +1,37 @@
 # AI_CURRENT_TASK
 
+## 2026-06-19 - Codex (CODEX_SOLO): STOP/GO bilingue + framing publico legacy
+
+Objetivo del usuario: revisar profundamente lo trabajado con Claude y terminar lo
+faltante: doble idioma, comandos GUI y limpieza del lenguaje publico del core legado.
+
+Hecho:
+- `gui/validation_ladders.py` + `docs/STOP_GO_VALIDATION_LADDERS.md`: escalera
+  STOP/GO EN/ES para todas las rutas de `ROUTE_GUIDANCE`, con GO, STOP, siguiente
+  paso y ajuste permitido.
+- `gui/route_guidance.py` y `gui/discovery_map_panel.py`: cada ruta expone boton
+  `STOP/GO`; en la ventana de proceso imprime la escalera localizada en consola.
+- `multiagente_conn/README.md`, `SCIENCE.md`, `config.py`, `reporter.py` y
+  `agents/agent8_director.py`: saneado textual conservador para repo publico.
+  No se cambiaron parsers, scoring, formatos JSON ni nombres legacy.
+- Tests nuevos: `tests/test_validation_ladders.py` y
+  `tests/test_public_framing_contract.py`. Contratos GUI actualizados.
+
+Verificacion:
+- `python -m py_compile ...` OK en GUI, tests y archivos legacy tocados.
+- `pytest -q tests/test_validation_ladders.py tests/test_public_framing_contract.py tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_ui_conservative_audit.py`
+  = 39 passed, 2 skipped.
+- `pytest tests -q` = 171 passed, 2 skipped.
+- Smoke Tk oficial sigue bloqueado por entorno local Python/Tcl: falta `init.tcl`
+  en `Python310\tcl\tcl8.6`.
+
+Pendiente:
+- Si se quiere sanitizacion total del arbol historico `multiagente_conn/`, hacerlo
+  como una tarea separada y con matriz de compatibilidad, porque hay identificadores
+  y artefactos v28/v29 que contienen vocabulario legacy por trazabilidad.
+
+---
+
 ## 2026-06-19 - Claude (CLAUDE_SOLO): repo preparado para PUBLICO (open-source)
 
 Estado: repo `CURE-CONN` LISTO para hacerse Public. Hecho: Apache-2.0 + CONTRIBUTING/

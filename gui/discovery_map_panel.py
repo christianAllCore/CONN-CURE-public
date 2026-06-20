@@ -21,6 +21,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from gui.route_guidance import get_guidance
+from gui.validation_ladders import format_ladder
 
 try:
     from PIL import Image, ImageTk  # type: ignore
@@ -510,6 +511,7 @@ COPY = {
         "route_red": "rojo",
         "route_btn_run_steps": "Ejecutar pasos",
         "route_btn_checklist": "Abrir checklist",
+        "route_btn_stop_go": "STOP/GO",
         "route_btn_update_map": "Actualizar mapa",
         "route_btn_back_flow": "Volver al flujo",
         "route_fallback_review": "Abrir revision experta",
@@ -527,6 +529,8 @@ COPY = {
         "route_pending_toast": "Hipotesis pendiente",
         "route_report_opened": "reporte abierto",
         "route_report_missing": "el reporte aun no existe; corre los pasos primero.",
+        "route_ladder_title": "Escalera STOP/GO",
+        "route_ladder_opened": "Escalera STOP/GO abierta.",
         "route_window_title": "Centro de Procesos",
         "route_no_blocker": "sin bloqueo registrado",
         "route_exploratory_review": "Ruta exploratoria para revision experta.",
@@ -642,6 +646,7 @@ COPY = {
         "route_red": "red",
         "route_btn_run_steps": "Run steps",
         "route_btn_checklist": "Open checklist",
+        "route_btn_stop_go": "STOP/GO",
         "route_btn_update_map": "Update map",
         "route_btn_back_flow": "Back to flow",
         "route_fallback_review": "Open expert review",
@@ -659,6 +664,8 @@ COPY = {
         "route_pending_toast": "Pending hypothesis",
         "route_report_opened": "report opened",
         "route_report_missing": "the report does not exist yet; run the steps first.",
+        "route_ladder_title": "STOP/GO ladder",
+        "route_ladder_opened": "STOP/GO ladder opened.",
         "route_window_title": "Process Center",
         "route_no_blocker": "no blocker recorded",
         "route_exploratory_review": "Exploratory route for expert review.",
@@ -2404,6 +2411,7 @@ class DiscoveryMapPanel(tk.Frame):
         buttons = [(f"▶ {exec_label}", "exec", rid, GREEN)]
         buttons += [
             (module_label, "navigate", target, color),
+            (L("route_btn_stop_go"), "ladder", rid, AMBER),
             (L("route_btn_update_map"), "action", "refresh", "#38bdf8"),
             (L("route_btn_back_flow"), "action", "back", "#94a3b8"),
         ]
@@ -2438,6 +2446,9 @@ class DiscoveryMapPanel(tk.Frame):
         elif mode == "exec":
             self.canvas.tag_bind(tag, "<Button-1>",
                                  lambda _event, rid=value: self._open_process_center(rid))
+        elif mode == "ladder":
+            self.canvas.tag_bind(tag, "<Button-1>",
+                                 lambda _event, rid=value: self._open_validation_ladder(rid))
         else:
             self.canvas.tag_bind(tag, "<Button-1>",
                                  lambda _event, action=value: self._run_action(action))
@@ -2563,6 +2574,32 @@ class DiscoveryMapPanel(tk.Frame):
         panel.selected_route_id = self.selected_route_id
         panel.view = self.view
         panel._draw()
+
+    def _open_validation_ladder(self, route_id: str) -> None:
+        """Show the localized STOP/GO ladder for a route."""
+        top = tk.Toplevel(self)
+        top.title(f"{L('route_ladder_title')} - {route_id}")
+        top.configure(bg="#0b1220")
+        top.geometry("780x560")
+
+        tk.Label(
+            top, text=L("route_ladder_title"), bg="#0b1220", fg="#facc15",
+            font=("Segoe UI", 14, "bold")
+        ).pack(anchor="w", padx=14, pady=(12, 4))
+
+        body = tk.Frame(top, bg="#0b1220")
+        body.pack(fill="both", expand=True, padx=14, pady=(0, 14))
+        text = tk.Text(
+            body, wrap="word", bg="#020617", fg="#e2e8f0",
+            insertbackground="#e2e8f0", relief="flat",
+            font=("Consolas", 10)
+        )
+        scroll = tk.Scrollbar(body, orient="vertical", command=text.yview)
+        text.configure(yscrollcommand=scroll.set)
+        text.insert("end", format_ladder(route_id, english=(_lang() == "en")))
+        text.configure(state="disabled")
+        scroll.pack(side="right", fill="y")
+        text.pack(side="left", fill="both", expand=True)
 
     def _open_process_center(self, route_id: str) -> None:
         """Ventana ejecutable: corre los pasos computacionales de la ruta.
@@ -2741,7 +2778,8 @@ class DiscoveryMapPanel(tk.Frame):
         guidance_icon = {
             "open_molecular_atlas": "analysis", "open_risk": "lab",
             "open_outreach": "outreach", "open_checklist": "report",
-            "mark_hypothesis_pending": "help", "back_to_map": "map",
+            "open_validation_ladder": "help", "mark_hypothesis_pending": "help",
+            "back_to_map": "map",
         }
 
         def do_action(action: str) -> None:
@@ -2757,6 +2795,8 @@ class DiscoveryMapPanel(tk.Frame):
             elif action == "open_checklist":
                 append(f"\n{L('route_checklist_title')}\n"
                        + "".join(f"  [ ] {p}\n" for p in g["como_cumplirlo"]))
+            elif action == "open_validation_ladder":
+                append("\n" + format_ladder(route_id, english=(_lang() == "en")))
             elif action == "mark_hypothesis_pending":
                 self._toast(L("route_pending_toast"))
                 append(f"\n[estado] {L('route_pending_marked')}\n")

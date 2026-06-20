@@ -149,7 +149,7 @@ APIS_OPCIONALES = {
         "costo_usd": 96,        # p3.2xlarge ~$46 o Lambda A10 ~$12
     },
     "openai_o3": {
-        "descripcion": "OpenAI o3 para validación cruzada de estructura proteica",
+        "descripcion": "OpenAI o3 para revision cruzada de estructura proteica",
         "api_key": "",          # platform.openai.com
         "nivel_confianza_min": 2,
         "ganancia_pct": 3,
@@ -245,7 +245,7 @@ MULTI_AI_CONFIG = {
             # POLÍTICA DE USO SEGURO:
             # DeepSeek almacena datos en China (Ley de Inteligencia Nacional 2017).
             # USO PERMITIDO: solo como último recurso para Agente 1 (literatura pública PubMed).
-            # NUNCA para síntesis interna, diseño de vacuna, epítopos ni análisis propietarios.
+            # NUNCA para síntesis interna, payloads conceptuales, epítopos ni análisis propietarios.
             # Claude tiene always_fallback=True → en la práctica DeepSeek solo se usa si
             # Gemini, Claude Y OpenAI fallan al mismo tiempo (caso extremadamente raro).
             "api_key": _os.getenv("DEEPSEEK_API_KEY", ""),
@@ -262,11 +262,11 @@ MULTI_AI_CONFIG = {
     "agent_preferred_provider": {
         # GEMINI (tier gratuito): SOLO búsqueda de literatura pública.
         # Google puede usar inputs/outputs para entrenar sus modelos.
-        # NO enviar diseños propietarios, candidatos de vacuna ni síntesis internas.
+        # NO enviar diseños propietarios, candidatos internos ni síntesis internas.
         1:  "gemini",   # Literatura — busca papers públicos (PubMed, bioRxiv) ✓ seguro
         # CLAUDE (Anthropic): todo lo propietario. Anthropic no entrena con datos de API.
         2:  "claude",   # Genómica — análisis de mutaciones propietario → Claude
-        3:  "claude",   # ARNm — diseño de vacuna propietario → Claude
+        3:  "claude",   # ARNm — diseño conceptual propietario → Claude
         4:  "claude",   # Inmunología — epítopos candidatos propietarios → Claude
         5:  "claude",   # Bioinformática — análisis AlphaFold/docking propietario → Claude
         6:  "claude",   # Clínico — estrategia regulatoria propietaria → Claude
@@ -288,59 +288,49 @@ OBJETIVO = """
 ║           MISIÓN CONN-CURE — OBJETIVO CIENTÍFICO CENTRAL                   ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
-OBJETIVO SUPREMO:
-  Encontrar una CURA para los adenomas productores de aldosterona (APA) del
-  Síndrome de Conn / Hiperaldosteronismo Primario — que logre la REGRESIÓN o
-  ELIMINACIÓN del adenoma, no solo el control de sus síntomas.
+MARCO DEL PROYECTO:
+  CONN-CURE es un sistema in silico generador de hipotesis para adenoma productor
+  de aldosterona (APA). Su funcion es priorizar preguntas biologicas falsables,
+  registrar evidencia a favor/en contra y decidir que informacion externa falta.
 
-  La cura puede ser inmediata (el adenoma desaparece rápido) o por ciclo de
-  tratamiento (el adenoma regresa progresivamente durante semanas/meses).
-  Lo esencial es que AL TERMINAR EL TRATAMIENTO el adenoma no exista.
+  Ningun resultado computacional establece seguridad biologica, eficacia,
+  uso clinico ni preparacion para laboratorio. Cada ruta debe mantener un estado
+  honesto: hipotesis, brecha de datos, revision experta o stop.
 
-POR QUÉ NO ES SUFICIENTE EL TRATAMIENTO ACTUAL:
-  - Baxdrostat / Espironolactona / Eplerenona → reducen aldosterona
-    pero el adenoma PERSISTE. Al suspenderlos, el problema vuelve.
-    Son tratamientos de control, NO curas.
-  - La cirugía (adrenalectomía) es la ÚNICA cura actual, pero:
-    → Requiere anestesia general y riesgos quirúrgicos
-    → Exige hospitales terciarios especializados (no accesibles para todos)
-    → Solo cura al 50-60% de pacientes (el 40% sigue hipertenso)
-    → Imposible en APA bilateral (eliminar ambas adrenales = insuficiencia adrenal)
-    → Muchos pacientes rechazan la cirugía o no son candidatos médicos
-  - Por todo esto, existe una necesidad médica NO CUBIERTA para la mayoría
-    de la población mundial con Síndrome de Conn.
+POR QUE EL ENCUADRE ES CONSERVADOR:
+  - Los scores ayudan a ordenar incertidumbre, no a cerrar conclusiones.
+  - Binding, co-expresion, docking o fold-change no sustituyen MS, IHC,
+    tejido pareado ni revision experta.
+  - Si falta evidencia externa, repetir computo no debe subir el estado.
+  - La salida correcta es una pregunta barata de si/no, con criterio de muerte.
 
-SOLUCIONES A INVESTIGAR (en orden de prioridad):
+RUTAS A INVESTIGAR (en orden operativo):
 
-  PRIORIDAD 1 — Vacuna terapéutica ARNm multi-epítopo:
-    → Activa linfocitos T citotóxicos (CTL/CD8+) contra células del adenoma
-    → Dianas: KCNJ5-G151R (neoantígeno), CYP11B2 (TAA), CACNA1D (mutante)
-    → LNP con tropismo adrenal (MC2R/SR-B1 targeting)
-    → Combinable con anti-PD1 (Pembrolizumab) para maximizar respuesta T-cell
-    → Resultado esperado: eliminación inmunológica del adenoma en 3-6 meses
+  PRIORIDAD 1 - Peptido-HLA / inmunopeptidomica:
+    -> Evaluar peptidos de mutaciones APA solo como hipotesis.
+    -> Bloqueo principal: presentacion natural por MS en tejido APA con HLA tipado.
+    -> Siguiente pregunta: mutado vs wild-type y riesgo de reactividad cruzada.
 
-  PRIORIDAD 2 — Fármacos pro-apoptóticos del adenoma:
-    → Compuestos que induzcan apoptosis selectiva en células CYP11B2+
-    → Drug repurposing: metformina (anti-proliferativa), statinas, osilodrostat
-    → Inhibidores DYRK1B, inhibidores WNT/β-catenina (CTNNB1-mutante APAs)
-    → Resultado esperado: reducción progresiva del adenoma en 2-12 meses
+  PRIORIDAD 2 - Superficie / localizacion molecular:
+    -> Buscar blancos accesibles con ventana APA vs adrenal normal.
+    -> Bloqueo principal: proteina in-situ/IHC y contraste contra organos criticos.
+    -> Siguiente pregunta: cual es la prueba barata que falsaria el blanco.
 
-  PRIORIDAD 3 — Terapia génica y edición molecular:
-    → CRISPR via ARNm: corregir mutación KCNJ5 in situ → adenoma deja de crecer
-    → Oligonucleótidos antisentido (ASO) contra CYP11B2 mRNA
-    → CAR-T cells con receptor anti-CYP11B2 para destrucción selectiva
+  PRIORIDAD 3 - Expansion de candidatos:
+    -> Usar co-expresion, datasets independientes y evidencia publica para ampliar
+       el universo sin inflar estados.
+    -> Bloqueo principal: senales discordantes, outliers o falta de accesibilidad.
 
-  PRIORIDAD 4 — Drug repurposing urgente (a corto plazo):
-    → Compuestos aprobados por FDA/EMA con evidencia de regresión tumoral adrenal
-    → Candidatos: sotorasib, adagrasib (si mutación RAS), everolimus (mTOR),
-      mitotane (a dosis bajas), abiraterona (modula esteroidogénesis)
+  PRIORIDAD 4 - Comparadores farmacologicos:
+    -> Revisar literatura y bases publicas como contexto, sin convertirlo en
+       recomendacion de uso.
 
-DEFINICIÓN DE ÉXITO (criterios de aprobación para pasar a wet-lab):
-  1. El adenoma reduce su tamaño ≥50% en imagen (TC/RM) tras el tratamiento
-  2. Aldosterona sérica normaliza sin fármaco supresor continuo
-  3. Cortisol y función adrenal normal preservados (sin insuficiencia adrenal)
-  4. Toxicidad sistémica aceptable (off-targets mínimos)
-  5. Aplicable a pacientes sin acceso a cirugía especializada
+DEFINICION DE AVANCE:
+  1. Pregunta falsable definida.
+  2. Evidencia externa requerida identificada.
+  3. Riesgo APA vs adrenal normal explicitado.
+  4. Criterio STOP escrito antes de gastar.
+  5. Estado maximo pre-evidencia: revision experta.
 
 DIANAS MOLECULARES PRIMARIAS:
   - CYP11B2 (aldosterona sintasa) — sobreexpresada en APA (100% de casos)
@@ -350,10 +340,7 @@ DIANAS MOLECULARES PRIMARIAS:
   - WNT/β-catenina (CTNNB1) — en APAs con fenotipo agresivo / unilateral
 
 ROL DE BAXDROSTAT EN EL PROYECTO:
-  Baxdrostat NO es la cura — es el agente PUENTE/ADYUVANTE:
-  → Controla la hipertensión y aldosterona MIENTRAS la terapia curativa actúa
-  → Reduce la carga tumoral funcional (menos aldosterona → menos daño orgánico)
-  → Combinado con la vacuna: el paciente está protegido durante los 3-6 meses
-     que tarda la respuesta inmune en eliminar el adenoma
-  → Puede retirarse una vez confirmada la regresión del adenoma
+  Baxdrostat se trata solo como comparador farmacologico y contexto bibliografico.
+  No cambia los gates de seguridad, no reemplaza evidencia externa y no debe
+  aparecer como conclusion final del sistema.
 """

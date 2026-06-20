@@ -3134,3 +3134,45 @@ PENDIENTE (decision usuario): `multiagente_conn/` tiene >=1 archivo con "la cura
 excluir del repo publico. NUNCA re-trackear borradores_email/outreach_package. apps/ sigue
 fuera (gitignored, pesada).
 
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): STOP/GO bilingue + saneamiento publico legacy
+
+Contexto: el usuario pego el ultimo trabajo de Claude. La parte pendiente era dejar
+explicita la escalera de compuertas STOP/GO para rutas/candidatos y sanear el lenguaje
+publico tipo "la cura existe" en `multiagente_conn/` tras autorizacion explicita del
+usuario. Se mantuvo el criterio de no tocar logica computacional ni formatos.
+
+Hecho:
+- Nuevo `gui/validation_ladders.py`: escaleras STOP/GO EN/ES para todas las rutas de
+  `ROUTE_GUIDANCE`, con campos `gate/go/stop/next/adjustment`.
+- Nuevo `docs/STOP_GO_VALIDATION_LADDERS.md`: version humana para colaboradores.
+- `gui/route_guidance.py`: cada guia agrega accion `open_validation_ladder` en EN/ES.
+- `gui/discovery_map_panel.py`: boton `STOP/GO` en pantalla de ruta y accion dentro
+  del Centro de Procesos; ambos usan idioma activo.
+- `multiagente_conn/README.md` y `SCIENCE.md`: reescritos como encuadre conservador
+  public-facing.
+- `multiagente_conn/config.py`: `OBJETIVO` saneado a hipotesis in silico, evidencia
+  externa, revision experta y criterios STOP. Comentarios sensibles ajustados.
+- `multiagente_conn/reporter.py`: reportes/correo inicial ya no dicen busqueda de
+  cura ni pasos regulatorios prematuros; hablan de hipotesis y evidencia externa.
+- `multiagente_conn/agents/agent8_director.py`: prompts del Director saneados a
+  roadmap conservador, STOP/GO y maturity score. Se preservo la clave legacy
+  `director_blueprint_definitivo` para compatibilidad.
+- Tests: nuevos `tests/test_validation_ladders.py` y
+  `tests/test_public_framing_contract.py`; contrato GUI ampliado.
+
+Verificacion:
+- `python -m py_compile gui/validation_ladders.py gui/route_guidance.py gui/discovery_map_panel.py multiagente_conn/config.py multiagente_conn/reporter.py multiagente_conn/agents/agent8_director.py tests/test_validation_ladders.py tests/test_public_framing_contract.py tests/test_gui_design_contract.py` OK.
+- Suite dirigida: `pytest -q tests/test_validation_ladders.py tests/test_public_framing_contract.py tests/test_gui_design_contract.py tests/test_route_guidance.py tests/test_ui_conservative_audit.py`
+  -> 39 passed, 2 skipped.
+- Suite completa: `pytest tests -q` -> 171 passed, 2 skipped.
+- Smoke Tk oficial no arranca por entorno local Tcl (`init.tcl` ausente), antes de
+  construir la GUI.
+
+Notas:
+- No se tocaron scores, rankings, parsers, engines, JSON schemas ni nombres legacy.
+- Quedan textos historicos en otros archivos de `multiagente_conn/` (registros v28/v29,
+  agentes antiguos, dashboard historico). No se limpiaron masivamente para no romper
+  trazabilidad/compatibilidad; si se requiere, hacerlo en una tarea separada.
+

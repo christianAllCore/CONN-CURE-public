@@ -211,6 +211,7 @@ def test_active_route_view_uses_bilingual_keys_not_fixed_spanish() -> None:
 def test_process_center_runs_map_route_commands_from_gui() -> None:
     pc_src = _read("gui/process_center_panel.py")
     cf_patch = _read("gui/candidate_factory_gui_patch.py")
+    map_src = _read("gui/discovery_map_panel.py")
 
     assert "def run_route" in pc_src
     assert "ROUTE_EXEC_STEPS" in pc_src
@@ -222,6 +223,10 @@ def test_process_center_runs_map_route_commands_from_gui() -> None:
     assert "ROUTE_FLOW_LABELS_EN" in cf_patch
     assert "ROUTE_EXEC_NOTE_EN" in cf_patch
     assert "_STEP_LABEL_EN" in cf_patch
+    assert "route_btn_stop_go" in map_src
+    assert "def _open_validation_ladder" in map_src
+    assert "open_validation_ladder" in map_src
+    assert "format_ladder" in map_src
 
 
 def test_main_window_relabels_tabs_by_widget_not_fixed_index() -> None:
@@ -250,6 +255,7 @@ def test_visible_gui_text_avoids_forbidden_research_claim_words() -> None:
         "gui/experts_panel.py",
         "gui/outreach_panel.py",
         "gui/route_guidance.py",
+        "gui/validation_ladders.py",
         "gui/v34_3_explicit_navigation_help_registry.py",
     ]
     for rel in active_sources:

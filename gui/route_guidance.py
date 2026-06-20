@@ -331,11 +331,25 @@ _BTN_EN: dict[str, str] = {
     "Ejecutar pasos (co-expresion)": "Run steps (co-expression)",
     "Ejecutar pasos (red-team)": "Run steps (red-team)",
     "Ejecutar pasos (triage + shortlist)": "Run steps (triage + shortlist)",
+    "Ver escalera STOP/GO": "View STOP/GO ladder",
 }
 
 
 def _btn_es_to_en(label: str) -> str:
     return _BTN_EN.get(label, label)
+
+
+def _with_ladder_button(guidance: dict[str, Any], english: bool) -> dict[str, Any]:
+    """Add the STOP/GO ladder action without repeating it in every route dict."""
+    out = dict(guidance)
+    buttons = [dict(b) for b in guidance.get("botones", [])]
+    if not any(b.get("action") == "open_validation_ladder" for b in buttons):
+        buttons.append({
+            "label": "View STOP/GO ladder" if english else "Ver escalera STOP/GO",
+            "action": "open_validation_ladder",
+        })
+    out["botones"] = buttons
+    return out
 
 
 # Traduccion EN por ruta (solo campos de texto; los botones se traducen via _BTN_EN).
@@ -557,7 +571,7 @@ def get_guidance(route_id: str) -> dict[str, Any]:
     english = _i18n.is_english()
     base = ROUTE_GUIDANCE.get(route_id)
     if base is None:
-        return {
+        fallback = {
             "titulo": route_id,
             "etapa_actual": "—",
             "tipo_ruta": "Route" if english else "Ruta",
@@ -576,8 +590,9 @@ def get_guidance(route_id: str) -> dict[str, Any]:
                          "action": "back_to_map"}],
             "has_computational_steps": False,
         }
+        return _with_ladder_button(fallback, english=english)
     if not english:
-        return base
+        return _with_ladder_button(base, english=False)
     # Idioma EN: mezcla campos de texto EN + botones traducidos por etiqueta.
     en = ROUTE_GUIDANCE_EN.get(route_id, {})
     merged = dict(base)
@@ -587,4 +602,4 @@ def get_guidance(route_id: str) -> dict[str, Any]:
             merged[k] = en[k]
     merged["botones"] = [{"label": _btn_es_to_en(b["label"]), "action": b["action"]}
                          for b in base.get("botones", [])]
-    return merged
+    return _with_ladder_button(merged, english=True)
