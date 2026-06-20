@@ -3107,3 +3107,30 @@ Notas:
 - Quedan menciones de vocabulario prohibido solo en sanitizadores/listas internas
   que existen para detectar y bloquear textos legacy; no son copy visible normal.
 
+---
+
+## 2026-06-19 - Claude (CLAUDE_SOLO): preparacion del repo para PUBLICO (open-source)
+
+El usuario decidio abrir el repo GitHub `christianAllCore/CURE-CONN` para colaboracion
+de expertos. Hecho:
+- **Infra open-source**: `LICENSE` (Apache-2.0), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `SECURITY.md`, `DISCLAIMER.md` (bilingue), `.github/PULL_REQUEST_TEMPLATE.md`.
+  README reescrito **ingles-primero** (bilingue) + seccion de colaboracion (fork+PR).
+- **Limpieza de privacidad (CRITICA)**: se removieron del repo Y del historial completo
+  (git-filter-repo) `multiagente_conn/borradores_email/` y `v30_research/outreach_package/`
+  (correos a cientificos reales, cotizacion USPTO, paquetes internos). Tambien `dist/`
+  (ZIPs de build ~60MB). Ambos paths quedan **gitignored** (siguen en disco local).
+- **Ramas/tags borrados de GitHub** porque su historia tenia lo privado: 5 ramas backup
+  (`backup_cloud_*`, `respaldo-antes-reset-total`, `cure-path-finder-local`,
+  `backup/modelo-predictivo`) + tags `v29.3-closed`, `v30.0-research-groups`.
+  GitHub = solo `main` (limpio). `.git` bajo 221->70 MiB.
+- **Backup** pre-reescritura: `C:\DATA_LEAD_EC\CURE-CONN-backup-PRE-FILTER-20260619.bundle`.
+- Verificacion: `pytest tests -q` -> **165 passed**. 0 contenido privado en cualquier ref.
+
+SIGUIENTE PASO (manual del usuario, gh CLI no instalado): Settings -> Change visibility
+-> Public; branch protection en `main` (require PR + review); activar Issues/Discussions.
+PENDIENTE (decision usuario): `multiagente_conn/` tiene >=1 archivo con "la cura existe"
+(prompts de agentes) visible en publico -> sanitizar (zona protegida, requiere OK) o
+excluir del repo publico. NUNCA re-trackear borradores_email/outreach_package. apps/ sigue
+fuera (gitignored, pesada).
+

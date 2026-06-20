@@ -1,5 +1,19 @@
 # AI_CURRENT_TASK
 
+## 2026-06-19 - Claude (CLAUDE_SOLO): repo preparado para PUBLICO (open-source)
+
+Estado: repo `CURE-CONN` LISTO para hacerse Public. Hecho: Apache-2.0 + CONTRIBUTING/
+CODE_OF_CONDUCT/SECURITY/DISCLAIMER/PR-template, README ingles-primero, historial
+limpiado (git-filter-repo) de outreach privado (borradores_email + outreach_package) y
+dist/ ZIPs, ramas/tags backup borrados de GitHub (solo `main`). 165 tests OK. Detalle en
+AI_HANDOFF 2026-06-19. Backup: `C:\DATA_LEAD_EC\CURE-CONN-backup-PRE-FILTER-20260619.bundle`.
+
+SIGUIENTE (usuario, manual): GitHub Settings -> Public + branch protection en `main`
+(PR+review) + activar Issues/Discussions. PENDIENTE decision: sanitizar lenguaje
+"la cura existe" en `multiagente_conn/` (zona protegida) o excluirlo del repo publico.
+
+---
+
 ## 2026-06-19 - Codex (CODEX_SOLO): comandos GUI + auditoria bilingue amplia
 
 Objetivo del usuario: "los comandos deben poder ejecutarse en GUI" y revisar cada
