@@ -106,7 +106,7 @@ El email de reporte llegará a ale.zam.flo@gmail.com cada 8 horas con:
 
 ## Contacto
 
-Sistema desarrollado para investigación científica de la cura del
+Sistema desarrollado para investigación científica (hipótesis in silico) del
 Síndrome de Conn (Hiperaldosteronismo Primario / APA).
 
 El sistema utiliza exclusivamente APIs públicas y gratuitas para

@@ -1,10 +1,10 @@
 @echo off
-title CONN-CURE Sistema Multi-Agente - Buscando Cura Sindrome de Conn
+title CONN-CURE Sistema Multi-Agente - Generando hipotesis in silico Sindrome de Conn
 color 0A
 echo.
 echo =====================================================================
 echo   CONN-CURE - Sistema Multi-Agente de Investigacion Cientifica
-echo   Objetivo: Encontrar la cura para el Adenoma del Sindrome de Conn
+echo   Objetivo: Generar hipotesis in silico para el Adenoma del Sindrome de Conn
 echo =====================================================================
 echo.
 echo Verificando Python...

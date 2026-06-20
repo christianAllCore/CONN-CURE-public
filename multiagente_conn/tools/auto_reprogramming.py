@@ -109,17 +109,17 @@ Optimiza la eficiencia algorítmica y asegura que no haya errores de tipo.
     )
 
     # Construir el prompt para Claude Code
-    prompt = f"""ERES EL ARQUITECTO DE LA CURA DEFINITIVA (AUDITORÍA TRIPLE COMPLETADA).
+    prompt = f"""ERES EL ARQUITECTO DE LA HIPOTESIS TERAPEUTICA IN SILICO (AUDITORÍA TRIPLE COMPLETADA).
 Ubicación: {ROOT}.
 
 INSTRUCCIÓN SUPREMA DEL USUARIO (MODO LOOP ETERNO):
 "REVISA DE FORMA ULTRARECONTRAULTRAPESISIMISTA TODO EL PROYECTO. HAZ QUE SEA CASI IMPOSIBLE LLEGAR AL 100%. 
-LA CURA DEBE SER 200% CONFIABLE Y ABSOLUTAMENTE NO QUIRÚRGICA. NO DAÑES OTROS ÓRGANOS.
+LA HIPOTESIS DEBE SER CONSERVADORA Y PLAUSIBLE Y ABSOLUTAMENTE NO QUIRÚRGICA. NO DAÑES OTROS ÓRGANOS.
 SI UN AGENTE ES OPTIMISTA SIN PRUEBAS MECÁNICAS, CASTÍGALO REPROGRÁMANDOLO PARA QUE SEA CRUEL.
 SI DETECTAS CÓDIGO QUE 'ESTIMA' EN LUGAR DE 'CALCULAR CON FÍSICA', ELIMÍNALO Y RECONSTRÚYELO.
 USA SWISSADME Y BINDINGDB PARA ASEGURAR TOXICIDAD HEPÁTICA CERO Y AFINIDAD REAL."
 
-Este sistema multi-agente de IA investiga la cura del Sindrome de Conn (adenoma adrenal).
+Este sistema multi-agente de IA investiga hipotesis no quirurgicas (in silico) para el Sindrome de Conn (adenoma adrenal).
 
 Los agentes han identificado mejoras de codigo necesarias tras el Ciclo #{ciclo}.
 Implementa las mejoras de código basándote en este PLAN DE AUDITORÍA CRUZADA:

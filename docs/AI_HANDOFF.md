@@ -3176,3 +3176,113 @@ Notas:
   agentes antiguos, dashboard historico). No se limpiaron masivamente para no romper
   trazabilidad/compatibilidad; si se requiere, hacerlo en una tarea separada.
 
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): auditoria bilingue + busqueda agresiva opt-in
+
+Contexto: el usuario pidio una revision profunda del proyecto para detectar fallas
+de doble idioma, traducciones faltantes, fallas de diseno/logica de GUI y hacer el
+programa mas agresivo buscando candidatos/hipotesis. Se mantuvo framing
+hypothesis-generating y NO se toco `multiagente_conn/`.
+
+Hallazgos corregidos:
+- Falla funcional: `gui/brief_no_confidencial.py` parcheaba runtime
+  `_draw_route_action_bar` y podia eliminar el boton `STOP/GO` agregado al mapa.
+  Corregido: la barra parcheada ahora conserva `Run steps/Checklist`, `Visual brief`,
+  modulo/navegacion, `STOP/GO`, `Update map` y `Back`.
+- Traduccion incompleta: dialogos/avisos del brief, estados de Candidate Factory,
+  encabezados de Evidence Matrix, detalle del candidato, patch V35 canonico, file
+  picker/logs de 3D y fuente de datos 3D estaban parcial o totalmente en un idioma.
+  Corregido con helpers locales ES/EN y contratos de prueba.
+- Framing visible: Expertos/i18n tenia roadmap cerrando en una palabra prohibida
+  (`therapeutic`). Cambiado a `external review` / `revision externa`.
+
+Mejora de busqueda agresiva:
+- Nuevo paquete `branches/aggressive_hypothesis_search/`:
+  - `planner.py`: lee snapshots de reportes locales (Candidate Factory,
+    coexpression genome-wide, evidencia externa, gates, falsificador, readiness,
+    convergence, theranostics, APA model).
+  - Genera `aggressive_hypothesis_search.json/.md/.html` (ignorados por git).
+  - Define familias de busqueda mas amplia: expansion de pool, genome-wide axis,
+    evidencia externa, gates, modalidades no quirurgicas como hipotesis separadas,
+    falsificacion y backlog de revision experta.
+  - Campos duros: `lab_ready_allowed=False`, `safe_candidate_count=0`,
+    `changes_core_pipeline=False`, `relaxes_gates=False`.
+- Integracion GUI:
+  - `gui/discovery_map_panel.py` y `gui/candidate_factory_gui_patch.py`: Candidate
+    Factory pasa de 7 a 8 pasos, con `7. Busqueda agresiva de hipotesis (opt-in)`
+    antes de actualizar mapa.
+  - `gui/process_center_panel.py`: Process Center expone el modulo como comando.
+  - `gui/route_guidance.py`: guia Candidate Factory explica que el plan agresivo
+    es backlog de hipotesis para revision, no lab-ready.
+  - `gui/v35_candidate_factory_panel_patch.py`: `Run portfolio` tambien genera el
+    plan agresivo antes de refrescar mapa/status.
+
+Archivos tocados:
+- `.gitignore`
+- `branches/aggressive_hypothesis_search/__init__.py`
+- `branches/aggressive_hypothesis_search/__main__.py`
+- `branches/aggressive_hypothesis_search/planner.py`
+- `gui/brief_no_confidencial.py`
+- `gui/candidate_factory_gui_patch.py`
+- `gui/candidate_factory_panel.py`
+- `gui/discovery_map_panel.py`
+- `gui/experts_panel.py`
+- `gui/i18n.py`
+- `gui/process_center_panel.py`
+- `gui/route_guidance.py`
+- `gui/v35_candidate_factory_panel_patch.py`
+- `gui/validation3d_panel.py`
+- `tests/test_aggressive_hypothesis_search.py`
+- `tests/test_gui_design_contract.py`
+- `docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`
+
+Verificacion:
+- `python -m py_compile ...` OK en archivos Python tocados.
+- Suite dirigida: `pytest -q tests/test_aggressive_hypothesis_search.py tests/test_gui_design_contract.py tests/test_ui_conservative_audit.py tests/test_route_guidance.py tests/test_validation_ladders.py`
+  -> 39 passed, 2 skipped.
+- Suite completa: `pytest -q tests` -> 175 passed, 2 skipped.
+
+Notas para el siguiente agente:
+- Usar `git -c safe.directory=C:/DATA_LEAD_EC/PA_GUI ...` para leer estado si Git
+  vuelve a reportar dubious ownership. No se cambio `git config --global`.
+- El working tree muestra artefactos generados ya existentes y/o regenerados por
+  tests (`docs/V30_*`, `docs/UNIFIED_SHORTLIST_NOT_LAB_READY.md`,
+  `research_workflows/reports/*`, `v30_research/results/*`). No revertir sin
+  instruccion explicita del usuario.
+- `branches/aggressive_hypothesis_search/reports/` y `__pycache__/` son generados
+  e ignorados.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): especificidad B2-vs-B1 (3 ramas) + sanitizacion cura
+
+Recalibrado honesto de "exponenciar/mas agresivo" (sin relajar gates): la fuerza del
+proyecto es elegir BLANCOS especificos, NO diseniar farmacos (Schrodinger/BIOVIA = otra
+etapa) ni perseguir CRISPR/radioligando (terapia, no rol de in-silico solo). Construido
+(aditivo, opt-in, gates/scores/parsers/lab_ready intactos):
+
+- `branches/selectivity_engine/` (#1): clasifica por estrategia de especificidad
+  (separate_surface_marker / mutation_neoantigen / enzyme_paralog_risk B2vsB1 /
+  intracellular_or_combination) + separacion APA-vs-normal + riesgo paralog vital
+  (CYP11B2 vs CYP11B1 ~93%) + test mas barato. 0 HIGH; HTR4 unica realista (MEDIUM).
+  docs/SELECTIVITY_ENGINE.md. test_selectivity_engine.py (5).
+- `branches/literature_evidence/` (#2): Europe PMC + OpenAlex (gratis/legal, NO Sci-Hub),
+  opt-in --online, offline-safe. Verificado online CYP11B2=3042. NO filtra literatura.
+  test_literature_evidence.py (4).
+- `branches/combinatorial_specificity/` (#3): AND-gate proponedor (HTR4+LHCGR/MC2R) como
+  HIPOTESIS; exige co-expresion. test_combinatorial_specificity.py (3).
+- #4 sanitizacion framing "cura" en multiagente_conn (SOLO texto: docstrings/prompts/
+  print/HTML/.bat) en main.py, supervisor_autonomo.py, blueprint_scorer.py,
+  tools/auto_reprogramming.py, ejecutar_continuo.bat, INSTRUCCIONES_SETUP.md, agents
+  1/3/4/5/10. NO logica/identificadores/parsers/literatura. `multiagente_conn/results/`
+  gitignored. Preservado factual (cirugia curativa, agent7) y API field
+  (curated_source_antigens).
+
+Verificacion: 12 tests nuevos + framing/conservative 21 passed; py_compile OK.
+
+PENDIENTE: (a) `tools/ip_protector.py` (8 "cura/curative", tool legacy IP/patente
+abandonada) -> editar o EXCLUIR del repo publico (decision usuario); NO editado a ciegas.
+(b) Commit prolijo: working tree mezcla trabajo Codex (GUI bilingue + aggressive_search)
++ estas 3 ramas + sanitizacion; separar antes de push. (c) AI_MODE = CLAUDE_SOLO.
+

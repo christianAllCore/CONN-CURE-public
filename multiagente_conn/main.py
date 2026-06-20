@@ -1,5 +1,5 @@
 """
-CONN-CURE — Sistema Multi-Agente para la Cura del Sindrome de Conn
+CONN-CURE — Sistema Multi-Agente de hipotesis in silico para el Sindrome de Conn
 Con checkpoint: retoma desde donde se quedo al reiniciar.
 Agente 1 (Literatura) siempre se re-ejecuta para traer articulos nuevos.
 
@@ -637,7 +637,7 @@ def _calcular_tope_progreso() -> float:
 def evaluar_progreso(estado: dict, hallazgos_nuevos: list, resultado_director: str) -> dict:
     """
     Mide el AVANCE en el pipeline cientifico, no 'si se puede o no'.
-    La cura ES posible — la pregunta es en que fase del camino estamos.
+    El pipeline in silico avanza por fases — la pregunta es en que fase del camino estamos.
 
     ESCALA DE FASES (0-100%):
       0-15%  : Fase computacional inicial (analisis in silico)
@@ -972,7 +972,7 @@ llamado <b>Baxdrostat</b> que bloquea la enzima que fabrica el exceso de aldoste
 <b>Pembrolizumab</b> que activa las defensas del cuerpo para atacar el tumor.
 Ninguna farmaceutica en el mundo ha probado esta combinacion exacta para este tipo de adenoma todavia.</p>
 
-<p><b>Que tan lejos estamos de tener la cura en tus manos:</b><br>
+<p><b>Que tan lejos estamos de ver el avance del pipeline in silico:</b><br>
 Estamos en la <b>Fase {num_fase} de 6</b>. Piensalo como construir una casa:
 ahora tenemos los planos completos y los materiales identificados.
 El siguiente paso es ir al laboratorio a verificar que funciona en celulas reales.
@@ -987,7 +987,7 @@ La IA puede seguir trabajando gratis mientras tanto, refinando los planos cada n
 4. El sistema sigue trabajando solo. No necesitas hacer nada para que continue.</p>
 
 <p style="color:#2e7d32"><b>&#x2714; Resumen de una linea:</b> La investigacion avanza, los agentes
-encontraron {len(hallazgos)} hallazgos nuevos este ciclo, y la estrategia de cura esta cada vez
+encontraron {len(hallazgos)} hallazgos nuevos este ciclo, y la estrategia de hipotesis avanza cada vez
 mas definida. Nadie en el mundo ha hecho esto para el Sindrome de Conn todavia.</p>
 </div>
 
@@ -1359,10 +1359,10 @@ def modo_continuo(forzar_nuevo: bool = False, pausar_despues_ciclo: bool = False
             espera   = max(0, config.CICLO_HORAS * 3600 - duracion)
             proxima  = datetime.datetime.now() + datetime.timedelta(seconds=espera)
 
-            # Verificar si se ha llegado al 100% de la cura
+            # Verificar si se ha llegado al 100% del pipeline in silico
             if estado.get("probabilidad_exito_pct", 0) >= 99.0:
                 print("\n" + "🏆"*30)
-                print("  OBJETIVO ALCANZADO: CURA DETERMINADA AL 100%")
+                print("  OBJETIVO ALCANZADO: PIPELINE IN SILICO AL 100% (no es cura clinica)")
                 print("🏆"*30 + "\n")
                 sys.exit(0)
 

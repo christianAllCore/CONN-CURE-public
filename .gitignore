@@ -55,6 +55,7 @@ branches/apa_predictive_model/reports/
 branches/coexpression_hypothesis/reports/
 branches/adversarial_falsifier/reports/
 branches/wetlab_readiness/reports/
+branches/aggressive_hypothesis_search/reports/
 # Anotacion completa GPL10739 descargada por fetch_platform (pesada, regenerable)
 branches/coexpression_hypothesis/data/GPL10739_full_probe_to_gene.json
 
@@ -118,3 +119,7 @@ workflow_config.json
 # Contenido privado de outreach (NO publicar): correos a cientificos, USPTO, paquetes internos
 multiagente_conn/borradores_email/
 v30_research/outreach_package/
+
+branches/selectivity_engine/reports/
+branches/literature_evidence/reports/
+branches/combinatorial_specificity/reports/

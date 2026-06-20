@@ -204,6 +204,8 @@ def test_active_route_view_uses_bilingual_keys_not_fixed_spanish() -> None:
     assert "route_hover_action" in hover_src
     assert "Que es:" not in hover_src
     assert 'i18n.t("br_brief_visual")' in brief_src
+    assert 'dmp.L("route_btn_stop_go")' in brief_src
+    assert '"ladder"' in brief_src
     assert "route_btn_update_map" in brief_src
     assert "route_btn_back_flow" in brief_src
 
@@ -223,10 +225,47 @@ def test_process_center_runs_map_route_commands_from_gui() -> None:
     assert "ROUTE_FLOW_LABELS_EN" in cf_patch
     assert "ROUTE_EXEC_NOTE_EN" in cf_patch
     assert "_STEP_LABEL_EN" in cf_patch
+    assert "branches.aggressive_hypothesis_search" in map_src
+    assert "Aggressive hypothesis search" in map_src
+    assert "branches.aggressive_hypothesis_search" in cf_patch
     assert "route_btn_stop_go" in map_src
     assert "def _open_validation_ladder" in map_src
     assert "open_validation_ladder" in map_src
     assert "format_ladder" in map_src
+
+
+def test_candidate_factory_dynamic_text_is_bilingual() -> None:
+    from gui import candidate_factory_panel as cfp
+
+    load_src = inspect.getsource(cfp.CandidateFactoryPanel.load_evidence_matrix)
+    select_src = inspect.getsource(cfp.CandidateFactoryPanel._on_select)
+    open_src = inspect.getsource(cfp.CandidateFactoryPanel._open)
+    apply_src = inspect.getsource(cfp.CandidateFactoryPanel.apply_lang)
+
+    assert "CF_TEXT" in _read("gui/candidate_factory_panel.py")
+    assert "MATRIX_LABELS_EN" in _read("gui/candidate_factory_panel.py")
+    assert "_configure_matrix_headings" in apply_src
+    for src in (load_src, select_src, open_src):
+        assert "_cf_text(" in src
+    assert "Status (computational)" in cfp.MATRIX_LABELS_EN.values()
+
+
+def test_validation3d_action_logs_are_bilingual() -> None:
+    from gui.validation3d_panel import Validation3DPanel
+
+    load_src = inspect.getsource(Validation3DPanel._cargar_candidatos)
+    af_src = inspect.getsource(Validation3DPanel._accion_alphafold_server)
+    import_src = inspect.getsource(Validation3DPanel._accion_importar_pdb)
+    lang_src = inspect.getsource(Validation3DPanel._apply_lang)
+    file_src = _read("gui/validation3d_panel.py")
+
+    assert "V3D_TEXT" in file_src
+    assert '_txt("source"' in load_src
+    assert '_txt("af_generated"' in af_src
+    assert '_txt("filetype_structure"' in import_src
+    assert '_txt("filetype_all"' in import_src
+    assert '_txt("source"' in lang_src
+    assert 'text=f"Fuente:' not in load_src
 
 
 def test_main_window_relabels_tabs_by_widget_not_fixed_index() -> None:

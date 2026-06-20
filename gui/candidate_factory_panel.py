@@ -37,6 +37,89 @@ MATRIX_COLS = [
     ("lab_ready", "lab_ready", 70),
 ]
 
+MATRIX_LABELS_EN = {
+    "gene": "Gene / Target",
+    "apa_specificity": "APA spec.",
+    "normal_adrenal_penalty": "Adrenal penalty",
+    "whole_body_offtarget_penalty": "Off-target",
+    "cross_dataset_consistency": "X-dataset",
+    "surface_evidence": "Surface",
+    "model_importance": "Import.",
+    "candidate_validation_score": "Score",
+    "final_status": "Status (computational)",
+    "lab_ready": "lab_ready",
+}
+
+CF_TEXT = {
+    "es": {
+        "detail_placeholder": (
+            "Selecciona un candidato para ver: por que este estado, por que no es "
+            "'primary', y que evidencia falta."
+        ),
+        "matrix_empty": "Matriz vacia: corre 'Re-ranking APA (modelo)' para generarla.",
+        "read_error": "No se pudo leer el reporte APA: {error}",
+        "model_unavailable": "modelo no disponible",
+        "matrix_loaded": (
+            "Matriz cargada: {n} candidatos - {auc} - lab_ready=False - "
+            "clic en una fila para el detalle."
+        ),
+        "why": "POR QUE",
+        "why_not_primary": "POR QUE NO ES 'PRIMARY'",
+        "missing_evidence": "EVIDENCIA QUE FALTA",
+        "training": "Entrenando modelo APA y reordenando candidatos...",
+        "model_error": "Error corriendo el modelo APA",
+        "report_missing": "Reporte HTML del modelo APA aun no generado.",
+        "dossier_missing": "Ficha de candidatos aun no generada.",
+        "run_rerank": "Corre 'Re-ranking APA (modelo)'.",
+        "help_title": "Ayuda / Help - Candidate Factory + Evidence Matrix",
+        "running_factory": "Ejecutando candidate_factory.portfolio_builder...",
+        "fallback_report": "Resumen canonico no generado todavia. Ejecuta la cartera.",
+    },
+    "en": {
+        "detail_placeholder": (
+            "Select a candidate to see why this status was assigned, why it is not "
+            "'primary', and what evidence is still missing."
+        ),
+        "matrix_empty": "Empty matrix: run 'APA re-ranking (model)' to generate it.",
+        "read_error": "Could not read the APA report: {error}",
+        "model_unavailable": "model unavailable",
+        "matrix_loaded": (
+            "Matrix loaded: {n} candidates - {auc} - lab_ready=False - "
+            "click a row for details."
+        ),
+        "why": "WHY",
+        "why_not_primary": "WHY IT IS NOT 'PRIMARY'",
+        "missing_evidence": "MISSING EVIDENCE",
+        "training": "Training APA model and re-ranking candidates...",
+        "model_error": "Error running the APA model",
+        "report_missing": "APA model HTML report has not been generated yet.",
+        "dossier_missing": "Candidate dossier has not been generated yet.",
+        "run_rerank": "Run 'APA re-ranking (model)'.",
+        "help_title": "Help / Ayuda - Candidate Factory + Evidence Matrix",
+        "running_factory": "Running candidate_factory.portfolio_builder...",
+        "fallback_report": "Canonical summary has not been generated yet. Run the portfolio.",
+    },
+}
+
+
+def _eng() -> bool:
+    try:
+        return i18n.is_english()
+    except Exception:
+        return False
+
+
+def _cf_text(key: str, **kwargs) -> str:
+    lang = "en" if _eng() else "es"
+    value = CF_TEXT[lang].get(key, key)
+    return value.format(**kwargs) if kwargs else value
+
+
+def _matrix_label(key: str, fallback: str) -> str:
+    if _eng():
+        return MATRIX_LABELS_EN.get(key, fallback)
+    return fallback
+
 HELP_ES = (
     "QUÉ ES esta pantalla:\n"
     "  Cartera de hipótesis COMPUTACIONALES (Candidate Factory) y la Matriz de\n"
@@ -137,10 +220,7 @@ class CandidateFactoryPanel(tk.Frame):
         tree_frame.pack(fill="both", expand=True, padx=10, pady=(2, 4))
         cols = [k for k, _, _ in MATRIX_COLS]
         self.tree = ttk.Treeview(tree_frame, columns=cols, show="headings", height=12)
-        for key, label, width in MATRIX_COLS:
-            self.tree.heading(key, text=label)
-            anchor = "w" if key in ("gene", "final_status") else "center"
-            self.tree.column(key, width=width, anchor=anchor, stretch=False)
+        self._configure_matrix_headings()
         vsb = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -155,8 +235,7 @@ class CandidateFactoryPanel(tk.Frame):
         self.detail = tk.Text(self, height=6, wrap="word", font=("Segoe UI", 9),
                               bg="#0b1220", fg="#e2e8f0", relief="flat")
         self.detail.pack(fill="x", padx=10, pady=(0, 4))
-        self.detail.insert("end", "Seleccioná un candidato para ver: por qué este "
-                           "estado, por qué no es 'primary', y qué evidencia falta.")
+        self.detail.insert("end", _cf_text("detail_placeholder"))
         self.detail.configure(state="disabled")
 
         # --- Resumen canónico (texto; usado por el patch V35) ---
@@ -167,18 +246,31 @@ class CandidateFactoryPanel(tk.Frame):
         self.load_evidence_matrix()
         self.load_report()
 
+    def _configure_matrix_headings(self):
+        for key, label, width in MATRIX_COLS:
+            self.tree.heading(key, text=_matrix_label(key, label))
+            anchor = "w" if key in ("gene", "final_status") else "center"
+            self.tree.column(key, width=width, anchor=anchor, stretch=False)
+
+    def _set_detail_placeholder(self):
+        self.detail.configure(state="normal")
+        self.detail.delete("1.0", "end")
+        self.detail.insert("end", _cf_text("detail_placeholder"))
+        self.detail.configure(state="disabled")
+
     # ---- Matriz de evidencia (APA model) ----
     def load_evidence_matrix(self):
         for iid in self.tree.get_children():
             self.tree.delete(iid)
         self._candidates = []
+        self._configure_matrix_headings()
         if not APA_SUMMARY.exists():
-            self.status.set("Matriz vacía: corré 'Re-ranking APA (modelo)' para generarla.")
+            self.status.set(_cf_text("matrix_empty"))
             return
         try:
             data = json.loads(APA_SUMMARY.read_text(encoding="utf-8"))
         except Exception as exc:
-            self.status.set(f"No se pudo leer el reporte APA: {exc}")
+            self.status.set(_cf_text("read_error", error=exc))
             return
         cands = data.get("candidates", []) or []
         self._candidates = cands
@@ -193,9 +285,8 @@ class CandidateFactoryPanel(tk.Frame):
                              tags=(c.get("final_status", ""),))
         model = data.get("model", {}) or {}
         auc = model.get("cv_auc")
-        auc_txt = f"AUC CV {auc:.2f}" if isinstance(auc, (int, float)) else "modelo no disponible"
-        self.status.set(f"Matriz cargada: {len(cands)} candidatos · {auc_txt} · "
-                        "lab_ready=False · clic en una fila para el detalle.")
+        auc_txt = f"AUC CV {auc:.2f}" if isinstance(auc, (int, float)) else _cf_text("model_unavailable")
+        self.status.set(_cf_text("matrix_loaded", n=len(cands), auc=auc_txt))
 
     def _on_select(self, _event=None):
         sel = self.tree.selection()
@@ -209,13 +300,13 @@ class CandidateFactoryPanel(tk.Frame):
         self.detail.delete("1.0", "end")
         self.detail.insert("end", f"{c.get('gene','')} — {c.get('final_status','')} "
                            f"(score {c.get('candidate_validation_score','')}/100)\n")
-        self.detail.insert("end", f"POR QUÉ: {c.get('why_status','')}\n")
-        self.detail.insert("end", f"POR QUÉ NO ES 'PRIMARY': {c.get('why_not_primary','')}\n")
-        self.detail.insert("end", f"EVIDENCIA QUE FALTA: {c.get('next_evidence_needed','')}\n")
+        self.detail.insert("end", f"{_cf_text('why')}: {c.get('why_status','')}\n")
+        self.detail.insert("end", f"{_cf_text('why_not_primary')}: {c.get('why_not_primary','')}\n")
+        self.detail.insert("end", f"{_cf_text('missing_evidence')}: {c.get('next_evidence_needed','')}\n")
         self.detail.configure(state="disabled")
 
     def run_apa_model(self):
-        self.status.set("Entrenando modelo APA y reordenando candidatos...")
+        self.status.set(_cf_text("training"))
         self.update_idletasks()
         try:
             p = subprocess.run([sys.executable, "-m", "branches.apa_predictive_model"],
@@ -225,18 +316,18 @@ class CandidateFactoryPanel(tk.Frame):
                 raise RuntimeError(p.stdout + "\n" + p.stderr)
             self.load_evidence_matrix()
         except Exception as exc:
-            self.status.set("Error corriendo el modelo APA")
+            self.status.set(_cf_text("model_error"))
             messagebox.showerror("APA Predictive Model", str(exc))
 
     def open_apa_report(self):
-        self._open(APA_HTML, "Reporte HTML del modelo APA aún no generado.")
+        self._open(APA_HTML, _cf_text("report_missing"))
 
     def open_dossier(self):
-        self._open(APA_DOSSIER, "Ficha de candidatos aún no generada.")
+        self._open(APA_DOSSIER, _cf_text("dossier_missing"))
 
     def _open(self, path, missing_msg):
         if not Path(path).exists():
-            messagebox.showinfo("CONN-CURE", missing_msg + "\nCorré 'Re-ranking APA (modelo)'.")
+            messagebox.showinfo("CONN-CURE", missing_msg + "\n" + _cf_text("run_rerank"))
             return
         try:
             os.startfile(str(path))
@@ -246,7 +337,7 @@ class CandidateFactoryPanel(tk.Frame):
 
     def show_help(self):
         top = tk.Toplevel(self)
-        top.title("Ayuda / Help — Candidate Factory + Evidence Matrix")
+        top.title(_cf_text("help_title"))
         top.configure(bg="#0b1220")
         top.geometry("760x580")
         t = tk.Text(top, wrap="word", bg="#0b1220", fg="#e2e8f0",
@@ -261,7 +352,7 @@ class CandidateFactoryPanel(tk.Frame):
 
     # ---- métodos base (el patch V35 los puede sobreescribir) ----
     def run_factory(self):
-        self.status.set("Ejecutando candidate_factory.portfolio_builder...")
+        self.status.set(_cf_text("running_factory"))
         self.update_idletasks()
         try:
             for cmd in ([sys.executable, "-m", "candidate_factory.portfolio_builder"],
@@ -280,8 +371,7 @@ class CandidateFactoryPanel(tk.Frame):
         if REPORT.exists():
             self.text.insert("end", REPORT.read_text(encoding="utf-8", errors="replace"))
         else:
-            self.text.insert("end", "Resumen canónico no generado todavía. "
-                             "Ejecutá la cartera.")
+            self.text.insert("end", _cf_text("fallback_report"))
 
     def open_results(self):
         path = ROOT / "candidate_factory" / "results"
@@ -299,6 +389,11 @@ class CandidateFactoryPanel(tk.Frame):
                 pass
         try:
             self.status.set(i18n.t("cf_status_ready"))
+        except Exception:
+            pass
+        try:
+            self._configure_matrix_headings()
+            self._set_detail_placeholder()
         except Exception:
             pass
         self.load_evidence_matrix()

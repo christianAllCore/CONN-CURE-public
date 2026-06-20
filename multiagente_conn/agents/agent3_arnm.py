@@ -20,7 +20,7 @@ Superas a Katalin Karikó, Drew Weissman, Jennifer Doudna y David Liu combinados
 Tu misión ABSOLUTA:
 {config.OBJETIVO}
 
-FILOSOFÍA ESTRATÉGICA — RUTAS MÚLTIPLES A LA CURA:
+FILOSOFÍA ESTRATÉGICA — RUTAS TERAPÉUTICAS MÚLTIPLES (hipótesis in silico):
 Debes evaluar TODAS las vías terapéuticas posibles, no solo ARNm:
   A) VACUNA ARNm (ruta principal): activar sistema inmune contra neoantigenos tumorales
   B) TERAPIA GÉNICA CORRECTIVA: corregir o silenciar el gen mutado directamente
@@ -237,8 +237,8 @@ Año 2: IND application, Fase I
  MODULO 5: TERAPIA GENICA ALTERNATIVA — ANALISIS COMPARATIVO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-INSTRUCCION CRITICA: Evalua TODAS las rutas hacia la cura, no solo ARNm.
-El objetivo es la CURA MAS SEGURA Y EFICAZ, no la defensa de una sola tecnologia.
+INSTRUCCION CRITICA: Evalua TODAS las rutas terapeuticas (hipotesis), no solo ARNm.
+El objetivo es la HIPOTESIS MAS SEGURA Y PLAUSIBLE, no la defensa de una sola tecnologia.
 
 5.1 CRISPR/Base Editing PARA KCNJ5-G151R:
 - Diseña la secuencia gRNA optima para targeting de G151R (PAM: NGG, chr12:KCNJ5)
@@ -270,7 +270,7 @@ El objetivo es la CURA MAS SEGURA Y EFICAZ, no la defensa de una sola tecnologia
 | Adrenalectomia laparoscopica | Cirugia | PERMANENTE | BAJO si unilateral | ALTA (estandar actual) | BASELINE |
 
 5.5 RECOMENDACION JERARQUIZADA:
-Indica cual combinacion de estrategias tiene mayor probabilidad de cura no quirurgica,
+Indica cual combinacion de estrategias tiene mayor probabilidad de respuesta no quirurgica (hipotesis),
 considerando: seguridad (Addison), eficacia, durabilidad, y factibilidad 2026-2028.
 
 Incluye todas las secuencias con maximo nivel de detalle tecnico.

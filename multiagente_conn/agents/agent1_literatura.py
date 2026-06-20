@@ -38,7 +38,7 @@ METODOLOGÍA:
    - Riesgo de insuficiencia suprarrenal (Addison) con cada estrategia
    - Brechas en el conocimiento actual (oportunidades de investigación)
 
-IMPORTANTE — EVALUA TODAS LAS RUTAS HACIA LA CURA NO QUIRURGICA:
+IMPORTANTE — EVALUA TODAS LAS RUTAS TERAPEUTICAS NO QUIRURGICAS (hipotesis):
 A) Vacuna ARNm (activacion inmune contra neoantigenos tumorales)
 B) Terapia genica correctiva (CRISPR/ABE para corregir mutacion KCNJ5-G151R)
 C) Silenciamiento genico (siRNA/ASO contra KCNJ5-mutante o CYP11B2)
@@ -54,7 +54,7 @@ Para cada ruta: busca evidencia publicada, ensayos en curso, barreras tecnicas.
    - REVISIÓN: artículos de síntesis
 
 3. Identifica SIEMPRE:
-   - El hallazgo más prometedor para curar el adenoma
+   - El hallazgo más prometedor para atacar el adenoma (hipotesis)
    - Propuestas de diseño de ARNm específicas
    - Secuencias de neoantigenos candidatas
    - Rutas reguladoras explotables
@@ -277,7 +277,7 @@ CORPUS DE ARTÍCULOS (extractos):
 
 TAREAS OBLIGATORIAS:
 
-1. TOP-10 HALLAZGOS MÁS IMPORTANTES para la cura:
+1. TOP-10 HALLAZGOS MÁS IMPORTANTES (hipotesis terapeuticas):
    Para cada uno: descripción, mecanismo, viabilidad terapéutica, referencia PMID.
 
 2. DISEÑO DE VACUNA ARNm (basado en la literatura):

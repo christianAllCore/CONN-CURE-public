@@ -55,6 +55,7 @@ PROCESS_GROUPS = [
         "why_en": "Normalizes hypotheses from seed, theranostics, GSE64957, HPA, GTEx/UniProt and external CSVs.",
         "steps": [
             ("Candidate Factory ampliada", "Extended Candidate Factory", "branches.candidate_factory.report"),
+            ("Busqueda agresiva de hipotesis", "Aggressive hypothesis search", "branches.aggressive_hypothesis_search"),
         ],
     },
     {
@@ -71,6 +72,7 @@ PROCESS_GROUPS = [
 REPORTS = [
     ("Candidate Factory HTML", PROJECT_ROOT / "branches" / "candidate_factory" / "reports" / "candidate_factory_report.html"),
     ("Candidate Factory CSV", PROJECT_ROOT / "branches" / "candidate_factory" / "reports" / "candidate_factory_portfolio.csv"),
+    ("Aggressive Hypothesis Search", PROJECT_ROOT / "branches" / "aggressive_hypothesis_search" / "reports" / "aggressive_hypothesis_search.html"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

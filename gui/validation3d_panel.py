@@ -20,6 +20,91 @@ import gui.theme as theme
 import gui.i18n as i18n
 
 
+V3D_TEXT = {
+    "es": {
+        "source": "Fuente: {source}",
+        "weak": "weak",
+        "structure": "3D",
+        "filetype_structure": "Estructura (PDB/CIF)",
+        "filetype_all": "Todos",
+        "af_generated": "[AF Server] Generados {n} jobs (un FASTA + un JSON por peptido)",
+        "af_json": "[AF Server]     JSON: {name}  <- USAR ESTE (Upload JSON)",
+        "af_fasta": "[AF Server]     FASTA: {name}  (backup)",
+        "af_download": "[AF Server]     DESCARGAR ZIP/CIF EN: {path}",
+        "af_instructions": "[AF Server] INSTRUCCIONES (un job por peptido):",
+        "af_step_1": "[AF Server]   1. Login con cuenta Google en alphafoldserver.com",
+        "af_step_2": "[AF Server]   2. Pulsa 'Clear' (limpia lo cargado)",
+        "af_step_3": "[AF Server]   3. Pulsa 'Upload JSON' arriba a la derecha",
+        "af_step_4": "[AF Server]   4. Selecciona el archivo .json del primer peptido",
+        "af_step_5": "[AF Server]   5. Submit. Espera 5-15 min. Descarga el ZIP/CIF en su carpeta oficial",
+        "af_step_6": "[AF Server]   6. Repite con cada peptido (un JSON cada uno)",
+        "af_step_7": "[AF Server]   7. Vuelve aqui y pulsa 'Importar PDB/CIF' con cada .cif",
+        "cf_opening": "[ColabFold] Abriendo notebook publico en Colab...",
+        "cf_account": "[ColabFold] Necesitas cuenta Google. Es gratis.",
+        "cf_support": "[ColabFold] Soporta AlphaFold-Multimer (pMHC complex).",
+        "esm_start": "[ESMFold] Iniciando prediccion en HuggingFace API...",
+        "esm_limit": "[ESMFold] LIMITACION: peptido aislado, no complejo pMHC",
+        "esm_use": "[ESMFold] Sirve como sanity check rapido. Para complex usar AF Server.",
+        "import_selected": "[Importer] {n} archivo(s) seleccionado(s).",
+        "import_analyzing": "[Importer] Analizando {name}...",
+        "import_unknown": "desconocido",
+        "import_verdict": "[Importer]   Veredicto: {verdict}",
+        "import_report": "[Importer]   Reporte: {name}",
+        "import_done": "[Importer] Fin.",
+        "esm_import_error": "[ESMFold] Error de import: {error}",
+        "esm_processing": "[ESMFold] Procesando {seq}...",
+        "esm_unknown": "desconocido",
+        "esm_saved": "[ESMFold]   PDB guardado: {path}",
+        "esm_done": "[ESMFold] Fin.",
+    },
+    "en": {
+        "source": "Source: {source}",
+        "weak": "weak",
+        "structure": "3D",
+        "filetype_structure": "Structure (PDB/CIF)",
+        "filetype_all": "All files",
+        "af_generated": "[AF Server] Generated {n} jobs (one FASTA + one JSON per peptide)",
+        "af_json": "[AF Server]     JSON: {name}  <- USE THIS (Upload JSON)",
+        "af_fasta": "[AF Server]     FASTA: {name}  (backup)",
+        "af_download": "[AF Server]     DOWNLOAD ZIP/CIF TO: {path}",
+        "af_instructions": "[AF Server] INSTRUCTIONS (one job per peptide):",
+        "af_step_1": "[AF Server]   1. Sign in with a Google account at alphafoldserver.com",
+        "af_step_2": "[AF Server]   2. Click 'Clear' to remove loaded content",
+        "af_step_3": "[AF Server]   3. Click 'Upload JSON' at the top right",
+        "af_step_4": "[AF Server]   4. Select the .json file for the first peptide",
+        "af_step_5": "[AF Server]   5. Submit. Wait 5-15 min. Download the ZIP/CIF to its official folder",
+        "af_step_6": "[AF Server]   6. Repeat for each peptide (one JSON each)",
+        "af_step_7": "[AF Server]   7. Return here and click 'Import PDB/CIF' for each .cif",
+        "cf_opening": "[ColabFold] Opening the public Colab notebook...",
+        "cf_account": "[ColabFold] You need a Google account. It is free.",
+        "cf_support": "[ColabFold] Supports AlphaFold-Multimer (pMHC complex).",
+        "esm_start": "[ESMFold] Starting prediction via HuggingFace API...",
+        "esm_limit": "[ESMFold] LIMITATION: isolated peptide, not pMHC complex",
+        "esm_use": "[ESMFold] Useful as a quick sanity check. Use AF Server for complexes.",
+        "import_selected": "[Importer] {n} file(s) selected.",
+        "import_analyzing": "[Importer] Analyzing {name}...",
+        "import_unknown": "unknown",
+        "import_verdict": "[Importer]   Verdict: {verdict}",
+        "import_report": "[Importer]   Report: {name}",
+        "import_done": "[Importer] Done.",
+        "esm_import_error": "[ESMFold] Import error: {error}",
+        "esm_processing": "[ESMFold] Processing {seq}...",
+        "esm_unknown": "unknown",
+        "esm_saved": "[ESMFold]   PDB saved: {path}",
+        "esm_done": "[ESMFold] Done.",
+    },
+}
+
+
+def _txt(key: str, **kwargs) -> str:
+    try:
+        lang = "en" if i18n.is_english() else "es"
+    except Exception:
+        lang = "es"
+    value = V3D_TEXT[lang].get(key, key)
+    return value.format(**kwargs) if kwargs else value
+
+
 class Validation3DPanel(ttk.Frame):
     def __init__(self, parent, project_dir: Path):
         super().__init__(parent)
@@ -186,7 +271,7 @@ class Validation3DPanel(ttk.Frame):
         self._fuente = fuente_validator()
 
         if self._fuente:
-            self._lbl_fuente.config(text=f"Fuente: {self._fuente}")
+            self._lbl_fuente.config(text=_txt("source", source=self._fuente))
         else:
             self._lbl_fuente.config(text=i18n.t("v3d_no_source"))
 
@@ -197,9 +282,9 @@ class Validation3DPanel(ttk.Frame):
         for c in self._candidatos:
             alelos_str = ", ".join(c.get("alelos_strong", []))
             if c.get("alelos_weak"):
-                alelos_str += " | weak: " + ", ".join(c["alelos_weak"][:3])
+                alelos_str += f" | {_txt('weak')}: " + ", ".join(c["alelos_weak"][:3])
             if c.get("structure_allele"):
-                alelos_str = f"3D: {c['structure_allele']} | " + (alelos_str or "")
+                alelos_str = f"{_txt('structure')}: {c['structure_allele']} | " + (alelos_str or "")
             ic50 = c.get("ic50_min_nM")
             ic50_txt = f"{ic50:.1f} nM" if isinstance(ic50, (int, float)) else "?"
             self._tree.insert("", "end", values=(
@@ -250,22 +335,17 @@ class Validation3DPanel(ttk.Frame):
             self._log(f"[AF Server] ERROR: {e}")
             return
 
-        self._log(f"[AF Server] Generados {len(inputs)} jobs (un FASTA + un JSON por peptido)")
+        self._log(_txt("af_generated", n=len(inputs)))
         for inp in inputs:
             self._log(f"[AF Server]   {inp['peptide']} | {inp.get('allele', 'HLA?')}:")
-            self._log(f"[AF Server]     JSON: {inp['json'].name}  <- USAR ESTE (Upload JSON)")
-            self._log(f"[AF Server]     FASTA: {inp['fasta'].name}  (backup)")
+            self._log(_txt("af_json", name=inp["json"].name))
+            self._log(_txt("af_fasta", name=inp["fasta"].name))
             if inp.get("download_dir"):
-                self._log(f"[AF Server]     DESCARGAR ZIP/CIF EN: {inp['download_dir']}")
+                self._log(_txt("af_download", path=inp["download_dir"]))
         self._log("")
-        self._log("[AF Server] INSTRUCCIONES (un job por peptido):")
-        self._log("[AF Server]   1. Login con cuenta Google en alphafoldserver.com")
-        self._log("[AF Server]   2. Pulsa 'Clear' (limpia lo cargado)")
-        self._log("[AF Server]   3. Pulsa 'Upload JSON' arriba a la derecha")
-        self._log("[AF Server]   4. Selecciona el archivo .json del primer peptido")
-        self._log("[AF Server]   5. Submit. Espera 5-15 min. Descarga el ZIP/CIF en su carpeta oficial")
-        self._log("[AF Server]   6. Repite con cada peptido (un JSON cada uno)")
-        self._log("[AF Server]   7. Volves aca y pulsas 'Importar PDB/CIF' con cada .cif")
+        self._log(_txt("af_instructions"))
+        for key in ("af_step_1", "af_step_2", "af_step_3", "af_step_4", "af_step_5", "af_step_6", "af_step_7"):
+            self._log(_txt(key))
         self._log("")
 
         abrir_alphafold_server()
@@ -282,9 +362,9 @@ class Validation3DPanel(ttk.Frame):
         except Exception as e:
             messagebox.showerror(i18n.t("ui_error"), str(e))
             return
-        self._log("[ColabFold] Abriendo notebook publico en Colab...")
-        self._log("[ColabFold] Necesitas cuenta Google. Es gratis.")
-        self._log("[ColabFold] Soporta AlphaFold-Multimer (pMHC complex).")
+        self._log(_txt("cf_opening"))
+        self._log(_txt("cf_account"))
+        self._log(_txt("cf_support"))
         self._log("")
         abrir_colabfold()
 
@@ -294,9 +374,9 @@ class Validation3DPanel(ttk.Frame):
             messagebox.showinfo(i18n.t("ui_info"), i18n.t("v3d_no_sel"))
             return
 
-        self._log("[ESMFold] Iniciando prediccion en HuggingFace API...")
-        self._log("[ESMFold] LIMITACION: peptido aislado, no complejo pMHC")
-        self._log("[ESMFold] Sirve como sanity check rapido. Para complex usar AF Server.")
+        self._log(_txt("esm_start"))
+        self._log(_txt("esm_limit"))
+        self._log(_txt("esm_use"))
         self._log("")
 
         # Correr en thread para no bloquear UI
@@ -323,26 +403,26 @@ class Validation3DPanel(ttk.Frame):
             title=i18n.t("v3d_import_title"),
             initialdir=initialdir,
             filetypes=[
-                ("Estructura (PDB/CIF)", "*.pdb;*.cif;*.mmcif"),
+                (_txt("filetype_structure"), "*.pdb;*.cif;*.mmcif"),
                 ("PDB", "*.pdb"),
                 ("CIF", "*.cif;*.mmcif"),
-                ("Todos", "*.*"),
+                (_txt("filetype_all"), "*.*"),
             ],
         )
         if not paths:
             return
 
-        self._log(f"[Importer] {len(paths)} archivo(s) seleccionado(s).")
+        self._log(_txt("import_selected", n=len(paths)))
         for p in paths:
             p_obj = Path(p)
-            self._log(f"[Importer] Analizando {p_obj.name}...")
+            self._log(_txt("import_analyzing", name=p_obj.name))
             try:
                 analisis = analizar_estructura(p_obj)
             except Exception as e:
                 self._log(f"[Importer]   ERROR: {e}")
                 continue
             if not analisis.get("ok"):
-                self._log(f"[Importer]   {analisis.get('error','desconocido')}")
+                self._log(f"[Importer]   {analisis.get('error', _txt('import_unknown'))}")
                 continue
 
             # Encontrar el peptido para etiquetar
@@ -353,39 +433,39 @@ class Validation3DPanel(ttk.Frame):
                     break
 
             json_path, html_path = guardar_reporte(analisis, etiqueta=etiqueta)
-            self._log(f"[Importer]   Veredicto: {analisis.get('veredicto_estructural')}")
+            self._log(_txt("import_verdict", verdict=analisis.get("veredicto_estructural")))
             for d in analisis.get("diagnostico", []):
                 self._log(f"[Importer]     • {d}")
-            self._log(f"[Importer]   Reporte: {html_path.name}")
+            self._log(_txt("import_report", name=html_path.name))
             # Abrir el HTML
             try:
                 import webbrowser
                 webbrowser.open(str(html_path))
             except Exception:
                 pass
-        self._log("[Importer] Fin.")
+        self._log(_txt("import_done"))
 
     def _esmfold_thread(self, peps: list[dict]):
         try:
             from tools.structure_validator import correr_esmfold_peptido
         except Exception as e:
-            self._log(f"[ESMFold] Error de import: {e}")
+            self._log(_txt("esm_import_error", error=e))
             return
 
         for p in peps:
             seq = p["secuencia"]
-            self._log(f"[ESMFold] Procesando {seq}...")
+            self._log(_txt("esm_processing", seq=seq))
             r = correr_esmfold_peptido(seq, nombre=f"{p.get('gen','x')}_{seq}")
             if r.get("disponible") is False:
-                self._log(f"[ESMFold]   ERROR: {r.get('error','desconocido')}")
+                self._log(f"[ESMFold]   ERROR: {r.get('error', _txt('esm_unknown'))}")
                 continue
             plddt = r.get("plddt_promedio", "?")
             conf = r.get("confianza", "?")
             pdb_path = r.get("pdb_path", "")
             self._log(f"[ESMFold]   {seq}: pLDDT={plddt} confianza={conf}")
             if pdb_path:
-                self._log(f"[ESMFold]   PDB guardado: {pdb_path}")
-        self._log("[ESMFold] Fin.")
+                self._log(_txt("esm_saved", path=pdb_path))
+        self._log(_txt("esm_done"))
 
     # ── Helpers UI ────────────────────────────────────────────────────
 
@@ -427,5 +507,9 @@ class Validation3DPanel(ttk.Frame):
             self._tree.heading("ic50",      text=i18n.t("v3d_col_ic50"))
             self._tree.heading("veredicto", text=i18n.t("v3d_col_verd"))
             self._tree.heading("alelos",    text=i18n.t("v3d_col_alelos"))
+            if self._fuente:
+                self._lbl_fuente.config(text=_txt("source", source=self._fuente))
+            else:
+                self._lbl_fuente.config(text=i18n.t("v3d_no_source"))
         except Exception:
             pass

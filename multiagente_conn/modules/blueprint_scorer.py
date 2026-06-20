@@ -1,5 +1,5 @@
 """
-blueprint_scorer.py — Score global de progreso hacia la cura del Síndrome de Conn.
+blueprint_scorer.py — Score global de progreso del pipeline in silico del Síndrome de Conn.
 
 Lee todos los outputs de los agentes y produce:
   • Un score 0-100 que evoluciona con cada ciclo (Cure Confidence Score)
@@ -653,7 +653,7 @@ def calcular_score_global(ciclo: int = 1) -> dict:
     gate_penalty, gate = _penalizacion_gate_cientifico()
     total = max(0.0, total_raw - gate_penalty)
     
-    # WET-LAB SUCCESS PROBABILITY (Fidelidad de la cura en Lab Físico H295R)
+    # WET-LAB SUCCESS PROBABILITY (Fidelidad pre-experimental estimada en Lab Físico H295R)
     # Calculada por la convergencia de Inmuno, Bioinfo y Seguridad Mecánica. 
     # El máximo teórico in silico es 85% (el 15% restante es biología emergente).
     score_convergencia = (inm_s/25 + bio_s/15 + vac_s/20 + seg_s/10) / 4
@@ -793,7 +793,7 @@ def reporte_para_ia(ciclo: int = 1) -> str:
         "",
         "NOTA: Score máximo in silico = 100/100 (incluye bono de seguridad mecánica).",
         "Llegar al 100% in silico requiere validación Red Teamer completa.",
-        "La cura REAL en paciente requiere además (fuera del software):",
+        "La validacion REAL en paciente requiere además (fuera del software):",
         "  • Síntesis + transfección en células NCI-H295R: validación wet-lab",
         "  • Modelo xenoinjerto en ratón NSG adrenal: validación preclínica",
         "  • Farmacocinética LNP en tejido adrenal: validación PK/PD",

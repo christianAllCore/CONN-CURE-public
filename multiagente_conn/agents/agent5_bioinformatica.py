@@ -310,8 +310,8 @@ class AgenteBioinformatica(BaseAgent):
         ])
 
         prompt_bioinfo = f"""
-MISIÓN BIOINFORMÁTICA SUPREMA: Realiza el análisis computacional más completo para
-diseñar la cura del Síndrome de Conn.
+MISIÓN BIOINFORMÁTICA: Realiza el análisis computacional más completo para
+proponer hipótesis terapéuticas in silico (no quirúrgicas) para el Síndrome de Conn.
 
 {tareas_director}
 

@@ -471,7 +471,7 @@ class RoadmapView(tk.Frame):
                  font=("Segoe UI", 12, "bold"),
                  fg="#ecf0f1", bg="#1c1f26").pack(side="left")
         tk.Label(top, text=_t("roadmap_subtitle",
-                              "Flujo secuencial: computational → presentation (A) → immunogenicity (B) → therapeutic."),
+                              "Flujo secuencial: computational → presentation (A) → immunogenicity (B) → external review."),
                  font=("Segoe UI", 9, "italic"),
                  fg="#95a5a6", bg="#1c1f26").pack(side="left", padx=(12, 0))
 

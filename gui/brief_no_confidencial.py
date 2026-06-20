@@ -62,18 +62,53 @@ def _esc(value: Any) -> str:
     return html.escape(str(value or ""))
 
 
+BRIEF_DIALOG_TEXT = {
+    "es": {
+        "title": "Brief no confidencial",
+        "gen_error": "No se pudo generar el brief:\n{error}",
+        "generated": "Brief no confidencial visual generado.",
+        "keeps_safe": "Mantiene la salida conservadora: 0 lab-ready / 0 primary.",
+        "warnings": "Avisos no fatales:",
+        "ask_open": "Abrir el HTML ahora?",
+        "thera_warn": "No se pudo regenerar theranostics.report: {error}",
+        "status_warn": "No se pudo actualizar dynamic_status.json: {error}",
+        "toast": "Brief visual generado",
+    },
+    "en": {
+        "title": "Non-confidential brief",
+        "gen_error": "Could not generate the brief:\n{error}",
+        "generated": "Non-confidential visual brief generated.",
+        "keeps_safe": "Keeps the conservative output: 0 lab-ready / 0 primary.",
+        "warnings": "Non-fatal warnings:",
+        "ask_open": "Open the HTML now?",
+        "thera_warn": "Could not regenerate theranostics.report: {error}",
+        "status_warn": "Could not update dynamic_status.json: {error}",
+        "toast": "Visual brief generated",
+    },
+}
+
+
+def _bt(key: str, **kwargs) -> str:
+    try:
+        lang = "en" if i18n.is_english() else "es"
+    except Exception:
+        lang = "es"
+    value = BRIEF_DIALOG_TEXT[lang].get(key, key)
+    return value.format(**kwargs) if kwargs else value
+
+
 def _refresh_reports() -> list[str]:
     warnings: list[str] = []
     try:
         from branches.theranostics.report import run_default_analysis, write_reports
         write_reports(run_default_analysis())
     except Exception as exc:
-        warnings.append(f"No se pudo regenerar theranostics.report: {exc}")
+        warnings.append(_bt("thera_warn", error=exc))
     try:
         from dynamic_map.status_builder import write_status_to_disk
         write_status_to_disk()
     except Exception as exc:
-        warnings.append(f"No se pudo actualizar dynamic_status.json: {exc}")
+        warnings.append(_bt("status_warn", error=exc))
     return warnings
 
 
@@ -301,10 +336,10 @@ pre {{ white-space:pre-wrap; background:#020617; border:1px solid #1f3554; borde
     <h1>Veredicto conservador: 0 lab-ready, 0 primary</h1>
     <div class="subtitle">Salida computacional in silico para trazabilidad y revisión externa. El diseño comunica claramente qué está completo, qué fue excluido, qué queda AMBER/RED y cuál es la acción segura. No establece seguridad ni evidencia biológica.</div>
     <div class="verdict">
-      <span class="v-red">0 terapéuticos seguros</span>
+      <span class="v-red">0 candidatos seguros</span>
       <span class="v-red">0 lab-ready</span>
       <span class="v-amber">Hipótesis revisables</span>
-      <span class="v-cyan">Siguiente paso: experto/laboratorio</span>
+      <span class="v-cyan">Siguiente paso: experto/evidencia externa</span>
     </div>
   </section>
 
@@ -314,7 +349,7 @@ pre {{ white-space:pre-wrap; background:#020617; border:1px solid #1f3554; borde
     <div class="card kpi danger"><div class="label">Excluidos</div><div class="value">{_esc(excluded)}</div><div class="hint">Bloqueados por safety/ventana/factibilidad</div></div>
     <div class="card kpi warncard"><div class="label">AMBER mapa</div><div class="value">{amber}</div><div class="hint">Hipótesis que requieren evidencia</div></div>
     <div class="card kpi danger"><div class="label">PRIMARY</div><div class="value">{_esc(primary)}</div><div class="hint">No hay candidato primario</div></div>
-    <div class="card kpi danger"><div class="label">Lab-ready</div><div class="value">0</div><div class="hint">No apto para síntesis/uso</div></div>
+    <div class="card kpi danger"><div class="label">Lab-ready</div><div class="value">0</div><div class="hint">Solo revision externa</div></div>
   </section>
 
   <section class="section two">
@@ -373,7 +408,7 @@ pre {{ white-space:pre-wrap; background:#020617; border:1px solid #1f3554; borde
     dynamic_map/dynamic_status.json
   </section>
 
-  <div class="footer">Generado: {_esc(generated_at)} · Documento conservador, no clínico, no lab-ready.</div>
+  <div class="footer">Generado: {_esc(generated_at)} · Documento conservador, in silico, no lab-ready.</div>
 </div>
 </body>
 </html>"""
@@ -398,9 +433,9 @@ Generado: {generated_at}
 
 ## Veredicto ejecutivo
 
-- **0 candidatos terapéuticos seguros.**
+- **0 candidatos seguros.**
 - **0 candidatos lab-ready / primarios.**
-- **0 candidatos para uso clínico o experimental directo.**
+- **0 candidatos para uso directo.**
 - Existen hipótesis diagnósticas/revisables y comparadores.
 - El siguiente paso real es revisión experta y evidencia externa.
 
@@ -463,18 +498,18 @@ def show_brief_dialog(parent: Any | None = None) -> None:
     try:
         result = generate_brief()
     except Exception as exc:
-        messagebox.showerror("Brief no confidencial", f"No se pudo generar el brief:\n{exc}")
+        messagebox.showerror(_bt("title"), _bt("gen_error", error=exc))
         return
     msg = (
-        "Brief no confidencial visual generado.\n\n"
+        _bt("generated") + "\n\n"
         f"Markdown:\n{result['md']}\n\n"
         f"HTML:\n{result['html']}\n\n"
-        "Mantiene la salida conservadora: 0 lab-ready / 0 primary."
+        + _bt("keeps_safe")
     )
     warnings = result.get("warnings") or []
     if warnings:
-        msg += "\n\nAvisos no fatales:\n" + "\n".join(f"- {w}" for w in warnings[:4])
-    if messagebox.askyesno("Brief no confidencial", msg + "\n\n¿Abrir el HTML ahora?"):
+        msg += "\n\n" + _bt("warnings") + "\n" + "\n".join(f"- {w}" for w in warnings[:4])
+    if messagebox.askyesno(_bt("title"), msg + "\n\n" + _bt("ask_open")):
         _open_path(Path(result["html"]))
 
 
@@ -555,8 +590,7 @@ def apply_runtime_patch() -> None:
             if action == "brief":
                 show_brief_dialog(self)
                 try:
-                    msg = "Visual brief generated" if i18n.is_english() else "Brief visual generado"
-                    self._toast(msg, "#f59e0b")
+                    self._toast(_bt("toast"), "#f59e0b")
                 except Exception:
                     pass
                 return
@@ -575,12 +609,13 @@ def apply_runtime_patch() -> None:
                 (f"▶ {exec_label}", "exec", rid, dmp.GREEN),
                 (i18n.t("br_brief_visual"), "action", "brief", "#f59e0b"),
                 (module_label, "navigate", target, color),
+                (dmp.L("route_btn_stop_go"), "ladder", rid, dmp.AMBER),
                 (dmp.L("route_btn_update_map"), "action", "refresh", "#38bdf8"),
                 (dmp.L("route_btn_back_flow"), "action", "back", "#94a3b8"),
             ]
             gap = 8
             n = len(buttons)
-            bw = min(220, max(126, int((w - gap * (n - 1)) / n)))
+            bw = min(205, max(118, int((w - gap * (n - 1)) / n)))
             total = bw * n + gap * (n - 1)
             start = x + max(0, int((w - total) / 2))
             for idx, (label, mode, value, accent) in enumerate(buttons):

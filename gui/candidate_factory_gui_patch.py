@@ -64,8 +64,14 @@ def apply_candidate_factory_gui_patch() -> None:
             "target": "branches.candidate_factory.report",
         },
         {
+            "icon": "analysis",
+            "label": "7. Busqueda agresiva de hipotesis (opt-in)",
+            "kind": "module",
+            "target": "branches.aggressive_hypothesis_search",
+        },
+        {
             "icon": "report",
-            "label": "7. Actualizar mapa dinamico",
+            "label": "8. Actualizar mapa dinamico",
             "kind": "module",
             "target": "dynamic_map.status_builder",
         },
@@ -75,14 +81,16 @@ def apply_candidate_factory_gui_patch() -> None:
         "Candidate Factory v1 ahora lee fuentes locales ya generadas: seed, cartera "
         "teranostica, real_targets, GSE64957, HPA cross-check y CSVs adicionales en "
         "branches/candidate_factory/data/. Ejecuta los pasos en orden para ampliar "
-        "hipotesis sin relajar gates. Mantiene 0 lab-ready automatico."
+        "hipotesis sin relajar gates. El paso 7 genera un plan agresivo opt-in "
+        "para explorar mas rutas y falsarlas. Mantiene 0 lab-ready automatico."
     )
     dmp.ROUTE_EXEC_NOTE_EN["candidate_factory"] = (
         "Candidate Factory v1 reads already-generated local sources: seed, "
         "theranostic portfolio, real_targets, GSE64957, HPA cross-check and "
         "additional CSVs in branches/candidate_factory/data/. Run the steps in "
-        "order to broaden hypotheses without relaxing gates. It keeps 0 automatic "
-        "lab-ready candidates."
+        "order to broaden hypotheses without relaxing gates. Step 7 generates an "
+        "opt-in aggressive plan to explore more routes and falsify them. It keeps "
+        "0 automatic lab-ready candidates."
     )
 
     dmp.ROUTE_REPORT_HTML["candidate_factory"] = (
@@ -90,7 +98,7 @@ def apply_candidate_factory_gui_patch() -> None:
     )
 
     dmp.ROUTE_DECISION_TEXT["candidate_factory"] = (
-        "Fabrica hipotesis desde multiples fuentes locales antes de pedir mas ciclos a los mismos agentes."
+        "Fabrica hipotesis desde multiples fuentes locales y coordina busqueda agresiva opt-in antes de pedir mas ciclos a los mismos agentes."
     )
 
     dmp.ROUTE_PREREQ_TEXT["candidate_factory"] = (
@@ -103,5 +111,7 @@ def apply_candidate_factory_gui_patch() -> None:
         "4. HPA / surfaceome cross-check": "4. HPA / surfaceome cross-check",
         "5. Regenerar cartera teranostica base": "5. Regenerate base theranostic portfolio",
         "6. Generar Candidate Factory ampliada": "6. Generate extended Candidate Factory",
+        "7. Busqueda agresiva de hipotesis (opt-in)": "7. Aggressive hypothesis search (opt-in)",
+        "8. Actualizar mapa dinamico": "8. Update dynamic map",
         "7. Actualizar mapa dinamico": "7. Update dynamic map",
     })

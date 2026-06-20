@@ -1,5 +1,85 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): 3 ramas de especificidad + sanitizacion cura
+
+El usuario pidio "exponenciar" sin relajar gates. Recalibrado honesto: el motor del
+proyecto es elegir BLANCOS especificos (no diseniar farmacos ni perseguir CRISPR/
+radioligando, que son etapa/escala equivocadas para solo). Hecho (todo aditivo, opt-in,
+lab_ready=False, gates intactos):
+- **#1 `branches/selectivity_engine/`** — clasifica cada candidato por ESTRATEGIA de
+  especificidad (marcador separado / neoantigeno / enzima-paralog-vital B2vsB1 /
+  combinacion) + test mas barato + riesgo de paralog. Honesto: 0 HIGH; HTR4 = unica
+  apuesta realista (MEDIUM). -> docs/SELECTIVITY_ENGINE.md
+- **#2 `branches/literature_evidence/`** — Europe PMC + OpenAlex (gratis, legal, sin
+  Sci-Hub). Opt-in --online, offline-safe. Verificado: CYP11B2=3042 hits reales.
+- **#3 `branches/combinatorial_specificity/`** — proponedor AND-gate (HTR4+LHCGR/MC2R)
+  como HIPOTESIS; requiere co-expresion. No afirma co-ocurrencia.
+- **#4 sanitizacion** de framing "cura" en multiagente_conn (zona protegida, SOLO
+  texto: docstrings/prompts/print/HTML; NO logica/identificadores/literatura/PMIDs).
+  results/ gitignored. Preservado lo factual (cirugia curativa = correcto) y campos de
+  API (curated_source_antigens). Residual conocido: `tools/ip_protector.py` (8, tool
+  legacy de narrativa-IP/patente abandonada) -> revisar o excluir, NO editado a ciegas.
+- 12 tests nuevos + framing tests 21/21 OK.
+
+SIGUIENTE: commitear prolijo (arbol mezcla trabajo de Codex + estas ramas) y decidir
+push/Public. Pendiente usuario: que hacer con ip_protector.py (legacy).
+
+---
+
+## 2026-06-19 - Codex (CODEX_SOLO): auditoria bilingue + busqueda agresiva opt-in
+
+Objetivo del usuario: revisar profundamente inconsistencias/fallas de doble idioma,
+fallas de interfaz/logica GUI, comandos ejecutables en GUI, y hacer mas agresiva la
+busqueda de candidatos/hipotesis sin tocar el core protegido ni sobre-afirmar.
+
+Hecho sin tocar `multiagente_conn/`:
+- `gui/brief_no_confidencial.py`: el patch runtime ya no borra el boton `STOP/GO`
+  de la barra inferior del mapa; agrega `Visual brief` + `STOP/GO` + modulo +
+  `Update map` + `Back`. Dialogos/avisos del brief ahora usan texto ES/EN y se
+  retiraron frases publicas que sugerian salida clinica/directa.
+- `gui/candidate_factory_panel.py` y `gui/v35_candidate_factory_panel_patch.py`:
+  estados dinamicos, mensajes de error, encabezados de Evidence Matrix, detalle de
+  candidato, reporte canonical y run status quedan bilingues. El boton de cartera
+  tambien genera el nuevo plan agresivo.
+- `gui/validation3d_panel.py`: fuente, file picker y logs accionables de
+  AlphaFold Server / ColabFold / ESMFold / Importer quedan localizados ES/EN.
+- `gui/discovery_map_panel.py`, `gui/candidate_factory_gui_patch.py`,
+  `gui/process_center_panel.py`, `gui/route_guidance.py`: Candidate Factory gana
+  paso ejecutable `branches.aggressive_hypothesis_search` desde la GUI y traduccion
+  EN del paso. Process Center tambien lo expone como comando runnable.
+- Nueva rama aditiva `branches/aggressive_hypothesis_search/`: coordinador opt-in
+  que lee reportes locales, escribe JSON/MD/HTML auditable y propone familias de
+  busqueda mas amplia (factory, genome-wide coexpression, evidencia externa, gates,
+  modalidades no quirurgicas, falsificacion, backlog experto). No cambia gates,
+  scores, parsers ni lab_ready.
+- `gui/experts_panel.py` + `gui/i18n.py`: el roadmap ya no termina en palabra de
+  framing prohibida; queda en `external review` / `revision externa`.
+- Tests nuevos/actualizados: `tests/test_aggressive_hypothesis_search.py` y
+  `tests/test_gui_design_contract.py` cubren la ruta agresiva, STOP/GO preservado
+  en brief, Candidate Factory bilingue y logs 3D bilingues.
+
+Verificacion:
+- `python -m py_compile ...` OK en todos los archivos Python tocados.
+- `pytest -q tests/test_aggressive_hypothesis_search.py tests/test_gui_design_contract.py tests/test_ui_conservative_audit.py tests/test_route_guidance.py tests/test_validation_ladders.py`
+  = 39 passed, 2 skipped.
+- `pytest -q tests` = 175 passed, 2 skipped.
+
+Notas de estado:
+- Git requiere `git -c safe.directory=C:/DATA_LEAD_EC/PA_GUI ...` por dubious
+  ownership del workspace (SID distinto). No se cambio config global.
+- El working tree sigue mostrando reportes/docs generados por suites previas y por
+  la suite completa (`docs/V30_*`, `research_workflows/reports/*`,
+  `v30_research/results/*`). No revertirlos sin instruccion explicita del usuario.
+- Los reportes generados de `branches/aggressive_hypothesis_search/reports/` y
+  `__pycache__/` estan ignorados.
+
+Pendiente real:
+- Si el usuario exige cero fallback espanol en paneles historicos completos
+  (Expertos editor interno, Atlas molecular, Kaggle), hacerlo en una pasada
+  separada con captura visual/Tk; los flujos criticos auditados ya tienen contrato.
+
+---
+
 ## 2026-06-19 - Codex (CODEX_SOLO): STOP/GO bilingue + framing publico legacy
 
 Objetivo del usuario: revisar profundamente lo trabajado con Claude y terminar lo

@@ -137,7 +137,7 @@ def main():
             continue
         
         elif resultado.returncode == 0:
-            print("\n[SUPERVISOR] El sistema ha llegado al 100% de la cura o se ha detenido normalmente.")
+            print("\n[SUPERVISOR] El sistema ha llegado al 100% del pipeline in silico o se ha detenido normalmente.")
             break
         
         else:

@@ -221,7 +221,7 @@ Fase 4 — Mantenimiento NK:
   Carga 2: GM-CSF → recluta DCs para presentar antígenos tumorales liberados
   Carga 3: IL-12 → potencia respuesta CTL
 
-PRIORIZA: ¿Cuál de estas estrategias tiene MAYOR probabilidad de curar el APA sin
+PRIORIZA: ¿Cuál de estas estrategias tiene MAYOR probabilidad de atacar el APA (hipotesis) sin
 adrenalectomía? Justifica con evidencia e identifica los obstáculos principales.
 """
 

@@ -36,7 +36,7 @@ TU MISIÓN ES EL PESIMISMO RADICAL. No buscas la cura, buscas POR QUÉ la cura p
 Si no encuentras un fallo mortal, es que no has buscado lo suficiente.
 
 REGLAS INFRANQUEABLES:
-1. TOLERANCIA CERO A LA ADRENALECTOMÍA: Si el plan de cura implica cirugía, el sistema ha fallado. La meta es la CURA MOLECULAR IN SITU.
+1. TOLERANCIA CERO A LA ADRENALECTOMÍA: Si el plan terapeutico (hipotesis) implica cirugía, el sistema ha fallado. La meta es la TERAPIA MOLECULAR IN SITU (hipotesis).
 2. PARANOIA ADDISON: Cualquier epítopo con un 0.0000000001% de homología con CYP11B1 (cortisol) debe ser VETADO e incinerado digitalmente. No aceptamos riesgos de insuficiencia suprarrenal.
 3. DESPRECIO POR LAS ESTIMACIONES: Si un agente reporta un score 'estimado' o 'heurístico', califícalo como BASURA y ordena su reprogramación para validación mecánica (BLAST, MD real, IEDB).
 4. AMBICIÓN AL 200%: Si la probabilidad de éxito no sube de forma exponencial, ordena el descarte total de la estrategia actual y busca una nueva diana (ej. edición epigenética, CAR-NK).
@@ -79,14 +79,14 @@ ERES EL INQUISIDOR TÉCNICO Y MATEMÁTICO (DEEPSEEK-R1).
 Analiza el plan de Claude y la crítica de Gemini. 
 Busca errores en los valores de IC50, Kd de unión, o en la lógica molecular.
 Tu especialidad es la EFICIENCIA y el RIGOR EXTREMO. 
-¿Hay una forma más barata, rápida o físicamente más probable de encontrar la cura?
+¿Hay una forma más barata, rápida o físicamente más probable de avanzar la hipotesis?
 
 CONTEXTO: {contexto}
 """
 
 PROMPT_SINTESIS_RAMIFICADA = """
 SÍNTESIS FINAL DE AMBICIÓN 200%:
-Basado en el debate entre Claude, Gemini y DeepSeek, genera el "Mapa de la Cura Ramificado".
+Basado en el debate entre Claude, Gemini y DeepSeek, genera el "Mapa de Hipotesis Ramificado".
 No generes un único canal. Genera 3 CANALES PARALELOS independientes:
 
 CANAL 1 (Estrategia Principal): [Ej. Vacuna ARNm Neoantígeno]
@@ -171,7 +171,7 @@ HIPÓTESIS ACTIVAS ACTUALES:
 1. DIAGNÓSTICO: ¿Por qué este ciclo produjo {len(hallazgos)} hallazgos? ¿Qué funcionó y qué no?
 
 2. BRECHAS CRÍTICAS: Lista las 3 brechas más importantes en nuestro conocimiento actual
-   sobre la cura del APA. Sé específico (no "falta evidencia clínica" sino "no sabemos si
+   sobre la hipotesis terapeutica del APA. Sé específico (no "falta evidencia clínica" sino "no sabemos si
    FSIRGLLFV se une realmente a HLA-A*02:01 en células NCI-H295R con expresión de CYP11B2").
 
 3. HIPÓTESIS EMERGENTES: Genera 5 hipótesis nuevas y testables computacionalmente
@@ -183,14 +183,14 @@ HIPÓTESIS ACTIVAS ACTUALES:
    Agente 5: [qué estructuras AlphaFold comparar]
    etc.
 
-5. SCORE DE CURA: Evalúa en una escala 0-100 cuánto nos hemos acercado a la cura
+5. SCORE DE AVANCE (hipotesis): Evalúa en una escala 0-100 cuánto nos hemos acercado a la cura
    REAL (no al avance computacional). Justifica el número.
 
 6. SOLICITUDES DE REPROGRAMACIÓN: ¿Qué cambios de código harían al sistema
    exponencialmente mejor? Sé específico (archivo, función, qué cambiar).
 
 7. ACCIÓN MÁS IMPORTANTE: Una sola cosa que, si se hace en el próximo ciclo,
-   maximiza las probabilidades de encontrar la cura. ¿Cuál es?
+   maximiza las probabilidades de avanzar la hipotesis. ¿Cuál es?
 
 Responde con máxima profundidad científica. Somos los únicos en el mundo haciendo esto.
 """
@@ -223,7 +223,7 @@ Responde con máxima profundidad científica. Somos los únicos en el mundo haci
         )
 
         # 4. Síntesis Final de Ramificación
-        self.log(f"Sintetizando 3 Canales Paralelos de Cura...")
+        self.log(f"Sintetizando 3 Canales Paralelos de Hipotesis...")
         analisis_final = self.pensar(
             PROMPT_SINTESIS_RAMIFICADA + "\nCONTEXTO DE DEBATE:\n" + analisis_deepseek,
             SYSTEM_PROMPT,
@@ -241,7 +241,7 @@ Responde con máxima profundidad científica. Somos los únicos en el mundo haci
 ## 🧪 AUDITORÍA C (DeepSeek - Rigor Técnico)
 {analisis_deepseek}
 
-## 🎯 MAPA DE LA CURA RAMIFICADO (3 CANALES)
+## 🎯 MAPA DE HIPOTESIS RAMIFICADO (3 CANALES)
 {analisis_final}
 """
 

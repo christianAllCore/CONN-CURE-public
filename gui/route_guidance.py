@@ -51,9 +51,10 @@ ROUTE_GUIDANCE: dict[str, dict[str, Any]] = {
             "Actualizar GTEx, UniProt, GSE64957 y HPA si cambiaron los datos.",
             "Regenerar la cartera teranostica base.",
             "Generar Candidate Factory ampliada.",
+            "Generar busqueda agresiva opt-in para abrir rutas nuevas y falsarlas.",
             "Actualizar dynamic_status y revisar el reporte HTML.",
         ],
-        "accion_segura": "Ejecutar los pasos en orden y mantener el resultado como hipotesis para revision, no como lab-ready.",
+        "accion_segura": "Ejecutar los pasos en orden y usar el plan agresivo solo como backlog de hipotesis para revision, no como lab-ready.",
         "botones": [
             {"label": "Ejecutar pasos (factory)", "action": "exec_steps"},
             {"label": "Abrir Atlas Molecular", "action": "open_molecular_atlas"},
@@ -382,9 +383,10 @@ ROUTE_GUIDANCE_EN: dict[str, dict[str, Any]] = {
             "Refresh GTEx, UniProt, GSE64957 and HPA if data changed.",
             "Regenerate the base theranostic portfolio.",
             "Generate the extended Candidate Factory.",
+            "Generate the opt-in aggressive search plan to open new routes and falsify them.",
             "Update dynamic_status and review the HTML report.",
         ],
-        "accion_segura": "Run the steps in order and keep the result as a review hypothesis, not lab-ready.",
+        "accion_segura": "Run the steps in order and use the aggressive plan only as a review-hypothesis backlog, not lab-ready.",
     },
     "apa_normal_safety_gate": {
         "titulo": "Safety filter",
