@@ -58,6 +58,7 @@ PROCESS_GROUPS = [
             ("APA Drug Hunter v2 (base curada A-E)", "APA Drug Hunter v2 (curated A-E base)", "branches.molecular_concept_constructor.apa_drug_hunter_v2"),
             ("APA Discovery Pipeline (gates de organo, A-F)", "APA Discovery Pipeline (organ gates, A-F)", "branches.molecular_concept_constructor.apa_drug_discovery_pipeline"),
             ("APA Holy-Grail Target Engine (A-G)", "APA Holy-Grail Target Engine (A-G)", "branches.molecular_concept_constructor.apa_holy_grail_target_engine"),
+            ("APA Double-Key LATAM (estrategia + 1-pager)", "APA Double-Key LATAM (strategy + 1-pager)", "branches.molecular_concept_constructor.apa_double_key_latam_engine"),
         ],
     },
     {
@@ -99,6 +100,7 @@ REPORTS = [
     ("APA Drug Hunter v2", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "apa_drug_hunter_v2.html"),
     ("APA Discovery Pipeline", PROJECT_ROOT / "research_workflows" / "reports" / "apa_drug_discovery" / "apa_drug_discovery_report.html"),
     ("APA Holy-Grail Targets", PROJECT_ROOT / "research_workflows" / "reports" / "apa_holy_grail" / "APA_HOLY_GRAIL_REPORT.html"),
+    ("APA Double-Key LATAM 1-pager", PROJECT_ROOT / "docs" / "APA_DOUBLE_KEY_LATAM_ONEPAGER.md"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

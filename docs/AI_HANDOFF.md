@@ -3873,3 +3873,34 @@ molecula pequena. La UNICA senal verdaderamente APA-especifica es el NEOANTIGENO
 validada. Esto valida la intuicion original del usuario (atacar lo que solo existe en la celula
 enferma) y conecta con neoantigen_catalog. Primer experimento: MS-immunopeptidomica APA + H295R/HAC15.
 META: 5o motor; el veredicto sigue siendo wet-lab/biologia, no software.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_double_key_latam_engine (estrategia translacional + 1-pager universidad)
+
+Pedido (el mas constructivo): estrategia de "doble llave" (localizacion + identidad mutante) por
+fases para LATAM, sin PET/AVS ni tejido fresco al inicio, + tablas + 1-pager para universidad.
+Acepta el veredicto honesto del proyecto y lo convierte en un PLAN, no en una promesa.
+
+- **NUEVO `branches/molecular_concept_constructor/apa_double_key_latam_engine.py`**: 5 rutas de doble
+  llave (Tabla 1) rankeadas por factibilidad LATAM: R1 panel neoantigeno in-silico (mas barata,
+  sin PET/AVS/tejido), R2 FFPE mutacion+CYP11B2-IHC (validacion retrospectiva barata), R3 AND-gate
+  localizacion+neoantigeno (concepto, NOT_LATAM_FEASIBLE_NOW), R4 imagen-primero (CT now/PET advanced),
+  R5 dependencia funcional mutante (alto riesgo). Tabla 2 panel poblacional de neoantigenos CONCEPTUAL
+  (KCNJ5 G151R/L168R, CACNA1D, ATP1A1, ATP2B3, CTNNB1; binding=NEEDS_NETMHCPAN, NUNCA fabricado;
+  status COMPUTATIONAL_ONLY/NEEDS_IMMUNOPEPTIDOMICS). Tabla 3 acceso a muestras (clinico/CT/FFPE/
+  fresco/PET/AVS/immunopep). Tabla 4 matriz de decision (que afirmar/que NO). Etiquetas de seguridad.
+  Veredicto Modulo 7 (8 respuestas). Genera el **1-pager** docs/APA_DOUBLE_KEY_LATAM_ONEPAGER.md
+  (NOT a therapy, no dosis, MS-immunopeptidomica = make-or-break).
+- **NUEVO `tests/test_apa_double_key_latam_engine.py`** (7): no cure/green/human-use, binding nunca
+  fabricado (NEEDS_NETMHCPAN), ruta mas barata sin PET/AVS/tejido, panel NO reemplaza immunopeptidomica,
+  rutas toxicas marcadas NOT_FEASIBLE, 1-pager = colaboracion no terapia, reportes generados.
+- Process Center: paso + 1-pager abrible. Reportes gitignored; 1-pager + nada-fabricado en docs/.
+  `pytest -q tests` -> **280 passed, 0 fallos**.
+
+VEREDICTO (entregable): PET/AVS evitable al inicio = SI; tejido evitable del todo = parcial (el panel
+no, pero personalizacion+validacion SI necesitan tejido); panel poblacional LATAM = SI (in-silico);
+reemplaza immunopeptidomica = NO (es la validacion critica). Ruta mas barata publicable = R1+R2.
+Primer piloto universidad = panel neoantigeno predicho + validacion FFPE retrospectiva (sin PET/AVS).
+El 1-pager esta listo para enviar a un laboratorio/hospital. Esta es la culminacion sana del proyecto:
+el software ya filtro; el siguiente paso es HUMANO (colaboracion wet-lab + endocrinologo para el usuario).

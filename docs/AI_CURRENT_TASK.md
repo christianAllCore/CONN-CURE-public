@@ -1,5 +1,29 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_double_key_latam_engine (estrategia translacional + 1-pager)
+
+Pedido (el mas sano de la serie): estrategia translacional realista LATAM de "doble llave"
+(localizacion + identidad mutante) por fases, SIN PET/AVS ni tejido fresco al inicio, + 1-pager
+para universidad. Acepta el veredicto honesto (no santo grial; neoantigeno necesita validacion).
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_double_key_latam_engine.py`: 5 rutas de doble
+  llave rankeadas por factibilidad LATAM (R1 panel neoantigeno in-silico = mas barata/publicable;
+  R2 FFPE mutacion+CYP11B2-IHC; R3 AND-gate; R4 imagen; R5 dependencia funcional). Panel poblacional
+  de neoantigenos CONCEPTUAL (mutaciones recurrentes KCNJ5/CACNA1D/ATP1A1/ATP2B3/CTNNB1; binding=
+  NEEDS_NETMHCPAN, NO fabricado). Matriz de acceso a muestras + matriz de decision. Veredicto Modulo 7.
+  Genera el **1-pager de colaboracion** (docs/APA_DOUBLE_KEY_LATAM_ONEPAGER.md): NOT therapy, no dosis,
+  MS-immunopeptidomica = validacion critica. Sin GREEN/cura/uso humano.
+- NUEVO `tests/test_apa_double_key_latam_engine.py` (7). Process Center: paso + 1-pager abrible.
+  `pytest -q tests` -> **280 passed, 0 fallos**.
+
+VEREDICTO: (1) PET/AVS evitable al inicio = SI. (2) tejido evitable del todo = parcial. (3) panel
+poblacional LATAM = SI (in-silico). (4) reemplaza immunopeptidomica = NO (es la validacion critica).
+(5) ruta mas barata publicable = R1 panel in-silico + R2 FFPE. (8) primer piloto universidad = panel
+predicho + validacion FFPE retrospectiva, sin PET/AVS/tejido-fresco. El 1-pager esta listo para enviar.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_holy_grail_target_engine (target discovery + proteccion organos)
 
 Pedido: buscar el "santo grial" = blanco en APA mutado y NO en organos vitales, o vulnerabilidad
