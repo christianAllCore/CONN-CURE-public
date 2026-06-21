@@ -133,3 +133,6 @@ branches/molecular_concept_constructor/reports/
 # Matriz de repurposing generada (regenerable; se reproduce corriendo el modulo)
 research_workflows/reports/brute_force_repurposing_matrix.csv
 research_workflows/reports/real_chembl_repurposing_miner.csv
+research_workflows/reports/apa_drug_hunter_v2.csv
+# Cache persistente de APIs (regenerable; nunca subir)
+branches/molecular_concept_constructor/cache/

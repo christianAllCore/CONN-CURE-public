@@ -1,5 +1,31 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_hunter_v2 (caza honesta A-E de farmacos existentes)
+
+Pedido: estrategia rigurosa/honesta para ver si existe un farmaco existente disease-modifying
+para APA (no parche MRA), con cache, taxonomia de errores y CLEAN_SUCCESS gating.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_drug_hunter_v2.py`: base curada de HECHOS
+  publicos (14 farmacos/clases) clasificada A-E con analisis biologico + safety gates por
+  candidato. Cache persistente + `_fetch` con taxonomia (OK/OK_CACHED/NOT_QUERIED/EMPTY_CONFIRMED/
+  RATE_LIMITED/SOURCE_FAILED/PARSE_ERROR) -> error HTTP NUNCA = "0". Online gentle (1 bucket,
+  backoff, resume cache). APA_DISEASE_MODIFYING_SCORE (D=0, parche cap<=15, cortisol RED=0).
+  CLEAN_SUCCESS solo si hERG+CYP11B1+CYP11B2+>=2 drivers resuelven online; si no DEGRADED_*.
+- Clasificacion honesta: A (baxdrostat/lorundrostat CYP11B2-selectivos; macrolido/KCNJ5;
+  niclosamida/Wnt), B (osilodrostat -CYP11B1 RED->score 0-, CCB/Cav1.3, HTR4-antag), C PARCHE
+  (espironolactona/eplerenona/amilorida), D toxico (metyrapona, abiraterona), E (T-type, metformina).
+- Verificado online gentle: CYP11B2 -> CHEMBL2722 (cache); run_status=DEGRADED_SAFETY_GATES (1
+  bucket no basta). NUEVO `tests/test_apa_drug_hunter_v2.py` (8). Process Center: paso + reporte.
+- `pytest -q tests` -> **252 passed, 0 fallos**.
+
+CONCLUSION HONESTA: NO hay farmaco existente probado disease-modifying (que elimine el adenoma)
+para APA. Lo mas cercano al mecanismo (CYP11B2-selectivos) es nuevo/caro/NO-LATAM y reduce
+produccion no masa; los genericos mecanisticos son hipotesis sin prueba en APA; los MRA son parche.
+Veredicto: todavia NO hay candidato listo para wet-lab; hay hipotesis para revision experta.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): minero implacable + corrida --online REAL + hardening honesto
 
 Pedido: volver el minero implacable (targets KCNJ5/CACNA1H/ATP1A1/ATP2B3 + backoff + bulk +

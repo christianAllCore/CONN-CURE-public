@@ -3773,3 +3773,37 @@ lo reporta con honestidad (DEGRADED_RATE_LIMITED) en vez de fingir exito verde.
 PENDIENTE: `multi_source_repurposing_hunter` NO construido — hammered live chocaria con el mismo
 muro (8 APIs). Opciones honestas: (a) API key + cadencia lenta para el minero ChEMBL; (b) hunter
 offline-safe/graceful (SOURCE_FAILED, sin hammering). de_novo NCE sigue fuera.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_hunter_v2 (caza honesta A-E de farmacos existentes)
+
+Pedido: estrategia rigurosa para ver si EXISTE un farmaco disease-modifying para APA (no parche),
+con cache, taxonomia de errores, CLEAN_SUCCESS gating y clasificacion A-E.
+
+- **NUEVO `branches/molecular_concept_constructor/apa_drug_hunter_v2.py`**: base curada de hechos
+  publicos (14 farmacos/clases) como nucleo DETERMINISTA, clasificada A-E con analisis biologico
+  por candidato (ataca adenoma vs sintoma / reduce aldosterona / reduce masa / CYP11B2-selectivo /
+  hERG / hiperkalemia / modelos H295R-HAC15-humano / dev status / realista LATAM) + safety gates.
+  Cache persistente (`cache/<source>/`) + `_fetch` con TAXONOMIA estricta (OK/OK_CACHED/NOT_QUERIED/
+  EMPTY_CONFIRMED/RATE_LIMITED/SOURCE_FAILED/PARSE_ERROR): un error HTTP NUNCA se trata como 0.
+  Online gentle (1 bucket por vez, backoff exponencial, resume desde cache, sin hammering).
+  APA_DISEASE_MODIFYING_SCORE (D->0; parche cap<=15; CYP11B1 cortisol RED->0). `run_status`
+  CLEAN_SUCCESS solo si hERG+CYP11B1+CYP11B2 + >=2 drivers resuelven online; si no
+  CURATED_BASELINE (offline) / DEGRADED_RATE_LIMITED / DEGRADED_SAFETY_GATES con razon.
+- Clasificacion: A_DISEASE_MODIFYING (baxdrostat/lorundrostat CYP11B2-selectivos; macrolido/KCNJ5;
+  niclosamida/Wnt-CTNNB1), B_ALDOSTERONE_ONLY (osilodrostat -CYP11B1 RED->score 0-; CCB/Cav1.3;
+  HTR4-antag), C_PATCH (espironolactona/eplerenona/amilorida), D_TOXIC (metyrapona CYP11B1;
+  abiraterona CYP17), E_INSUFFICIENT (T-type/CACNA1H; metformina/mTOR).
+- Verificacion online gentle: CYP11B2->CHEMBL2722 (cache OK); run_status=DEGRADED_SAFETY_GATES
+  (1 bucket no basta = honesto). NUEVO `tests/test_apa_drug_hunter_v2.py` (8): CURATED_BASELINE
+  offline, patch!=disease-modifier, toxico/cortisol->0, taxonomia RATE_LIMITED/SOURCE_FAILED (no
+  "0"), sin CLEAN_SUCCESS si faltan gates, CLEAN_SUCCESS solo si todos los criticos resuelven.
+- Process Center: paso + reporte. Cache + CSV gitignored. **`pytest -q tests` -> 252 passed, 0 fallos**.
+
+CONCLUSION HONESTA (entregable): NO existe farmaco probado disease-modifying (que elimine el
+adenoma) para APA. Lo mas cercano al MECANISMO (CYP11B2-selectivos baxdrostat/lorundrostat) es
+nuevo/caro/NO-LATAM y reduce produccion no masa; los genericos mecanisticos (macrolido/KCNJ5,
+Cav1.3/CACNA1D, niclosamida/Wnt) son HIPOTESIS sin prueba en APA; los MRA son PARCHE. Veredicto:
+todavia NO hay candidato listo para wet-lab; hay hipotesis mecanisticas para revision experta.
+El paso que cuida la vida sigue siendo humano: endocrinologo (PA tratable hoy). de_novo NCE fuera.
