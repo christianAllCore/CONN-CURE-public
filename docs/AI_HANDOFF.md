@@ -3478,3 +3478,54 @@ Pendiente / siguiente:
 - Opcional: conseguir/procesar LINCS L1000 real para desbloquear la combo (hoy RED).
 - H6/H7 (densidad/escudo dual) NO se agregaron por farmacologicamente fragiles; H8
   (ablacion local) es modalidad clinica, no in-silico (catalogar, no "disenar").
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): drug_repurposing_selectivity_engine (dossier + gates A-F)
+
+Spec (Gemini/"Mythos 5") esta vez YA alineada con la disciplina (no SMILES/dosis, HTR4
+nunca GREEN, CYP11B1 incierto -> DATA_GAP/RED, LATAM categorico, LINCS DATA_GAP, preservar
+trabajo untracked de Codex). Implementado incremental.
+
+Hecho:
+- **NUEVO `branches/molecular_concept_constructor/drug_repurposing_selectivity_engine.py`**:
+  motor de dossier de revision experta. 8 candidatos/conceptos en rutas 16-22:
+  - macrolide_kcnj5_mutant_block (ROUTE_20) AMBER_REVIEW, HIGH LATAM, evidencia real.
+  - ccb_cav13_cacna1d (ROUTE_21) AMBER_REVIEW, HIGH LATAM, cinarizina (MED:40052842).
+  - metformin_ampk_mtor (ROUTE_19) DATA_GAP (cortisol no resuelto).
+  - statin_cholesterol_substrate (ROUTE_19) RED (cortisol/CYP11B1, Gate D/E).
+  - niclosamide_wnt_betacatenin (ROUTE_22) DATA_GAP (subset CTNNB1).
+  - htr4_receptor_density_exploitation (ROUTE_16) DATA_GAP, htr4_only nunca GREEN.
+  - competitive_peripheral_shielding (ROUTE_17) DATA_GAP.
+  - local_delivery_imaging_guided (ROUTE_18) AMBER_REVIEW, modalidad clinica.
+  Gates A-F worsen-only (status solo puede empeorar). organ_risk 6 organos
+  (heart_hERG_QT/CNS_BBB/GI_HTR4/kidney/liver/normal_adrenal_cortisol). target_map
+  (surface/intracelular/drivers). Esquema de dossier por candidato (target_relation,
+  evidence[], organ_risk, latam_feasibility categorico, blockers, next_evidence_needed,
+  lab_ready/constructible_now/clinical_recommendation=False, requires_expert_review=True).
+  Evidencia REAL de Europe PMC embebida (no inventada). `--online` reusa literature_evidence.
+- Modelado honesto clave: macrolido/KCNJ5 y Cav1.3/CACNA1D tienen CYP11B1=not_applicable
+  (mecanismo dirigido al DRIVER de aldosterona, no a la enzima del cortisol) -> Gate D no
+  los hunde; metformina SI es CYP11B1=unknown (metabolico amplio) -> DATA_GAP correcto.
+- Embebido en `engine.build_summary()` (`selectivity_dossier`) y counts en
+  `build_branch_status()` (`selectivity`) -> dynamic_status enrich (total/red/data_gap/
+  amber/HIGH_LATAM/top_blockers). Process Center: paso runnable + reporte HTML.
+- NUEVO `tests/test_drug_repurposing_selectivity.py` (7 invariantes del spec).
+
+Verificacion:
+- `python -m py_compile` (engine/test/process_center) -> OK.
+- Online real verificado: KCNJ5+macrolido=77, CACNA1D+CCB=793 (cinarizina), HTR4+aldo=57,
+  metformina+aldo=447, CTNNB1+niclosamida=4 hits (Europe PMC).
+- Dirigidos: `pytest -q tests/test_drug_repurposing_selectivity.py tests/test_repurposing_catalog.py
+  tests/test_molecular_concept_constructor.py tests/test_gui_design_contract.py
+  tests/test_route_guidance.py tests/test_validation_ladders.py` -> 38 passed.
+- **Completa: `pytest -q tests` -> 214 passed, 0 fallos** (255s).
+
+Pendiente / OFFER (no hecho, requiere pasada verificada):
+- Route card dedicada "Drug Repurposing Selectivity" (guidance ES/EN + STOP/GO ladder +
+  nodo registry + flow-label). ROUTE_GUIDANCE esta ACOPLADO a ladders por contrato
+  (test_validation_ladders: toda ruta de guidance debe tener ladder) -> hacerlo en pasada
+  multi-archivo aparte para no romper la suite. Hoy visible via molecular_concept_constructor
+  embebido + Process Center.
+- Conectores ChEMBL/PubChem/OpenTargets: solo Europe PMC esta integrado (real, opt-in);
+  los demas quedan como evidencia curada embebida + DATA_GAP, no stubs que fabriquen.

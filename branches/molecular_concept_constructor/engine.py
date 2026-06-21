@@ -22,6 +22,9 @@ from branches.molecular_concept_constructor.repurposing import (
     build_repurposing_catalog,
     build_summary as build_repurposing_summary,
 )
+from branches.molecular_concept_constructor.drug_repurposing_selectivity_engine import (
+    build_summary as build_selectivity_summary,
+)
 
 
 HERE = Path(__file__).resolve().parent
@@ -338,6 +341,7 @@ def build_summary() -> dict[str, Any]:
         "concepts": concepts,
         "top_review_concepts": top,
         "repurposing": build_repurposing_summary(),
+        "selectivity_dossier": build_selectivity_summary(),
         "safe_candidate_count": 0,
         "lab_ready_allowed": False,
         "next_action": L(
@@ -347,6 +351,20 @@ def build_summary() -> dict[str, Any]:
             "APA vs normal-adrenal contrast and heart/CNS/kidney blockers.",
         ),
     }
+
+
+def _selectivity_counts() -> dict[str, Any]:
+    try:
+        s = build_selectivity_summary()
+        c = s.get("counts", {})
+        return {
+            "total": c.get("total", 0), "red": c.get("red", 0),
+            "data_gap": c.get("data_gap", 0), "amber": c.get("amber", 0),
+            "high_latam_feasibility": c.get("high_latam_feasibility", 0),
+            "top_blockers": (s.get("top_blockers") or [])[:5],
+        }
+    except Exception:
+        return {}
 
 
 def build_branch_status() -> dict[str, Any]:
@@ -376,6 +394,7 @@ def build_branch_status() -> dict[str, Any]:
         ),
         "next_action": data.get("next_action", ""),
         "last_change": data.get("generated", ""),
+        "selectivity": _selectivity_counts(),
         "evidence_completeness": 28.0,
         "validation_requirement": (
             "External HTR4 protein/IHC, APA-vs-normal adrenal contrast and heart/CNS/kidney review."

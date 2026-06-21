@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): drug_repurposing_selectivity_engine (dossier + gates A-F)
+
+Tarea (spec alineada con la disciplina del proyecto): motor de reposicionamiento +
+falsacion con gates A-F, rutas 16-22, organ-risk, esquema de dossier, LATAM categorico.
+
+Hecho (gates intactos, `lab_ready=False`, ningun GREEN posible):
+- NUEVO `branches/molecular_concept_constructor/drug_repurposing_selectivity_engine.py`:
+  8 candidatos/conceptos (macrolido/KCNJ5 AMBER_REVIEW, Cav1.3/CACNA1D AMBER_REVIEW,
+  local-delivery AMBER_REVIEW; metformina/niclosamida/shielding/HTR4-density DATA_GAP;
+  estatina RED por cortisol). Gates A-F worsen-only. organ_risk 6 organos. Evidencia REAL
+  embebida (Europe PMC: cinarizina MED:40052842, KCNJ5 MED:40725432/38888173/39765659,
+  HTR4 PMC10554204, beta-catenina MED:33338548). Online opt-in reusa literature_evidence.
+- Embebido en `engine.build_summary()` (`selectivity_dossier`) + counts en
+  `build_branch_status()` -> dynamic_status enriquecido (total/red/data_gap/amber/HIGH_LATAM/blockers).
+- Process Center: paso ejecutable + reporte HTML abrible.
+- NUEVO `tests/test_drug_repurposing_selectivity.py` (7): no GREEN, no actionable, inmuno N/A,
+  sinergia DATA_GAP, cortisol-uncertainty bloquea, LATAM categorico, gates demote estatina.
+- Verificacion: `pytest -q tests` -> **214 passed, 0 fallos**.
+
+PENDIENTE / OFFER: route card dedicada "Drug Repurposing Selectivity" con guidance ES/EN +
+STOP/GO ladder + nodo registry. NO hecho aun: ROUTE_GUIDANCE esta ACOPLADO a ladders
+(test exige que toda ruta de guidance tenga ladder) y posiblemente a flow-labels; requiere
+pasada multi-archivo verificada aparte para no romper la suite. Hoy se ve via la ruta
+molecular_concept_constructor (embebida) + Process Center.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): repurposing Hipotesis 9 + 3 fronteras + limpieza
 
 Tarea: activar Hipotesis 9 (repurposing de genericos para hiperplasia bilateral, LATAM)
