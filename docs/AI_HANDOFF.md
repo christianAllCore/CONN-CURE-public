@@ -3904,3 +3904,34 @@ reemplaza immunopeptidomica = NO (es la validacion critica). Ruta mas barata pub
 Primer piloto universidad = panel neoantigeno predicho + validacion FFPE retrospectiva (sin PET/AVS).
 El 1-pager esta listo para enviar a un laboratorio/hospital. Esta es la culminacion sana del proyecto:
 el software ya filtro; el siguiente paso es HUMANO (colaboracion wet-lab + endocrinologo para el usuario).
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_surfaceome_and_gate_discovery_engine (combinatoria AND/NOT)
+
+Pedido: combinaciones MINIMAS de superficie/GPCR/firmas (AND/NOT-gate) que separen APA de organos
+vitales, antes de asumir que todo depende del neoantigeno. (Distinto de los motores previos.)
+
+- **NUEVO `branches/molecular_concept_constructor/apa_surfaceome_and_gate_discovery_engine.py`**:
+  catalogo de 14 targets con expresion por 7 organos (adrenal_normal/heart/brain/gut/kidney/liver/
+  immune) — incluye GPCR ABERRANTES (GIPR/LHCGR/GnRHR/AVPR1A), no solo HTR4/MC2R/CXCR4. Genera
+  ~350 combinaciones AND/OR/NOT (1-3 positivas + NOT-gates auto-derivados de organos compartidos).
+  APA_AND_GATE_SCORE (apa+superficie+funcional+mutacion+imagen+delivery - penalizaciones por organo,
+  data-gap, overfitting). Clasificacion: LOCALIZATION_ONLY / DIAGNOSTIC_SIGNATURE / DELIVERY_CONCEPT /
+  ATTACK_CONCEPT_REQUIRES_MUTATION / FUNCTIONAL_SUPPRESSION_ONLY / TOO_SHARED_HIGH_RISK / DATA_GAP.
+  REGLAS DURAS: sin identidad mutante NO hay ATTACK selectivo; CXCR4 solo=localizacion; CYP11B2
+  solo=funcional; HTR4 sin NOT gut/heart/brain penaliza; burden no-mitigado >=12 -> TOO_SHARED
+  (NOT-gate es conceptual, no rescata una molecula sistemica). Modos OFFLINE/RED_TEAM/LATAM/
+  DIAGNOSTIC/DELIVERY/ATTACK_GATE/SURPRISE/ONLINE_GENTLE. No inventa expresion/binding (DATA_GAP).
+  96 aceptadas / 254 rechazadas. Reportes (targets/combos/rejected CSV + ranking JSON + red-team/
+  LATAM/executive MD). Sin GREEN/cura/dosis/uso humano.
+- **NUEVO `tests/test_apa_surfaceome_and_gate.py`** (10): CXCR4 solo!=ataque, CYP11B2 solo!=cura,
+  HTR4 penaliza organos, MC2R adrenal-normal, superficie+CYP11B2+mutacion > superficie sola, NOT-gates
+  mejoran safety, LATAM evita PET, no fabrica datos (SSTR2=DATA_GAP), no GREEN, ATTACK exige mutacion.
+- Process Center: paso + executive. Reportes gitignored; executive en docs/. `pytest -q tests` -> **290 passed**.
+
+HALLAZGO NUEVO (no estaba en los motores previos): (1) GPCR ABERRANTES (GIPR/LHCGR/GnRHR) AND CYP11B2
+dan firmas DIAGNOSTICAS de subtipo APA con MENOS penalizacion de organo vital que HTR4/MC2R; (2) CXCR4
+(blanco PET clasico) queda penalizado por compartir con sistema inmune -> LOCALIZACION, no ataque;
+(3) ningun AND-gate habilita ataque selectivo sin identidad mutante -> confirma combinatoriamente que
+el neoantigeno sigue siendo el unico camino de ataque. Ruta LATAM 90d = GIPR+CYP11B2 por IHC/FFPE.

@@ -59,6 +59,7 @@ PROCESS_GROUPS = [
             ("APA Discovery Pipeline (gates de organo, A-F)", "APA Discovery Pipeline (organ gates, A-F)", "branches.molecular_concept_constructor.apa_drug_discovery_pipeline"),
             ("APA Holy-Grail Target Engine (A-G)", "APA Holy-Grail Target Engine (A-G)", "branches.molecular_concept_constructor.apa_holy_grail_target_engine"),
             ("APA Double-Key LATAM (estrategia + 1-pager)", "APA Double-Key LATAM (strategy + 1-pager)", "branches.molecular_concept_constructor.apa_double_key_latam_engine"),
+            ("APA Surfaceome AND-gate (combinaciones)", "APA Surfaceome AND-gate (combinations)", "branches.molecular_concept_constructor.apa_surfaceome_and_gate_discovery_engine"),
         ],
     },
     {
@@ -101,6 +102,7 @@ REPORTS = [
     ("APA Discovery Pipeline", PROJECT_ROOT / "research_workflows" / "reports" / "apa_drug_discovery" / "apa_drug_discovery_report.html"),
     ("APA Holy-Grail Targets", PROJECT_ROOT / "research_workflows" / "reports" / "apa_holy_grail" / "APA_HOLY_GRAIL_REPORT.html"),
     ("APA Double-Key LATAM 1-pager", PROJECT_ROOT / "docs" / "APA_DOUBLE_KEY_LATAM_ONEPAGER.md"),
+    ("APA Surfaceome AND-gate executive", PROJECT_ROOT / "docs" / "APA_SURFACEOME_AND_GATE_EXECUTIVE.md"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

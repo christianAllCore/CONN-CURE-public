@@ -1,5 +1,30 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_surfaceome_and_gate_discovery_engine (combinatoria AND/NOT)
+
+Pedido: explorar COMBINACIONES minimas de superficie/GPCR/firmas que separen APA de organos
+vitales (AND/NOT-gate), antes de aceptar que todo depende del neoantigeno. No repetir motores.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_surfaceome_and_gate_discovery_engine.py`:
+  catalogo curado de 14 targets (CXCR4/MC2R/AGTR1/HTR4 + GPCR ABERRANTES GIPR/LHCGR/GnRHR/AVPR1A +
+  SSTR2/SCARB1 + CYP11B2/CYP11B1/NR4A1 funcionales) con expresion por 7 organos. Generador de
+  combinaciones AND/OR/NOT (1-3 positivas + NOT-gates auto). APA_AND_GATE_SCORE + clasificacion
+  (LOCALIZATION/DIAGNOSTIC/DELIVERY/ATTACK_REQUIRES_MUTATION/FUNCTIONAL/TOO_SHARED/DATA_GAP).
+  Reglas duras: sin identidad mutante NO hay ATTACK; CXCR4 solo=localizacion; CYP11B2 solo=funcional;
+  HTR4 penaliza gut/heart/brain; MC2R penaliza adrenal normal. Modos OFFLINE/RED_TEAM/LATAM/etc.
+  Sin GREEN/cura/dosis/uso humano. 350 combos -> 96 aceptadas, 254 rechazadas.
+- NUEVO `tests/test_apa_surfaceome_and_gate.py` (10). Process Center: paso + executive. `pytest -q tests`
+  -> **290 passed, 0 fallos**.
+
+HALLAZGO NUEVO (no estaba en motores previos): (1) los GPCR ABERRANTES/ectopicos (GIPR/LHCGR/GnRHR)
+AND CYP11B2 dan firmas DIAGNOSTICAS de subtipo APA con MENOS penalizacion de organo vital que
+HTR4/MC2R; (2) CXCR4 (el clasico blanco PET) queda penalizado por compartir con inmune -> sirve para
+LOCALIZACION, no ataque; (3) ningun AND-gate habilita ataque selectivo sin identidad mutante. Ruta
+LATAM 90d = firma diagnostica (GIPR+CYP11B2) por IHC/transcriptomica en FFPE, sin PET/AVS.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_double_key_latam_engine (estrategia translacional + 1-pager)
 
 Pedido (el mas sano de la serie): estrategia translacional realista LATAM de "doble llave"
