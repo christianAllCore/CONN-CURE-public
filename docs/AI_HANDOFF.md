@@ -3529,3 +3529,43 @@ Pendiente / OFFER (no hecho, requiere pasada verificada):
   embebido + Process Center.
 - Conectores ChEMBL/PubChem/OpenTargets: solo Europe PMC esta integrado (real, opt-in);
   los demas quedan como evidencia curada embebida + DATA_GAP, no stubs que fabriquen.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): chemical_space_explorer (triaje RDKit, sin docking)
+
+Gemini pidio HTVS de billones (ZINC/Enamine) + docking Smina. GROUND TRUTH verificado:
+RDKit SI (2026.03.1); smina/vina/gnina/obabel/diffdock NO instalados; sin librerias
+moleculares locales. Comunicadas 3 verdades al usuario y se ofrecieron 3 opciones; eligio
+"Triaje RDKit + ChEMBL real" (descarto el cascaron de docking inerte).
+
+3 verdades (para Codex/otras IAs):
+1. El docking masivo NO puede correr aqui (sin smina ni libreria) -> seria cascaron.
+2. El docking NO da selectividad de tejido: HTR4 es el MISMO receptor en adrenal y corazon;
+   dockear una estructura no dice a que tejido llega la molecula. "Une brutal pero no entra
+   al corazon" es error de concepto.
+3. Minar billones para inventar un NCE = lo MAS caro/lento = lo OPUESTO a accesible-LATAM.
+   Contradice el repurposing de genericos. RDKit solo sirve para triar compuestos conocidos.
+
+Hecho:
+- **NUEVO `branches/molecular_concept_constructor/chemical_space_explorer.py`**: triaje REAL
+  con RDKit (instalado) de 6 compuestos conocidos/aprobados. detect_environment() reporta
+  tools (smina=NOT_INSTALLED) y sources (ZINC/Enamine=NOT_CONFIGURED). Descriptores RDKit
+  reales (MW/TPSA/cLogP/HBD/HBA/rotables/Lipinski/PAINS + heuristica BBB que nunca dice
+  "BBB cero"). SMILES publicos de farmaco aprobado SOLO como input, jamas en el output
+  (test lo verifica). Gates worsen-only: sin GREEN; cisapride RED (hERG/torsades);
+  metformina/niclosamida DATA_GAP (cortisol/subset); prucalopride AMBER_LOW (htr4_only);
+  cinarizina/claritromicina AMBER_REVIEW. docking_status=TOOL_MISSING siempre.
+  `--online` real: PubChem CID (REST) + Europe PMC. Offline-safe/determinista.
+- RDKit verificado de verdad: cinarizina MW 368.5, cLogP 5.11, TPSA 6.5 -> BBB_RISK_AMBER
+  (coherente con que cinarizina es sedante/cruza BBB). 3/6 con estructura embebida computan;
+  macrolido/estatina/HTR4-agonistas sin SMILES -> DATA_GAP_NO_PUBLIC_STRUCTURE (graceful).
+- Process Center: paso ejecutable + reporte HTML.
+- NUEVO `tests/test_chemical_space_explorer.py` (8 invariantes del spec).
+
+Verificacion: `python -m py_compile` OK; **`pytest -q tests` -> 222 passed, 0 fallos** (257s).
+
+Pendiente / OFFER (sin cambios): route card dedicada (guidance ES/EN + STOP/GO ladder +
+nodo registry); ROUTE_GUIDANCE acoplado a ladders por contrato -> pasada verificada aparte.
+Para HTVS real haria falta: instalar smina + bajar tranches ZINC + estructura/modelo HTR4;
+pero recordar que docking != selectividad y NCE != accesible-LATAM.

@@ -49,6 +49,7 @@ PROCESS_GROUPS = [
             ("Cartera teranóstica", "Theranostic portfolio", "branches.theranostics.report"),
             ("Firma inmunopeptidómica APA", "APA immunopeptidome signature", "branches.immunopeptidomics_atlas.report"),
             ("Dossier reposicionamiento + selectividad", "Repurposing + selectivity dossier", "branches.molecular_concept_constructor.drug_repurposing_selectivity_engine"),
+            ("Triaje de espacio quimico (RDKit)", "Chemical-space triage (RDKit)", "branches.molecular_concept_constructor.chemical_space_explorer"),
         ],
     },
     {
@@ -81,6 +82,7 @@ REPORTS = [
     ("Aggressive Hypothesis Search", PROJECT_ROOT / "branches" / "aggressive_hypothesis_search" / "reports" / "aggressive_hypothesis_search.html"),
     ("Molecular Concept Constructor", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_concept_constructor.html"),
     ("Drug Repurposing Selectivity", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "drug_repurposing_selectivity_catalog.html"),
+    ("Chemical Space Explorer", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "chemical_space_explorer.html"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

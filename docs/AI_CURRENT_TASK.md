@@ -1,5 +1,34 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): chemical_space_explorer (triaje RDKit honesto, sin docking)
+
+Pedido (Gemini): HTVS de billones (ZINC/Enamine) + docking Smina. Verificado en el entorno:
+RDKit SI instalado (2026.03.1); smina/vina/gnina/obabel/diffdock NO; sin librerias locales.
+El usuario eligio "Triaje RDKit + ChEMBL real" (no el cascaron de docking inerte).
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/chemical_space_explorer.py`: triaje
+  quimioinformatico REAL con RDKit sobre 6 compuestos CONOCIDOS/aprobados de las rutas
+  (cinarizina/CACNA1D, claritromicina/KCNJ5, metformina/mTOR, niclosamida/Wnt, +
+  prucalopride y cisapride como marcadores de RIESGO HTR4). Descriptores reales
+  (MW/TPSA/cLogP/HBD/HBA/rotables/Lipinski/PAINS + heuristica BBB). SMILES publicos
+  solo como INPUT, nunca en el output. Gates -> sin GREEN; cisapride RED (hERG);
+  metformina DATA_GAP (cortisol). Docking=TOOL_MISSING; ZINC/Enamine=NOT_CONFIGURED.
+  `--online` real: PubChem CID + Europe PMC. lab_ready=False.
+- Process Center: paso ejecutable + reporte HTML.
+- NUEVO `tests/test_chemical_space_explorer.py` (8): sin GREEN, htr4-only capado, docking
+  no hace lab_ready, tools NOT_INSTALLED, sources NOT_CONFIGURED, LATAM categorico,
+  hERG RED -> RED, RDKit corre de verdad (cinarizina MW 368.5, BBB_RISK_AMBER).
+- Verificacion: `pytest -q tests` -> **222 passed, 0 fallos**.
+
+Honestidad clave comunicada: docking NO da selectividad de tejido (HTR4 mismo receptor);
+minar billones para NCE = lo MENOS accesible para LATAM (contradice repurposing). RDKit
+solo es util para triar compuestos conocidos, no para "minar billones".
+
+PENDIENTE / OFFER: route card dedicada (acoplada a ladders) sigue pendiente.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): drug_repurposing_selectivity_engine (dossier + gates A-F)
 
 Tarea (spec alineada con la disciplina del proyecto): motor de reposicionamiento +
