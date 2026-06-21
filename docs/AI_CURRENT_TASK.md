@@ -1,5 +1,20 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): UPDATE plasma sEV+LNA-ddPCR -> RESEARCH_ONLY_WITH_EARLY_EVIDENCE
+
+Pedido: NO motor nuevo; actualizar `apa_noninvasive_mutation_inference_engine.py` con evidencia 2026.
+- plasma_small_EV_exosomes: SPECULATIVE -> **RESEARCH_ONLY_WITH_EARLY_EVIDENCE**. Tech = HGMS-3D chip +
+  LNA-ddPCR (KCNJ5 G151R/L168R). Campos nuevos: reported_LOD<=0.05% MAF, reported_sensitivity~64.58%,
+  reported_specificity~96.88%, evidence_year=2026, validation_needed=plasma-vs-FFPE. Caveats mantenidos
+  (no estandar clinico; NEGATIVO no descarta; depende de plataforma/aislamiento/LOD/cohorte; validar vs FFPE).
+- RANKING_EXACT_DETECTION: A) sEV+LNA-ddPCR (early evidence) > B) cfDNA plasma > C) orina (speculative) >
+  D) huella esteroidea (inferencia, no exacta). build_inference acepta `sev_lna_ddpcr_positive` -> EXACT
+  pero RESEARCH_ONLY. Verdict + executive + CONN_CURE_NONINVASIVE_HYPOTHESIS (Nivel 2) actualizados.
+- Reglas de seguridad SIN cambios: no vector/dosis/uso humano; mutacion detectada != terapia segura.
+- 4 tests nuevos. `pytest -q tests` -> **303 passed, 0 fallos**.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_noninvasive_mutation_inference_engine (sangre/orina, sin adrenal)
 
 Pedido: detectar/inferir la mutacion del APA SIN adrenal, sin PET/Ga-68/AVS, sin tejido fresco

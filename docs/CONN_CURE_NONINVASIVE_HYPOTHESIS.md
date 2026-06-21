@@ -20,20 +20,21 @@ infiere **probabilidad** de APA KCNJ5-mutado / unilateralidad. NO confirma la mu
 - **Experimento:** panel LC-MS/MS sérico/urinario vs genotipo conocido (FFPE). Calibrar el corte local.
 - **Estado:** `MODERATE/HIGH_PROBABILITY_KCNJ5` (probabilidad, nunca exacto). Publicable, barato, sin PET/AVS.
 
-## Nivel 2 — Detección molecular dirigida (madurez BAJA, riesgo ALTO — aquí está la apuesta)
-**Claim:** plasma small EV/exosomas + LNA-ddPCR podría detectar hotspots KCNJ5 (G151R/L168R) en
-sangre. **research-only** hasta validación local.
-- **Predicción falsable:** en pacientes con mutación KCNJ5 confirmada en tejido, LNA-ddPCR sobre
-  plasma/sEV detecta la variante en una fracción medible de casos (tasa de detección).
-- **Modo de fallo (el real):** el cuello de botella NO es el ensayo (LNA-ddPCR alcanza VAF ~0.01–0.1%),
-  sino **si el alelo mutante llega al plasma** desde un adenoma pequeño/benigno, y si los sEV
-  adrenales realmente llevan ADN genómico con el hotspot (carga de ADN en sEV es debatida). Resultado
-  más probable: por debajo de detección en la mayoría → eso ya es un **negativo publicable**.
-  Un negativo en plasma **no descarta** la mutación (baja sensibilidad).
-- **Experimento:** validación de LOD/spike-in + pares **plasma-vs-FFPE** en mutación conocida →
-  medir tasa de detección real antes de declarar nada.
-- **Estado:** `EXACT_MUTATION_CONFIRMED` posible SOLO si ddPCR/NGS detecta, y `RESEARCH_ONLY` hasta
-  validar contra tejido.
+## Nivel 2 — Detección molecular dirigida (ACTUALIZADO 2026: evidencia temprana; riesgo MEDIO-ALTO)
+**Claim:** plasma small EV/exosomas + LNA-ddPCR detecta hotspots KCNJ5 (G151R/L168R) en sangre.
+**Estado:** `RESEARCH_ONLY_WITH_EARLY_EVIDENCE` (ya no SPECULATIVE puro).
+- **Evidencia temprana (reportada, 2026):** plataforma HGMS-3D chip + LNA-ddPCR; **LOD <=0.05% MAF**,
+  **sensibilidad ~64.58%**, **especificidad ~96.88%** en PA. *Métricas REPORTADAS de una sola
+  plataforma, no confirmadas de forma independiente.*
+- **Predicción falsable:** en pacientes con KCNJ5 confirmado en tejido, sEV+LNA-ddPCR detecta la
+  variante en ~65% de casos (tasa de detección a replicar localmente).
+- **Modo de fallo (sigue vigente):** sensibilidad ~65% → un **NEGATIVO no descarta** la mutación;
+  el desempeño **depende de plataforma / aislamiento de sEV / LOD / cohorte**; carga de ADN en sEV
+  variable. No es estándar clínico.
+- **Experimento:** validación local de LOD/spike-in + **cohorte pareada plasma-vs-FFPE** con mutación
+  conocida → reproducir sens/spec antes de afirmar.
+- **Estado de inferencia:** `EXACT_MUTATION_CONFIRMED` posible si sEV-LNA-ddPCR/NGS detecta, pero
+  `RESEARCH_ONLY` hasta validación clínica local contra tejido.
 
 ## Nivel 3 — Personalización (condicional al Nivel 2)
 **Claim:** si la mutación se detecta de forma reproducible, CONN-CURE puede personalizar candidatos
@@ -49,8 +50,9 @@ ni vector 100% seguro**; solo habilita la siguiente fase de validación.
 
 ## Lectura estratégica honesta
 - **Nivel 1** = ancla publicable de bajo riesgo (empezar aquí).
-- **Nivel 2** = apuesta de alto riesgo/alta recompensa; **ahí se concentra el riesgo del proyecto**;
-  el desenlace más probable es detección baja (negativo informativo).
+- **Nivel 2** = ACTUALIZADO: ya hay evidencia temprana (2026, sens~65%/spec~97%, LOD<=0.05% MAF) →
+  pasó de "apuesta a ciegas" a "lead reproducible-localmente". Riesgo MEDIO-ALTO (sens ~65% → negativo
+  no descarta; depende de plataforma/cohorte). La validación pareada plasma-vs-FFPE es el siguiente paso.
 - **Nivel 3** = aguas abajo, condicional, y aún detrás del gate de presentación + 6-gate de seguridad.
 
 Veredicto: hipótesis sólida y falsable. No es cura ni terapia; es un programa de investigación

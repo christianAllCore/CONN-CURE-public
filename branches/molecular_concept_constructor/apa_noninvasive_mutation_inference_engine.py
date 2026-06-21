@@ -53,10 +53,17 @@ LIQUID_BIOPSY = [
      "detects_somatic_apa": "low_sensitivity", "needs_hotspot": True, "tech": "ddPCR/NGS",
      "cost": "MEDIUM-HIGH", "latam": "MEDIUM", "sensitivity": "LOW", "specificity": "high if hotspot",
      "status": "RESEARCH_ONLY", "limits": "serum adds leukocyte contamination vs plasma"},
-    {"method": "plasma_small_EV_exosomes", "sample": "plasma", "exact_mutation_possible": "maybe",
-     "detects_somatic_apa": "research", "needs_hotspot": True, "tech": "sEV isolation + ddPCR",
-     "cost": "HIGH", "latam": "LOW-MEDIUM", "sensitivity": "DATA_GAP", "specificity": "DATA_GAP",
-     "status": "SPECULATIVE", "limits": "no robust APA sEV-mutation evidence; adrenal sEV cargo unproven"},
+    {"method": "plasma_small_EV_exosomes", "sample": "plasma", "exact_mutation_possible": True,
+     "detects_somatic_apa": "early_evidence", "needs_hotspot": True,
+     "tech": "HGMS-3D chip sEV isolation + LNA-ddPCR (KCNJ5 G151R/L168R)",
+     "cost": "HIGH", "latam": "LOW-MEDIUM",
+     "sensitivity": "~64.58% (reported)", "specificity": "~96.88% (reported)",
+     "reported_LOD": "<=0.05% MAF", "reported_sensitivity": "~64.58%", "reported_specificity": "~96.88%",
+     "evidence_year": 2026, "validation_needed": "plasma-vs-FFPE paired cohort (local)",
+     "status": "RESEARCH_ONLY_WITH_EARLY_EVIDENCE",
+     "limits": "NOT a clinical standard; requires local validation; a NEGATIVE does NOT exclude the "
+               "mutation; performance depends on platform / sEV isolation / LOD / cohort; must validate "
+               "vs FFPE/tissue. Reported metrics are from a single early platform, not independently confirmed."},
     {"method": "exosomal_RNA_miRNA", "sample": "plasma/urine", "exact_mutation_possible": False,
      "detects_somatic_apa": "indirect", "needs_hotspot": False, "tech": "RNA-seq/qPCR",
      "cost": "MEDIUM-HIGH", "latam": "LOW", "sensitivity": "DATA_GAP", "specificity": "DATA_GAP",
@@ -149,6 +156,21 @@ LATAM_ROUTES = [
 ]
 
 
+# Curated ranking of exact-detection routes WITHOUT entering the adrenal.
+RANKING_EXACT_DETECTION = [
+    {"rank": "A", "method": "plasma_small_EV_exosomes (HGMS-3D + LNA-ddPCR, KCNJ5 G151R/L168R)",
+     "status": "RESEARCH_ONLY_WITH_EARLY_EVIDENCE",
+     "note": "best non-invasive INVESTIGATIVE route; reported LOD<=0.05% MAF, sens~64.58%, spec~96.88% "
+             "(2026, single platform); negative does NOT exclude; validate vs FFPE"},
+    {"rank": "B", "method": "peripheral_plasma_cfDNA + ddPCR",
+     "status": "RESEARCH_ONLY", "note": "lower sensitivity (small benign adenoma sheds little)"},
+    {"rank": "C", "method": "urinary_cfDNA / urinary_exosomes",
+     "status": "SPECULATIVE", "note": "no APA-specific evidence yet"},
+    {"rank": "D", "method": "steroid fingerprint (18-oxocortisol)",
+     "status": "INFERENCE_ONLY", "note": "probability of KCNJ5/unilateral, NOT the exact mutation"},
+]
+
+
 def _hotspot_priority_rank() -> list[dict[str, Any]]:
     order = {"HIGHEST": 0, "MEDIUM": 1, "LOW-MEDIUM": 2, "LOW": 3}
     return sorted(HOTSPOTS, key=lambda h: order.get(h["priority"], 9))
@@ -164,12 +186,13 @@ def build_inference(inputs: dict[str, Any]) -> dict[str, Any]:
     f = inputs
     blockers: list[str] = []
     status = "RESEARCH_ONLY"
-    # Exact mutation ONLY from a detected variant (ddPCR/NGS).
-    if f.get("ddpcr_positive") or f.get("ngs_positive"):
+    # Exact mutation ONLY from a detected variant (ddPCR/NGS, incl. plasma sEV LNA-ddPCR).
+    if f.get("ddpcr_positive") or f.get("ngs_positive") or f.get("sev_lna_ddpcr_positive"):
         klass = "EXACT_MUTATION_CONFIRMED"
         status = "CLINICALLY_VALIDATED" if f.get("clinically_validated") else "RESEARCH_ONLY"
         if status == "RESEARCH_ONLY":
-            blockers.append("research-only until clinically validated vs tissue")
+            blockers.append("research-only until clinically validated vs tissue (incl. early-evidence "
+                            "plasma sEV LNA-ddPCR: negative does NOT exclude; needs plasma-vs-FFPE cohort)")
     elif f.get("steroid_18oxo_high") and f.get("steroid_panel_kcnj5_pattern"):
         klass = "HIGH_PROBABILITY_KCNJ5"
         blockers.append("probability only — steroid fingerprint cannot confirm the exact mutation")
@@ -228,26 +251,28 @@ def build_summary() -> dict[str, Any]:
         "liquid_biopsy": LIQUID_BIOPSY, "steroids": STEROIDS,
         "hotspot_panel": _hotspot_priority_rank(), "latam_routes": LATAM_ROUTES,
         "vector_safety_gate": vector_safety_gate(),
-        "ranking_exact_detection": [m["method"] for m in sorted(
-            LIQUID_BIOPSY, key=lambda m: 0 if m["exact_mutation_possible"] is True else 1)
-            if m["detects_somatic_apa"] not in (False,)],
+        "ranking_exact_detection": [dict(r) for r in RANKING_EXACT_DETECTION],
         "ranking_kcnj5_inference": [s["biomarker"] for s in STEROIDS if s["infer"] in ("yes", "yes (ML profile)")],
         "green_allowed": False, "lab_ready_allowed": False,
         "verdict": L(
-            "No se puede CONFIRMAR la mutacion somatica del APA sin tejido de forma fiable hoy: el cfDNA "
-            "periferico tiene sensibilidad BAJA (adenoma pequeno/benigno), sEV/exosomas y orina son "
-            "SPECULATIVE/research, y AVS-cfDNA es invasivo. La ruta no invasiva mas util HOY es la HUELLA "
-            "ESTEROIDEA (18-oxocortisol/18-OH-cortisol por LC-MS/MS) -> probabilidad de KCNJ5/unilateral, "
-            "NUNCA mutacion exacta. ddPCR de KCNJ5 G151R/L168R es la tecnica barata ideal, pero necesita "
-            "una muestra que realmente lleve la variante (tejido/FFPE; en sangre periferica = research/baja "
-            "sensibilidad). Germline = solo PA familiar. Detectar la mutacion NO da un vector seguro.",
-            "You cannot reliably CONFIRM the APA somatic mutation without tissue today: peripheral cfDNA "
-            "has LOW sensitivity (small benign adenoma), sEV/exosomes and urine are SPECULATIVE/research, "
-            "and AVS-cfDNA is invasive. The most useful non-invasive route TODAY is the STEROID FINGERPRINT "
-            "(18-oxocortisol/18-OH-cortisol by LC-MS/MS) -> KCNJ5/unilateral probability, NEVER the exact "
-            "mutation. ddPCR of KCNJ5 G151R/L168R is the ideal cheap technique, but needs a sample that "
-            "actually carries the variant (tissue/FFPE; peripheral blood = research/low sensitivity). "
-            "Germline = familial PA only. Detecting the mutation does NOT yield a safe vector."),
+            "ACTUALIZADO (2026): la deteccion exacta no invasiva ya NO es pura especulacion. Plasma sEV/"
+            "exosomas + LNA-ddPCR (plataforma HGMS-3D) reporta deteccion de hotspots KCNJ5 G151R/L168R con "
+            "LOD<=0.05% MAF, sens~64.58% / spec~96.88% -> clasificado RESEARCH_ONLY_WITH_EARLY_EVIDENCE "
+            "(la mejor ruta investigativa no invasiva). PERO: no es estandar clinico, un NEGATIVO no "
+            "descarta la mutacion (sens ~65%), depende de plataforma/aislamiento/LOD/cohorte, y debe "
+            "validarse contra FFPE/tejido local. El cfDNA periferico simple sigue con sensibilidad BAJA; "
+            "orina = speculative; AVS-cfDNA invasivo. La HUELLA ESTEROIDEA (18-oxocortisol) sigue siendo "
+            "inferencia de subtipo, NUNCA mutacion exacta. Germline = solo PA familiar. Detectar la "
+            "mutacion NO da un vector seguro (gate de 6 puntos).",
+            "UPDATED (2026): non-invasive exact detection is no longer pure speculation. Plasma sEV/exosomes "
+            "+ LNA-ddPCR (HGMS-3D platform) reports KCNJ5 G151R/L168R hotspot detection with LOD<=0.05% MAF, "
+            "sens~64.58% / spec~96.88% -> classified RESEARCH_ONLY_WITH_EARLY_EVIDENCE (best non-invasive "
+            "investigative route). BUT: not a clinical standard, a NEGATIVE does NOT exclude the mutation "
+            "(~65% sens), depends on platform/isolation/LOD/cohort, and must be validated vs local FFPE/"
+            "tissue. Simple peripheral cfDNA remains LOW sensitivity; urine = speculative; AVS-cfDNA "
+            "invasive. The STEROID FINGERPRINT (18-oxocortisol) remains subtype inference, NEVER the exact "
+            "mutation. Germline = familial PA only. Detecting the mutation does NOT yield a safe vector "
+            "(6-point gate)."),
     }
 
 
@@ -300,10 +325,14 @@ def write_reports() -> dict[str, Any]:
         f"{g['known_mutation_means_safe_vector']}\n\nRequirements before ANY attack concept:\n" +
         "\n".join(f"- {r}" for r in g["requirements_before_any_attack_concept"]) +
         f"\n\n{g['note']}")
+    rank_md = "\n".join(f"- {r['rank']}) {r['method']} [{r['status']}] — {r['note']}"
+                        for r in s["ranking_exact_detection"])
     execm = (f"# APA non-invasive mutation inference — executive\n\n> {s['disclaimer']}\n\n{s['verdict']}\n\n"
-             "**Cheapest useful route:** steroid fingerprint (18-oxocortisol, LC-MS/MS) = KCNJ5/unilateral "
-             "PROBABILITY. **Ideal cheap exact-detection tech:** ddPCR KCNJ5 G151R/L168R — but needs a "
-             "variant-carrying sample (tissue/FFPE; peripheral blood = research/low sensitivity). "
+             "## Exact-detection ranking (without entering the adrenal)\n" + rank_md + "\n\n"
+             "**Cheapest useful route TODAY:** steroid fingerprint (18-oxocortisol, LC-MS/MS) = KCNJ5/"
+             "unilateral PROBABILITY. **Best non-invasive INVESTIGATIVE exact-detection (2026):** plasma "
+             "sEV + LNA-ddPCR for KCNJ5 G151R/L168R (LOD<=0.05% MAF, sens~64.58%, spec~96.88%) — "
+             "RESEARCH_ONLY_WITH_EARLY_EVIDENCE; a negative does NOT exclude; validate vs FFPE. "
              "**Germline = familial only. Detecting the mutation != safe vector.**\n")
     _md(REPORTS / "APA_NONINVASIVE_MUTATION_EXECUTIVE.md", execm)
     _md(EXEC_MD, execm)

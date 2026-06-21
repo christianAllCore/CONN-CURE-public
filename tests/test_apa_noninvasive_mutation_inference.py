@@ -48,6 +48,36 @@ def test_plasma_cfDNA_low_sensitivity_research_only() -> None:
     assert "LOW" in bm["peripheral_plasma_cfDNA"]["sensitivity"].upper()
 
 
+def test_sev_lna_ddpcr_is_early_evidence_not_speculative() -> None:
+    bm = {x["method"]: x for x in m.LIQUID_BIOPSY}
+    sev = bm["plasma_small_EV_exosomes"]
+    assert sev["status"] == "RESEARCH_ONLY_WITH_EARLY_EVIDENCE"
+    assert sev["status"] != "SPECULATIVE"
+    # reported metrics recorded (as reported, with caveats)
+    assert sev["reported_LOD"] == "<=0.05% MAF"
+    assert sev["reported_sensitivity"] == "~64.58%"
+    assert sev["reported_specificity"] == "~96.88%"
+    assert sev["evidence_year"] == 2026
+    assert "FFPE" in sev["validation_needed"]
+    # honesty caveats preserved
+    assert "NEGATIVE" in sev["limits"].upper() and "clinical standard" in sev["limits"].lower()
+
+
+def test_sev_lna_ddpcr_positive_is_exact_but_research_only() -> None:
+    r = m.build_inference({"sev_lna_ddpcr_positive": True})
+    assert r["classification"] == "EXACT_MUTATION_CONFIRMED"
+    assert r["status"] == "RESEARCH_ONLY"
+    assert r["research_use_only"] is True
+
+
+def test_exact_detection_ranking_puts_sev_first_steroid_last() -> None:
+    rk = m.RANKING_EXACT_DETECTION
+    assert rk[0]["rank"] == "A" and "exosom" in rk[0]["method"].lower()
+    assert rk[0]["status"] == "RESEARCH_ONLY_WITH_EARLY_EVIDENCE"
+    assert rk[-1]["rank"] == "D" and "steroid" in rk[-1]["method"].lower()
+    assert rk[-1]["status"] == "INFERENCE_ONLY"
+
+
 def test_no_vector_no_dose_no_human_use() -> None:
     assert m.GUARD["designs_vector"] is False
     assert m.GUARD["proposes_dose"] is False
