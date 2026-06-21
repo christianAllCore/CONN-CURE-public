@@ -1,5 +1,33 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_holy_grail_target_engine (target discovery + proteccion organos)
+
+Pedido: buscar el "santo grial" = blanco en APA mutado y NO en organos vitales, o vulnerabilidad
+(synthetic lethality), o especificidad inmune (neoantigeno), o delivery/prodrug. Target-discovery,
+distinto de repurposing. Offline+tests primero; online-gentle 1 query.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_holy_grail_target_engine.py`: KB curada de 12
+  blancos/estrategias por ruta A-G con matriz de expresion en 6 organos vitales, HOLY_GRAIL_SCORE
+  (enriquecimiento APA-mutante + druggability + synthetic-lethality + safety + delivery + wetlab +
+  evidencia - penalizaciones por organo vital/esencial/missing/patch), clasificacion A-G. GPU
+  manifest (PREPARED_NOT_RUN). Modos offline/report/online-gentle --query/prepare-gpu-jobs.
+  Reusa taxonomia de errores + cache de v2.
+- Resultado: A=0 (no hay santo grial small-molecule), F=1 (neoantigeno), B=5 (delivery-required:
+  HTR4/MC2R/KCNJ5/CACNA1D/CYP11B2-prodrug), C=1 (CYP11B2 supresion), G=3 (synthetic lethality
+  hipotesis + NR4A node), E=2 (ATP1A1/ATP2B3 esenciales high-risk). run_status PARTIAL_TARGET_DISCOVERY,
+  **scientific_verdict=NO_HOLY_GRAIL_TARGET_FOUND, best_route=immune_neoantigen**.
+- Online-gentle 1 query EuropePMC -> OK (cache). NUEVO `tests/test_apa_holy_grail_target_engine.py` (9).
+  Process Center: paso + reporte. Reports gitignored; exec MD en docs/. `pytest -q tests` -> **273 passed**.
+
+INSIGHT HONESTO CLAVE: TODO blanco PROTEICO se comparte con algun organo vital. La UNICA senal
+verdaderamente APA-especifica es el NEOANTIGENO de la mutacion (solo existe en el tumor) -> pero es
+ruta INMUNE (MS-immunopeptidomica + celulas T), no cura de molecula pequena, y no validada. CYP11B2
+= supresion. Canales/bombas mutados = en corazon/cerebro -> selectividad-mutante o delivery (no
+resuelto). Primer experimento: MS-immunopeptidomica APA + H295R/HAC15. Conecta con neoantigen_catalog.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_discovery_pipeline (gates de organo + A-F + veredicto)
 
 Pedido: pipeline con "doble llave" (ataque + proteccion de organos), CURE_PLAUSIBILITY, A-F,

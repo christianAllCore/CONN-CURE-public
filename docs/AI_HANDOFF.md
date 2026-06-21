@@ -3841,3 +3841,35 @@ VEREDICTO (conservador): NO hay candidato disease-modifying para APA. Supresores
 experimento racional = H295R/HAC15 (aldosterona + CYP11B2 vs CYP11B1). NOTA META para Codex/usuario:
 este es el 4o "motor definitivo" pedido y el veredicto NO cambia con mas codigo — el cuello de
 botella es wet-lab/biologia, no software. de_novo NCE fuera; uso humano/dosis prohibidos.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_holy_grail_target_engine (target discovery + proteccion organos)
+
+Pedido: buscar el "santo grial" — blanco en APA mutado y NO en organos vitales, o synthetic
+lethality, o neoantigeno inmune, o delivery/prodrug. (target-discovery, no repurposing.)
+
+- **NUEVO `branches/molecular_concept_constructor/apa_holy_grail_target_engine.py`**: DRIVER_MAP +
+  KB curada de 12 blancos/estrategias por ruta A-G. Matriz de expresion en 6 organos vitales
+  (heart/brain/kidney/liver/intestine/adrenal_normal). HOLY_GRAIL_SCORE (APA-mutant enrichment +
+  druggability + synthetic-lethality + organ-safety + delivery + wetlab + evidence - vital-organ -
+  adrenal-essentiality - essential-target - missing - patch). Clasificacion A-G:
+  A_HOLY_GRAIL (exige enriquecido-mutante + bajo organo vital + druggable + evidencia fuerte = 0),
+  B_DELIVERY_REQUIRED (HTR4/MC2R/KCNJ5/CACNA1D/CYP11B2-prodrug), C_ALDOSTERONE_SUPPRESSION (CYP11B2),
+  E_HIGH_RISK_ESSENTIAL (ATP1A1/ATP2B3), F_IMMUNE_NEOANTIGEN (peptidos de mutacion), G_INSUFFICIENT
+  (synthetic-lethality Ca-overload/Wnt + NR4A node). GPU manifest PREPARED_NOT_RUN. Modos CLI
+  offline/report/online-gentle --query/prepare-gpu-jobs. Taxonomia errores + cache reusados de v2.
+- Resultado offline/online-gentle: run_status PARTIAL_TARGET_DISCOVERY,
+  scientific_verdict=NO_HOLY_GRAIL_TARGET_FOUND, best_route=immune_neoantigen.
+  Online-gentle 1 query EuropePMC -> OK (cache).
+- **NUEVO `tests/test_apa_holy_grail_target_engine.py`** (9): CYP11B2=supresion, ATP1A1/B3=essential,
+  HTR4=delivery (heart/brain HIGH), neoantigeno=immune + unico con organos NONE, verdict
+  NO_HOLY_GRAIL + best_route immune, GPU PREPARED_NOT_RUN, offline query NOT_QUERIED, reportes.
+- Process Center: paso + reporte. Reportes gitignored; exec MD en docs/. `pytest -q tests` -> **273 passed**.
+
+INSIGHT (entregable): TODO blanco PROTEICO se comparte con un organo vital -> NO hay santo grial de
+molecula pequena. La UNICA senal verdaderamente APA-especifica es el NEOANTIGENO de la mutacion
+(solo en el tumor) -> ruta INMUNE (MS-immunopeptidomica + T-cell), no cura small-molecule, no
+validada. Esto valida la intuicion original del usuario (atacar lo que solo existe en la celula
+enferma) y conecta con neoantigen_catalog. Primer experimento: MS-immunopeptidomica APA + H295R/HAC15.
+META: 5o motor; el veredicto sigue siendo wet-lab/biologia, no software.

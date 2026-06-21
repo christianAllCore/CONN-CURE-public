@@ -138,3 +138,4 @@ research_workflows/reports/apa_drug_hunter_v2.csv
 branches/molecular_concept_constructor/cache/
 # Reportes regenerables del pipeline de descubrimiento APA
 research_workflows/reports/apa_drug_discovery/
+research_workflows/reports/apa_holy_grail/
