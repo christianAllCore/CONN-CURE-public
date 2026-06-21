@@ -3807,3 +3807,37 @@ nuevo/caro/NO-LATAM y reduce produccion no masa; los genericos mecanisticos (mac
 Cav1.3/CACNA1D, niclosamida/Wnt) son HIPOTESIS sin prueba en APA; los MRA son PARCHE. Veredicto:
 todavia NO hay candidato listo para wet-lab; hay hipotesis mecanisticas para revision experta.
 El paso que cuida la vida sigue siendo humano: endocrinologo (PA tratable hoy). de_novo NCE fuera.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_discovery_pipeline (organ-protection gates + A-F + veredicto)
+
+Pedido: pipeline "doble llave" (ataque + proteccion de organos), CURE_PLAUSIBILITY con subscores,
+A-F, GPU manifest, modos CLI, status honesto. Offline+tests+reportes primero; online-gentle CYP11B2.
+
+- **NUEVO `branches/molecular_concept_constructor/apa_drug_discovery_pipeline.py`**: REUSA el KB de
+  apa_drug_hunter_v2 (no duplica hechos) + `TARGET_MAP` (drivers + counter-targets, flag essential).
+  Matriz de PROTECCION DE ORGANOS por candidato: heart_hERG_QT, cardiac_calcium_Cav1.2, brain_BBB_CNS,
+  kidney_potassium, liver_CYP_DILI, cortisol_CYP11B1, adrenal_selectivity, essential_target. Score
+  `CURE_PLAUSIBILITY` con subscores (TARGET_ATTACK/APA_SELECTIVITY/ALDO_SUPP/ORGAN_PROTECTION/WETLAB/
+  CLINICAL/LATAM/CYP11B2_SELECTIVITY) menos TOXICITY/PATCH/MISSING_DATA; RED->0. Clasificacion A-F
+  ESTRICTA: A exige evidencia de modificar el adenoma (0 candidatos); **baxdrostat=B
+  (ALDOSTERONE_SUPPRESSION_STRONG), NUNCA cura** (regla del spec); F = falta gate critico
+  (lorundrostat hERG DATA_GAP). GPU job manifest PREPARED_NOT_RUN (--mode prepare-gpu-jobs; default
+  --no-gpu). Modos CLI: offline (default) / online-gentle --bucket / report / prepare-gpu-jobs.
+  Taxonomia de errores + cache reusados de apa_drug_hunter_v2 (HTTP error != 0).
+- Resultado offline: B=1, E=8, F=1, C=3, D=5. run_status=DEGRADED_SAFETY_GATES,
+  scientific_verdict=NO_DISEASE_MODIFYING_CANDIDATE_FOUND. Online-gentle CYP11B2 -> CHEMBL2722
+  (cache), run_status DEGRADED_SAFETY_GATES (1 bucket no basta). Reportes en
+  research_workflows/reports/apa_drug_discovery/ (gitignored) + exec MD en docs/ (tracked).
+- **NUEVO `tests/test_apa_drug_discovery_pipeline.py`** (12): offline!=CLEAN, baxdrostat=B-not-cure,
+  MRA=patch, metyrapona/osilodrostat/hERG-mock/ATP1A1-mock=D, Cav1.2-liability penalizado, no-evidence
+  no-top, CYP11B2-selectivo>parche, RED->score 0, verdict NO_DISEASE_MODIFYING, CLEAN_SUCCESS solo si
+  todos los criticos resuelven, GPU PREPARED_NOT_RUN, reportes generados.
+- Process Center: paso + reporte. `pytest -q tests` -> **264 passed, 0 fallos** (300s).
+
+VEREDICTO (conservador): NO hay candidato disease-modifying para APA. Supresores CYP11B2-selectivos
+(B) son nuevos/caros/NO-LATAM; genericos mecanisticos = E; MRA = parche; varios D toxicos. Primer
+experimento racional = H295R/HAC15 (aldosterona + CYP11B2 vs CYP11B1). NOTA META para Codex/usuario:
+este es el 4o "motor definitivo" pedido y el veredicto NO cambia con mas codigo — el cuello de
+botella es wet-lab/biologia, no software. de_novo NCE fuera; uso humano/dosis prohibidos.

@@ -1,5 +1,33 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_discovery_pipeline (gates de organo + A-F + veredicto)
+
+Pedido: pipeline con "doble llave" (ataque + proteccion de organos), CURE_PLAUSIBILITY, A-F,
+GPU manifest, modos CLI, status honesto. Offline+tests+reportes primero; online-gentle solo CYP11B2.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_drug_discovery_pipeline.py`: REUSA el KB de
+  apa_drug_hunter_v2 (no duplica) + target_map (drivers + counter-targets esenciales). Matriz de
+  PROTECCION DE ORGANOS por candidato (hERG/QT, Cav1.2 cardiaco, BBB/CNS, K+/renal, higado/CYP,
+  cortisol/CYP11B1, selectividad adrenal, target esencial ATP1A1/ATP2B3). CURE_PLAUSIBILITY con
+  subscores (RED->0; parche penalizado). Clasificacion A-F ESTRICTA: A exige evidencia de
+  modificar el adenoma -> 0 candidatos; **baxdrostat=B (supresion), NUNCA cura**. GPU job manifest
+  (PREPARED_NOT_RUN, --mode prepare-gpu-jobs). Modos CLI offline/online-gentle/report/prepare-gpu.
+  Taxonomia de errores + cache reusados de v2.
+- Resultado offline: B=1 (baxdrostat), E=8, F=1 (lorundrostat, hERG DATA_GAP), C=3 (parche),
+  D=5 (toxico). run_status=DEGRADED_SAFETY_GATES, **scientific_verdict=NO_DISEASE_MODIFYING_CANDIDATE_FOUND**.
+- Online-gentle CYP11B2 -> resuelto (cache), run_status DEGRADED_SAFETY_GATES (1 bucket no basta).
+- NUEVO `tests/test_apa_drug_discovery_pipeline.py` (12). Process Center: paso + reporte. Cache +
+  reports dir gitignored; exec MD en docs/. `pytest -q tests` -> **264 passed, 0 fallos**.
+
+VEREDICTO CIENTIFICO (conservador, entregable): NO hay candidato disease-modifying para APA. Lo
+mejor son supresores de aldosterona (CYP11B2-selectivos B) nuevos/caros/NO-LATAM; genericos
+mecanisticos = E; MRA = parche; varios toxicos (D). Primer experimento racional = H295R/HAC15 con
+medicion de aldosterona + comparacion CYP11B2/CYP11B1. Mas codigo NO cambiara este veredicto; el
+cuello de botella es wet-lab/biologia. El paso que cuida la vida del usuario sigue siendo humano.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_drug_hunter_v2 (caza honesta A-E de farmacos existentes)
 
 Pedido: estrategia rigurosa/honesta para ver si existe un farmaco existente disease-modifying
