@@ -4039,3 +4039,26 @@ hla_*, presentation_ms_status, tcell_assay_status) -> bridge -> estrategia neoan
 APA queda cerrado end-to-end: firma no invasiva -> mutacion -> neoantigeno -> (gates: HLA/NetMHCpan/MS/T-cell/
 off-target/etica). SIGUIENTE: cuando haya secuencia UniProt local (branches/neoantigen_catalog/sequences/)
 o NetMHCpan, el bridge genera ventanas reales y binding con provenance en vez de NEEDS_*.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_neoantigen_sequence_and_prediction_preparer (desbloquea NEEDS_*)
+
+Desbloquea los NEEDS_* del bridge SIN inventar datos.
+- NUEVO `branches/neoantigen_catalog/sequences/` (README.md como colocar FASTA + uniprot_manifest.csv,
+  6 genes MISSING_FASTA). *.fasta gitignored; README+manifest versionados.
+- NUEVO `branches/molecular_concept_constructor/apa_neoantigen_sequence_and_prediction_preparer.py`:
+  build_manifest (MISSING_FASTA/FASTA_PRESENT) · validate_mutation_against_sequence (NEEDS_SEQUENCE/
+  SEQUENCE_MISMATCH/MUTATION_POSITION_VALIDATED/INDEL_SUPPORT_LIMITED) · generate_windows (envuelve
+  bridge.generate_mutation_spanning_peptides, 8-11mer) · prepare_netmhcpan_jobs (NEEDS_HLA_TYPING/
+  INVALID_HLA_FORMAT/PREPARED_NEEDS_NETMHCPAN; binding nunca inventado) · prepare_blast_jobs
+  (NEEDS_HUMAN_PROTEOME_DB/NEEDS_BLAST). Reportes: sequence_manifest_status / mutation_validation_status /
+  mutation_spanning_peptides .csv + netmhcpan_input_peptides/hla .txt + netmhcpan_jobs.json +
+  blastp_query_peptides.fasta + blast_jobs.json + executive (+docs). CLI --out/--hla/--proteome-db.
+  Reusa neoantigen_catalog.UNIPROT/RECURRENT_DRIVERS + bridge._load_local_sequence/_HLA_RE. 11 tests.
+  Process Center + executive + gitignore. `pytest -q tests` -> **352 passed**.
+
+ESTADO ACTUAL del embudo: sin FASTA, 4 peptidos conocidos del proyecto fluyen a jobs NetMHCpan; el resto
+NEEDS_SEQUENCE. SIGUIENTE concreto para el usuario: descargar los 6 FASTA UniProt a sequences/ (links en
+el README) -> el preparer valida mutaciones y genera ventanas reales; luego correr NetMHCpan/MHCflurry y
+tener un proteoma humano local para BLAST. El software ya no es el cuello de botella aqui.

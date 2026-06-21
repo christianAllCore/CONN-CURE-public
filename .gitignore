@@ -145,3 +145,6 @@ research_workflows/reports/apa_noninvasive_mutation/
 research_workflows/reports/apa_natural_product/
 research_workflows/reports/apa_blood_signature/
 research_workflows/reports/apa_blood_to_neoantigen/
+research_workflows/reports/apa_neoantigen_sequence_preparer/
+# UniProt FASTAs son datos de referencia externos (pesados): no versionar; README+manifest si.
+branches/neoantigen_catalog/sequences/*.fasta

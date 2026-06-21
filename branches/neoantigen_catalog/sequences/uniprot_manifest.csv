@@ -1,0 +1,7 @@
+gene,uniprot_id,expected_protein_name,fasta_filename,status,notes
+KCNJ5,P48544,G protein-activated inward rectifier potassium channel 4 (GIRK4),P48544.fasta,MISSING_FASTA,download from UniProt; most frequent APA driver (G151R/L168R)
+CACNA1D,Q01668,Voltage-dependent L-type calcium channel subunit alpha-1D (Cav1.3),Q01668.fasta,MISSING_FASTA,download from UniProt; dispersed hotspots
+ATP1A1,P05023,Sodium/potassium-transporting ATPase subunit alpha-1,P05023.fasta,MISSING_FASTA,download from UniProt
+ATP2B3,Q16720,Plasma membrane calcium-transporting ATPase 3 (PMCA3),Q16720.fasta,MISSING_FASTA,in-frame indels -> INDEL_SUPPORT_LIMITED
+CTNNB1,P35222,Catenin beta-1,P35222.fasta,MISSING_FASTA,download from UniProt; exon-3 hotspots
+CACNA1H,O95180,Voltage-dependent T-type calcium channel subunit alpha-1H (Cav3.2),O95180.fasta,MISSING_FASTA,download from UniProt; subset of APA

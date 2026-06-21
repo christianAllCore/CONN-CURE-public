@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_neoantigen_sequence_and_prediction_preparer (desbloquea NEEDS_*)
+
+Pedido: infraestructura para desbloquear NEEDS_SEQUENCE/NEEDS_NETMHCPAN/NEEDS_BLAST del bridge, sin
+inventar datos. NO motor exploratorio.
+
+Hecho:
+- NUEVO `branches/neoantigen_catalog/sequences/` con README.md (que FASTA poner, de donde, validacion) +
+  uniprot_manifest.csv (6 genes, status MISSING_FASTA). FASTAs gitignored (*.fasta); README+manifest versionados.
+- NUEVO `branches/molecular_concept_constructor/apa_neoantigen_sequence_and_prediction_preparer.py`
+  (6 modulos): sequence manager (build_manifest -> MISSING_FASTA/FASTA_PRESENT), mutation validator
+  (validate_mutation_against_sequence -> NEEDS_SEQUENCE/SEQUENCE_MISMATCH/MUTATION_POSITION_VALIDATED/
+  INDEL_SUPPORT_LIMITED), peptide window generator (envuelve bridge.generate_mutation_spanning_peptides,
+  8-11mer), NetMHCpan input preparer (prepare_netmhcpan_jobs -> NEEDS_HLA_TYPING/INVALID_HLA_FORMAT/
+  PREPARED_NEEDS_NETMHCPAN; binding NEEDS_NETMHCPAN nunca inventado), BLAST input preparer (fasta + jobs;
+  NEEDS_HUMAN_PROTEOME_DB/NEEDS_BLAST), reportes (7) + executive. CLI (--out/--hla/--proteome-db).
+  Reusa neoantigen_catalog.UNIPROT/RECURRENT_DRIVERS + bridge._load_local_sequence/_HLA_RE.
+- Sin FASTA real: 4 peptidos conocidos del proyecto (CPEGIILRL/FLAMAVDNL/GVLSGEFLK/RWIGAILCF) fluyen a
+  jobs NetMHCpan; el resto NEEDS_SEQUENCE. Smoke usa secuencia SINTETICA (no finge ser UniProt) para G151R.
+- NUEVO `tests/test_apa_neoantigen_sequence_preparer.py` (11). Process Center + executive + gitignore.
+  `pytest -q tests` -> **352 passed, 0 fallos**.
+
+VEREDICTO: no valida neoantigenos; solo desbloquea generacion reproducible de peptidos reales y prepara
+jobs HLA/BLAST. Prediccion != presentacion; presentacion != terapia. Falta: que el usuario coloque los
+FASTA en sequences/ (entonces validan mutaciones y generan ventanas reales) + NetMHCpan/proteoma local.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_signature_to_neoantigen_bridge (puente firma->neoantigeno)
 
 Pedido: puente entre el pipeline de sangre/orina/saliva y la rama neoantigen_catalog, con tiering
