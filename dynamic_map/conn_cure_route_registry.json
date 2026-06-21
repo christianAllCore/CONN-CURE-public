@@ -717,6 +717,58 @@
       ],
       "enabled": true,
       "notes": "Constructor de arquetipos, no de moleculas fabricables. Mantiene lab_ready=False y bloquea cualquier salida accionable."
+    },
+    {
+      "route_id": "drug_repurposing_selectivity",
+      "route_name": "Reposicionamiento + selectividad de genericos",
+      "route_goal": "Reunir hipotesis de farmacos genericos (macrolido/KCNJ5, Cav1.3/CACNA1D, metformina/mTOR, niclosamida/Wnt) y pasarlas por gates de seguridad por organo + triaje RDKit, sin GREEN, sin estructuras/dosis/sintesis.",
+      "inputs": [
+        "Drivers de APA (KCNJ5/CACNA1D/CTNNB1/mTOR)",
+        "Contra-blancos (hERG/KCNH2, CYP11B1)",
+        "Literatura abierta (Europe PMC) y bioactividad ChEMBL",
+        "Descriptores RDKit de compuestos conocidos"
+      ],
+      "outputs": [
+        "Dossier de hipotesis de reposicionamiento (AMBER/RED/DATA_GAP)",
+        "Tabla de gates por organo por candidato",
+        "Triaje RDKit y vecindario de scaffolds conocidos",
+        "Factibilidad LATAM categorica + bloqueadores"
+      ],
+      "scoring_dimensions": [
+        "per_organ_safety",
+        "driver_selectivity",
+        "cortisol_preservation",
+        "evidence_strength",
+        "latam_feasibility"
+      ],
+      "safety_gates": [
+        "no_green",
+        "herg_red_blocks",
+        "cyp11b1_cortisol_unresolved_blocks",
+        "htr4_only_never_top",
+        "no_smiles",
+        "no_dose",
+        "expert_review_only"
+      ],
+      "maturity_level": "repurposing_dossier_v1",
+      "dependencies": [
+        "molecular_concept_constructor",
+        "literature_evidence",
+        "diagnostic_stratification"
+      ],
+      "visualization_color": "#f59e0b",
+      "visualization_color_label": "amber_repurposing",
+      "icon": "RX",
+      "current_status": "DATA_AVAILABLE",
+      "current_priority": "high",
+      "badges": [
+        "no-green",
+        "lab-ready-false",
+        "latam-generic",
+        "expert-review"
+      ],
+      "enabled": true,
+      "notes": "Dossier de revision experta de genericos. Macrolido/KCNJ5 y Cav1.3/CACNA1D = AMBER con evidencia real; metformina DATA_GAP (cortisol); estatina RED. Sin docking (smina no instalado)."
     }
   ]
 }

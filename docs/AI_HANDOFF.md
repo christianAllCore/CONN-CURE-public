@@ -3569,3 +3569,49 @@ Pendiente / OFFER (sin cambios): route card dedicada (guidance ES/EN + STOP/GO l
 nodo registry); ROUTE_GUIDANCE acoplado a ladders por contrato -> pasada verificada aparte.
 Para HTVS real haria falta: instalar smina + bajar tranches ZINC + estructura/modelo HTR4;
 pero recordar que docking != selectividad y NCE != accesible-LATAM.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): "HAZ TODO" = scaffold (A+D) + universe (B) + route card (C)
+
+Gemini pidio un `de_novo_evolver` (RECAP/BRICS -> generar NCEs -> rankear por afinidad -> CSV de
+100 SMILES). RECHAZADO con razones (registrado para Codex):
+1. "afinidad teorica" sin docking/estructura = numero FABRICADO.
+2. emitir 100 SMILES nuevos = emitir estructuras accionables -> viola AI_DECISIONS #16 y el guard
+   `emits_smiles=False` del core.
+3. "aniquilar el adenoma / NCE que destruye" = claim prohibido.
+4. los dos prompts se contradicen (uno pide SMILES, el otro los prohibe).
+5. un NCE nuevo es lo MAS caro/lento = lo OPUESTO a accesible-LATAM.
+El usuario dijo "HAZ TODO" sobre las 4 alternativas honestas. Hecho:
+
+- **(A+D) NUEVO `branches/molecular_concept_constructor/scaffold_neighborhood.py`**: RDKit
+  Bemis-Murcko + BRICS sobre leads CONOCIDOS (cinarizina/metformina/niclosamida). Salida:
+  familia de scaffold (label curado) + scaffold_hash NO reversible (sha1[:12], NO es SMILES) +
+  conteos de anillos/atomos + n_brics. NUNCA emite estructura/SMILES (test lo verifica:
+  ningun _INPUT_SMILES aparece en el output). Vecinos = APROBADOS conocidos (flunarizina junto a
+  cinarizina; phenformin/buformin; oxyclozanide) + similitud ChEMBL real (opt-in, graceful).
+- **(B) NUEVO `molecular_universe_search.py`**: orquestador honesto de la cascada de 9 etapas.
+  Cada etapa marca su disponibilidad REAL (RDKit DONE; generativo/docking/ZINC = NOT_AVAILABLE;
+  etapa X_generative_de_novo = NOT_AVAILABLE por politica + sin tools). Agrega candidatos REALES
+  de selectivity + chemical_space (14). build_branch_status para dynamic_status. Ningun GREEN.
+- **(C) Route card dedicada `drug_repurposing_selectivity`**:
+  - `gui/route_guidance.py`: ROUTE_GUIDANCE + ROUTE_GUIDANCE_EN (lenguaje conservador, botones
+    reusan labels existentes; el boton STOP/GO lo inyecta get_guidance).
+  - `gui/validation_ladders.py`: VALIDATION_LADDERS_ES + _EN (3 pasos, GREEN prohibido, texto
+    conservador).
+  - `dynamic_map/conn_cure_route_registry.json`: nodo nuevo (aparece en franja "Rutas
+    adicionales"; status_builder le hace bloque base).
+  - `gui/discovery_map_panel.py`: ROUTE_EXEC_STEPS con 4 pasos reales (selectivity, chemical_space,
+    scaffold, universe). NO se toco ROUTE_FLOW_LABELS (contrato `len==16`) ni ROUTE_STAGE.
+  - `gui/process_center_panel.py`: pasos + reportes para scaffold y universe.
+- Tests: NUEVO `tests/test_scaffold_and_universe.py` (4).
+
+Verificacion: `python -m json.tool registry` OK; `python -m py_compile` OK; afectados
+(ui_conservative_audit/route_guidance/validation_ladders/gui_design_contract/scaffold_universe)
+43 passed; **completa `pytest -q tests` -> 226 passed, 0 fallos** (252s).
+Fix durante el camino: el test ui_conservative_audit exige que una ruta con
+`has_computational_steps=True` + boton exec tenga pasos reales en ROUTE_EXEC_STEPS -> se anadieron.
+
+Estado: la deuda de la route card queda CERRADA (card + ladder + registry + exec + Process Center).
+de_novo NCE sigue fuera por las 5 razones de arriba. Siguiente real = humano: llevar
+macrolido/KCNJ5 y cinarizina/Cav1.3 a un investigador de aldosteronismo.

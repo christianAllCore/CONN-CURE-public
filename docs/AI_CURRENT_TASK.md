@@ -1,5 +1,29 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): "HAZ TODO" = A+B+C+D (scaffold + universe + route card + ChEMBL)
+
+Pedido: de_novo NCE evolver (RECHAZADO: fabricaria afinidad sin docking, emitiria estructuras
+nuevas accionables -viola AI_DECISIONS #16-, claim "aniquilar adenoma"). En su lugar, "HAZ TODO"
+sobre las 4 opciones honestas ofrecidas. Hecho (todo lab_ready=False, ningun GREEN):
+
+- **(A+D) NUEVO `scaffold_neighborhood.py`**: RDKit (Murcko/BRICS) caracteriza scaffolds de leads
+  CONOCIDOS (cinarizina/metformina/niclosamida) -> familia + hash NO reversible + ring/atom counts
+  (NUNCA emite SMILES/estructura). Vecinos = farmacos APROBADOS conocidos (flunarizina, etc.) +
+  similitud ChEMBL real (opt-in). No inventa moleculas.
+- **(B) NUEVO `molecular_universe_search.py`**: orquestador HONESTO de la cascada de 9 etapas.
+  Marca con verdad que corre (RDKit) y que NO (generativo/docking/ZINC/Enamine = NOT_AVAILABLE).
+  Agrega 14 candidatos REALES de los motores (selectivity + chemical_space). Ningun GREEN.
+- **(C) Route card dedicada "drug_repurposing_selectivity"**: guidance ES/EN + escalera STOP/GO
+  ES/EN (GREEN prohibido) + nodo en registry + 4 exec steps reales + Process Center. NO se toco
+  ROUTE_FLOW_LABELS (contrato len==16) -> aparece via la franja "Rutas adicionales".
+- Tests: NUEVO `tests/test_scaffold_and_universe.py` (4). Contratos guidance/ladder/ui-audit OK.
+- Verificacion: `pytest -q tests` -> **226 passed, 0 fallos**.
+
+de_novo NCE = NO (sin docking/estructura -> afinidad fabricada; emitir estructuras viola el core;
+NCE = lo menos accesible para LATAM). El valor real sigue en repurposing + revision experta humana.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): chemical_space_explorer (triaje RDKit honesto, sin docking)
 
 Pedido (Gemini): HTVS de billones (ZINC/Enamine) + docking Smina. Verificado en el entorno:
