@@ -1,5 +1,35 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_urine_signature_mutation_discovery_pipeline (ML escalable)
+
+Pedido: pipeline ESCALABLE (no catalogo estatico) para descubrir firmas sangre/orina/saliva/sEV/
+dinamicas que infieran/detecten mutaciones APA, validables contra FFPE/tejido. Regla absoluta: sin
+labels de tejido NO se puede decir mutacion exacta; solo clustering exploratorio.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_blood_urine_signature_mutation_discovery_pipeline.py`
+  (10 modulos): ingestion flexible (sinonimos->schema canonico), normalizacion (unidades aldo ng/dL->pmol/L,
+  PRA vs DRC sin mezclar, LOD '<x', imputacion+flags, outliers, batch, flags de medicacion), generacion
+  de features (ratios ARR/18oxoF, indices steroid fingerprint, liquid biopsy molecular, interacciones,
+  no-lineales z/log), catalogo de dynamic challenges (descriptivo, exact_mutation_possible=False siempre),
+  feature search (exhaustivo subconjuntos 1-3 + L1 + stability bootstrap + permutation, CV real sklearn),
+  modelos (logistic/elasticnet/RF/GBM/SVM/calibrated; xgb/lgbm/shap opcionales), validacion + leakage
+  (medicacion/batch/single-feature/missingness) + red team, classify_sample (reglas duras), reportes,
+  CLI (--init-template / --input/--labels/--out / --feature-search --max-combinations / --mode
+  exploratory|supervised-with-ffpe-labels|sev-ddpcr-only). Cohorte sintetica para smoke.
+- Honestidad codificada: sin labels -> clustering EXPLORATORY_ONLY (NO AUC circular); esteroides/dynamic/
+  CT -> probabilidad; EXACT solo por molecular ddPCR/NGS/sEV (research-only); germline!=somatica; <50/clase
+  -> SMALL_N_WARNING; negativo NO descarta; ningun score habilita terapia/vector; sin GREEN.
+- Smoke supervisado: mejor set ~AUC 0.93 (sEV_combined + hybrid_steroid_index). NUEVO
+  `tests/test_apa_blood_signature_pipeline.py` (14, los 15 contratos). Process Center + executive + gitignore.
+  `pytest -q tests` -> **325 passed, 0 fallos**. Deps: numpy/pandas/scipy/sklearn/openpyxl OK; pyarrow
+  (parquet->csv fallback), xgboost/lightgbm/shap MISSING (opt, degradan).
+
+VEREDICTO: no promete detectar la mutacion exacta desde esteroides; su valor es una PLATAFORMA
+reproducible para descubrir firmas no invasivas, probar miles de combinaciones y validar contra FFPE.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_natural_product_analog_discovery_engine (preclinico, no consumo)
 
 Pedido: buscar productos naturales/fitoquimicos analogos (estructural/funcional) a farmacos APA-

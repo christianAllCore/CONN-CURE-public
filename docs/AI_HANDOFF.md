@@ -3992,3 +3992,27 @@ pseudohiperaldosteronismo -> EMPEORA). 8 tests. Process Center + executive + git
 VEREDICTO natural-product: NO hay ruta natural SERIA con evidencia APA-especifica; mayoria =
 confundidores BP/diuresis o PAINS; regaliz empeora. Solo flavonoides (luteolina/apigenina) con senal
 in vitro DEBIL como hipotesis de screening HAC15/H295R. No consumir; preclinico.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_urine_signature_mutation_discovery_pipeline (ML escalable)
+
+NUEVO `branches/molecular_concept_constructor/apa_blood_urine_signature_mutation_discovery_pipeline.py`:
+PIPELINE escalable (no catalogo) sangre/orina/saliva/sEV/dinamica -> firma -> mutacion APA. 10 modulos:
+ingestion flexible+schema canonico (_canon preserva caso de labels), normalizacion (unidades, PRA/DRC
+sin mezclar, LOD, imputacion+flags, outliers, batch, medicacion), feature generation (ratios/indices/
+liquid-biopsy/interacciones/no-lineal), dynamic challenge catalog (exact=False siempre), feature search
+(exhaustivo+L1+stability bootstrap+permutation con CV sklearn real), modelos (logistic/elasticnet/RF/GBM/
+SVM/calibrated; xgb/lgbm/shap opt), validacion+leakage+red team, classify_sample (reglas duras),
+reportes (data_dictionary, unit_map, generated_features parquet->csv fallback, feature_search, top_sets,
+model_results, validation.md, dynamic.md, red_team.md, patient_predictions, cohort_template.xlsx,
+executive), CLI 6 comandos + cohorte sintetica. Honestidad: sin labels=clustering EXPLORATORY_ONLY (sin
+AUC circular -> KMeans+silhouette); esteroides/dynamic/CT=probabilidad; EXACT solo molecular ddPCR/NGS/
+sEV (research-only); germline!=somatica; <50/clase=SMALL_N_WARNING; negativo no descarta; ningun score
+habilita terapia/vector; sin GREEN. 14 tests (15 contratos). Process Center + executive + gitignore.
+Smoke supervisado AUC~0.93 (sEV_combined+hybrid_steroid_index). `pytest -q tests` -> **325 passed**.
+Deps OK: numpy/pandas/scipy/sklearn 1.0.2/openpyxl; MISSING (opt, degradan): pyarrow/xgboost/lightgbm/shap.
+
+DIFERENCIA vs motores previos: los anteriores eran catalogos/listas curadas estaticas; este es una
+PLATAFORMA reproducible que corre sobre datos reales cuando existan (CV, leakage, validacion FFPE).
+SIGUIENTE: cuando haya cohorte real con labels FFPE -> correr --mode supervised-with-ffpe-labels.
