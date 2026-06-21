@@ -49,9 +49,11 @@ PROCESS_GROUPS = [
             ("Cartera teranóstica", "Theranostic portfolio", "branches.theranostics.report"),
             ("Firma inmunopeptidómica APA", "APA immunopeptidome signature", "branches.immunopeptidomics_atlas.report"),
             ("Dossier reposicionamiento + selectividad", "Repurposing + selectivity dossier", "branches.molecular_concept_constructor.drug_repurposing_selectivity_engine"),
+            ("Readiness herramientas/screening", "Tooling/screening readiness", "branches.molecular_concept_constructor.tooling_and_screening_readiness"),
             ("Triaje de espacio quimico (RDKit)", "Chemical-space triage (RDKit)", "branches.molecular_concept_constructor.chemical_space_explorer"),
             ("Vecindario de scaffolds (RDKit)", "Scaffold neighborhood (RDKit)", "branches.molecular_concept_constructor.scaffold_neighborhood"),
             ("Busqueda de universo molecular", "Molecular universe search", "branches.molecular_concept_constructor.molecular_universe_search"),
+            ("Matriz repurposing genericos (ChEMBL/RDKit)", "Generic repurposing matrix (ChEMBL/RDKit)", "branches.molecular_concept_constructor.brute_force_repurposing_matrix"),
         ],
     },
     {
@@ -84,9 +86,11 @@ REPORTS = [
     ("Aggressive Hypothesis Search", PROJECT_ROOT / "branches" / "aggressive_hypothesis_search" / "reports" / "aggressive_hypothesis_search.html"),
     ("Molecular Concept Constructor", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_concept_constructor.html"),
     ("Drug Repurposing Selectivity", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "drug_repurposing_selectivity_catalog.html"),
+    ("Tooling Screening Readiness", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "tooling_and_screening_readiness.html"),
     ("Chemical Space Explorer", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "chemical_space_explorer.html"),
     ("Scaffold Neighborhood", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "scaffold_neighborhood.html"),
     ("Molecular Universe Search", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_universe_search_report.html"),
+    ("Brute-force Repurposing Matrix", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "brute_force_repurposing_matrix.html"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

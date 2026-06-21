@@ -38,6 +38,12 @@ def test_universe_is_honest_orchestrator() -> None:
     s = mu.build_summary()
     assert s["green_allowed"] is False and s["counts"]["green"] == 0
     stages = {st["stage"]: st for st in s["stages"]}
+    assert s["screening_readiness"]["engine_capacity"] in {
+        "READY_FOR_SMALL_SCREEN", "DATA_GAP", "NOT_READY",
+    }
+    assert s["screening_readiness"]["fake_scores_emitted"] is False
+    assert s["screening_readiness"]["kd_estimated_from_docking"] is False
+    assert s["screening_readiness"]["micro_screening"]["compound_limit"]["maximum"] == 1000
     # Generative de-novo is explicitly NOT_AVAILABLE (declined + no tools).
     assert stages["X_generative_de_novo"]["status"] == "NOT_AVAILABLE"
     # Docking stage must reflect missing smina.
@@ -60,3 +66,15 @@ def test_universe_reports_generate(tmp_path, monkeypatch) -> None:
     assert (tmp_path / "reports" / "molecular_universe_search_report.json").exists()
     assert (tmp_path / "reports" / "molecular_universe_search_report.html").exists()
     assert out["candidates"] >= 5
+
+
+def test_dynamic_status_builder_includes_repurposing_readiness() -> None:
+    from dynamic_map import status_builder
+
+    s = status_builder.build_status()
+    routes = {r["route_id"]: r for r in s["routes"]}
+    assert "drug_repurposing_selectivity" in routes
+    route = routes["drug_repurposing_selectivity"]
+    assert route["status"] in {"READY_FOR_SMALL_SCREEN", "DATA_GAP", "NOT_READY"}
+    assert route["candidate_counts"]["generated"] >= 5
+    assert route["safety"]["green"] == 0

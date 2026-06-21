@@ -3615,3 +3615,95 @@ Fix durante el camino: el test ui_conservative_audit exige que una ruta con
 Estado: la deuda de la route card queda CERRADA (card + ladder + registry + exec + Process Center).
 de_novo NCE sigue fuera por las 5 razones de arriba. Siguiente real = humano: llevar
 macrolido/KCNJ5 y cinarizina/Cav1.3 a un investigador de aldosteronismo.
+
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): tooling/screening readiness antes de de_novo NCE
+
+Pedido del usuario: "No quiero de_novo NCE todavia. Quiero cerrar la capacidad real de
+busqueda molecular." Implementado como capa honesta de readiness, sin tocar
+`multiagente_conn/`.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/tooling_and_screening_readiness.py`.
+  Detecta herramientas reales: RDKit, smina, vina, gnina, obabel/OpenBabel, fpocket,
+  ChEMBL/PubChem/Europe PMC opt-in online, y ZINC/Enamine local (`CONFIGURED_LOCAL`,
+  `CONFIGURED_PATH_MISSING` o `NOT_CONFIGURED`).
+- Si smina/vina/gnina faltan: `docking.status=TOOL_MISSING`, instrucciones tecnicas
+  por motor, y guard duro: `fake_scores_emitted=False`, `score_fields=[]`,
+  `kd_estimated_from_docking=False`, `runs_docking_when_missing=False`.
+- Benchmark minimo antes de HTVS: HTR4 conocidos/riesgo, hERG/KCNH2 countertarget,
+  CACNA1D/Cav1.3 comparador, CYP11B1/cortisol DATA_GAP. hERG RED bloquea; CYP11B1/
+  cortisol DATA_GAP bloquea. No calcula Kd real desde docking.
+- Micro-screening preparado, no ejecutado como HTVS: 100-1000 compuestos conocidos,
+  IDs publicos, safety gates, LATAM feasibility y blockers. El JSON/HTML publico no
+  contiene `smiles`, `dose` ni `synthesis`.
+- `molecular_universe_search.py` ahora incorpora `screening_readiness` (capacidad
+  `READY_FOR_SMALL_SCREEN`/`DATA_GAP`/`NOT_READY`, docking guard y plan micro-screen).
+- GUI: `gui/process_center_panel.py` agrega proceso y reporte HTML; `gui/discovery_map_panel.py`
+  agrega el readiness como paso 2 de `drug_repurposing_selectivity` y reporte HTML de ruta.
+- Dynamic map: `dynamic_map/status_builder.py` enriquece `drug_repurposing_selectivity`
+  con `molecular_universe_search.build_branch_status()`. `dynamic_status.json` regenerado:
+  `DATA_GAP`, 14 agregados, `primary=0`, `green=0`.
+- Tests: NUEVO `tests/test_tooling_and_screening_readiness.py` (7) y refuerzo en
+  `tests/test_scaffold_and_universe.py`.
+
+Resultado generado:
+- `python -m branches.molecular_concept_constructor.tooling_and_screening_readiness`
+  -> `capacity=DATA_GAP`, `docking=TOOL_MISSING`, 4 benchmark seeds, `green=0`.
+- JSON publico chequeado: `smiles=False`, `dose=False`, `synthesis=False`.
+
+Verificacion:
+- `python -m py_compile branches/molecular_concept_constructor/tooling_and_screening_readiness.py
+  branches/molecular_concept_constructor/molecular_universe_search.py gui/process_center_panel.py
+  gui/discovery_map_panel.py dynamic_map/status_builder.py` -> OK.
+- Dirigidos: tooling readiness 7 passed; scaffold/universe 4 passed; GUI design +
+  conservative audit 29 passed, 2 skipped; molecular-concept vecinos 24 passed.
+- `python -m dynamic_map.status_builder` -> OK (RuntimeWarning benigno de runpy por import previo).
+- `python -m pytest -q tests` -> **232 passed, 2 skipped** (0:04:02).
+- `python -m pytest -q` desde raiz falla por recoleccion de backups historicos con tests
+  duplicados y carpetas NetMHC sin permisos; no es fallo de esta tarea.
+- `git diff --check` -> OK; solo warnings CRLF.
+
+Notas:
+- El arbol ya venia sucio con reportes/docs generados (`candidate_factory`, `theranostics`,
+  `docs/V30_*`, `dynamic_status`, `v30_research`, etc.). No se revirtieron.
+- Los reportes de `branches/molecular_concept_constructor/reports/` se regeneraron y parecen
+  estar ignorados por git.
+
+Siguiente paso real:
+- Para subir de `DATA_GAP` a `READY_FOR_SMALL_SCREEN`: aprobar red y correr `--online` para
+  resolver ChEMBL/PubChem/Europe PMC, o configurar una libreria local ZINC/Enamine pequena.
+  Docking sigue opcional, pero si se quiere docking hay que instalar/verificar smina/vina/gnina
+  con version, fuente, checksum y licencia. De_novo NCE sigue fuera hasta tener esto listo.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): brute_force_repurposing_matrix (minado honesto de genericos)
+
+Pedido: minado "implacable" de ChEMBL para encontrar el farmaco aprobado que sirva (sin de_novo
+NCE). Construido honesto sobre la base de Codex (tooling_and_screening_readiness ya estaba).
+
+- **NUEVO `branches/molecular_concept_constructor/brute_force_repurposing_matrix.py`**: matriz de
+  reposicionamiento de 7 farmacos APROBADOS/conocidos (no inventa NCEs). Identifica por
+  ChEMBL_ID (resuelto via API real en --online; offline = "RESOLVE_ONLINE", NO fabricado) +
+  nombre publico + arquetipo de scaffold. **NUNCA emite SMILES** (test verifica JSON y CSV).
+  Iron gates worsen-only: Gate1 anti-cortisol (CYP11B1 RED->RED; DATA_GAP bloquea esteroidogenesis),
+  Gate2 BBB/TPSA (RDKit real), Gate3 hERG (RED->RED), Gate4 LATAM categorico. htr4_only -> tope
+  AMBER_LOW. `opportunity_index` = ORDINAL DE TRIAJE (0-100; RED=0), explicitamente NO afinidad.
+  Resultado: cinarizina/flunarizina/isradipina AMBER_REVIEW (Cav1.3, HIGH LATAM); metformina
+  DATA_GAP (cortisol); prucalopride AMBER_LOW; cisapride RED (hERG); metyrapona RED (apaga
+  cortisol = control que demuestra el gate anti-cortisol). CSV ->
+  research_workflows/reports/brute_force_repurposing_matrix.csv (gitignored).
+- Process Center: paso "Matriz repurposing genericos (ChEMBL/RDKit)" + reporte HTML.
+- NUEVO `tests/test_brute_force_repurposing.py` (5).
+- Este commit INCLUYE el trabajo untracked de Codex: tooling_and_screening_readiness.py + test +
+  integracion (molecular_universe_search, status_builder, process_center, discovery_map,
+  test_scaffold_and_universe).
+
+Verificacion: py_compile OK; focales OK; **`pytest -q tests` -> 239 passed, 0 fallos** (298s).
+
+Framing (contexto emocional del usuario): esto NO es tratamiento ni cura. Son hipotesis de
+repurposing de farmacos que YA EXISTEN, para revision experta. El paso que salva vidas es humano:
+el aldosteronismo primario es TRATABLE hoy (MRA genericos / cirugia segun subtipo); el usuario
+debe ver a un endocrinologo. de_novo NCE sigue fuera por politica.

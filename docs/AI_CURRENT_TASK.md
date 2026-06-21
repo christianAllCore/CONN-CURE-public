@@ -1,5 +1,79 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): brute_force_repurposing_matrix (genericos reales, ChEMBL/RDKit)
+
+Pedido: "cerrar la capacidad real de busqueda molecular" sin de_novo NCE. tooling_and_screening
+ya estaba (Codex). Construido el minado honesto de farmacos APROBADOS/conocidos:
+
+- NUEVO `branches/molecular_concept_constructor/brute_force_repurposing_matrix.py`: 7 farmacos
+  conocidos (cinarizina/flunarizina/isradipina = Cav1.3/CACNA1D AMBER_REVIEW; metformina
+  DATA_GAP por cortisol; prucalopride AMBER_LOW htr4_only; cisapride RED hERG; metyrapona RED
+  por apagar cortisol = control del gate anti-cortisol). Iron gates worsen-only. Identifica por
+  ChEMBL_ID (resuelto --online) + nombre + arquetipo de scaffold; NUNCA emite SMILES (test lo
+  verifica en JSON y CSV). opportunity_index = ORDINAL DE TRIAJE (0-100, RED=0), NO afinidad.
+  RDKit real (Gate 2 BBB/TPSA): cinarizina/metformina/metyrapona computados. CSV en
+  research_workflows/reports/ (gitignored). `--online` resuelve ChEMBL real.
+- Process Center: paso + reporte. NUEVO `tests/test_brute_force_repurposing.py` (5).
+- Verificacion: `pytest -q tests` -> **239 passed, 0 fallos**.
+
+Incluye tambien el commit de la rama tooling_and_screening_readiness de Codex (untracked) +
+sus tests + integracion (molecular_universe_search/status_builder/process_center).
+
+de_novo NCE sigue fuera. Esto NO es un tratamiento ni una cura: son hipotesis de repurposing
+para revision experta humana.
+
+---
+
+## 2026-06-20 - Codex (CODEX_SOLO): tooling_and_screening_readiness + micro-screening readiness
+
+Pedido: cerrar la capacidad real de busqueda molecular antes de de_novo NCE. Objetivo:
+detectar herramientas reales, no inventar docking, crear benchmark minimo, preparar
+micro-screening de 100-1000 compuestos conocidos por IDs publicos, integrar GUI/reportes
+y dejar tests anti-fake.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/tooling_and_screening_readiness.py`:
+  detecta RDKit, smina, vina, gnina, obabel/OpenBabel, fpocket, ChEMBL/PubChem/Europe PMC
+  opt-in online, y ZINC/Enamine local (`CONFIGURED_LOCAL` o `NOT_CONFIGURED`).
+  Si no hay smina/vina/gnina marca `TOOL_MISSING`, da instrucciones tecnicas y deja
+  `fake_scores_emitted=False`, `score_fields=[]`, `kd_estimated_from_docking=False`.
+- Benchmark minimo: HTR4 conocidos/riesgo, hERG/KCNH2 como countertarget, CACNA1D/Cav1.3
+  como comparador, y CYP11B1/cortisol como bloqueo DATA_GAP. Cisapride queda RED/BLOCK;
+  metformina queda DATA_GAP/BLOCK. No calcula Kd real desde docking.
+- Micro-screening preparado (no HTVS): limite 100-1000, solo IDs publicos, safety gates,
+  LATAM feasibility y blockers. Reporte publico sin `smiles`, `dose` ni `synthesis`.
+- `molecular_universe_search.py` ahora incluye `screening_readiness` y deja de ser solo
+  ledger: expone capacidad `READY_FOR_SMALL_SCREEN`/`DATA_GAP`/`NOT_READY`, docking guard
+  y plan de micro-screening.
+- GUI: Process Center agrega paso/reporte `Tooling/screening readiness`; ruta
+  `drug_repurposing_selectivity` lo corre como paso 2 y abre su HTML.
+- Dynamic map: `status_builder` enriquece `drug_repurposing_selectivity` con el estado
+  del universe/readiness; `dynamic_status.json` ya muestra `DATA_GAP`, 14 agregados,
+  `primary=0`, `green=0`.
+- Tests: NUEVO `tests/test_tooling_and_screening_readiness.py` (7) + contrato reforzado
+  en `tests/test_scaffold_and_universe.py`, incluido status_builder.
+
+Estado actual del entorno: reporte generado con `capacity=DATA_GAP`, `docking=TOOL_MISSING`,
+4 semillas benchmark, `green=0`, `lab_ready=False`. Esto es correcto: no se chequeo online
+ni hay libreria local configurada, asi que no se declara READY.
+
+Verificacion:
+- `python -m py_compile ...` -> OK.
+- `python -m branches.molecular_concept_constructor.tooling_and_screening_readiness` -> OK.
+- `python -m branches.molecular_concept_constructor.molecular_universe_search` -> OK.
+- `python -m dynamic_map.status_builder` -> OK (con RuntimeWarning benigno de runpy por import previo).
+- `python -m pytest -q tests` -> **232 passed, 2 skipped**.
+- `python -m pytest -q` desde raiz NO es invocacion valida: recoge backups historicos con
+  nombres duplicados y carpetas NetMHC con permisos/symlinks.
+- `git diff --check` -> OK; solo avisos CRLF.
+
+Pendiente real:
+- Para pasar de `DATA_GAP` a `READY_FOR_SMALL_SCREEN`: correr `--online` con red aprobada
+  o configurar subconjunto local ZINC/Enamine; opcional instalar y registrar smina/vina/gnina.
+- No iniciar de_novo NCE hasta tener motor/fuentes/benchmark realmente listos.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): "HAZ TODO" = A+B+C+D (scaffold + universe + route card + ChEMBL)
 
 Pedido: de_novo NCE evolver (RECHAZADO: fabricaria afinidad sin docking, emitiria estructuras

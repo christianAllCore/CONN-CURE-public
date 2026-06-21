@@ -130,3 +130,5 @@ branches/combinatorial_specificity/reports/
 branches/diagnostic_stratification/reports/
 branches/neoantigen_catalog/reports/
 branches/molecular_concept_constructor/reports/
+# Matriz de repurposing generada (regenerable; se reproduce corriendo el modulo)
+research_workflows/reports/brute_force_repurposing_matrix.csv

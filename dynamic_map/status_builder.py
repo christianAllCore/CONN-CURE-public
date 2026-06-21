@@ -95,6 +95,12 @@ def _build_route_block(route: Route) -> dict:
         except Exception:
             pass
 
+    if route.route_id == "drug_repurposing_selectivity":
+        try:
+            _augment_drug_repurposing_selectivity(block)
+        except Exception:
+            pass
+
     if route.route_id == "coexpression_hypothesis":
         try:
             _augment_branch(block, "branches.coexpression_hypothesis.report")
@@ -339,6 +345,18 @@ def _augment_molecular_concept_constructor(block: dict) -> None:
     from branches.molecular_concept_constructor import engine
 
     block.update(engine.build_branch_status())
+
+
+def _augment_drug_repurposing_selectivity(block: dict) -> None:
+    from branches.molecular_concept_constructor import molecular_universe_search
+
+    block.update(molecular_universe_search.build_branch_status())
+    block["route_name"] = "Repurposing + Selectivity Readiness"
+    block["best_candidate"] = "known-compound benchmark"
+    block["evidence_completeness"] = 28.0
+    block["validation_requirement"] = (
+        "Public-ID micro-screen readiness only; no GREEN and no lab-ready output."
+    )
 
 
 def _global_hypothesis_summary() -> dict:

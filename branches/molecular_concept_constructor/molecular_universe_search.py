@@ -23,6 +23,9 @@ from typing import Any
 
 from branches.report_i18n import L
 from branches.molecular_concept_constructor.chemical_space_explorer import detect_environment
+from branches.molecular_concept_constructor.tooling_and_screening_readiness import (
+    build_summary as build_screening_readiness,
+)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -76,11 +79,17 @@ def _aggregate_candidates() -> list[dict[str, Any]]:
     return out
 
 
-def _stages(env: dict[str, Any]) -> list[dict[str, Any]]:
+def _stages(env: dict[str, Any], readiness: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     rdkit_ok = env.get("rdkit", {}).get("status") == "AVAILABLE"
     smina_ok = env.get("smina", {}).get("status") == "AVAILABLE"
+    capacity = "DATA_GAP"
+    docking_status = "TOOL_MISSING"
+    if readiness:
+        capacity = readiness.get("readiness", {}).get("engine_capacity", capacity)
+        docking_status = readiness.get("docking", {}).get("status", docking_status)
     return [
-        {"stage": "0_tool_and_source_discovery", "status": "DONE", "detail": "environment detected"},
+        {"stage": "0_tool_and_source_discovery", "status": capacity,
+         "detail": "real tooling/source readiness detected; see tooling_and_screening_readiness"},
         {"stage": "1_seed_generation", "status": "DONE",
          "detail": "seeds = known/approved compounds from repurposing + selectivity engines"},
         {"stage": "2_neighborhood_expansion",
@@ -91,8 +100,8 @@ def _stages(env: dict[str, Any]) -> list[dict[str, Any]]:
         {"stage": "4_countertarget_safety", "status": "DONE",
          "detail": "selectivity engine gates A-F (hERG/CYP11B1/CNS/normal-adrenal)"},
         {"stage": "5_htr4_screen",
-         "status": "KNOWN_LIGAND_ONLY" if not smina_ok else "DOCKING_AVAILABLE",
-         "detail": "known-ligand/similarity only; docking TOOL_MISSING (no smina); HTR4 not specific"},
+         "status": "KNOWN_LIGAND_ONLY" if (not smina_ok and docking_status == "TOOL_MISSING") else docking_status,
+         "detail": "known-ligand/safety benchmark first; docking only if a real engine is installed"},
         {"stage": "6_disease_biology_scoring", "status": "DONE",
          "detail": "driver-axis weighting (KCNJ5/CACNA1D/CTNNB1/mTOR/CYP11B2)"},
         {"stage": "7_active_learning",
@@ -107,6 +116,7 @@ def _stages(env: dict[str, Any]) -> list[dict[str, Any]]:
 
 def build_summary(online: bool = False) -> dict[str, Any]:
     env = detect_environment()
+    readiness = build_screening_readiness(online=online)
     candidates = _aggregate_candidates()
     counts = {
         "aggregated_candidates": len(candidates),
@@ -122,33 +132,47 @@ def build_summary(online: bool = False) -> dict[str, Any]:
         "generated": datetime.now().isoformat(timespec="seconds"),
         "disclaimer": L(DISCLAIMER["es"], DISCLAIMER["en"]),
         "environment": env,
-        "stages": _stages(env),
+        "screening_readiness": {
+            "engine_capacity": readiness["readiness"]["engine_capacity"],
+            "reason": readiness["readiness"]["reason"],
+            "docking_status": readiness["docking"]["status"],
+            "fake_scores_emitted": readiness["docking"]["guard"]["fake_scores_emitted"],
+            "kd_estimated_from_docking": readiness["docking"]["guard"]["kd_estimated_from_docking"],
+            "micro_screening": readiness["micro_screening"],
+        },
+        "stages": _stages(env, readiness),
         "aggregated_candidates": candidates,
         "counts": counts,
         "green_allowed": False, "lab_ready_allowed": False, "online": bool(online),
         "next_action": L(
-            "Etapas posibles HOY: seeds, RDKit, contra-blanco, scoring, LATAM, ranking. Bloqueadas "
-            "sin instalar: generativo, docking (smina), librerias ultra-grandes (ZINC/Enamine).",
-            "Stages possible TODAY: seeds, RDKit, countertarget, scoring, LATAM, ranking. Blocked "
-            "without installs: generative, docking (smina), ultra-large libraries (ZINC/Enamine)."),
+            "Etapas posibles HOY: seeds, benchmark de seguridad, RDKit si esta instalado, "
+            "contra-blanco, scoring, LATAM, ranking. Micro-screening solo con IDs publicos y "
+            "fuentes verificadas; docking/generativo bloqueados si faltan motores reales.",
+            "Stages possible TODAY: seeds, safety benchmark, RDKit if installed, countertarget, "
+            "scoring, LATAM, ranking. Micro-screening only with public IDs and verified sources; "
+            "docking/generative stages remain blocked unless real engines exist."),
     }
 
 
 def build_branch_status() -> dict[str, Any]:
     s = build_summary()
     c = s["counts"]
+    r = s["screening_readiness"]
+    score = {"NOT_READY": 9.0, "DATA_GAP": 21.0,
+             "READY_FOR_SMALL_SCREEN": 33.0}.get(r["engine_capacity"], 15.0)
     return {
-        "status": "DATA_AVAILABLE", "readiness_score": 21.0,
+        "status": r["engine_capacity"], "readiness_score": score,
         "candidate_counts": {"generated": c["aggregated_candidates"], "primary": 0,
                              "reserve": c["amber"], "documented": c["aggregated_candidates"], "excluded": c["red"]},
         "safety": {"green": 0, "amber": c["amber"], "red": c["red"], "data_gap": c["data_gap"]},
-        "main_blocker": "Generative/docking/ultra-large stages not available; aggregates real engine candidates only.",
+        "main_blocker": r["reason"],
         "next_action": s["next_action"], "last_change": s["generated"],
         "validation_requirement": "Expert review; never lab-ready; no GREEN.",
     }
 
 
 def build_html(summary: dict[str, Any]) -> str:
+    readiness = summary["screening_readiness"]
     st = "".join(
         f"<tr><td>{html.escape(s['stage'])}</td><td>{html.escape(s['status'])}</td>"
         f"<td>{html.escape(s['detail'])}</td></tr>" for s in summary["stages"])
@@ -163,6 +187,9 @@ def build_html(summary: dict[str, Any]) -> str:
         "table{border-collapse:collapse;margin:12px 0;width:100%}td,th{border:1px solid #1e3a5f;padding:6px;font-size:12px}</style>"
         "</head><body><h1>Molecular Universe Search (honest orchestrator)</h1>"
         f"<div class='note'>{html.escape(summary['disclaimer'])}</div>"
+        f"<h2>Screening readiness</h2><p><b>Capacity:</b> {html.escape(readiness['engine_capacity'])}"
+        f"<br><b>Docking:</b> {html.escape(readiness['docking_status'])}"
+        f"<br><b>Reason:</b> {html.escape(readiness['reason'])}</p>"
         "<h2>Stages</h2><table><tr><th>stage</th><th>status</th><th>detail</th></tr>" + st + "</table>"
         "<h2>Aggregated real candidates</h2><table><tr><th>id</th><th>engine</th><th>route</th>"
         "<th>status</th><th>LATAM</th></tr>" + ca + "</table></body></html>")

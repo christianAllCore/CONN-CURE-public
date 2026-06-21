@@ -166,14 +166,17 @@ ROUTE_EXEC_STEPS = {
         {"icon": "analysis", "label": "1. Dossier reposicionamiento + selectividad (gates por organo, sin GREEN)",
          "label_en": "1. Repurposing + selectivity dossier (per-organ gates, no GREEN)",
          "kind": "module", "target": "branches.molecular_concept_constructor.drug_repurposing_selectivity_engine"},
-        {"icon": "analysis", "label": "2. Triaje de espacio quimico (RDKit, sin docking)",
-         "label_en": "2. Chemical-space triage (RDKit, no docking)",
+        {"icon": "analysis", "label": "2. Readiness herramientas/screening (sin docking fake)",
+         "label_en": "2. Tooling/screening readiness (no fake docking)",
+         "kind": "module", "target": "branches.molecular_concept_constructor.tooling_and_screening_readiness"},
+        {"icon": "analysis", "label": "3. Triaje de espacio quimico (RDKit, sin docking)",
+         "label_en": "3. Chemical-space triage (RDKit, no docking)",
          "kind": "module", "target": "branches.molecular_concept_constructor.chemical_space_explorer"},
-        {"icon": "analysis", "label": "3. Vecindario de scaffolds de leads conocidos (RDKit)",
-         "label_en": "3. Known-lead scaffold neighborhood (RDKit)",
+        {"icon": "analysis", "label": "4. Vecindario de scaffolds de leads conocidos (RDKit)",
+         "label_en": "4. Known-lead scaffold neighborhood (RDKit)",
          "kind": "module", "target": "branches.molecular_concept_constructor.scaffold_neighborhood"},
-        {"icon": "report", "label": "4. Busqueda de universo molecular (orquestador honesto)",
-         "label_en": "4. Molecular universe search (honest orchestrator)",
+        {"icon": "report", "label": "5. Busqueda de universo molecular (orquestador honesto)",
+         "label_en": "5. Molecular universe search (honest orchestrator)",
          "kind": "module", "target": "branches.molecular_concept_constructor.molecular_universe_search"},
     ],
     "diagnostic_stratification": [
@@ -369,6 +372,8 @@ ROUTE_REPORT_HTML = {
         "branches/neoantigen_catalog/reports/neoantigen_catalog.html",
     "molecular_concept_constructor":
         "branches/molecular_concept_constructor/reports/molecular_concept_constructor.html",
+    "drug_repurposing_selectivity":
+        "branches/molecular_concept_constructor/reports/tooling_and_screening_readiness.html",
     "candidate_factory": "branches/candidate_factory/reports/candidate_factory_report.html",
     "theranostics": "branches/theranostics/reports/theranostic_report.html",
     "apa_immunopeptidome_signature":
