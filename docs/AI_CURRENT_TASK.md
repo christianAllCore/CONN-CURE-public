@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): minero implacable + corrida --online REAL + hardening honesto
+
+Pedido: volver el minero implacable (targets KCNJ5/CACNA1H/ATP1A1/ATP2B3 + backoff + bulk +
+TPSA>100) y CORRERLO --online de verdad.
+
+Hecho:
+- Endurecido `real_chembl_repurposing_miner.py`: +targets (KCNJ5_GIRK4, ATP1A1, ATP2B3, CACNA1H),
+  backoff exponencial 429/503 + delay 0.5s/pagina, bulk `molecule_chembl_id__in`, boost TPSA>100
+  para Cav1.3/KCNJ5 seguros, `targets_by_bucket` en el ledger.
+- **CORRIDA REAL --online (acotada 3 pag/target, 250 meta)**: mining_status=REAL_MINING_OK,
+  14 targets, 9623 actividades, **6459 moleculas unicas**. PERO DEGRADADA: 5 buckets (CACNA1D,
+  CACNA1C, CACNA1H, hERG, CYP11B1) devolvieron 0 targets por RATE-LIMITING de ChEMBL; metadata
+  bulk fallo -> passed_rdkit=0, red=0 (gates de seguridad sin datos), nombres = ChEMBL_IDs.
+  Diagnostico con probes: CACNA1D SI tiene target humano (CHEMBL4138); el 0 fue throttling.
+- **FIX de honestidad**: mining_status ya NO miente. Ahora exige targets criticos (hERG+CYP11B1)
+  + >=1 driver resueltos + cobertura de metadata; si no -> `DEGRADED_RATE_LIMITED` con razon.
+  Esa corrida habria sido DEGRADED, no OK. Audit: metadata_covered, missing_critical_buckets.
+- Verificacion: `pytest -q tests` -> **244 passed, 0 fallos**.
+
+HALLAZGO REAL: la mineria online masiva desde este entorno esta RATE-LIMITED; un "brute force
+implacable" no es fiable aqui sin API key de ChEMBL / cadencia lenta. El minero ahora lo reporta
+con honestidad en vez de fingir exito. multi_source_repurposing_hunter NO construido aun: chocaria
+con el mismo muro de rate-limit (8 APIs). Pendiente decidir: API key + cadencia lenta, o hunter
+offline-safe/graceful.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): real_chembl_repurposing_miner (mineria real paginada)
 
 Pedido: NO otra matriz curada de 7; mineria real de fondo desde ChEMBL con paginacion,

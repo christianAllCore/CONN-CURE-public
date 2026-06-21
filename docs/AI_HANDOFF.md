@@ -3739,3 +3739,37 @@ Verificacion: py_compile OK; focales 6 passed; **`pytest -q tests` -> 244 passed
 
 Framing: minar ChEMBL = explorar farmacos que YA EXISTEN como hipotesis de repurposing; NO es
 tratamiento ni cura. El usuario debe ver a un endocrinologo (PA es tratable hoy). de_novo NCE fuera.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): minero implacable + corrida --online REAL + hardening honesto
+
+Pedido: minero implacable (targets KCNJ5/CACNA1H/ATP1A1/ATP2B3 + backoff 429/503 + bulk + TPSA>100)
+y CORRERLO --online de verdad con conteos verificables.
+
+Hecho:
+- `real_chembl_repurposing_miner.py` endurecido: +TARGET_QUERY_MAP (KCNJ5_GIRK4, ATP1A1, ATP2B3,
+  CACNA1H_Cav3_2), `_http_get_json` con retry/backoff exponencial en 429/503, delay 0.5s/pagina,
+  `fetch_molecule_metas` bulk (`molecule_chembl_id__in`, lotes de 40), boost opportunity_index +25
+  si TPSA>100 + driver Cav1.3/KCNJ5 + hERG/CYP11B1 no-RED, `targets_by_bucket` en audit.
+- **CORRIDA REAL --online** (background, acotada _MAX_PAGES=3, _MAX_MOLECULE_META=250):
+  mining_status=REAL_MINING_OK, targets_found=14, activities=9623, unique_molecules=**6459**.
+  PERO DEGRADADA: buckets CACNA1D/CACNA1C/CACNA1H/hERG/CYP11B1 -> 0 targets por RATE-LIMITING;
+  passed_rdkit=0 (bulk metadata fallo), red=0 (gates sin datos), nombres=ChEMBL_IDs, LATAM=LOW.
+  Probes directos confirmaron: CACNA1D tiene target humano CHEMBL4138 (el 0 fue throttling), y
+  ChEMBL throttlea esta IP tras la corrida pesada (KCNH2/bulk aislados tambien volvieron vacios).
+- **FIX honestidad (clave)**: `mining_status` ya no puede mentir. >=50 unicas ya NO basta; exige
+  hERG+CYP11B1 resueltos + >=1 driver + cobertura de metadata; si falta -> `DEGRADED_RATE_LIMITED`
+  con `degraded_reason`. Audit nuevo: metadata_requested/covered, missing_critical_buckets.
+  La corrida de arriba habria sido DEGRADED. Tests (mock) actualizados; siguen verdes.
+- Reporte on-disk del minero (branches/.../reports/*.json/csv) es STALE/gitignored (de antes del
+  fix). No se commitea (gitignored).
+
+Verificacion: py_compile OK; focales 5 passed; **`pytest -q tests` -> 244 passed, 0 fallos** (256s).
+
+HALLAZGO REAL (para Codex): la mineria online masiva desde este entorno esta RATE-LIMITED. Un
+"brute force implacable" no es fiable aqui sin ChEMBL API key / cadencia lenta. El pipeline ahora
+lo reporta con honestidad (DEGRADED_RATE_LIMITED) en vez de fingir exito verde.
+PENDIENTE: `multi_source_repurposing_hunter` NO construido — hammered live chocaria con el mismo
+muro (8 APIs). Opciones honestas: (a) API key + cadencia lenta para el minero ChEMBL; (b) hunter
+offline-safe/graceful (SOURCE_FAILED, sin hammering). de_novo NCE sigue fuera.

@@ -73,6 +73,14 @@ def _fake_http(monkeypatch, n_unique: int = 55):
                 # page 2: overlap 40-49 (dedup) then new molecules up to n_unique
                 return {"page_meta": {"next": None}, "activities": [act(i) for i in range(40, n_unique)]}
             return {"page_meta": {"next": None}, "activities": []}
+        if "/molecule.json" in url and "molecule_chembl_id__in" in url:
+            import urllib.parse as _up
+            raw = url.split("molecule_chembl_id__in=", 1)[1].split("&", 1)[0]
+            ids = _up.unquote(raw).split(",")
+            return {"molecules": [
+                {"molecule_chembl_id": mid, "pref_name": f"DRUG_{mid}", "max_phase": 4,
+                 "molecule_type": "Small molecule",
+                 "molecule_structures": {"canonical_smiles": "CCO"}} for mid in ids]}
         if "/molecule/" in url:
             mid = url.split("/molecule/", 1)[1].split(".json", 1)[0]
             return {"molecule_chembl_id": mid, "pref_name": f"DRUG_{mid}", "max_phase": 4,

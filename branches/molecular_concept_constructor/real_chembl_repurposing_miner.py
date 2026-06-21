@@ -22,6 +22,8 @@ from __future__ import annotations
 import csv
 import html
 import json
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -44,18 +46,25 @@ _PAGE_LIMIT = 1000
 _MAX_PAGES = 6
 _MAX_MOLECULE_META = 400
 _MIN_REAL_MINING = 50
+_PAGE_DELAY = 0.5            # seconds between paged requests (rate-limit politeness)
+_HTTP_RETRIES = 4           # exponential backoff retries on 429/503
+_RELEVANT_NM = 20000.0     # <= 20 uM counts as a reported activity for the funnel
 
 TARGET_QUERY_MAP = {
     "CACNA1D_Cav1_3": ["CACNA1D", "Cav1.3", "calcium channel alpha 1D"],
     "CACNA1C_Cav1_2": ["CACNA1C", "Cav1.2", "calcium channel alpha 1C"],
+    "CACNA1H_Cav3_2": ["CACNA1H", "Cav3.2", "calcium channel alpha 1H"],
+    "KCNJ5_GIRK4": ["KCNJ5", "GIRK4", "potassium channel KCNJ5"],
+    "ATP1A1": ["ATP1A1", "sodium potassium ATPase alpha 1"],
+    "ATP2B3": ["ATP2B3", "plasma membrane calcium ATPase 3"],
     "HTR4": ["HTR4", "5-HT4", "serotonin receptor 4"],
     "hERG_KCNH2": ["KCNH2", "hERG"],
     "CYP11B1": ["CYP11B1", "11 beta hydroxylase"],
     "CYP11B2": ["CYP11B2", "aldosterone synthase"],
-    "CACNA1H_Cav3_2": ["CACNA1H", "Cav3.2"],
     "MTOR_AMPK": ["MTOR", "AMPK"],
 }
-_DRIVER_BUCKETS = {"CACNA1D_Cav1_3", "CACNA1H_Cav3_2", "CYP11B2", "MTOR_AMPK"}
+_DRIVER_BUCKETS = {"CACNA1D_Cav1_3", "CACNA1H_Cav3_2", "KCNJ5_GIRK4",
+                   "ATP1A1", "ATP2B3", "CYP11B2", "MTOR_AMPK"}
 _COUNTER_BUCKETS = {"hERG_KCNH2", "CYP11B1"}
 _ACTIVITY_TYPES = {"IC50", "KI", "KD", "EC50", "AC50"}
 
@@ -78,14 +87,51 @@ DISCLAIMER = dict(
 
 
 # ----------------------------------------------------------------------------- network seam
-def _http_get_json(url: str, timeout: int = 15) -> dict | None:
-    """Single network seam (monkeypatched in tests)."""
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "CONN-CURE/miner (open-science)"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
-    except Exception:
-        return None
+def _http_get_json(url: str, timeout: int = 20) -> dict | None:
+    """Single network seam (monkeypatched in tests).
+
+    Resilient: retries 429/503 with exponential backoff; never raises (returns None).
+    """
+    for attempt in range(_HTTP_RETRIES + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "CONN-CURE/miner (open-science)"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 503) and attempt < _HTTP_RETRIES:
+                time.sleep(_PAGE_DELAY * (2 ** attempt))
+                continue
+            return None
+        except Exception:
+            if attempt < _HTTP_RETRIES:
+                time.sleep(_PAGE_DELAY)
+                continue
+            return None
+    return None
+
+
+def fetch_molecule_metas(ids: list[str]) -> dict[str, dict[str, Any]]:
+    """Bulk molecule metadata via molecule_chembl_id__in (fast; few requests)."""
+    out: dict[str, dict[str, Any]] = {}
+    for i in range(0, len(ids), 40):
+        batch = ids[i:i + 40]
+        url = (f"{CHEMBL_API}/molecule.json?molecule_chembl_id__in="
+               f"{urllib.parse.quote(','.join(batch))}&limit=40")
+        data = _http_get_json(url) or {}
+        for m in data.get("molecules", []) or []:
+            structs = m.get("molecule_structures") or {}
+            mid = m.get("molecule_chembl_id")
+            if not mid:
+                continue
+            out[mid] = {
+                "molecule_chembl_id": mid, "pref_name": m.get("pref_name"),
+                "max_phase": m.get("max_phase"), "molecule_type": m.get("molecule_type"),
+                "first_approval": m.get("first_approval"),
+                "black_box_warning": m.get("black_box_warning"),
+                "_smiles": structs.get("canonical_smiles"),
+            }
+        time.sleep(_PAGE_DELAY)
+    return out
 
 
 def _to_nm(value: Any, units: Any) -> float | None:
@@ -145,6 +191,8 @@ def fetch_activities(target_chembl_id: str) -> list[dict[str, Any]]:
             })
         nxt = (data.get("page_meta") or {}).get("next")
         url = (CHEMBL + nxt) if nxt else None
+        if url:
+            time.sleep(_PAGE_DELAY)
     return out
 
 
@@ -197,9 +245,11 @@ def _mine_online() -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     molecules: dict[str, dict[str, Any]] = {}
     activities_downloaded = 0
     targets_found = 0
+    targets_by_bucket: dict[str, list[str]] = {}
     for bucket, names in TARGET_QUERY_MAP.items():
         for tinfo in fetch_target_ids(names):
             targets_found += 1
+            targets_by_bucket.setdefault(bucket, []).append(tinfo["target_chembl_id"])
             for a in fetch_activities(tinfo["target_chembl_id"]):
                 activities_downloaded += 1
                 mid = a.get("molecule_chembl_id")
@@ -215,6 +265,7 @@ def _mine_online() -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
                                         "assay": a.get("assay_chembl_id"),
                                         "target_chembl_id": tinfo["target_chembl_id"]})
     audit = {"targets_found": targets_found,
+             "targets_by_bucket": targets_by_bucket,
              "activities_downloaded": activities_downloaded,
              "unique_molecules": len(molecules)}
     return molecules, audit
@@ -324,6 +375,12 @@ def _gate_and_score(rec: dict[str, Any], meta: dict[str, Any], rd: dict[str, Any
             score += 15
         if bbb == "BBB_RISK_LOW":
             score += 10
+        # Top-10 boost: TPSA>100 + Cav1.3/KCNJ5 driver + passes hERG/CYP11B1 (peripheral, safe).
+        tpsa = rd.get("tpsa") if isinstance(rd, dict) else None
+        if (isinstance(tpsa, (int, float)) and tpsa > 100
+                and (drivers & {"CACNA1D_Cav1_3", "KCNJ5_GIRK4"})
+                and herg_status != "RED" and cyp_status != "RED"):
+            score += 25
         cap = 35 if htr4_only else (45 if status == "DATA_GAP_BLOCKED" else 100)
         opp = max(0, min(cap, score))
 
@@ -340,8 +397,27 @@ def _gate_and_score(rec: dict[str, Any], meta: dict[str, Any], rd: dict[str, Any
 def build_rows(online: bool = False) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if online:
         molecules, audit = _mine_online()
-        mining_status = "REAL_MINING_OK" if audit["unique_molecules"] >= _MIN_REAL_MINING else "INSUFFICIENT_REAL_MINING"
-        get_meta = fetch_molecule_meta
+        unique = audit["unique_molecules"]
+        meta_ids = list(molecules.keys())[:_MAX_MOLECULE_META]
+        meta_map = fetch_molecule_metas(meta_ids)
+        meta_covered = sum(1 for mid in meta_ids if mid in meta_map)
+        resolved = set(audit.get("targets_by_bucket", {}).keys())
+        missing_critical = sorted({"hERG_KCNH2", "CYP11B1"} - resolved)
+        has_driver = bool(_DRIVER_BUCKETS & resolved)
+        # Truthful status: >=50 unique is NOT enough. The safety gates need the counter-
+        # targets (hERG, CYP11B1) and at least one driver to have resolved, and metadata
+        # must have come back for a meaningful fraction. Otherwise it is DEGRADED, not OK.
+        if unique < _MIN_REAL_MINING:
+            mining_status = "INSUFFICIENT_REAL_MINING"
+        elif missing_critical or not has_driver or meta_covered < max(1, len(meta_ids) // 5):
+            mining_status = "DEGRADED_RATE_LIMITED"
+        else:
+            mining_status = "REAL_MINING_OK"
+        audit["metadata_requested"] = len(meta_ids)
+        audit["metadata_covered"] = meta_covered
+        audit["missing_critical_buckets"] = missing_critical
+        get_meta = lambda mid: meta_map.get(mid, {"molecule_chembl_id": mid, "pref_name": None,
+                                                  "max_phase": None, "molecule_type": None, "_smiles": None})
         source = "chembl_online"
     else:
         fixture = _offline_fixture()
@@ -417,6 +493,13 @@ def build_rows(online: bool = False) -> tuple[list[dict[str, Any]], dict[str, An
         audit["insufficient_reason"] = (
             "Fewer than 50 unique molecules from ChEMBL: API down, narrow query, target "
             "without activity data, rate limit, or parsing error. Not accepted as success.")
+    if online and mining_status == "DEGRADED_RATE_LIMITED":
+        audit["degraded_reason"] = (
+            "ChEMBL rate-limiting/transient failures: missing critical targets "
+            f"{audit.get('missing_critical_buckets')} and/or metadata coverage "
+            f"{audit.get('metadata_covered')}/{audit.get('metadata_requested')}. Safety gates "
+            "(hERG/CYP11B1) and RDKit are incomplete -> NOT accepted as a clean success. "
+            "Re-run with slower cadence or a ChEMBL API key.")
     return rows, audit
 
 
