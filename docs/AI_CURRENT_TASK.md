@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_signature_to_neoantigen_bridge (puente firma->neoantigeno)
+
+Pedido: puente entre el pipeline de sangre/orina/saliva y la rama neoantigen_catalog, con tiering
+HONESTO de confianza (Niveles 0-5). NO motor nuevo desde cero; REUSAR neoantigen_catalog.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_blood_signature_to_neoantigen_bridge.py`. Reusa
+  `branches.neoantigen_catalog.engine` (mutant_windows desde UniProt REAL, RECURRENT_DRIVERS, UNIPROT,
+  ALREADY_IN_PROJECT p.ej. KCNJ5 L168R=CPEGIILRL). classify(row) -> mutation_tier (NO/PROBABILISTIC/
+  EXACT_BLOOD research-only/EXACT_TISSUE) + confidence_tier (9 clases: +INSUFFICIENT_HLA/PRESENTATION_
+  UNPROVEN/PRESENTED_NEOANTIGEN_VALIDATED/T_CELL_RECOGNIZED/REJECTED) + output tiers (POPULATION/
+  PROBABILISTIC_GENE/PATIENT_SPECIFIC/TISSUE_CONFIRMED/PRESENTED_CANDIDATE/FUNCTIONAL_T_CELL +NEEDS_*).
+  generate_mutation_spanning_peptides (missense desde secuencia real; sin secuencia->NEEDS_SEQUENCE o
+  peptido conocido del proyecto con provenance; indel->INDEL_SUPPORT_LIMITED). HLA (NEEDS_HLA_TYPING/
+  formato). Binding=NEEDS_NETMHCPAN (no fabrica). Safety=NEEDS_BLAST. 11 validation gates. Reportes
+  (patient_summary, candidates, validation_gates, executive) + template (csv/xlsx/data_dictionary). CLI
+  (--init-template/--input/--out/--mode all|probabilistic-panel|exact-detected|ffpe-confirmed). Cohorte
+  sintetica A-G. Sin terapia/vector/dosis/uso humano/cura; predicho!=presentado; presentado!=seguridad.
+- NUEVO `tests/test_apa_blood_to_neoantigen_bridge.py` (16 = 15 contratos + smoke). Process Center +
+  executive + gitignore. `pytest -q tests` -> **341 passed, 0 fallos**.
+
+VEREDICTO: probabilidad->panel genico probabilistico; exacta-en-sangre->panel personalizado research-only;
+exacta-por-tejido->panel personalizado a nivel genetico; +MS->candidato presentado; +T-cell->candidato
+funcional experimental. Nada de esto = terapia/cura/vector seguro/uso humano.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_urine_signature_mutation_discovery_pipeline (ML escalable)
 
 Pedido: pipeline ESCALABLE (no catalogo estatico) para descubrir firmas sangre/orina/saliva/sEV/

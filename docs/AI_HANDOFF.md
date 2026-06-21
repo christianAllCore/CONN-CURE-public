@@ -4016,3 +4016,26 @@ Deps OK: numpy/pandas/scipy/sklearn 1.0.2/openpyxl; MISSING (opt, degradan): pya
 DIFERENCIA vs motores previos: los anteriores eran catalogos/listas curadas estaticas; este es una
 PLATAFORMA reproducible que corre sobre datos reales cuando existan (CV, leakage, validacion FFPE).
 SIGUIENTE: cuando haya cohorte real con labels FFPE -> correr --mode supervised-with-ffpe-labels.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_blood_signature_to_neoantigen_bridge (puente firma->neoantigeno)
+
+NUEVO `branches/molecular_concept_constructor/apa_blood_signature_to_neoantigen_bridge.py`: conecta el
+output del pipeline de sangre/orina/saliva con la rama neoantigen_catalog. REUSA neoantigen_catalog.engine
+(mutant_windows desde UniProt REAL, RECURRENT_DRIVERS, ALREADY_IN_PROJECT como CPEGIILRL=KCNJ5 L168R) —
+no duplica ni inventa. classify(row): mutation_tier (NO/PROBABILISTIC/EXACT_BLOOD research-only/EXACT_TISSUE)
++ confidence_tier (9 clases) + output tiers (POPULATION/PROBABILISTIC_GENE/PATIENT_SPECIFIC/TISSUE_CONFIRMED/
+PRESENTED_CANDIDATE/FUNCTIONAL_T_CELL +NEEDS_HLA/TISSUE/MS/TCELL). generate_mutation_spanning_peptides
+(missense real; sin secuencia->NEEDS_SEQUENCE o peptido conocido con provenance; indel->INDEL_SUPPORT_LIMITED).
+Binding=NEEDS_NETMHCPAN (no fabrica). HLA validado/NEEDS_HLA_TYPING. 11 gates. Reportes 3 csv + executive +
+template (csv/xlsx/dict). CLI 4 modos. Cohorte sintetica A-G demuestra cada tier. Reglas: probabilidad!=
+confirmada; sangre molecular=research-only; tejido=confirmado a nivel genetico; predicho!=presentado;
+presentado!=seguridad; sin terapia/vector/dosis/uso humano/cura; deteccion no habilita ataque. 16 tests.
+Process Center + executive + gitignore. `pytest -q tests` -> **341 passed**.
+
+CONEXION: input = output del pipeline (mutation_prediction_class, sev_lna_ddpcr_positive, ffpe_mutation_label,
+hla_*, presentation_ms_status, tcell_assay_status) -> bridge -> estrategia neoantigenica por tier. El embudo
+APA queda cerrado end-to-end: firma no invasiva -> mutacion -> neoantigeno -> (gates: HLA/NetMHCpan/MS/T-cell/
+off-target/etica). SIGUIENTE: cuando haya secuencia UniProt local (branches/neoantigen_catalog/sequences/)
+o NetMHCpan, el bridge genera ventanas reales y binding con provenance en vez de NEEDS_*.
