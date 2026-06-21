@@ -1,5 +1,31 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_natural_product_analog_discovery_engine (preclinico, no consumo)
+
+Pedido: buscar productos naturales/fitoquimicos analogos (estructural/funcional) a farmacos APA-
+relevantes, SOLO como hipotesis preclinica in vitro. NO recomendar consumo/dosis/uso humano.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_natural_product_analog_discovery_engine.py`:
+  seeds (cinarizina/flunarizina/nifedipino/baxdrostat/espironolactona/losartan) vs catalogo de 10
+  naturales (flavonoides quercetina/luteolina/apigenina/naringenina, resveratrol, curcumina, berberina,
+  EGCG, dandelion, **acido glicirretinico/regaliz**). **Tanimoto ECFP4 REAL (RDKit)** seed-vs-natural +
+  PAINS real. SMILES solo internos (NUNCA en output, test lo verifica). NATURAL_ANALOG_PRECLINICAL_SCORE
+  + clasificacion (NEEDS_IN_VITRO/STRUCTURAL_ANALOG/TARGET_PREDICTION/GENERAL_BP_ONLY/DIURETIC_CONFUNDER/
+  NOT_APA_RELEVANT/SAFETY_RISK_HIGH; flag DO_NOT_SELF_USE). Reglas duras: natural!=seguro, BP!=aldosterona,
+  diuretico!=corrige Conn, parecido!=mismo efecto. Sin GREEN/cura/dosis/uso humano.
+- Resultado: 2 NEEDS_IN_VITRO (luteolina/apigenina), 2 TARGET_PREDICTION (quercetina/naringenina),
+  3 GENERAL_BP (resveratrol/berberina/EGCG), 1 DIURETIC (dandelion), 1 NOT_APA (curcumina/PAINS),
+  1 SAFETY_RISK_HIGH (**regaliz: inhibe 11β-HSD2 -> pseudohiperaldosteronismo, EMPEORA**).
+- NUEVO `tests/test_apa_natural_product_analog.py` (8). Process Center: paso + executive.
+  `pytest -q tests` -> **311 passed, 0 fallos**.
+
+VEREDICTO: NO hay ruta de producto natural SERIA con evidencia APA-especifica hoy; mayoria =
+confundidores BP/diuresis o genericos PAINS; la regaliz EMPEORA (riesgo). Solo flavonoides con senal
+in vitro DEBIL como hipotesis de screening HAC15/H295R. No consumir; preclinico.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): UPDATE plasma sEV+LNA-ddPCR -> RESEARCH_ONLY_WITH_EARLY_EVIDENCE
 
 Pedido: NO motor nuevo; actualizar `apa_noninvasive_mutation_inference_engine.py` con evidencia 2026.

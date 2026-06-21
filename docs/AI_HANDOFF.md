@@ -3967,3 +3967,28 @@ HUELLA ESTEROIDEA (18-oxocortisol LC-MS/MS) -> PROBABILIDAD KCNJ5/unilateral, nu
 G151R/L168R = tecnica barata ideal pero requiere muestra que lleve la variante (tejido/FFPE; sangre =
 research/baja sensibilidad). Germline = solo familiar. Detectar mutacion != vector seguro (6-gate).
 Conecta con diagnostic_stratification. Sigue imposible sin tejido: el ATAQUE selectivo.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): UPDATE sEV+LNA-ddPCR (early evidence) + apa_natural_product_analog_discovery_engine
+
+(1) UPDATE `apa_noninvasive_mutation_inference_engine.py` (commit f87233d): plasma sEV+LNA-ddPCR
+SPECULATIVE -> RESEARCH_ONLY_WITH_EARLY_EVIDENCE (HGMS-3D chip 2026; reported LOD<=0.05% MAF,
+sens~64.58%, spec~96.88%; metricas REPORTADAS, no confirmadas independientemente). Ranking exacto
+A) sEV+LNA-ddPCR > B) cfDNA > C) orina > D) esteroides. build_inference acepta sev_lna_ddpcr_positive.
+Caveats mantenidos (negativo no descarta; depende plataforma/cohorte; validar vs FFPE). Reglas de
+seguridad sin cambios. Falta: anclar referencia DOI/PMID real (pendiente del usuario).
+
+(2) NUEVO `branches/molecular_concept_constructor/apa_natural_product_analog_discovery_engine.py`:
+descubrimiento de analogos naturales/fitoquimicos (preclinico, NO consumo). Tanimoto ECFP4 REAL (RDKit)
+seeds (cinarizina/flunarizina/nifedipino/baxdrostat/espironolactona/losartan) vs 10 naturales + PAINS
+real. SMILES solo internos (nunca emitidos; test lo verifica). Clasificacion NEEDS_IN_VITRO/STRUCTURAL/
+TARGET_PREDICTION/GENERAL_BP_ONLY/DIURETIC_CONFUNDER/NOT_APA_RELEVANT/SAFETY_RISK_HIGH; flag
+DO_NOT_SELF_USE. Reglas: natural!=seguro, BP!=aldosterona, diuretico!=corrige Conn, parecido!=mismo efecto.
+Caso clave honesto: **regaliz (acido glicirretinico) = SAFETY_RISK_HIGH** (inhibe 11β-HSD2 ->
+pseudohiperaldosteronismo -> EMPEORA). 8 tests. Process Center + executive + gitignore.
+`pytest -q tests` -> **311 passed, 0 fallos**.
+
+VEREDICTO natural-product: NO hay ruta natural SERIA con evidencia APA-especifica; mayoria =
+confundidores BP/diuresis o PAINS; regaliz empeora. Solo flavonoides (luteolina/apigenina) con senal
+in vitro DEBIL como hipotesis de screening HAC15/H295R. No consumir; preclinico.

@@ -61,6 +61,7 @@ PROCESS_GROUPS = [
             ("APA Double-Key LATAM (estrategia + 1-pager)", "APA Double-Key LATAM (strategy + 1-pager)", "branches.molecular_concept_constructor.apa_double_key_latam_engine"),
             ("APA Surfaceome AND-gate (combinaciones)", "APA Surfaceome AND-gate (combinations)", "branches.molecular_concept_constructor.apa_surfaceome_and_gate_discovery_engine"),
             ("APA Mutacion no-invasiva (sangre/orina)", "APA non-invasive mutation (blood/urine)", "branches.molecular_concept_constructor.apa_noninvasive_mutation_inference_engine"),
+            ("APA Analogos naturales (preclinico, no consumo)", "APA natural-product analogs (preclinical, no use)", "branches.molecular_concept_constructor.apa_natural_product_analog_discovery_engine"),
         ],
     },
     {
@@ -105,6 +106,7 @@ REPORTS = [
     ("APA Double-Key LATAM 1-pager", PROJECT_ROOT / "docs" / "APA_DOUBLE_KEY_LATAM_ONEPAGER.md"),
     ("APA Surfaceome AND-gate executive", PROJECT_ROOT / "docs" / "APA_SURFACEOME_AND_GATE_EXECUTIVE.md"),
     ("APA Non-invasive Mutation executive", PROJECT_ROOT / "docs" / "APA_NONINVASIVE_MUTATION_EXECUTIVE.md"),
+    ("APA Natural-product executive", PROJECT_ROOT / "docs" / "APA_NATURAL_PRODUCT_EXECUTIVE.md"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]
