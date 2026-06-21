@@ -3935,3 +3935,35 @@ dan firmas DIAGNOSTICAS de subtipo APA con MENOS penalizacion de organo vital qu
 (blanco PET clasico) queda penalizado por compartir con sistema inmune -> LOCALIZACION, no ataque;
 (3) ningun AND-gate habilita ataque selectivo sin identidad mutante -> confirma combinatoriamente que
 el neoantigeno sigue siendo el unico camino de ataque. Ruta LATAM 90d = GIPR+CYP11B2 por IHC/FFPE.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_noninvasive_mutation_inference_engine (sangre/orina, sin adrenal)
+
+Pedido: detectar/inferir la mutacion del APA SIN adrenal/PET/AVS/tejido fresco (sangre/plasma/suero/
+orina), LATAM. Sin disenar terapia/vector/dosis/uso humano.
+
+- **NUEVO `branches/molecular_concept_constructor/apa_noninvasive_mutation_inference_engine.py`**:
+  Modulo 1 liquid_biopsy (8 metodos: cfDNA plasma/serum, sEV/exosomas, exosomal RNA/miRNA, metilacion/
+  fragmentomica, cfDNA/exosomas urinarios, AVS-cfDNA [invasivo], germline [familiar]). Modulo 2 huella
+  esteroidea (18-oxocortisol/18-OH-cortisol/18-OHB/aldo/cortisol/urine-metabolomics). Modulo 3 panel
+  hotspots (KCNJ5 G151R/L168R HIGHEST ddPCR; T158A; CACNA1D/ATP1A1 NGS; ATP2B3 indels hard; CTNNB1 exon3).
+  Modulo 4 build_inference(inputs)->MUTATION_INFERENCE_SCORE + clasificacion (EXACT solo por ddPCR/NGS,
+  RESEARCH_ONLY salvo clinically_validated; steroid->HIGH/MODERATE_PROBABILITY_KCNJ5; clinica/CT->nunca
+  exacto; germline->familiar, nunca somatica). Modulo 5 LATAM routes A-E. Modulo 6 vector_safety_gate
+  (mutacion detectada = CANDIDATE_PERSONALIZATION_ONLY; pedido vector/dosis -> NOT_DESIGNED_FOR_HUMAN_USE;
+  known_mutation != safe_vector; 6 requisitos antes de cualquier ataque).
+- **NUEVO `tests/test_apa_noninvasive_mutation_inference.py`** (10): steroid/clinica/CT no confirman exacto;
+  germline != somatica; ddPCR+ = EXACT pero RESEARCH_ONLY (clinically_validated lo sube); KCNJ5 G151R/L168R
+  rank HIGHEST ddPCR; cfDNA plasma = low-sensitivity/research; sin vector/dosis/uso-humano; mutacion conocida
+  != vector seguro; sin GREEN; reportes generados.
+- Reportes: LIQUID_BIOPSY_METHODS/STEROID_FINGERPRINTS/MUTATION_HOTSPOT_PANEL.csv + LATAM_PATHWAYS/
+  DECISION_TREE/VECTOR_SAFETY_GATE/EXECUTIVE.md (gitignored; executive en docs/). Process Center: paso + exec.
+  `pytest -q tests` -> **300 passed, 0 fallos**.
+
+VEREDICTO: confirmar la mutacion somatica SIN tejido NO es fiable hoy (cfDNA periferico baja sensibilidad
+por adenoma pequeno/benigno; sEV/orina SPECULATIVE; AVS-cfDNA invasivo). Ruta no invasiva mas util HOY =
+HUELLA ESTEROIDEA (18-oxocortisol LC-MS/MS) -> PROBABILIDAD KCNJ5/unilateral, nunca exacta. ddPCR
+G151R/L168R = tecnica barata ideal pero requiere muestra que lleve la variante (tejido/FFPE; sangre =
+research/baja sensibilidad). Germline = solo familiar. Detectar mutacion != vector seguro (6-gate).
+Conecta con diagnostic_stratification. Sigue imposible sin tejido: el ATAQUE selectivo.

@@ -1,5 +1,31 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_noninvasive_mutation_inference_engine (sangre/orina, sin adrenal)
+
+Pedido: detectar/inferir la mutacion del APA SIN adrenal, sin PET/Ga-68/AVS, sin tejido fresco
+(sangre/plasma/suero/orina), LATAM. No disenar terapia/vector/dosis/uso humano.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_noninvasive_mutation_inference_engine.py`:
+  catalogo de liquid biopsy (cfDNA/sEV/exosomas/miRNA/metilacion/orina/AVS-cfDNA/germline) +
+  catalogo de huella esteroidea (18-oxocortisol/18-OH-cortisol/etc.) + panel de hotspots (KCNJ5
+  G151R/L168R = HIGHEST para ddPCR; CACNA1D/ATP1A1/ATP2B3/CTNNB1) + MUTATION_INFERENCE_SCORE +
+  clasificacion (EXACT_MUTATION_CONFIRMED solo por ddPCR/NGS y RESEARCH_ONLY; steroid->probabilidad;
+  clinica/CT->nunca exacto; germline->solo familiar) + 5 rutas LATAM + VECTOR_SAFETY_GATE (detectar
+  mutacion = personalizacion candidata, NO vector seguro; pedido de vector/dosis -> NOT_DESIGNED_FOR_HUMAN_USE).
+  Sin GREEN/cura/dosis/uso humano.
+- NUEVO `tests/test_apa_noninvasive_mutation_inference.py` (10). Process Center: paso + executive.
+  `pytest -q tests` -> **300 passed, 0 fallos**.
+
+VEREDICTO: NO se puede confirmar la mutacion somatica sin tejido de forma fiable hoy (cfDNA periferico
+sensibilidad BAJA por adenoma pequeno/benigno; sEV/orina SPECULATIVE; AVS-cfDNA invasivo). Ruta no
+invasiva mas util HOY = HUELLA ESTEROIDEA (18-oxocortisol LC-MS/MS) -> probabilidad KCNJ5/unilateral,
+NUNCA mutacion exacta. ddPCR G151R/L168R = tecnica barata ideal pero necesita muestra que lleve la
+variante (tejido/FFPE; sangre periferica = research/baja sensibilidad). Germline = solo PA familiar.
+Detectar la mutacion NO da vector seguro. Conecta con diagnostic_stratification (huella esteroidea).
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_surfaceome_and_gate_discovery_engine (combinatoria AND/NOT)
 
 Pedido: explorar COMBINACIONES minimas de superficie/GPCR/firmas que separen APA de organos
