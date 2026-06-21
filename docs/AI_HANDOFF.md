@@ -3707,3 +3707,35 @@ Framing (contexto emocional del usuario): esto NO es tratamiento ni cura. Son hi
 repurposing de farmacos que YA EXISTEN, para revision experta. El paso que salva vidas es humano:
 el aldosteronismo primario es TRATABLE hoy (MRA genericos / cirugia segun subtipo); el usuario
 debe ver a un endocrinologo. de_novo NCE sigue fuera por politica.
+
+---
+
+## 2026-06-20 - Claude (CLAUDE_SOLO): real_chembl_repurposing_miner (mineria real, paginada, auditable)
+
+Pedido: dejar de depender de la matriz curada de 7; mineria real de fondo desde ChEMBL.
+
+- **NUEVO `branches/molecular_concept_constructor/real_chembl_repurposing_miner.py`**: cuando
+  `--online`, REEMPLAZA la lista curada como fuente principal. Conectores reales: ChEMBL
+  target/search, activity con PAGINACION real (sigue `page_meta.next`, max 6 paginas/target),
+  molecule meta. Deduplica por molecule_chembl_id. Iron gates con ACTIVIDAD REAL: Gate2 hERG
+  (<=10uM->RED), Gate1 anti-cortisol (CYP11B1 <=5uM->RED; DATA_GAP bloquea esteroidogenesis/mTOR),
+  Gate3 BBB via RDKit interno (NUNCA emite SMILES; estructuras solo para descriptores), Gate4
+  LATAM por max_phase/molecule_type, Gate5 disease axis (HTR4-only nunca top). opportunity_index
+  = ORDINAL DE TRIAJE (RED=0; cap 35 htr4_only, 45 data_gap). Ledger auditable: targets_found,
+  activities_downloaded, unique_molecules, passed_rdkit, dropped_herg, dropped_cyp11b1, amber,
+  data_gap, red. `mining_status`: REAL_MINING_OK (>=50 unicas) / INSUFFICIENT_REAL_MINING (<50 +
+  razon: API caida/query estrecha/sin datos/rate limit/parse) / OFFLINE_FIXTURE. NO acepta
+  "success" sobre la matriz curada. CSV/JSON/HTML sin SMILES/InChI/estructura/dosis.
+- Costura de red UNICA `_http_get_json` (mockeable). Offline = fixture determinista (8 mols).
+- **NUEVO `tests/test_real_chembl_repurposing_miner.py`** (6): offline honesto + RDKit corre;
+  online MOCKEADO simula >50 unicas y verifica PAGINACION (page_meta.next) + DEDUP +
+  REAL_MINING_OK; <50 -> INSUFFICIENT_REAL_MINING con razon; hERG/CYP11B1 fuerzan RED;
+  RED->opp 0; sin SMILES en JSON/CSV/HTML; LATAM categorico.
+- Integracion: `molecular_universe_search` -> nuevo `repurposing_source` (prefiere el miner real
+  si REAL_MINING_OK, si no cae a brute_force; expone curated_candidates/real_mined_candidates/
+  unique_molecules/mining_status). Process Center: paso + reporte. CSV gitignored.
+
+Verificacion: py_compile OK; focales 6 passed; **`pytest -q tests` -> 244 passed, 0 fallos** (303s).
+
+Framing: minar ChEMBL = explorar farmacos que YA EXISTEN como hipotesis de repurposing; NO es
+tratamiento ni cura. El usuario debe ver a un endocrinologo (PA es tratable hoy). de_novo NCE fuera.

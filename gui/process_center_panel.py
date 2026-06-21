@@ -54,6 +54,7 @@ PROCESS_GROUPS = [
             ("Vecindario de scaffolds (RDKit)", "Scaffold neighborhood (RDKit)", "branches.molecular_concept_constructor.scaffold_neighborhood"),
             ("Busqueda de universo molecular", "Molecular universe search", "branches.molecular_concept_constructor.molecular_universe_search"),
             ("Matriz repurposing genericos (ChEMBL/RDKit)", "Generic repurposing matrix (ChEMBL/RDKit)", "branches.molecular_concept_constructor.brute_force_repurposing_matrix"),
+            ("Minero real ChEMBL (--online: paginado)", "Real ChEMBL miner (--online: paginated)", "branches.molecular_concept_constructor.real_chembl_repurposing_miner"),
         ],
     },
     {
@@ -91,6 +92,7 @@ REPORTS = [
     ("Scaffold Neighborhood", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "scaffold_neighborhood.html"),
     ("Molecular Universe Search", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "molecular_universe_search_report.html"),
     ("Brute-force Repurposing Matrix", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "brute_force_repurposing_matrix.html"),
+    ("Real ChEMBL Repurposing Miner", PROJECT_ROOT / "branches" / "molecular_concept_constructor" / "reports" / "real_chembl_repurposing_miner.html"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

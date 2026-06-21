@@ -79,6 +79,33 @@ def _aggregate_candidates() -> list[dict[str, Any]]:
     return out
 
 
+def _repurposing_source(online: bool = False) -> dict[str, Any]:
+    """Prefer the real ChEMBL miner as primary repurposing source; fall back to curated."""
+    curated = 0
+    try:
+        from branches.molecular_concept_constructor.brute_force_repurposing_matrix import build_matrix
+        curated = len(build_matrix(online=online))
+    except Exception:
+        pass
+    real_rows = unique = 0
+    mining_status = "NOT_AVAILABLE"
+    primary = "curated_brute_force"
+    try:
+        from branches.molecular_concept_constructor.real_chembl_repurposing_miner import build_summary as miner
+        m = miner(online=online)
+        real_rows = len(m.get("candidates", []))
+        unique = m.get("audit_ledger", {}).get("unique_molecules", 0)
+        mining_status = m.get("mining_status", "NOT_AVAILABLE")
+        if mining_status == "REAL_MINING_OK":
+            primary = "real_chembl_miner"
+    except Exception:
+        pass
+    return {"primary_source": primary, "curated_candidates": curated,
+            "real_mined_candidates": real_rows, "unique_molecules": unique,
+            "mining_status": mining_status,
+            "note": "run --online for real paginated ChEMBL mining as the primary source"}
+
+
 def _stages(env: dict[str, Any], readiness: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     rdkit_ok = env.get("rdkit", {}).get("status") == "AVAILABLE"
     smina_ok = env.get("smina", {}).get("status") == "AVAILABLE"
@@ -140,6 +167,7 @@ def build_summary(online: bool = False) -> dict[str, Any]:
             "kd_estimated_from_docking": readiness["docking"]["guard"]["kd_estimated_from_docking"],
             "micro_screening": readiness["micro_screening"],
         },
+        "repurposing_source": _repurposing_source(online),
         "stages": _stages(env, readiness),
         "aggregated_candidates": candidates,
         "counts": counts,

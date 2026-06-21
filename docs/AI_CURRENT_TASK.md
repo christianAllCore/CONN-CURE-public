@@ -1,5 +1,31 @@
 # AI_CURRENT_TASK
 
+## 2026-06-20 - Claude (CLAUDE_SOLO): real_chembl_repurposing_miner (mineria real paginada)
+
+Pedido: NO otra matriz curada de 7; mineria real de fondo desde ChEMBL con paginacion,
+dedup y ledger auditable.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/real_chembl_repurposing_miner.py`: minero REAL.
+  `--online` consulta ChEMBL (target/search + activity paginado por page_meta.next + molecule
+  meta), deduplica por molecule_chembl_id, aplica iron gates con ACTIVIDAD REAL (hERG<=10uM->RED,
+  CYP11B1<=5uM->RED, DATA_GAP bloquea esteroidogenesis), RDKit interno para BBB (NUNCA emite
+  SMILES), LATAM por max_phase/molecule_type, opportunity_index = ordinal de triaje (RED=0).
+  Ledger auditable (targets/activities/unique/passed/dropped por gate). `mining_status`:
+  REAL_MINING_OK (>=50 unicas), INSUFFICIENT_REAL_MINING (<50, con razon), OFFLINE_FIXTURE.
+  Offline = fixture determinista (8 mols). Costura de red unica `_http_get_json` (mockeable).
+- NUEVO `tests/test_real_chembl_repurposing_miner.py` (6): offline honesto, RDKit corre,
+  online MOCKEADO con >50 unicas (verifica paginacion + dedup + REAL_MINING_OK), <50 ->
+  INSUFFICIENT, no SMILES en JSON/CSV/HTML, RED->opp 0, LATAM categorico.
+- Integrado: molecular_universe_search agrega `repurposing_source` (prefiere miner real si
+  REAL_MINING_OK, si no curated brute_force; muestra curated/real/unique/mining_status).
+  Process Center: paso + reporte.
+- Verificacion: `pytest -q tests` -> **244 passed, 0 fallos**.
+
+Sigue sin tratamiento/cura: hipotesis de repurposing de farmacos existentes para revision experta.
+
+---
+
 ## 2026-06-20 - Claude (CLAUDE_SOLO): brute_force_repurposing_matrix (genericos reales, ChEMBL/RDKit)
 
 Pedido: "cerrar la capacidad real de busqueda molecular" sin de_novo NCE. tooling_and_screening
