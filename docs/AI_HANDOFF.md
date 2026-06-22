@@ -4062,3 +4062,32 @@ ESTADO ACTUAL del embudo: sin FASTA, 4 peptidos conocidos del proyecto fluyen a 
 NEEDS_SEQUENCE. SIGUIENTE concreto para el usuario: descargar los 6 FASTA UniProt a sequences/ (links en
 el README) -> el preparer valida mutaciones y genera ventanas reales; luego correr NetMHCpan/MHCflurry y
 tener un proteoma humano local para BLAST. El software ya no es el cuello de botella aqui.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_master_mutation_to_peptide_permutator (orquestador maestro)
+
+Motivado por historia de paciente real (ictus hipertensivo a los 47, adrenalectomia izquierda 2023,
+recurrencia contralateral derecha 2025): la cirugia de 1 glandula NO es cura universal.
+
+NUEVO `branches/molecular_concept_constructor/apa_master_mutation_to_peptide_permutator.py`: orquestador
+que CIERRA el ciclo computacional APA. NO es motor aislado: COMPONE pipeline + bridge + preparer +
+neoantigen_catalog (imports reales, no duplica). Modulos propios: M1 classify_disease_form
+(UNILATERAL/BILATERAL_HYPERPLASIA/MICRONODULAR_APCC/RECURRENT/UNKNOWN/NEEDS_FOLLOWUP), M2 permute_cohort
+(supervised pl.feature_search vs pl._exploratory_clustering), M3 dynamic_scores, M5 country_ready
+(niveles 1-4 + minimum/medium/advanced/translational templates xlsx + pathway.md), M6 classify_recurrence
+(POSSIBLE_CONTRALATERAL_NEW_APA/BILATERAL_HYPERPLASIA/MICRONODULAR/INCOMPLETE_LATERALIZATION/MULTICLONAL/
+NEEDS_TISSUE_CONFIRMATION/UNKNOWN; assumes_same_adenoma_regrew=False SIEMPRE), M7 red_team, M8 12 reportes.
+process_patient(row) delega a br.process_row + añade form+recurrence+dynamic. CLI 6 modos (exploratory/
+supervised-with-ffpe/country-ready/recurrence-analysis/mutation-to-peptide/init-templates). Cohorte
+sintetica A-H demuestra: A=no-mutacion, B=probabilistico, C=exacto-sangre, D=tejido+NEEDS_HLA,
+E=hiperplasia (no APA unico), F=recurrencia contralateral (no mismo adenoma; finerenona=confounder),
+G=presentado, H=funcional. Reglas: sin terapia/vector/dosis/vacuna/uso-humano/destruccion; recurrencia!=
+mismo adenoma; hiperplasia!=APA unico; prediccion!=presentacion; sin GREEN. 23 tests. Process Center +
+executive + gitignore. `pytest -q tests` -> **375 passed**.
+
+EMBUDO APA COMPLETO end-to-end: sangre/orina/saliva -> firma -> forma -> mutacion (prob/research-only/
+tejido) -> HLA -> peptido (real con FASTA, si no NEEDS_SEQUENCE) -> NetMHCpan/BLAST/MS/T-cell/off-target/
+etica. El cuello de botella restante es 100% wet-lab/datos (FASTA, cohorte FFPE, NetMHCpan, MS, T-cell),
+no software. Techo honesto: sin lab=hipotesis; sangre molecular=research-only; FFPE=confirmacion genetica;
+MS/T-cell=candidato experimental; NUNCA terapia humana.

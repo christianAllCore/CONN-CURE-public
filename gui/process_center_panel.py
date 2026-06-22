@@ -65,6 +65,7 @@ PROCESS_GROUPS = [
             ("APA Firma sangre/orina -> mutacion (pipeline)", "APA blood/urine signature -> mutation (pipeline)", "branches.molecular_concept_constructor.apa_blood_urine_signature_mutation_discovery_pipeline"),
             ("APA Puente sangre -> neoantigeno", "APA blood signature -> neoantigen bridge", "branches.molecular_concept_constructor.apa_blood_signature_to_neoantigen_bridge"),
             ("APA Preparador secuencias/HLA/BLAST", "APA neoantigen sequence & prediction preparer", "branches.molecular_concept_constructor.apa_neoantigen_sequence_and_prediction_preparer"),
+            ("APA Permutador maestro mutacion->peptido", "APA master mutation->peptide permutator", "branches.molecular_concept_constructor.apa_master_mutation_to_peptide_permutator"),
         ],
     },
     {
@@ -113,6 +114,7 @@ REPORTS = [
     ("APA Blood-signature executive", PROJECT_ROOT / "docs" / "APA_BLOOD_SIGNATURE_MUTATION_DISCOVERY_EXECUTIVE.md"),
     ("APA Blood->Neoantigen bridge executive", PROJECT_ROOT / "docs" / "APA_BLOOD_TO_NEOANTIGEN_BRIDGE_EXECUTIVE.md"),
     ("APA Sequence/Prediction preparer executive", PROJECT_ROOT / "docs" / "APA_SEQUENCE_AND_PREDICTION_PREPARER_EXECUTIVE.md"),
+    ("APA Master mutation->peptide executive", PROJECT_ROOT / "docs" / "APA_MASTER_MUTATION_TO_PEPTIDE_EXECUTIVE.md"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]

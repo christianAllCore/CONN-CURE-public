@@ -1,5 +1,32 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): apa_master_mutation_to_peptide_permutator (orquestador maestro)
+
+Pedido: permutador MAESTRO que cierra el ciclo (firma -> forma de enfermedad -> mutacion -> HLA ->
+peptido -> gates), integrando los modulos previos. Motivado por historia de paciente real (ictus
+hipertensivo, adrenalectomia izquierda, recurrencia contralateral derecha): la cirugia de 1 glandula
+NO es cura universal (recurrencia/bilateral/micronodulos).
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_master_mutation_to_peptide_permutator.py`. NO motor
+  aislado: COMPONE pipeline (features/feature_search/clustering/leakage) + bridge (tiers/peptidos/gates) +
+  preparer (manifest/netmhcpan/blast) + neoantigen_catalog. ADYACENTE: M1 disease-form classifier
+  (UNILATERAL/BILATERAL_HYPERPLASIA/MICRONODULAR_APCC/RECURRENT/UNKNOWN/NEEDS_FOLLOWUP; CT no confirma
+  mutacion, AVS localiza no muta), M2 permutador de cohorte (supervised feature_search vs exploratory
+  clustering), M3 dynamic response, M5 country-ready (niveles 1-4 + 4 templates), M6 recurrence/hiperplasia
+  (NUNCA asume 'mismo adenoma volvio' -> contralateral/bilateral/micronodular/lateralizacion/multiclonal),
+  M7 red team, M8 reportes (12). CLI 6 modos + cohorte sintetica A-H.
+- Reglas duras: sin terapia/vector/dosis/vacuna/uso humano/destruccion de tejido; recurrencia!=mismo
+  adenoma; hiperplasia!=APA unico; prediccion!=presentacion; sin GREEN; lab_ready=False.
+- NUEVO `tests/test_apa_master_permutator.py` (23 = 22 contratos + smoke A-H). Process Center + executive
+  + gitignore. `pytest -q tests` -> **375 passed, 0 fallos**.
+
+VEREDICTO: CONN-CURE NO promete cura; cierra el ciclo computacional. Techo sin lab = hipotesis; con sangre
+molecular = research-only; con FFPE = confirmacion genetica; con MS/T-cell = candidato experimental.
+Ninguna salida = terapia humana. EMBUDO APA COMPLETO end-to-end en software.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_neoantigen_sequence_and_prediction_preparer (desbloquea NEEDS_*)
 
 Pedido: infraestructura para desbloquear NEEDS_SEQUENCE/NEEDS_NETMHCPAN/NEEDS_BLAST del bridge, sin
