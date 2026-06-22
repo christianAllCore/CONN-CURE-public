@@ -80,6 +80,58 @@ PROCESS_GROUPS = [
         ],
     },
     {
+        "title_es": "★ Ruta Translacional CONN-CURE (camino completo, sin comandos)",
+        "title_en": "★ CONN-CURE Translational Path (full path, no commands)",
+        "why_es": ("Camino guiado: datos -> firma -> forma de enfermedad -> mutacion -> HLA -> peptido -> "
+                   "gates de validacion. Cada paso muestra estado y NEEDS_*. NO es terapia ni cura."),
+        "why_en": ("Guided path: data -> signature -> disease form -> mutation -> HLA -> peptide -> "
+                   "validation gates. Each step shows status and NEEDS_*. NOT therapy or cure."),
+        "steps": [
+            {"es": "1. Inicializar plantillas", "en": "1. Initialize templates",
+             "module": "branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator",
+             "args": ["--init-templates"],
+             "help_es": "Crea plantillas de cohorte (niveles 1-4) y diccionario de datos. Output: research_workflows/reports/. No necesita datos. NO terapia.",
+             "help_en": "Creates cohort templates (levels 1-4) and data dictionary. Output: research_workflows/reports/. Needs no data. NOT therapy."},
+            {"es": "2. Ejecutar dry-run completo (maestro)", "en": "2. Run full dry-run (master)",
+             "module": "branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator",
+             "args": ["--mode", "full-dry-run"],
+             "help_es": "Corre el camino completo con cohorte sintetica y genera status + auditoria. Sin FFPE/senal molecular solo da hipotesis. NEEDS_* indica que falta.",
+             "help_en": "Runs the full path on a synthetic cohort and writes status + audit. Without FFPE/molecular it only yields hypotheses. NEEDS_* shows what is missing."},
+            {"es": "3. Firma sangre-orina-saliva", "en": "3. Blood-urine-saliva signature",
+             "module": "branches.molecular_concept_constructor.apa_blood_urine_signature_mutation_discovery_pipeline",
+             "help_es": "Genera features y busca firmas. Sin labels FFPE: EXPLORATORY_ONLY. Esteroides=probabilidad, no mutacion exacta.",
+             "help_en": "Generates features and searches signatures. Without FFPE labels: EXPLORATORY_ONLY. Steroids=probability, not exact mutation."},
+            {"es": "4. Ejecutar permutador maestro (forma+mutacion+neoantigeno)", "en": "4. Run master permutator (form+mutation+neoantigen)",
+             "module": "branches.molecular_concept_constructor.apa_master_mutation_to_peptide_permutator",
+             "help_es": "Integra forma de enfermedad, mutacion (prob/exacta), HLA, peptidos y gates. Recurrencia NO se asume 'mismo adenoma'. No produce terapia.",
+             "help_en": "Integrates disease form, mutation (prob/exact), HLA, peptides and gates. Recurrence is NOT assumed to be the same adenoma. Produces no therapy."},
+            {"es": "5. Conectar mutacion con neoantigeno", "en": "5. Bridge mutation to neoantigen",
+             "module": "branches.molecular_concept_constructor.apa_blood_signature_to_neoantigen_bridge",
+             "help_es": "Traduce mutacion a panel: probabilidad->panel genico; sangre->personalizado research-only; FFPE->confirmado. Predicho != presentado.",
+             "help_en": "Maps mutation to a panel: probability->gene panel; blood->research-only personalized; FFPE->confirmed. Predicted != presented."},
+            {"es": "6. Preparar secuencias UniProt / NetMHCpan / BLAST", "en": "6. Prepare UniProt sequences / NetMHCpan / BLAST",
+             "module": "branches.molecular_concept_constructor.apa_neoantigen_sequence_and_prediction_preparer",
+             "help_es": "Sin FASTA: MISSING_FASTA/NEEDS_SEQUENCE. Binding=NEEDS_NETMHCPAN (nunca inventado). BLAST=NEEDS_BLAST. Coloca FASTA en sequences/ (ver README).",
+             "help_en": "No FASTA: MISSING_FASTA/NEEDS_SEQUENCE. Binding=NEEDS_NETMHCPAN (never fabricated). BLAST=NEEDS_BLAST. Place FASTA in sequences/ (see README)."},
+            {"es": "7. Mutacion no invasiva (sangre/orina)", "en": "7. Non-invasive mutation (blood/urine)",
+             "module": "branches.molecular_concept_constructor.apa_noninvasive_mutation_inference_engine",
+             "help_es": "Evalua que se puede inferir/detectar sin adrenal. Esteroides=probabilidad; sEV/ddPCR+=research-only; germline!=somatica.",
+             "help_en": "Evaluates what can be inferred/detected without the adrenal. Steroids=probability; sEV/ddPCR+=research-only; germline!=somatic."},
+            {"es": "8. Analogos naturales (secundario, no consumo)", "en": "8. Natural-product analogs (secondary, no use)",
+             "module": "branches.molecular_concept_constructor.apa_natural_product_analog_discovery_engine",
+             "help_es": "Hipotesis preclinica in vitro. 'Natural'!=seguro; 'baja presion'!=baja aldosterona. NO consumir, sin dosis.",
+             "help_en": "Preclinical in-vitro hypothesis. 'Natural'!=safe; 'lowers BP'!=lowers aldosterone. Do NOT consume, no dose."},
+            {"es": "9. Ver estado completo NEEDS_*", "en": "9. View complete NEEDS_* status",
+             "module": "branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator", "args": ["--status"],
+             "help_es": "Muestra el estado del camino (mutacion/HLA/secuencia/peptido/MS/T-cell), los NEEDS_* y el nivel de preparacion. Escribe conn_cure_pipeline_status.json.",
+             "help_en": "Shows path status (mutation/HLA/sequence/peptide/MS/T-cell), the NEEDS_*, and the readiness tier. Writes conn_cure_pipeline_status.json."},
+            {"es": "10. Auditoria de integracion GUI", "en": "10. GUI integration audit",
+             "module": "branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator", "args": ["--audit"],
+             "help_es": "Lista que modulos estan conectados a la GUI y cuales no. Escribe docs/CONN_CURE_GUI_FULL_PATH_AUDIT.md.",
+             "help_en": "Lists which modules are GUI-connected and which are not. Writes docs/CONN_CURE_GUI_FULL_PATH_AUDIT.md."},
+        ],
+    },
+    {
         "title_es": "3. Actualizar mapa y trazabilidad",
         "title_en": "3. Update map and traceability",
         "why_es": "Refresca dynamic_status.json y deja la interfaz sincronizada.",
@@ -115,6 +167,9 @@ REPORTS = [
     ("APA Blood->Neoantigen bridge executive", PROJECT_ROOT / "docs" / "APA_BLOOD_TO_NEOANTIGEN_BRIDGE_EXECUTIVE.md"),
     ("APA Sequence/Prediction preparer executive", PROJECT_ROOT / "docs" / "APA_SEQUENCE_AND_PREDICTION_PREPARER_EXECUTIVE.md"),
     ("APA Master mutation->peptide executive", PROJECT_ROOT / "docs" / "APA_MASTER_MUTATION_TO_PEPTIDE_EXECUTIVE.md"),
+    ("CONN-CURE GUI full-path audit", PROJECT_ROOT / "docs" / "CONN_CURE_GUI_FULL_PATH_AUDIT.md"),
+    ("CONN-CURE GUI integration audit", PROJECT_ROOT / "docs" / "CONN_CURE_GUI_INTEGRATION_AUDIT.md"),
+    ("CONN-CURE pipeline status JSON", PROJECT_ROOT / "research_workflows" / "reports" / "apa_master_permutator" / "conn_cure_pipeline_status.json"),
     ("Theranostic HTML", PROJECT_ROOT / "branches" / "theranostics" / "reports" / "theranostic_report.html"),
     ("Brief no confidencial", PROJECT_ROOT / "docs" / "brief_no_confidencial" / "BRIEF_NO_CONFIDENCIAL_CONSERVADOR.html"),
 ]
@@ -231,6 +286,18 @@ class ProcessCenterPanel(tk.Frame):
         self._buttons.append(btn)
         return btn
 
+    @staticmethod
+    def _norm_step(step: Any) -> tuple[str, str, str, list[str], str, str]:
+        """Accept legacy 3-tuple (es,en,module) or dict {es,en,module,args,help_es,help_en}."""
+        if isinstance(step, dict):
+            return (step.get("es", ""), step.get("en", ""), step.get("module", ""),
+                    [str(a) for a in step.get("args", [])], step.get("help_es", ""), step.get("help_en", ""))
+        es, en, module = step[0], step[1], step[2]
+        args = [str(a) for a in step[3]] if len(step) > 3 and step[3] else []
+        he = step[4] if len(step) > 4 else ""
+        hn = step[5] if len(step) > 5 else ""
+        return es, en, module, args, he, hn
+
     def _group_card(self, parent, group: dict[str, Any]) -> None:
         eng = _eng()
         title = group["title_en"] if eng else group["title_es"]
@@ -239,13 +306,26 @@ class ProcessCenterPanel(tk.Frame):
         card.pack(fill="x", pady=6)
         tk.Label(card, text=title, bg="#0f172a", fg="#7dd3fc", font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=12, pady=(10, 2))
         tk.Label(card, text=why, bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 9), wraplength=430, justify="left").pack(anchor="w", padx=12, pady=(0, 8))
-        for label_es, label_en, module in group["steps"]:
+        for step in group["steps"]:
+            label_es, label_en, module, args, help_es, help_en = self._norm_step(step)
             label = label_en if eng else label_es
             row = tk.Frame(card, bg="#0f172a")
             row.pack(fill="x", padx=12, pady=3)
             tk.Label(row, text=label, bg="#0f172a", fg="#e5eefb", font=("Segoe UI", 9), anchor="w", width=34).pack(side="left")
-            self._make_button(row, i18n.t("pc_btn_run"), lambda m=module: self.run_modules([m]), "#2563eb").pack(side="right")
+            self._make_button(row, i18n.t("pc_btn_run"),
+                              lambda m=module, a=args: self.run_module_args(m, a), "#2563eb").pack(side="right")
+            if help_es or help_en:
+                self._make_button(row, i18n.t("pc_btn_help_step"),
+                                  lambda he=help_es, hn=help_en: self._show_step_help(he, hn),
+                                  "#0891b2").pack(side="right", padx=(0, 4))
         tk.Frame(card, height=6, bg="#0f172a").pack()
+
+    def run_module_args(self, module: str, args: list[str]) -> None:
+        self.run_steps([{"kind": "module", "target": module, "args": list(args or [])}])
+
+    def _show_step_help(self, help_es: str, help_en: str) -> None:
+        text = (help_en if _eng() else help_es) or help_es or help_en
+        messagebox.showinfo(i18n.t("pc_help_title"), text)
 
     def _set_busy(self, busy: bool) -> None:
         self._running = busy
@@ -321,10 +401,12 @@ class ProcessCenterPanel(tk.Frame):
             self._write(f"ERROR {route_id}: {exc}\n")
 
     def run_all(self) -> None:
-        modules = []
+        steps: list[dict[str, Any]] = []
         for group in PROCESS_GROUPS:
-            modules.extend(module for _es, _en, module in group["steps"])
-        self.run_modules(modules)
+            for step in group["steps"]:
+                _es, _en, module, args, _he, _hn = self._norm_step(step)
+                steps.append({"kind": "module", "target": module, "args": args})
+        self.run_steps(steps)
 
     def run_modules(self, modules: list[str]) -> None:
         self.run_steps([{"kind": "module", "target": module} for module in modules])

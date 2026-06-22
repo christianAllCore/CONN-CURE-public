@@ -1,0 +1,11 @@
+{
+  "output_folder": "research_workflows/reports/apa_master_permutator",
+  "fasta_dir": "branches/neoantigen_catalog/sequences",
+  "netmhcpan_path": "",
+  "mhcflurry_path": "",
+  "proteome_db": "",
+  "default_language": "es",
+  "default_mode": "full-dry-run",
+  "auto_open_reports": false,
+  "use_synthetic_smoke": true
+}

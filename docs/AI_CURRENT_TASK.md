@@ -1,5 +1,37 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): integracion GUI del camino completo (orquestador + Process Center)
+
+Pedido: que TODO el camino APA se ejecute desde la GUI sin comandos, bilingue, con ayuda y estado.
+Auditoria + orquestador + seccion nueva en Process Center.
+
+Hallazgo de auditoria: los modulos NO eran "CLI-only" — el Process Center ya los corria como pasos
+(grupo 1) con boton Run bilingue. Faltaba: grupo ordenado de camino completo, backend de estado/NEEDS_*,
+y ayuda por paso.
+
+Hecho:
+- NUEVO `branches/molecular_concept_constructor/apa_conn_cure_gui_orchestrator.py`: compone master/
+  bridge/preparer. `build_status()` -> conn_cure_pipeline_status.json (mutation/hla/sequence/peptide/
+  netmhcpan/blast/ms/tcell + NEEDS_* agregados + final_readiness_tier SOFTWARE_ONLY..NOT_THERAPY_READY).
+  `audit_gui_integration()` lee PROCESS_GROUPS -> tabla (status GUI_CONNECTED/FULL_PATH_CONNECTED/
+  CLI_ONLY_NEEDS_GUI). `write_audit()` -> docs/CONN_CURE_GUI_FULL_PATH_AUDIT.md + INTEGRATION_AUDIT.md.
+  load/save_settings (config/conn_cure_gui_settings.json, gitignored; .example.json versionado). CLI
+  --mode/--status/--audit/--init-templates. Bilingue por CONN_CURE_LANG.
+- `gui/process_center_panel.py`: NUEVO grupo "Ruta Translacional CONN-CURE / CONN-CURE Translational
+  Path" (10 pasos ordenados con args + AYUDA por paso ES/EN). _norm_step soporta dict {es,en,module,args,
+  help_es,help_en} y tuplas legacy. run_module_args + _show_step_help. run_all actualizado. REPORTS +=
+  audit MDs + status JSON. i18n: pc_btn_help_step ES/EN. Idioma reusa toggle existente.
+- Auditoria final: los 8 modulos GUI_CONNECTED (master=FULL_PATH_CONNECTED, orchestrator y
+  neoantigen_catalog ahora conectados). GUI MainWindow smoke OK (11 tabs).
+- NUEVO `tests/test_apa_conn_cure_gui_orchestrator.py` (17). `pytest -q tests` -> **392 passed, 0 fallos**.
+
+VEREDICTO: el flujo principal corre desde la GUI SIN comandos (pasos+boton+ayuda bilingue+NEEDS_*+abrir
+reportes). CLI queda como modo avanzado. Lo que falta para uso pleno es DATO/WET-LAB (FASTA, cohorte FFPE,
+NetMHCpan, proteoma, MS, T-cell), no integracion GUI. Pendiente menor: formulario visual de Settings
+(backend listo; hoy se edita el JSON). Ninguna salida = terapia humana.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): apa_master_mutation_to_peptide_permutator (orquestador maestro)
 
 Pedido: permutador MAESTRO que cierra el ciclo (firma -> forma de enfermedad -> mutacion -> HLA ->

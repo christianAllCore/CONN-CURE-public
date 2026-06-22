@@ -4091,3 +4091,38 @@ tejido) -> HLA -> peptido (real con FASTA, si no NEEDS_SEQUENCE) -> NetMHCpan/BL
 etica. El cuello de botella restante es 100% wet-lab/datos (FASTA, cohorte FFPE, NetMHCpan, MS, T-cell),
 no software. Techo honesto: sin lab=hipotesis; sangre molecular=research-only; FFPE=confirmacion genetica;
 MS/T-cell=candidato experimental; NUNCA terapia humana.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): integracion GUI del camino completo (sin comandos, bilingue)
+
+OBJETIVO: que el camino APA completo se ejecute desde la GUI/Process Center sin escribir comandos.
+
+AUDITORIA (hallazgo): los modulos NO eran CLI-only; el Process Center ya los corria como pasos (grupo 1)
+con boton Run bilingue + reportes abribles. Faltaba camino ordenado + estado/NEEDS_* + ayuda por paso.
+
+- NUEVO `branches/molecular_concept_constructor/apa_conn_cure_gui_orchestrator.py`: backend que compone
+  master/bridge/preparer. build_status -> conn_cure_pipeline_status.json (mutation_detection_status,
+  hla/sequence/peptide/netmhcpan/blast/ms/tcell_status, needs[], final_readiness_tier
+  SOFTWARE_ONLY/DATA_TEMPLATE_READY/EXPLORATORY_READY/MOLECULAR_SIGNAL_READY/FFPE_SUPERVISED_READY/
+  PEPTIDE_PREDICTION_READY/PRESENTATION_VALIDATION_NEEDED/T_CELL_VALIDATION_NEEDED/NOT_THERAPY_READY).
+  audit_gui_integration() lee gui.process_center_panel.PROCESS_GROUPS -> tabla con columnas pedidas y
+  status (GUI_CONNECTED/FULL_PATH_CONNECTED/CLI_ONLY_NEEDS_GUI). write_audit -> docs/
+  CONN_CURE_GUI_FULL_PATH_AUDIT.md + CONN_CURE_GUI_INTEGRATION_AUDIT.md. load/save_settings (config/
+  conn_cure_gui_settings.json gitignored + .example versionado). CLI --mode/--status/--audit/
+  --init-templates/--save-settings-template. Bilingue via CONN_CURE_LANG (que el panel ya exporta).
+- `gui/process_center_panel.py`: NUEVO grupo "★ Ruta Translacional CONN-CURE / CONN-CURE Translational
+  Path" con 10 pasos ordenados (1 init-templates, 2 full-dry-run, 3 firma, 4 master, 5 bridge, 6 preparer,
+  7 noninvasive, 8 natural, 9 status NEEDS_*, 10 audit). _norm_step acepta dict {es,en,module,args,
+  help_es,help_en} y tuplas legacy 3-elem. Cada paso: boton Run + boton Ayuda (messagebox ES/EN).
+  run_module_args(module,args); _show_step_help; run_all actualizado a step-dicts. REPORTS += 2 audit MDs
+  + status JSON. i18n.py: pc_btn_help_step (ES "Ayuda" / EN "Help"). Idioma: REUSA el toggle existente
+  (menu 'Cambiar idioma ES/EN'); no se duplico selector.
+- Auditoria final: 8/8 modulos GUI_CONNECTED (master=FULL_PATH_CONNECTED). MainWindow smoke OK 11 tabs.
+  17 tests nuevos. `pytest -q tests` -> **392 passed**.
+
+VEREDICTO: el flujo principal es ejecutable desde la GUI SIN comandos (botones + ayuda bilingue + estado
+NEEDS_* + apertura de reportes + status JSON). CLI = modo avanzado. Lo que falta para uso pleno es
+DATO/WET-LAB (FASTA UniProt, cohorte FFPE real, NetMHCpan, proteoma humano, MS, T-cell), no integracion
+GUI. PENDIENTE menor (honesto): formulario visual de 'CONN-CURE Settings' y wizard paso-a-paso dedicado
+(backend de settings listo; hoy se edita config/conn_cure_gui_settings.json). Ninguna salida=terapia.

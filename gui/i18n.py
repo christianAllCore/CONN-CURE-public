@@ -873,6 +873,7 @@ PARA INSTALAR SYSTEM TRAY:
     "pc_done":           ("\nProceso finalizado. Ahora revisa mapa, Candidate Factory "
                           "y Brief visual.\n"),
     "pc_btn_run":        "Ejecutar",
+    "pc_btn_help_step":  "Ayuda",
     "pc_route_label":    "Comandos por ruta del mapa:",
     "pc_btn_run_route":  "Ejecutar ruta seleccionada",
     "pc_route_none":     "No hay pasos ejecutables para esta ruta; usa checklist/revision experta.",
@@ -1914,6 +1915,7 @@ TO INSTALL SYSTEM TRAY:
     "pc_done":           ("\nProcess finished. Now review the map, Candidate Factory "
                           "and visual Brief.\n"),
     "pc_btn_run":        "Run",
+    "pc_btn_help_step":  "Help",
     "pc_route_label":    "Map route commands:",
     "pc_btn_run_route":  "Run selected route",
     "pc_route_none":     "No executable steps for this route; use checklist/expert review.",
