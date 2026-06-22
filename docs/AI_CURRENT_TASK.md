@@ -1,5 +1,35 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): FABRICA REAL de candidatos (no reportes) + pantalla GUI
+
+Pedido: dejar de generar reportes/NEEDS_* como producto; construir una fabrica que GENERE candidatos
+nuevos/combinaciones, rechace lo trivial, con tablas + experimentos.
+
+Hecho (genera TABLAS de candidatos, no reportes):
+- NUEVO `branches/molecular_concept_constructor/apa_discovery_candidate_factory.py` (4 ramas):
+  discover_blood_mutation_signatures (combinaciones via pipeline+CV, no solo ARR/18oxoF),
+  discover_surface_and_gates (AND/NOT de marcadores con penalizacion off-target; single-marker=trivial),
+  discover_molecule_candidates (RDKit: analogos del pool + de-novo BRICS marcado IN_SILICO_ONLY; Lipinski/
+  Veber/PAINS; sin dosis/consumo), discover_neoantigen_candidates (peptidos nuevos vs ALREADY_IN_PROJECT).
+  compute_novelty_score + tiers (KNOWN_TRIVIAL.. DE_NOVO_GENERATED). rank_discovery_candidates
+  (discovery_priority_score). run_factory emite 8 archivos; si 0 -> raise NO_DISCOVERY_CANDIDATES_GENERATED.
+  known_facts_registry.yaml (filtro de hechos conocidos; HTR4/CYP11B2/CXCR4/KCNJ5/peptidos del proyecto).
+- RUN REAL: blood=12, surface=40, molecule=14, neoantigen=114 novel; rejected_trivial=14; master=180.
+  Ej: `hybrid_steroid_index × log_ratio_arr` AUC 0.876 (NEW_COMBINATION); GATE LHCGR AND CYP11B2 AND NOT
+  MC2R; moleculas con SMILES; de-novo BRICS IN_SILICO_ONLY. HTR4 solo/CYP11B2 solo/CPEGIILRL -> rejected.
+- GUI: NUEVO panel `gui/candidate_factory_discovery_panel.py` + sidebar item "factory" (🏭 Fabrica de
+  Candidatos / Candidate Factory) en interface_reengineering_patch (sidebar ahora 19). 8 botones (full/
+  blood/surface/molecule/neo/ver nuevos/ver rechazados/experimentos) + summary del manifest + ayuda ES/EN.
+  i18n nav_factory + cdf_* (ES/EN, sin palabras prohibidas por el contrato GUI). Reports gitignored.
+- NUEVO `tests/test_apa_discovery_candidate_factory.py` (19): novelty, ramas generan candidatos reales,
+  trivial rechazado, de-novo IN_SILICO_ONLY, ranking, 8 archivos, NO_DISCOVERY raise, sidebar+panel.
+  `pytest -q tests` -> (corriendo; objetivo 0 fallos).
+
+VEREDICTO: CONN-CURE ya NO es solo generador de reportes; es una FABRICA de candidatos computacionales
+con tablas + experimentos, y rechaza lo trivial. Los candidatos son hipotesis (in-silico), NO terapias.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): AUDITORIA anti-falso-avance + e2e ejecutado + 4 items sidebar
 
 Pedido: probar con EVIDENCIA si CONN-CURE es programa real-GUI o solo scripts/reports. Nada de "tests

@@ -1,0 +1,61 @@
+# known_facts_registry.yaml — facts already known about APA/PA. A candidate that is just a direct
+# repetition of one of these is KNOWN_TRIVIAL_DO_NOT_COUNT (goes to rejected, not to the main table).
+# Edit freely; the factory loads this at runtime (falls back to a builtin copy if missing).
+
+blood_markers_trivial:
+  - aldosterone
+  - renin
+  - PRA
+  - DRC
+  - ARR
+  - potassium
+  - sodium
+  - cortisol
+  - "18-oxocortisol"        # single hybrid steroid alone is known
+  - "18-hydroxycortisol"
+  - "ratio_arr"
+  - "ratio_18oxoF_cortisol" # 18oxoF/cortisol alone is a known KCNJ5 hint
+
+surface_markers_trivial:
+  - HTR4                     # HTR4 expressed/functional in some APA = known
+  - CYP11B2                  # aldosterone synthase marker = known
+  - CXCR4                    # CXCR4/Pentixafor localization = known (localization only)
+  - MC2R                     # ACTH receptor axis = known
+  - AGTR1
+
+mutations_known_hotspots:
+  - "KCNJ5 G151R"
+  - "KCNJ5 L168R"
+  - "KCNJ5 T158A"
+  - "CACNA1D recurrent"
+  - "ATP1A1 recurrent"
+  - "ATP2B3 indel"
+  - "CTNNB1 exon3"
+
+compounds_known:
+  - cinnarizine
+  - flunarizine
+  - nifedipine
+  - verapamil
+  - diltiazem
+  - benidipine
+  - mibefradil
+  - baxdrostat
+  - lorundrostat
+  - spironolactone
+  - eplerenone
+  - finerenone
+  - amiloride
+
+peptides_already_in_project:
+  - CPEGIILRL    # KCNJ5 L168R
+  - FLAMAVDNL    # CACNA1D I750M
+  - GVLSGEFLK    # CACNA1D S410L
+  - RWIGAILCF    # ATP1A1 L104R
+
+known_concept_phrases:
+  - "HTR4 expressed in APA"
+  - "CXCR4 pentixafor localization"
+  - "CYP11B2 aldosterone synthase"
+  - "KCNJ5 hotspot"
+  - "aldosterone synthase inhibitor"

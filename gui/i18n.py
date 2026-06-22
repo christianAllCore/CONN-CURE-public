@@ -1016,6 +1016,36 @@ PARA INSTALAR SYSTEM TRAY:
     "nav_ip": "IP", "nav_help": "Ayuda", "nav_safe_flow": "▶ Flujo seguro",
     "nav_path": "🧬 Ruta CONN-CURE", "nav_wizard": "🪄 Asistente",
     "nav_needs": "📋 Estado NEEDS_*", "nav_reports": "📂 Reportes CONN-CURE",
+    "nav_factory": "🏭 Fábrica de Candidatos",
+    "cdf_title": "🏭 Fábrica de Candidatos — descubrimiento",
+    "cdf_subtitle": ("Genera candidatos NUEVOS o combinaciones nuevas (firmas de sangre, AND-gates de "
+                     "superficie, moléculas/análogos, neoantígenos). Rechaza lo trivial/conocido."),
+    "cdf_disclaimer": ("Candidatos = HIPÓTESIS computacionales. No es de uso clínico ni humano; sin fármaco, "
+                       "vector, dosis ni recomendación médica. Predicho ≠ presentado; presentado ≠ seguro."),
+    "cdf_summary_title": "Resumen de candidatos",
+    "cdf_summary_empty": "Sin candidatos todavía. Pulsa 'Ejecutar fábrica completa'.",
+    "cdf_console": "Consola",
+    "cdf_novel": "Nuevos", "cdf_rejected": "Rechazados (triviales/conocidos)", "cdf_top10": "Top candidatos",
+    "cdf_running": "=== Ejecutando: {m} ===",
+    "cdf_btn_full": "Ejecutar fábrica completa", "cdf_btn_blood": "Firmas de sangre",
+    "cdf_btn_surface": "AND-gates superficie", "cdf_btn_molecule": "Moléculas/análogos",
+    "cdf_btn_neo": "Neoantígenos", "cdf_btn_view_novel": "Ver candidatos nuevos",
+    "cdf_btn_view_rejected": "Ver rechazados", "cdf_btn_experiments": "Abrir experimentos",
+    "cdf_btn_help": "Ayuda",
+    "cdf_help_es": ("FÁBRICA DE CANDIDATOS: produce TABLAS de candidatos, no reportes.\n\n"
+                    "- Firmas de sangre: combinaciones (no solo ARR/18oxoF) con CV.\n"
+                    "- AND-gates: combinaciones de marcadores (no HTR4 solo) con penalización off-target.\n"
+                    "- Moléculas: análogos + de-novo (RDKit), SOLO preclínico, sin dosis ni consumo.\n"
+                    "- Neoantígenos: péptidos nuevos vs los ya del proyecto.\n\n"
+                    "Lo trivial/conocido va a 'rechazados'. Cada candidato trae next_experiment. "
+                    "Ninguna salida es de uso clínico ni humano."),
+    "cdf_help_en": ("CANDIDATE FACTORY: produces candidate TABLES, not reports.\n\n"
+                    "- Blood signatures: combinations (not just ARR/18oxoF) with CV.\n"
+                    "- AND-gates: marker combinations (not HTR4 alone) with off-target penalty.\n"
+                    "- Molecules: analogs + de-novo (RDKit), preclinical ONLY, no dose/consumption.\n"
+                    "- Neoantigens: peptides new vs those already in the project.\n\n"
+                    "Trivial/known go to 'rejected'. Each candidate has a next_experiment. "
+                    "No output is for clinical or human use."),
     # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
     "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
     "ccp_subtitle": ("Ejecuta el camino real desde botones: datos → firma → forma → mutación → HLA → "
@@ -2106,6 +2136,31 @@ TO INSTALL SYSTEM TRAY:
     "nav_ip": "IP", "nav_help": "Help", "nav_safe_flow": "▶ Safe flow",
     "nav_path": "🧬 CONN-CURE Path", "nav_wizard": "🪄 Wizard",
     "nav_needs": "📋 NEEDS_* Status", "nav_reports": "📂 CONN-CURE Reports",
+    "nav_factory": "🏭 Candidate Factory",
+    "cdf_title": "🏭 Candidate Factory — discovery",
+    "cdf_subtitle": ("Generates NEW candidates or new combinations (blood signatures, surface AND-gates, "
+                     "molecule analogs, neoantigens). Rejects trivial/known facts."),
+    "cdf_disclaimer": ("Candidates = computational HYPOTHESES. NOT for clinical or human use; no drug, "
+                       "vector, dose, or medical recommendation. Predicted ≠ presented; presented ≠ safe."),
+    "cdf_summary_title": "Candidate summary",
+    "cdf_summary_empty": "No candidates yet. Click 'Run full candidate factory'.",
+    "cdf_console": "Console",
+    "cdf_novel": "Novel", "cdf_rejected": "Rejected (trivial/known)", "cdf_top10": "Top candidates",
+    "cdf_running": "=== Running: {m} ===",
+    "cdf_btn_full": "Run full candidate factory", "cdf_btn_blood": "Discover blood signatures",
+    "cdf_btn_surface": "Discover surface AND-gates", "cdf_btn_molecule": "Discover molecule analogs",
+    "cdf_btn_neo": "Discover neoantigens", "cdf_btn_view_novel": "View novel candidates",
+    "cdf_btn_view_rejected": "View rejected trivial", "cdf_btn_experiments": "Open suggested experiments",
+    "cdf_btn_help": "Help",
+    "cdf_help_es": ("FABRICA DE CANDIDATOS: produce TABLAS de candidatos, no reportes. Lo trivial/conocido "
+                    "va a 'rechazados'. Cada candidato trae next_experiment. Ninguna salida es de uso clinico."),
+    "cdf_help_en": ("CANDIDATE FACTORY: produces candidate TABLES, not reports.\n\n"
+                    "- Blood signatures: combinations (not just ARR/18oxoF) with CV.\n"
+                    "- AND-gates: marker combinations (not HTR4 alone) with off-target penalty.\n"
+                    "- Molecules: analogs + de-novo (RDKit), preclinical ONLY, no dose/consumption.\n"
+                    "- Neoantigens: peptides new vs those already in the project.\n\n"
+                    "Trivial/known go to 'rejected'. Each candidate has a next_experiment. "
+                    "No output is for clinical or human use."),
     # CONN-CURE Path panel (full path from the GUI, no commands)
     "ccp_title": "🧬 CONN-CURE Path — full path",
     "ccp_subtitle": ("Run the real path from buttons: data → signature → form → mutation → HLA → "

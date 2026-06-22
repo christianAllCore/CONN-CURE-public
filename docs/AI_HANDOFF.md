@@ -4187,3 +4187,32 @@ PARA FUTURAS IAs: la evidencia anti-falso-avance se reproduce con
 y `--anti-false-audit` (debe dar REAL_GUI_PROGRAM). Si esos fallan, NO afirmar que es GUI real.
 VEREDICTO: REAL_GUI_PROGRAM para el flujo computacional; el descubrimiento validado depende de DATO/
 WET-LAB externo (techo = HIPOTESIS/NEEDS_*). Ninguna salida = terapia.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): FABRICA REAL de candidatos (apa_discovery_candidate_factory) + GUI
+
+Pedido: dejar de producir reportes/NEEDS_* como producto final; una fabrica que GENERE candidatos
+nuevos/combinaciones y rechace lo trivial, con tablas + experimentos.
+
+- NUEVO `branches/molecular_concept_constructor/apa_discovery_candidate_factory.py` (4 ramas + novelty +
+  ranking). Emite 8 archivos en research_workflows/reports/apa_discovery_factory/ (gitignored):
+  discovery_candidates_master.csv, novel_blood_signature_candidates.csv, surface_and_gate_candidates.csv,
+  molecule_analog_candidates.csv, neoantigen_candidate_factory.csv, candidate_validation_experiments.csv,
+  rejected_known_or_trivial_candidates.csv, discovery_run_manifest.json. Si 0 novel -> raise
+  NO_DISCOVERY_CANDIDATES_GENERATED. known_facts_registry.yaml = filtro de hechos conocidos.
+  BUG CLAVE corregido: "KCNJ5" in "NON_KCNJ5" == True (substring) -> usar startswith + label CACNA1D.
+- Reusa pipeline (features/CV), RDKit+BRICS (de-novo IN_SILICO_ONLY), bridge.generate_mutation_spanning_
+  peptides + neo.ALREADY_IN_PROJECT/RECURRENT_DRIVERS. Neoantigenos sin FASTA usan secuencia SINTETICA
+  SMOKE (marcada sequence_source=SYNTHETIC_SMOKE; no finge ser UniProt).
+- RUN REAL: blood=12, surface=40, molecule=14, neoantigen=114 novel; rejected_trivial=14; master=180.
+- GUI: NUEVO panel `gui/candidate_factory_discovery_panel.py` (subprocess runner, 8 botones, summary del
+  manifest, ayuda ES/EN) + sidebar item "factory" (interface_reengineering_patch NAV; responsive LABEL_KEYS;
+  i18n nav_factory + cdf_*). Sidebar ahora 19 items. _ensure/_select_candidate_factory_discovery.
+- NUEVO `tests/test_apa_discovery_candidate_factory.py` (19). OJO contrato GUI: cdf_* no puede usar
+  terapia/cura/cure -> usar "uso clinico/clinical use". `pytest -q tests` -> (objetivo 0 fallos).
+
+PARA FUTURAS IAs: reproducir con `python -m branches.molecular_concept_constructor.
+apa_discovery_candidate_factory` (genera tablas; debe dar >=5 novel por rama). known_facts_registry.yaml
+es editable. VEREDICTO: CONN-CURE dejo de ser solo reportes -> fabrica de candidatos computacionales
+(tablas + experimentos), rechaza lo trivial. Candidatos = hipotesis in-silico, NO terapias.
