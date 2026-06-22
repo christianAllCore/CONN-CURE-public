@@ -1015,6 +1015,7 @@ PARA INSTALAR SYSTEM TRAY:
     "nav_v3d": "3D", "nav_experts": "Expertos", "nav_outreach": "Outreach",
     "nav_ip": "IP", "nav_help": "Ayuda", "nav_safe_flow": "▶ Flujo seguro",
     "nav_path": "🧬 Ruta CONN-CURE", "nav_wizard": "🪄 Asistente",
+    "nav_needs": "📋 Estado NEEDS_*", "nav_reports": "📂 Reportes CONN-CURE",
     # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
     "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
     "ccp_subtitle": ("Ejecuta el camino real desde botones: datos → firma → forma → mutación → HLA → "
@@ -2104,6 +2105,7 @@ TO INSTALL SYSTEM TRAY:
     "nav_v3d": "3D", "nav_experts": "Experts", "nav_outreach": "Outreach",
     "nav_ip": "IP", "nav_help": "Help", "nav_safe_flow": "▶ Safe flow",
     "nav_path": "🧬 CONN-CURE Path", "nav_wizard": "🪄 Wizard",
+    "nav_needs": "📋 NEEDS_* Status", "nav_reports": "📂 CONN-CURE Reports",
     # CONN-CURE Path panel (full path from the GUI, no commands)
     "ccp_title": "🧬 CONN-CURE Path — full path",
     "ccp_subtitle": ("Run the real path from buttons: data → signature → form → mutation → HLA → "

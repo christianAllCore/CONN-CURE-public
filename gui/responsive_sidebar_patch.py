@@ -14,7 +14,8 @@ SIDEBAR_COLLAPSED = 56
 DENSE_KEYS = set()
 # key -> clave i18n (bilingüe). El texto se resuelve en cada _set_sidebar.
 LABEL_KEYS = {
-    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "home": "nav_home",
+    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "needs": "nav_needs",
+    "reports": "nav_reports", "home": "nav_home",
     "candidates": "nav_candidates", "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
     "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
     "v3d": "nav_v3d", "experts": "nav_experts", "outreach": "nav_outreach",

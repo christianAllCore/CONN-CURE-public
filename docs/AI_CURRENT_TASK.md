@@ -1,5 +1,33 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): AUDITORIA anti-falso-avance + e2e ejecutado + 4 items sidebar
+
+Pedido: probar con EVIDENCIA si CONN-CURE es programa real-GUI o solo scripts/reports. Nada de "tests
+verdes" como unica prueba.
+
+Hecho (evidencia, no claims):
+- `apa_conn_cure_gui_orchestrator.py`: NUEVO `e2e_full_path_dry_run()` que corre los comandos LITERALES
+  de los botones (subprocess `python -m`), registra cada accion y emite 5 artefactos
+  (conn_cure_pipeline_status.json, CONN_CURE_FULL_PATH_EXECUTIVE.md, full_path_patient_summary.csv,
+  full_path_needs_status.csv, full_path_gui_actions_log.csv). CLI `--e2e`. RESULTADO REAL:
+  **REAL_GUI_PATH_EXECUTED, 7/7 acciones OK, exit 0.** NUEVO `write_anti_false_progress_audit()` (CLI
+  `--anti-false-audit`) introspecta el cableado real -> docs/CONN_CURE_ANTI_FALSE_PROGRESS_AUDIT.md,
+  clasificacion **REAL_GUI_PROGRAM (13/13 REAL_GUI_READY)**.
+- Sidebar: ahora 18 items (antes 14). 4 nuevos en pos 2-5: 🧬 Ruta CONN-CURE, 🪄 Asistente,
+  📋 Estado NEEDS_*, 📂 Reportes CONN-CURE (interface_reengineering_patch NAV + _select_conn_cure_needs/
+  _reports; i18n nav_needs/nav_reports ES/EN; responsive LABEL_KEYS).
+- NUEVO `tests/test_conn_cure_full_path_e2e.py` (10): 4 items sidebar, e2e ejecuta 7 comandos reales,
+  genera artefactos, log por boton, audit clasifica REAL_GUI_PROGRAM, sin claims prohibidos. Docs:
+  after_gui_menu.csv (18), CONN_CURE_GUI_VISUAL_CHANGELOG.md actualizado. `pytest -q tests` ->
+  **412 passed, 0 fallos**.
+
+VEREDICTO HONESTO: el flujo COMPUTACIONAL principal se ejecuta desde la GUI por botones sin comandos
+(probado por e2e: 7/7 subprocess OK). Clasificacion REAL_GUI_PROGRAM. Lo que NO es posible sin datos
+externos (FASTA, cohorte FFPE, NetMHCpan, proteoma, MS, T-cell) es el descubrimiento VALIDADO -> techo
+honesto = HIPOTESIS/NEEDS_*. Es limitacion de DATO/WET-LAB, no de GUI. Ninguna salida = terapia humana.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): GUI VISIBLE - pantalla "Ruta CONN-CURE" en el menu lateral
 
 Pedido (usuario molesto, con razon): la GUI se veia IGUAL; agregar pasos al Process Center (pestana

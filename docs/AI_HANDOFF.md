@@ -4161,3 +4161,29 @@ CAMBIO VISIBLE:
 VEREDICTO: el menu lateral CAMBIO (2 items nuevos arriba) y abre una pantalla que ejecuta el camino
 principal con botones (sin `python -m`). CLI = modo avanzado. Falta solo formulario visual de Settings
 (backend listo) y, para uso real, DATO/WET-LAB. Ninguna salida=terapia/cura/uso humano.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): auditoria anti-falso-avance + e2e EJECUTADO + 4 items sidebar
+
+Pedido: probar con EVIDENCIA (no claims) si es REAL_GUI_PROGRAM o solo scripts/reports.
+
+- `apa_conn_cure_gui_orchestrator.py`: e2e_full_path_dry_run() ejecuta los comandos LITERALES de los
+  botones via subprocess (sys.executable -m module) -> log + 5 artefactos. CLI --e2e. RESULTADO REAL:
+  REAL_GUI_PATH_EXECUTED, 7/7 OK, exit 0. write_anti_false_progress_audit() (CLI --anti-false-audit)
+  introspecta NAV + STEP_NODES -> docs/CONN_CURE_ANTI_FALSE_PROGRESS_AUDIT.md = REAL_GUI_PROGRAM (13/13).
+  Constantes MOD_* y GUI_ACTIONS. write_status ahora tambien escribe en out_dir.
+- gui/interface_reengineering_patch.py: NAV += needs, reports (ahora 18 items) + _select_conn_cure_needs
+  (refresh_status) + _select_conn_cure_reports (open_reports_folder) + rutas _go + binding. i18n:
+  nav_needs/nav_reports (ES/EN). responsive LABEL_KEYS += needs/reports.
+- NUEVO tests/test_conn_cure_full_path_e2e.py (10): 4 items sidebar, e2e corre 7 comandos reales y genera
+  artefactos, log por boton menciona cada modulo, audit=REAL_GUI_PROGRAM, sin claims prohibidos,
+  MainWindow tiene los 4 _select_*. Docs: after_gui_menu.csv (18 items), CONN_CURE_GUI_VISUAL_CHANGELOG
+  con seccion de evidencia ejecutada, CONN_CURE_FULL_PATH_EXECUTIVE.md (generado). `pytest -q tests` ->
+  **412 passed**.
+
+PARA FUTURAS IAs: la evidencia anti-falso-avance se reproduce con
+`python -m branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator --e2e` (debe dar 7/7 OK)
+y `--anti-false-audit` (debe dar REAL_GUI_PROGRAM). Si esos fallan, NO afirmar que es GUI real.
+VEREDICTO: REAL_GUI_PROGRAM para el flujo computacional; el descubrimiento validado depende de DATO/
+WET-LAB externo (techo = HIPOTESIS/NEEDS_*). Ninguna salida = terapia.

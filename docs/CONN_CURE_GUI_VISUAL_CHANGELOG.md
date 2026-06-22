@@ -6,11 +6,21 @@ Cambios visibles en la interfaz (no solo "conectado al Process Center").
 
 - **Antes (14 ítems):** Mapa · Etapas · Candidatos · Procesos · V30 · Setup · Descubrir · Atlas ·
   Riesgo · 3D · Expertos · Outreach · IP · Ayuda. (ver `before_gui_menu.csv`)
-- **Después (16 ítems):** Mapa · **🧬 Ruta CONN-CURE** · **🪄 Asistente** · Etapas · Candidatos ·
-  Procesos · V30 · Setup · Descubrir · Atlas · Riesgo · 3D · Expertos · Outreach · IP · Ayuda.
-  (ver `after_gui_menu.csv`)
+- **Después (18 ítems):** Mapa · **🧬 Ruta CONN-CURE** · **🪄 Asistente** · **📋 Estado NEEDS_*** ·
+  **📂 Reportes CONN-CURE** · Etapas · Candidatos · Procesos · V30 · Setup · Descubrir · Atlas ·
+  Riesgo · 3D · Expertos · Outreach · IP · Ayuda. (ver `after_gui_menu.csv`)
 
-Las 2 entradas nuevas aparecen en 2ª y 3ª posición (debajo de "Mapa"), bilingües (ES/EN).
+Las **4 entradas nuevas** aparecen en posiciones 2-5 (debajo de "Mapa"), bilingües (ES/EN):
+Ruta CONN-CURE (pantalla), Asistente (wizard), Estado NEEDS_* (refresca + muestra estado),
+Reportes CONN-CURE (abre la carpeta de reportes).
+
+## 1b. Evidencia ejecutada (anti-falso-avance)
+
+`python -m branches.molecular_concept_constructor.apa_conn_cure_gui_orchestrator --e2e` ejecuta los
+comandos LITERALES de los botones (subprocess) -> **REAL_GUI_PATH_EXECUTED (7/7 acciones OK, exit 0)**
+y emite artefactos reales: conn_cure_pipeline_status.json, CONN_CURE_FULL_PATH_EXECUTIVE.md,
+full_path_patient_summary.csv, full_path_needs_status.csv, full_path_gui_actions_log.csv. Auditoría:
+`docs/CONN_CURE_ANTI_FALSE_PROGRESS_AUDIT.md` -> clasificación **REAL_GUI_PROGRAM** (13/13 REAL_GUI_READY).
 
 ## 2. Pantalla nueva: Ruta CONN-CURE (`gui/conn_cure_path_panel.py`)
 

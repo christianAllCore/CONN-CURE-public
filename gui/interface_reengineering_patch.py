@@ -19,15 +19,16 @@ import gui.i18n as i18n
 
 # key de navegación -> clave i18n (bilingüe ES/EN). El texto se resuelve en runtime.
 NAV_KEYS = {
-    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "home": "nav_home",
+    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "needs": "nav_needs",
+    "reports": "nav_reports", "home": "nav_home",
     "candidates": "nav_candidates", "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
     "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
     "v3d": "nav_v3d", "experts": "nav_experts", "outreach": "nav_outreach",
     "ip": "nav_ip", "help": "nav_help",
 }
 NAV = [(k, NAV_KEYS[k], NAV_KEYS[k]) for k in (
-    "map", "path", "wizard", "home", "candidates", "processes", "v30", "setup", "discovery",
-    "atlas", "risk", "v3d", "experts", "outreach", "ip", "help")]
+    "map", "path", "wizard", "needs", "reports", "home", "candidates", "processes", "v30", "setup",
+    "discovery", "atlas", "risk", "v3d", "experts", "outreach", "ip", "help")]
 
 
 def _nav_label(key: str) -> str:
@@ -131,6 +132,28 @@ def apply_interface_reengineering(MainWindow):
         except Exception:
             pass
 
+    def _select_conn_cure_needs(self):
+        panel = _ensure_conn_cure_path(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "needs")
+        try:
+            panel.refresh_status()
+        except Exception:
+            pass
+
+    def _select_conn_cure_reports(self):
+        panel = _ensure_conn_cure_path(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "reports")
+        try:
+            panel.open_reports_folder()
+        except Exception:
+            pass
+
     def _select_candidate_factory(self):
         panel = getattr(self, "candidate_factory_panel", None)
         if panel is None:
@@ -195,6 +218,8 @@ def apply_interface_reengineering(MainWindow):
             "map": lambda: self._select_map(),
             "path": lambda: self._select_conn_cure_path(),
             "wizard": lambda: self._select_conn_cure_wizard(),
+            "needs": lambda: self._select_conn_cure_needs(),
+            "reports": lambda: self._select_conn_cure_reports(),
             "home": lambda: self._select_home(),
             "candidates": lambda: self._select_candidate_factory(),
             "processes": lambda: self._select_process_center(),
@@ -394,6 +419,8 @@ def apply_interface_reengineering(MainWindow):
     MainWindow._select_process_center = _select_process_center
     MainWindow._select_conn_cure_path = _select_conn_cure_path
     MainWindow._select_conn_cure_wizard = _select_conn_cure_wizard
+    MainWindow._select_conn_cure_needs = _select_conn_cure_needs
+    MainWindow._select_conn_cure_reports = _select_conn_cure_reports
     MainWindow._select_candidate_factory = _select_candidate_factory
     MainWindow._run_candidate_factory_from_nav = _run_candidate_factory_from_nav
     MainWindow._select_map = _select_map_clean
