@@ -1,5 +1,36 @@
 # AI_CURRENT_TASK
 
+## 2026-06-21 - Claude (CLAUDE_SOLO): GUI VISIBLE - pantalla "Ruta CONN-CURE" en el menu lateral
+
+Pedido (usuario molesto, con razon): la GUI se veia IGUAL; agregar pasos al Process Center (pestana
+oculta) NO cambia el menu lateral. Exigio cambio visible: item nuevo en sidebar + pantalla + wizard.
+
+Diagnostico: el sidebar lo construye `gui/interface_reengineering_patch.py` (lista NAV), aplicado por
+el launcher CONN_CURE_GUI.py. El strip de tabs del notebook esta OCULTO (main_window linea 247). Por eso
+los pasos del Process Center no se veian. Hay que tocar NAV.
+
+Hecho (cambio VISIBLE):
+- NUEVO `gui/conn_cure_path_panel.py` (ConnCurePathPanel): pantalla con 12 nodos ejecutables (Datos->
+  Firma->Forma->Mutacion->HLA->Secuencias->Peptidos->NetMHCpan->BLAST->Recurrencia->Gates->Reporte),
+  cada uno boton Ejecutar + Ayuda; barra de acciones (Asistente, Init plantillas, Cargar cohorte, Dry-run,
+  Ver NEEDS_*, Idioma, Ayuda, Abrir ejecutivo, Abrir reportes, Exportar resumen); panel de estado que lee
+  conn_cure_pipeline_status.json; consola; WIZARD Toplevel paso a paso. Corre modulos en subproceso (sin
+  comandos). Bilingue + apply_lang.
+- `gui/interface_reengineering_patch.py`: NAV ahora incluye "path" y "wizard" (2o y 3er item del sidebar:
+  🧬 Ruta CONN-CURE, 🪄 Asistente) + _ensure/_select_conn_cure_path + _select_conn_cure_wizard + rutas en _go.
+- `gui/responsive_sidebar_patch.py`: LABEL_KEYS + _detect_selected incluyen path/wizard.
+- `gui/i18n.py`: nav_path/nav_wizard + ~30 claves ccp_* (ES/EN). OJO: test_gui_design_contract prohibe
+  palabras 'terapia/cura/cure...' en i18n -> disclaimers reescritos a "uso clinico/medical recommendation".
+- NUEVO `tests/test_conn_cure_path_gui.py` (11). Docs: GUI_REALITY_CHECK.md, CONN_CURE_GUI_VISUAL_CHANGELOG.md,
+  before/after_gui_menu.csv. GUI smoke: sidebar 16 items, panel crea (tabs 11->13). `pytest -q tests` ->
+  **402 passed, 0 fallos**.
+
+VEREDICTO: el menu lateral CAMBIO visiblemente (2 items nuevos) y abre una pantalla que ejecuta el camino
+principal con botones, sin comandos. CLI = modo avanzado. Pendiente menor: formulario visual de Settings
+(backend listo). Lo que falta para uso pleno es DATO/WET-LAB, no GUI.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): integracion GUI del camino completo (orquestador + Process Center)
 
 Pedido: que TODO el camino APA se ejecute desde la GUI sin comandos, bilingue, con ayuda y estado.

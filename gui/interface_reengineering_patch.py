@@ -19,14 +19,14 @@ import gui.i18n as i18n
 
 # key de navegación -> clave i18n (bilingüe ES/EN). El texto se resuelve en runtime.
 NAV_KEYS = {
-    "map": "nav_map", "home": "nav_home", "candidates": "nav_candidates",
-    "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
+    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "home": "nav_home",
+    "candidates": "nav_candidates", "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
     "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
     "v3d": "nav_v3d", "experts": "nav_experts", "outreach": "nav_outreach",
     "ip": "nav_ip", "help": "nav_help",
 }
 NAV = [(k, NAV_KEYS[k], NAV_KEYS[k]) for k in (
-    "map", "home", "candidates", "processes", "v30", "setup", "discovery",
+    "map", "path", "wizard", "home", "candidates", "processes", "v30", "setup", "discovery",
     "atlas", "risk", "v3d", "experts", "outreach", "ip", "help")]
 
 
@@ -99,6 +99,38 @@ def apply_interface_reengineering(MainWindow):
         _select_widget(self, panel)
         _set_active(self, "processes")
 
+    def _ensure_conn_cure_path(self):
+        panel = getattr(self, "conn_cure_path_panel", None)
+        if panel is not None:
+            return panel
+        try:
+            from gui.conn_cure_path_panel import ConnCurePathPanel
+            panel = ConnCurePathPanel(self.notebook)
+            self.conn_cure_path_panel = panel
+            self.notebook.add(panel, text=i18n.t("nav_path"))
+            return panel
+        except Exception as exc:
+            messagebox.showwarning(i18n.t("nav_path"), f"CONN-CURE Path: {exc}")
+            return None
+
+    def _select_conn_cure_path(self):
+        panel = _ensure_conn_cure_path(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "path")
+
+    def _select_conn_cure_wizard(self):
+        panel = _ensure_conn_cure_path(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "wizard")
+        try:
+            panel.open_wizard()
+        except Exception:
+            pass
+
     def _select_candidate_factory(self):
         panel = getattr(self, "candidate_factory_panel", None)
         if panel is None:
@@ -161,6 +193,8 @@ def apply_interface_reengineering(MainWindow):
     def _go(self, key):
         routes = {
             "map": lambda: self._select_map(),
+            "path": lambda: self._select_conn_cure_path(),
+            "wizard": lambda: self._select_conn_cure_wizard(),
             "home": lambda: self._select_home(),
             "candidates": lambda: self._select_candidate_factory(),
             "processes": lambda: self._select_process_center(),
@@ -358,6 +392,8 @@ def apply_interface_reengineering(MainWindow):
 
     MainWindow._select_widget = _select_widget
     MainWindow._select_process_center = _select_process_center
+    MainWindow._select_conn_cure_path = _select_conn_cure_path
+    MainWindow._select_conn_cure_wizard = _select_conn_cure_wizard
     MainWindow._select_candidate_factory = _select_candidate_factory
     MainWindow._run_candidate_factory_from_nav = _run_candidate_factory_from_nav
     MainWindow._select_map = _select_map_clean

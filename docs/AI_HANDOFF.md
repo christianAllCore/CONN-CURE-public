@@ -4126,3 +4126,38 @@ NEEDS_* + apertura de reportes + status JSON). CLI = modo avanzado. Lo que falta
 DATO/WET-LAB (FASTA UniProt, cohorte FFPE real, NetMHCpan, proteoma humano, MS, T-cell), no integracion
 GUI. PENDIENTE menor (honesto): formulario visual de 'CONN-CURE Settings' y wizard paso-a-paso dedicado
 (backend de settings listo; hoy se edita config/conn_cure_gui_settings.json). Ninguna salida=terapia.
+
+---
+
+## 2026-06-21 - Claude (CLAUDE_SOLO): GUI VISIBLE - pantalla 'Ruta CONN-CURE' + wizard en el menu lateral
+
+CONTEXTO: el usuario mostro screenshots; la GUI se veia IGUAL porque la integracion previa metio los
+modulos en la pestana 'Procesos' (notebook con tab-strip OCULTO en main_window:247). El menu lateral real
+lo construye gui/interface_reengineering_patch.py (lista NAV), aplicado por el launcher CONN_CURE_GUI.py.
+Agregar al Process Center NO es cambio visible. Hay que tocar NAV. (responsive_sidebar_patch esta DISABLED
+por V35_1; solo interface_reengineering activo.)
+
+CAMBIO VISIBLE:
+- NUEVO `gui/conn_cure_path_panel.py` ConnCurePathPanel: pantalla "Ruta CONN-CURE" con 12 nodos
+  ejecutables (boton Ejecutar+Ayuda c/u), barra de acciones (Asistente/Init/Cargar cohorte/Dry-run/Ver
+  NEEDS_*/Idioma/Ayuda/Abrir ejecutivo/Abrir reportes/Exportar resumen), panel de estado que lee
+  conn_cure_pipeline_status.json, consola, y WIZARD (Toplevel: idioma->modo->cohorte->ejecutar->reportes).
+  Corre los modulos en subproceso (patron del Process Center) -> SIN comandos. apply_lang + i18n.on_change.
+- `gui/interface_reengineering_patch.py`: NAV += "path"+"wizard" (2o/3er item: 🧬 Ruta CONN-CURE / 🪄
+  Asistente). _ensure_conn_cure_path (crea panel + notebook.add lazy), _select_conn_cure_path,
+  _select_conn_cure_wizard (abre wizard), rutas en _go, binding a MainWindow.
+- `gui/responsive_sidebar_patch.py`: LABEL_KEYS + _detect_selected += path/wizard (consistencia si se
+  reactiva).
+- `gui/i18n.py`: nav_path/nav_wizard + ~30 ccp_* (ES/EN). IMPORTANTE para futuras IAs:
+  test_gui_design_contract.py:293 PROHIBE en gui/i18n.py las palabras-completas cure/cura/treatment/
+  tratamiento/validated/proven/vaccine/vacuna/terapia/terapeutic* (incluso en negacion). Por eso los
+  disclaimers dicen "NO es de uso clinico ni humano" / "NOT for clinical or human use" (no 'terapia/cura').
+- NUEVO `tests/test_conn_cure_path_gui.py` (11): NAV tiene path+wizard, i18n bilingue, 12 nodos, panel
+  instancia con botones reales, status box, re-render idioma, sidebar crea panel. Docs nuevos:
+  GUI_REALITY_CHECK.md, CONN_CURE_GUI_VISUAL_CHANGELOG.md, before_gui_menu.csv, after_gui_menu.csv.
+- GUI smoke (con apply_interface_reengineering, como el launcher): sidebar 16 items (antes 14),
+  _select_conn_cure_path crea el panel. `pytest -q tests` -> **402 passed**.
+
+VEREDICTO: el menu lateral CAMBIO (2 items nuevos arriba) y abre una pantalla que ejecuta el camino
+principal con botones (sin `python -m`). CLI = modo avanzado. Falta solo formulario visual de Settings
+(backend listo) y, para uso real, DATO/WET-LAB. Ninguna salida=terapia/cura/uso humano.

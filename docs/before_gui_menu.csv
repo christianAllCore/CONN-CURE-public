@@ -1,0 +1,15 @@
+order,key,label_es,label_en,opens
+1,map,Mapa,Map,discovery_map_panel
+2,home,Etapas,Stages,stages_panel
+3,candidates,Candidatos,Candidates,candidate_factory_panel
+4,processes,Procesos,Processes,process_center_panel
+5,v30,V30 Investigación,V30 Research,v30_research_panel
+6,setup,Setup,Setup,etapa0/config
+7,discovery,Descubrir,Discovery,etapa1/dashboard
+8,atlas,Atlas,Atlas,etapa2/atlas
+9,risk,Riesgo,Risk,etapa2/risk
+10,v3d,3D,3D,etapa2/v3d
+11,experts,Expertos,Experts,etapa3/experts
+12,outreach,Outreach,Outreach,etapa3/outreach
+13,ip,IP,IP,etapa4/notario
+14,help,Ayuda,Help,info_frame

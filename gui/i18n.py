@@ -1014,6 +1014,54 @@ PARA INSTALAR SYSTEM TRAY:
     "nav_discovery": "Descubrir", "nav_atlas": "Atlas", "nav_risk": "Riesgo",
     "nav_v3d": "3D", "nav_experts": "Expertos", "nav_outreach": "Outreach",
     "nav_ip": "IP", "nav_help": "Ayuda", "nav_safe_flow": "▶ Flujo seguro",
+    "nav_path": "🧬 Ruta CONN-CURE", "nav_wizard": "🪄 Asistente",
+    # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
+    "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
+    "ccp_subtitle": ("Ejecuta el camino real desde botones: datos → firma → forma → mutación → HLA → "
+                     "secuencia → péptidos → NetMHCpan → BLAST → gates → reporte. Sin escribir comandos."),
+    "ccp_disclaimer": ("Genera HIPÓTESIS de investigación. NO es de uso clínico ni humano; sin fármaco, "
+                       "vector, dosis ni recomendación médica. Predicho ≠ presentado; presentado ≠ seguro."),
+    "ccp_section_steps": "Pasos ejecutables",
+    "ccp_status_title": "Estado del camino completo (NEEDS_*)",
+    "ccp_status_empty": "Sin estado todavía. Pulsa 'Ejecutar dry-run completo' o 'Ver estado NEEDS_*'.",
+    "ccp_console_title": "Consola",
+    "ccp_tier": "Nivel:",
+    "ccp_btn_run": "Ejecutar",
+    "ccp_btn_help_step": "Ayuda",
+    "ccp_btn_wizard": "🪄 Asistente",
+    "ccp_btn_init": "Inicializar plantillas",
+    "ccp_btn_loadcohort": "Cargar cohorte",
+    "ccp_btn_dryrun": "Ejecutar dry-run completo",
+    "ccp_btn_status": "Ver estado NEEDS_*",
+    "ccp_btn_lang": "Idioma ES/EN",
+    "ccp_btn_help": "Ayuda",
+    "ccp_btn_open_exec": "Abrir reporte ejecutivo",
+    "ccp_btn_open_reports": "Abrir carpeta de reportes",
+    "ccp_btn_export": "Exportar resumen colaborador",
+    "ccp_no_cohort": "Cohorte: ninguna (se usa cohorte sintética)",
+    "ccp_cohort_loaded": "Cohorte: {name}",
+    "ccp_running": "=== Ejecutando: {m} ===",
+    "ccp_export_header": "Resumen CONN-CURE para colaborador (estado del camino, NEEDS_*).",
+    "ccp_wizard_title": "🪄 Asistente CONN-CURE",
+    "ccp_wizard_intro": ("Te guía paso a paso: idioma → modo → cohorte → ejecutar → reportes. "
+                         "No necesitas escribir comandos."),
+    "ccp_wizard_mode": "Elige modo:",
+    "ccp_wizard_synth": "(si no cargas cohorte, se usa una sintética para demostración)",
+    "ccp_lang_label": "Idioma:",
+    "ccp_help_es": ("RUTA CONN-CURE: ejecuta el camino completo desde la GUI.\n\n"
+                    "1) Inicializa plantillas. 2) Carga cohorte (o usa sintética). 3) Ejecuta dry-run.\n"
+                    "Cada paso corre un módulo real y actualiza el estado NEEDS_*.\n\n"
+                    "Significado de NEEDS_*: falta ese dato/herramienta (cohorte, HLA, FASTA, NetMHCpan, "
+                    "BLAST, FFPE, MS, T-cell). No es un error del programa.\n\n"
+                    "Niveles: sin lab=hipótesis; sangre molecular=research-only; FFPE=confirmación genética; "
+                    "MS/T-cell=candidato experimental. Ninguna salida es de uso clínico ni humano."),
+    "ccp_help_en": ("CONN-CURE PATH: run the whole path from the GUI.\n\n"
+                    "1) Initialize templates. 2) Load a cohort (or use synthetic). 3) Run dry-run.\n"
+                    "Each step runs a real module and refreshes the NEEDS_* status.\n\n"
+                    "NEEDS_* meaning: that data/tool is missing (cohort, HLA, FASTA, NetMHCpan, BLAST, "
+                    "FFPE, MS, T-cell). It is not a program error.\n\n"
+                    "Tiers: no lab=hypothesis; blood-molecular=research-only; FFPE=gene-confirmed; "
+                    "MS/T-cell=experimental candidate. No output is for clinical or human use."),
     # Tendencia (valores de datos)
     "trend_rising": "subiendo", "trend_falling": "bajando", "trend_stable": "estable",
     # Diálogos comunes
@@ -2055,6 +2103,50 @@ TO INSTALL SYSTEM TRAY:
     "nav_discovery": "Discovery", "nav_atlas": "Atlas", "nav_risk": "Risk",
     "nav_v3d": "3D", "nav_experts": "Experts", "nav_outreach": "Outreach",
     "nav_ip": "IP", "nav_help": "Help", "nav_safe_flow": "▶ Safe flow",
+    "nav_path": "🧬 CONN-CURE Path", "nav_wizard": "🪄 Wizard",
+    # CONN-CURE Path panel (full path from the GUI, no commands)
+    "ccp_title": "🧬 CONN-CURE Path — full path",
+    "ccp_subtitle": ("Run the real path from buttons: data → signature → form → mutation → HLA → "
+                     "sequence → peptides → NetMHCpan → BLAST → gates → report. No commands."),
+    "ccp_disclaimer": ("Generates research HYPOTHESES. NOT for clinical or human use; no drug, vector, "
+                       "dose, or medical recommendation. Predicted ≠ presented; presented ≠ safe."),
+    "ccp_section_steps": "Executable steps",
+    "ccp_status_title": "Full path status (NEEDS_*)",
+    "ccp_status_empty": "No status yet. Click 'Run full dry-run' or 'View NEEDS_* status'.",
+    "ccp_console_title": "Console",
+    "ccp_tier": "Tier:",
+    "ccp_btn_run": "Run",
+    "ccp_btn_help_step": "Help",
+    "ccp_btn_wizard": "🪄 Wizard",
+    "ccp_btn_init": "Initialize templates",
+    "ccp_btn_loadcohort": "Load cohort",
+    "ccp_btn_dryrun": "Run full dry-run",
+    "ccp_btn_status": "View NEEDS_* status",
+    "ccp_btn_lang": "Language ES/EN",
+    "ccp_btn_help": "Help",
+    "ccp_btn_open_exec": "Open executive report",
+    "ccp_btn_open_reports": "Open reports folder",
+    "ccp_btn_export": "Export collaborator summary",
+    "ccp_no_cohort": "Cohort: none (synthetic cohort used)",
+    "ccp_cohort_loaded": "Cohort: {name}",
+    "ccp_running": "=== Running: {m} ===",
+    "ccp_export_header": "CONN-CURE collaborator summary (path status, NEEDS_*).",
+    "ccp_wizard_title": "🪄 CONN-CURE Wizard",
+    "ccp_wizard_intro": ("Guides you step by step: language → mode → cohort → run → reports. "
+                         "No commands needed."),
+    "ccp_wizard_mode": "Choose mode:",
+    "ccp_wizard_synth": "(if you do not load a cohort, a synthetic one is used for demonstration)",
+    "ccp_lang_label": "Language:",
+    "ccp_help_es": ("RUTA CONN-CURE: ejecuta el camino completo desde la GUI.\n\n"
+                    "1) Inicializa plantillas. 2) Carga cohorte (o usa sintética). 3) Ejecuta dry-run.\n"
+                    "Cada paso corre un módulo real y actualiza el estado NEEDS_*.\n\n"
+                    "NEEDS_* = falta ese dato/herramienta. No es un error.\n\n"
+                    "Ninguna salida es de uso clínico ni humano."),
+    "ccp_help_en": ("CONN-CURE PATH: run the whole path from the GUI.\n\n"
+                    "1) Initialize templates. 2) Load a cohort (or use synthetic). 3) Run dry-run.\n"
+                    "Each step runs a real module and refreshes the NEEDS_* status.\n\n"
+                    "NEEDS_* = that data/tool is missing. Not a program error.\n\n"
+                    "No output is for clinical or human use."),
     # Trend (data values)
     "trend_rising": "rising", "trend_falling": "falling", "trend_stable": "stable",
     # Common dialogs

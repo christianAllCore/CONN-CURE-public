@@ -1,0 +1,17 @@
+order,key,label_es,label_en,opens,is_new
+1,map,Mapa,Map,discovery_map_panel,no
+2,path,🧬 Ruta CONN-CURE,🧬 CONN-CURE Path,conn_cure_path_panel,YES
+3,wizard,🪄 Asistente,🪄 Wizard,conn_cure_path_panel.open_wizard,YES
+4,home,Etapas,Stages,stages_panel,no
+5,candidates,Candidatos,Candidates,candidate_factory_panel,no
+6,processes,Procesos,Processes,process_center_panel,no
+7,v30,V30 Investigación,V30 Research,v30_research_panel,no
+8,setup,Setup,Setup,etapa0/config,no
+9,discovery,Descubrir,Discovery,etapa1/dashboard,no
+10,atlas,Atlas,Atlas,etapa2/atlas,no
+11,risk,Riesgo,Risk,etapa2/risk,no
+12,v3d,3D,3D,etapa2/v3d,no
+13,experts,Expertos,Experts,etapa3/experts,no
+14,outreach,Outreach,Outreach,etapa3/outreach,no
+15,ip,IP,IP,etapa4/notario,no
+16,help,Ayuda,Help,info_frame,no
