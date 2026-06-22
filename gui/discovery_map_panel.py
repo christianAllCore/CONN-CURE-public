@@ -1169,7 +1169,12 @@ class DiscoveryMapPanel(tk.Frame):
         step_gap = ((w - margin) - margin) / max(1, step_count - 1)
         step_x = [int(margin + idx * step_gap) for idx in range(step_count)]
         lane_width = max(126, min(210, int(step_gap * 0.82)))
-        icon_top = y_flow + (124 if h >= 560 else 118)
+        # Bajar la 1a fila de iconos para que NO la pise el strip de rutas secundarias
+        # (chips en y=148..182). Antes 124 -> el circulo (icon_top-40) arrancaba en 156 y
+        # se solapaba con las cajas. Con 160 -> arranca en ~192, debajo del strip. row_gap
+        # sigue clamp>=150, asi que no choca la 2a fila. En ventanas chicas (h<560) no hay
+        # espacio para empujar sin desbordar, se deja el valor original.
+        icon_top = y_flow + (160 if h >= 560 else 118)
         # Lower the 2nd row as far as the window allows (without colliding with
         # the legend / bottom edge) so stacked routes don't look glued together.
         bottom_limit = (h - 70) if h >= 560 else (h - 20)
