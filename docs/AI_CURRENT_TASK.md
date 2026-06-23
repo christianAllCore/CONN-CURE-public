@@ -1,5 +1,38 @@
 # AI_CURRENT_TASK
 
+## 2026-06-22 - Claude (CLAUDE_SOLO): Candidate Factory v2 (novelty estricto, dedup, anti-smoke, ranking)
+
+Pedido (`PROMPT_CANDIDATE_FACTORY_V2.md`): mejorar la fábrica para candidatos NO triviales en 4 ramas,
+con novelty más estricto, deduplicación, penalización de smoke sintético y ranking maestro recalibrado.
+Terminar con CSVs + tests + RUN_EVIDENCE.md. Sin commit/push.
+
+Hecho (en `branches/molecular_concept_constructor/apa_discovery_candidate_factory.py`):
+- novelty_score MÁS ESTRICTO: combo con marcador conocido `0.18+0.13k−0.06(hits−1)` cap 0.6 (antes
+  0.45+0.12k cap 0.85); péptido nuevo 0.55; de-novo 0.75; analog 0.6.
+- `dedup_candidates()` con `dedup_key` canónico por rama (features / markers+NOT / SMILES canónico RDKit /
+  péptido). Quita DUPLICATE_IN_RUN + ALREADY_EXISTS_IN_PROJECT (4 en este run).
+- Penalización smoke sintético: neoantígeno sin FASTA real → `synthetic_smoke=True`, novelty ×0.4,
+  tier `PREDICTED_ONLY_SYNTHETIC_SEQUENCE`, provenance `synthetic_smoke`; warning en manifest+GUI.
+- Ranking recalibrado provenance-aware (peso 0.15 provenance + synthetic_penalty) → rompe el monocultivo
+  surface del v1: Top-10 ahora molecule (análogos reales) + surface; smoke al fondo. Moléculas separadas
+  por seed_similarity real (Tanimoto).
+- Rejected CSV ahora con HTR4/CYP11B2/CXCR4/ARR + 3 seed drugs + péptidos del proyecto (etiqueta legible).
+- Blood: garantiza singles triviales (ratio_arr/18oxoF) en rechazados. Molecule: seeds directos = rechazados.
+- Manifest: total_generated=199, novel_total=180, synthetic_smoke=114, duplicates=4, branch_status,
+  synthetic_smoke_warning, top10 con next_experiment+provenance.
+- GUI panel: muestra total/nuevos/rechazados/Top-10/siguiente experimento/⚠ smoke. i18n cdf_total/
+  cdf_synthetic_warning/cdf_next_exp (ES+EN, paridad verificada).
+- Tests: +8 nuevos en `tests/test_apa_discovery_candidate_factory.py` → **27 passed**.
+  `tests/test_gui_design_contract.py` → **14 passed**. Sidebar 19 items, panel render OK.
+- Evidencia: NUEVO `RUN_EVIDENCE.md` (comandos, conteos antes/después, top10, rechazados, archivos,
+  sintético vs real, tests, riesgos).
+
+VEREDICTO: la fábrica v2 separa mejor el ranking (provenance real > sintético) y rechaza lo trivial de
+forma auditable. Sigue siendo hipótesis in-silico: el techo lo pone el DATO/WET-LAB (FASTA, cohorte FFPE,
+NetMHCpan, MS, T-cell), no el código. Sin commit/push.
+
+---
+
 ## 2026-06-21 - Claude (CLAUDE_SOLO): FABRICA REAL de candidatos (no reportes) + pantalla GUI
 
 Pedido: dejar de generar reportes/NEEDS_* como producto; construir una fabrica que GENERE candidatos

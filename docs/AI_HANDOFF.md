@@ -4216,3 +4216,39 @@ PARA FUTURAS IAs: reproducir con `python -m branches.molecular_concept_construct
 apa_discovery_candidate_factory` (genera tablas; debe dar >=5 novel por rama). known_facts_registry.yaml
 es editable. VEREDICTO: CONN-CURE dejo de ser solo reportes -> fabrica de candidatos computacionales
 (tablas + experimentos), rechaza lo trivial. Candidatos = hipotesis in-silico, NO terapias.
+
+---
+
+## 2026-06-22 - Claude (CLAUDE_SOLO): Candidate Factory v2 (mejoras sobre la fabrica)
+
+Tarea: `PROMPT_CANDIDATE_FACTORY_V2.md` -> mejorar la fabrica (no rehacerla). Archivos tocados:
+- `branches/molecular_concept_constructor/apa_discovery_candidate_factory.py`:
+  * compute_novelty_score MAS ESTRICTO (combos con marcador conocido 0.18+0.13k-0.06(hits-1) cap 0.6;
+    peptido 0.55; de-novo 0.75; analog 0.6).
+  * NUEVO `dedup_candidates()` + `_existing_candidate_keys()` + campo `dedup_key` por rama (features /
+    markers+NOT / SMILES canonico RDKit `_canon` / peptido). Reporta DUPLICATE_IN_RUN y
+    ALREADY_EXISTS_IN_PROJECT en el CSV de rechazados.
+  * Penalizacion smoke sintetico en neoantigeno (synthetic_smoke flag, novelty x0.4, tier
+    PREDICTED_ONLY_SYNTHETIC_SEQUENCE, provenance synthetic_smoke).
+  * rank_discovery_candidates RECALIBRADO: provenance-aware (_PROVENANCE map, peso 0.15 + synthetic_penalty),
+    molecule diferenciado por seed_similarity real. Rompe el monocultivo surface (Top-10 ahora molecule+surface).
+  * run_factory: dedup integrado, rejected CSV con etiqueta legible (HTR4/CYP11B2/CXCR4/ARR/seed_drug/
+    peptidos), branch_status por rama (NO_DISCOVERY_CANDIDATES_GENERATED con input minimo si <5/=0),
+    manifest con total_generated/novel_total/synthetic_smoke/duplicates/synthetic_smoke_warning +
+    top10 con next_experiment y provenance.
+  * Blood: garantiza singles triviales (ratio_arr/18oxoF) en rechazados. Molecule: 3 seeds directos = rechazados.
+- `gui/candidate_factory_discovery_panel.py`: `_render_summary` ahora muestra total/nuevos/rechazados/
+  Top-10/siguiente experimento del top/⚠ aviso smoke sintetico.
+- `gui/i18n.py`: +cdf_total, cdf_synthetic_warning, cdf_next_exp (ES+EN; paridad cdf_* verificada).
+- `tests/test_apa_discovery_candidate_factory.py`: +8 tests (novelty estricto, dedup, anti-smoke, rejected
+  con HTR4/CYP11B2/CXCR4/ARR/seed, ranking diverso, manifest totals, no-NEEDS/markdown, GUI keys).
+- NUEVO `RUN_EVIDENCE.md` (evidencia completa).
+
+Verificacion: `pytest -q tests/test_apa_discovery_candidate_factory.py` -> **27 passed** (328s, RDKit lento).
+`pytest -q tests/test_gui_design_contract.py` -> **14 passed**. Run real: novel blood=12/surface=40/
+molecule=14/neoantigen=114, rejected=19, duplicates=4, master=180, total_generated=199, synthetic_smoke=114.
+
+PENDIENTE/SIGUIENTE: (1) NO se corrio la suite COMPLETA (412+) por tiempo (solo el modulo + design_contract);
+otra IA puede correr `pytest -q tests` completo para confirmar 0 regresiones globales. (2) Sin commit/push
+(por instruccion del objetivo). (3) Para subir el techo de neoantigeno: colocar FASTA real en
+`branches/neoantigen_catalog/sequences/` (hoy 114 son SYNTHETIC_SMOKE penalizados).

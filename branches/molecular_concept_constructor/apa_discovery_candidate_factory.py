@@ -96,19 +96,24 @@ def compute_novelty_score(text: str, kind: str, *, components: int = 1,
         overlap = "ALREADY_IN_PROJECT" if str(text).upper() in [p.upper() for p in known_pool] else ""
         if overlap:
             return "KNOWN_TRIVIAL", 0.0, overlap
-        return "NEW_CANDIDATE_COMPUTATIONAL", 0.7, ""
+        # stricter base: a brand-new predicted peptide is a weak hypothesis until presentation is proven
+        return "NEW_CANDIDATE_COMPUTATIONAL", 0.55, ""
 
     hits = [k for k in known_pool if k and k in low]
+    n_hits = len(set(hits))
     # a single known marker/compound/ratio with no new combination -> trivial
     if components <= 1 and hits:
         return "KNOWN_TRIVIAL", 0.0, ";".join(sorted(set(hits)))
     if components >= 2 and hits:
-        # uses known parts but in a NEW combination
-        score = min(0.85, 0.45 + 0.12 * components)
+        # uses KNOWN parts in a NEW combination: reward the combination but penalize how much of it
+        # is already-known (each extra known marker erodes novelty). Stricter than v1 (was 0.45+0.12k).
+        score = 0.18 + 0.13 * components - 0.06 * max(0, n_hits - 1)
+        score = max(0.25, min(0.6, score))
         return "NEW_COMBINATION", round(score, 3), ";".join(sorted(set(hits)))
     if components >= 2:
-        return "NEW_MECHANISTIC_HYPOTHESIS", 0.8, ""
-    return ("NEW_CANDIDATE_COMPUTATIONAL", 0.65, "") if not hits else ("KNOWN_TRIVIAL", 0.0, ";".join(hits))
+        # an entirely new mechanistic combination (no known parts) — still a hypothesis, not a fact
+        return "NEW_MECHANISTIC_HYPOTHESIS", round(min(0.7, 0.4 + 0.1 * components), 3), ""
+    return ("NEW_CANDIDATE_COMPUTATIONAL", 0.5, "") if not hits else ("KNOWN_TRIVIAL", 0.0, ";".join(hits))
 
 
 def _is_novel(tier: str) -> bool:
@@ -151,22 +156,35 @@ def discover_blood_mutation_signatures(cohort: list[dict[str, Any]] | None = Non
         if auc == auc:
             scored.append((sub, auc, ns))
     scored.sort(key=lambda t: t[1], reverse=True)
-    for sub, auc, ns in scored:
-        if sub in seen:
-            continue
-        seen.add(sub)
+
+    def _row(sub, auc, ns):
+        nonlocal cid
         formula = " × ".join(sub)
         tier, nov, overlap = compute_novelty_score(formula, "blood", components=len(sub))
         cid += 1
-        out.append({
+        return {
             "candidate_id": f"BLOOD-{cid:03d}", "signature_formula": formula,
             "input_variables": ";".join(sub), "target": "KCNJ5_vs_non_KCNJ5", "model_type": "logreg_cv",
             "cv_score": round(float(auc), 4), "bootstrap_stability": ns,
             "novelty_score": nov, "novelty_tier": tier, "known_fact_overlap": overlap,
             "confounder_risk": "medium (medication/batch) — leakage-checked",
+            "provenance": "synthetic_cohort" if cohort is None else "real_cohort",
+            "dedup_key": "blood:" + "|".join(sorted(sub)),
             "needs_ffpe": True, "needs_sev_ddpcr": True, "needs_external_validation": True,
             "next_experiment": "Retrospective FFPE-labeled cohort: fit + nested CV; confirm vs ddPCR KCNJ5.",
-        })
+        }
+
+    # 1) always surface the trivial singles FIRST so ARR / 18oxoF-alone are auditable as rejected.
+    for sub, auc, ns in scored:
+        if len(sub) == 1 and sub[0] in ("ratio_arr", "ratio_18oxoF_cortisol") and sub not in seen:
+            seen.add(sub)
+            out.append(_row(sub, auc, ns))
+    # 2) then the best novel multi-variable combinations.
+    for sub, auc, ns in scored:
+        if sub in seen or len(sub) < 2:
+            continue
+        seen.add(sub)
+        out.append(_row(sub, auc, ns))
         if len([r for r in out if _is_novel(r["novelty_tier"])]) >= 12:
             break
     return out
@@ -248,6 +266,9 @@ def discover_surface_and_gates() -> list[dict[str, Any]]:
             "subtype_specificity": subtype, "surface_accessibility": surface, "drugability": round(drug, 3),
             "gate_score": gate_score, "novelty_score": nov, "novelty_tier": tier,
             "known_fact_overlap": overlap, "risk_class": risk,
+            # MARKERS is a curated synthetic-but-grounded expression matrix -> flagged so ranking penalizes it.
+            "provenance": "synthetic_grounded_expression",
+            "dedup_key": "surface:" + "|".join(sorted(markers)) + (f"|NOT:{notc}" if notc else ""),
             "next_validation_experiment": "IHC/flow co-stain on FFPE APA vs adjacent normal adrenal + "
                                           "vital-organ reference; quantify AND-gate separation.",
         })
@@ -319,6 +340,21 @@ def discover_molecule_candidates(max_denovo: int = 8) -> list[dict[str, Any]]:
     seed_mols = {n: _mol(s) for n, s in _SEEDS.items()}
     seed_fps = {n: _fp(m) for n, m in seed_mols.items() if m is not None}
     cid = 0
+    # 0) the seed drugs THEMSELVES are NOT new candidates -> emit them as KNOWN_TRIVIAL so the
+    #    rejection of "seed drugs directos" is auditable (rule: seed drugs directos = rejected).
+    for name, sm in _SEEDS.items():
+        mol = _mol(sm)
+        props = _lipinski_veber_pains(mol) if mol is not None else {"mw": 0, "logp": 0, "lipinski_ok": False,
+                                                                     "veber_ok": False, "pains": "DATA_GAP",
+                                                                     "rotb": 0, "tpsa": 0}
+        cid += 1
+        row = _mol_row(f"MOL-{cid:03d}", sm, f"seed_drug_{name}", 1.0,
+                       "seed drug itself (already a known compound)", props, "KNOWN_BUT_REPURPOSED",
+                       "yes", "IN_VITRO_SCREEN")
+        row["novelty_tier"] = "KNOWN_TRIVIAL"
+        row["novelty_score"] = 0.0
+        row["known_drug_overlap"] = name
+        out.append(row)
     # 1) analogs from the public pool (known-but-repurposed / new combination of scaffold)
     for name, sm in _POOL.items():
         mol = _mol(sm)
@@ -351,11 +387,24 @@ def discover_molecule_candidates(max_denovo: int = 8) -> list[dict[str, Any]]:
     return out
 
 
+def _canon(smiles: str) -> str:
+    try:
+        from rdkit import Chem
+        m = Chem.MolFromSmiles(smiles)
+        return Chem.MolToSmiles(m) if m is not None else smiles
+    except Exception:
+        return smiles
+
+
 def _mol_row(cid, smiles, source, sim, target_hyp, props, tier, known_overlap, assay,
              in_silico_only=False) -> dict[str, Any]:
-    nov = {"KNOWN_BUT_REPURPOSED": 0.5, "NEW_CANDIDATE_COMPUTATIONAL": 0.7, "DE_NOVO_GENERATED": 0.9}.get(tier, 0.6)
+    # stricter: de-novo structures are INVENTED in-silico (no real compound) -> lower than a known analog;
+    # a known-but-repurposed scaffold is the least novel.
+    nov = {"KNOWN_BUT_REPURPOSED": 0.4, "NEW_CANDIDATE_COMPUTATIONAL": 0.6, "DE_NOVO_GENERATED": 0.75}.get(tier, 0.5)
     return {
         "candidate_id": cid, "smiles": smiles, "source": source, "seed_similarity": sim,
+        "provenance": "de_novo_in_silico" if in_silico_only else "known_analog_real_compound",
+        "dedup_key": "molecule:" + _canon(smiles),
         "target_hypothesis": target_hyp,
         "predicted_activity_type": "perturber (in-silico hypothesis, NOT validated)",
         "selectivity_hypothesis": "CYP11B2>CYP11B1 / Cav1.3>Cav1.2 — NEEDS_ASSAY",
@@ -425,6 +474,8 @@ def discover_neoantigen_candidates() -> list[dict[str, Any]]:
             "novelty_score": 0.0, "novelty_tier": "KNOWN_TRIVIAL",
             "presentation_status": "PRESENTATION_UNPROVEN", "tcell_status": "T_CELL_UNTESTED",
             "sequence_source": "ALREADY_IN_PROJECT", "candidate_tier": "KNOWN_TRIVIAL",
+            "synthetic_smoke": False, "provenance": "already_in_project",
+            "dedup_key": f"peptide:{pep.upper()}",
             "next_validation_experiment": "already covered in project (peptide_hla); not a new candidate.",
         })
     for gene, muts in neo.RECURRENT_DRIVERS.items():
@@ -437,6 +488,11 @@ def discover_neoantigen_candidates() -> list[dict[str, Any]]:
             for p in pep.get("peptides", [])[:6]:
                 peptide = p["peptide"]
                 tier, nov, overlap = compute_novelty_score(peptide, "peptide")
+                is_smoke = src == "SYNTHETIC_SMOKE"
+                # PENALIZE synthetic-smoke provenance: the peptide window came from a fabricated sequence,
+                # NOT real UniProt -> it is a placeholder, not a real candidate until a FASTA is provided.
+                if is_smoke and _is_novel(tier):
+                    nov = round(nov * 0.4, 3)
                 cid += 1
                 out.append({
                     "candidate_id": f"NEO-{cid:03d}", "gene": gene, "mutation": mut, "peptide": peptide,
@@ -447,7 +503,10 @@ def discover_neoantigen_candidates() -> list[dict[str, Any]]:
                     "novelty_score": nov, "novelty_tier": tier,
                     "presentation_status": "PRESENTATION_UNPROVEN", "tcell_status": "T_CELL_UNTESTED",
                     "sequence_source": src,
-                    "candidate_tier": "PREDICTED_ONLY",
+                    "synthetic_smoke": is_smoke,
+                    "provenance": "synthetic_smoke" if is_smoke else "real_uniprot_sequence",
+                    "dedup_key": f"peptide:{peptide.upper()}",
+                    "candidate_tier": "PREDICTED_ONLY_SYNTHETIC_SEQUENCE" if is_smoke else "PREDICTED_ONLY",
                     "next_validation_experiment": "NetMHCpan/MHCflurry for patient HLA -> MS-immunopeptidomics "
                                                   "-> T-cell assay; confirm gene/mutation on real UniProt seq.",
                 })
@@ -467,16 +526,36 @@ def _synth_seq_for(gene: str, mutation: str) -> str:
 
 
 # ---------------------------------------------------------------- master ranking
+# provenance -> (provenance_score 0..1, synthetic_penalty). Recalibration is provenance-aware so a
+# real compound / real UniProt sequence outranks a curated-synthetic table or a smoke sequence.
+_PROVENANCE = {
+    "real_uniprot_sequence": (1.0, 0.0),
+    "known_analog_real_compound": (0.85, 0.0),
+    "real_cohort": (0.8, 0.0),
+    "de_novo_in_silico": (0.6, 0.15),
+    "synthetic_cohort": (0.45, 0.05),
+    "synthetic_grounded_expression": (0.45, 0.08),
+    "synthetic_smoke": (0.1, 0.25),
+}
+
+
 def rank_discovery_candidates(blood, surface, molecule, neoantigen) -> list[dict[str, Any]]:
     master = []
-    def add(branch, ctype, desc, nov_tier, nov, evidence, testability, subtype, safety, data_avail,
-            off_pen, trivial_pen, required, nextexp, why_not_trivial):
-        score = (0.25 * nov + 0.20 * evidence + 0.20 * testability + 0.15 * subtype
-                 + 0.10 * safety + 0.10 * data_avail - off_pen - trivial_pen)
+
+    def add(branch, ctype, desc, cid, nov_tier, nov, evidence, testability, subtype, safety, data_avail,
+            off_pen, provenance, required, nextexp, why_not_trivial):
+        prov_score, synth_pen = _PROVENANCE.get(provenance, (0.5, 0.05))
+        # recalibrated: provenance carries real weight (0.15) and synthetic provenance is penalized,
+        # so the top is no longer a single-branch monoculture of curated-synthetic gates.
+        score = (0.22 * nov + 0.16 * evidence + 0.16 * testability + 0.14 * subtype
+                 + 0.10 * safety + 0.07 * data_avail + 0.15 * prov_score) - off_pen - synth_pen
         master.append({
-            "candidate_id": desc.split()[0] if desc else branch, "branch": branch, "candidate_type": ctype,
-            "description": desc, "novelty_tier": nov_tier, "discovery_priority_score": round(score, 4),
+            "candidate_id": cid, "branch": branch, "candidate_type": ctype,
+            "description": desc, "novelty_tier": nov_tier, "novelty_score": round(float(nov), 3),
+            "discovery_priority_score": round(score, 4),
             "evidence_score": evidence, "testability_score": testability,
+            "provenance": provenance, "provenance_score": prov_score,
+            "synthetic_penalty": synth_pen,
             "safety_risk_score": round(1 - safety, 3), "known_fact_overlap": "",
             "required_validation": required, "next_experiment": nextexp,
             "why_not_trivial": why_not_trivial,
@@ -486,29 +565,75 @@ def rank_discovery_candidates(blood, surface, molecule, neoantigen) -> list[dict
     for r in blood:
         if not _is_novel(r["novelty_tier"]):
             continue
-        add("blood", "signature", f"{r['candidate_id']} {r['signature_formula']}", r["novelty_tier"],
-            r["novelty_score"], 0.4, 0.8, 0.5, 0.7, 0.4, 0.0, 0.0,
+        add("blood", "signature", f"{r['candidate_id']} {r['signature_formula']}", r["candidate_id"],
+            r["novelty_tier"], r["novelty_score"], 0.4, 0.8, 0.5, 0.7, 0.4, 0.0,
+            r.get("provenance", "synthetic_cohort"),
             "FFPE-labeled cohort + nested CV", r["next_experiment"],
             "multi-variable combination, not single ARR/18oxoF")
     for r in surface:
-        add("surface", "and_gate", f"{r['candidate_gate']} {r['logic']}", r["novelty_tier"],
-            r["novelty_score"], 0.45, 0.7, min(1.0, r["subtype_specificity"] / 5), 0.6, 0.5,
-            0.05 * r["vital_organ_penalty"], 0.0, "IHC/flow co-stain APA vs normal adrenal",
+        if not _is_novel(r["novelty_tier"]):
+            continue
+        add("surface", "and_gate", f"{r['candidate_gate']} {r['logic']}", r["candidate_gate"],
+            r["novelty_tier"], r["novelty_score"], 0.45, 0.7, min(1.0, r["subtype_specificity"] / 5), 0.6, 0.5,
+            0.05 * r["vital_organ_penalty"], r.get("provenance", "synthetic_grounded_expression"),
+            "IHC/flow co-stain APA vs normal adrenal",
             r["next_validation_experiment"], "AND/NOT combination with off-target penalty, not a single marker")
     for r in molecule:
-        add("molecule", "compound", f"{r['candidate_id']} {r['source']}", r["novelty_tier"],
-            r["novelty_score"], 0.35, 0.75, 0.5, 0.5, 0.5, 0.0, 0.0,
+        if not _is_novel(r["novelty_tier"]):
+            continue
+        # use the REAL computed seed similarity so analogs spread instead of tying: moderate similarity
+        # to a known-active seed is the most informative band (too low = unrelated, too high = the seed).
+        sim = float(r.get("seed_similarity", 0.0) or 0.0)
+        evidence = round(0.30 + 0.30 * (1.0 - abs(sim - 0.45) / 0.45 if sim <= 0.9 else 0.0), 3)
+        add("molecule", "compound", f"{r['candidate_id']} {r['source']}", r["candidate_id"],
+            r["novelty_tier"], r["novelty_score"], evidence, 0.75, 0.5, 0.5, 0.5, 0.0,
+            r.get("provenance", "de_novo_in_silico"),
             "HAC15/H295R + CYP11B2/CYP11B1 selectivity", r["preclinical_assay"],
             "analog/de-novo with novelty band, not the seed drug itself")
     for r in neoantigen:
-        if r["already_in_project"]:
+        if r["already_in_project"] or not _is_novel(r["novelty_tier"]):
             continue
         add("neoantigen", "peptide", f"{r['candidate_id']} {r['gene']} {r['mutation']} {r['peptide']}",
-            r["novelty_tier"], r["novelty_score"], 0.3, 0.7, 0.6, 0.5, 0.4, 0.0, 0.0,
+            r["candidate_id"], r["novelty_tier"], r["novelty_score"], 0.3, 0.7, 0.6, 0.5, 0.4, 0.0,
+            r.get("provenance", "synthetic_smoke"),
             "NetMHCpan -> MS -> T-cell", r["next_validation_experiment"],
             "peptide not in ALREADY_IN_PROJECT")
-    master.sort(key=lambda r: r["discovery_priority_score"], reverse=True)
+    # deterministic tie-break by id so equal scores keep a stable order
+    master.sort(key=lambda r: (-r["discovery_priority_score"], r["candidate_id"]))
     return master
+
+
+# ---------------------------------------------------------------- dedup
+def _existing_candidate_keys() -> set[str]:
+    """Keys of candidates ALREADY present in the project (so we don't re-propose them as 'new')."""
+    keys = {f"peptide:{p.upper()}" for p in FACTS.get("peptides_already_in_project", [])}
+    return keys
+
+
+def dedup_candidates(rows: list[dict[str, Any]], existing: set[str] | None = None
+                     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Drop rows whose dedup_key repeats within the run OR already exists in the project.
+    Returns (unique_rows, duplicate_rows). Rows without a dedup_key are always kept."""
+    existing = set(existing or set())
+    seen: set[str] = set()
+    unique: list[dict[str, Any]] = []
+    dups: list[dict[str, Any]] = []
+    for r in rows:
+        key = r.get("dedup_key")
+        if not key:
+            unique.append(r)
+            continue
+        if key in existing:
+            r = {**r, "_dup_reason": "ALREADY_EXISTS_IN_PROJECT"}
+            dups.append(r)
+            continue
+        if key in seen:
+            r = {**r, "_dup_reason": "DUPLICATE_IN_RUN"}
+            dups.append(r)
+            continue
+        seen.add(key)
+        unique.append(r)
+    return unique, dups
 
 
 # ---------------------------------------------------------------- orchestration / output
@@ -521,6 +646,20 @@ def _csv(path: Path, rows: list[dict[str, Any]], header: list[str] | None = None
         w.writerows(rows)
 
 
+_MISSING_INPUT = {
+    "blood": "a labeled blood/urine/saliva cohort (FFPE mutation labels) to fit signatures",
+    "surface": "per-organ surface/GPCR expression data for AND/NOT-gate marker combinations",
+    "molecule": "RDKit + a seed/pool of public compounds to derive analogs / de-novo fragments",
+    "neoantigen": "recurrent driver mutations + a real UniProt sequence to generate peptide windows",
+}
+
+
+def _reject_label(r: dict[str, Any]) -> str:
+    """Human-readable identity for the rejected table (shows HTR4/CYP11B2/CXCR4/ARR explicitly)."""
+    return (r.get("logic") or r.get("markers") or r.get("signature_formula") or r.get("peptide")
+            or r.get("source") or r.get("candidate_id") or r.get("candidate_gate") or "?")
+
+
 def run_factory(out_dir: Path | None = None, branches: tuple[str, ...] = ("blood", "surface", "molecule", "neoantigen")) -> dict[str, Any]:
     out_dir = Path(out_dir) if out_dir else REPORTS
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -528,6 +667,15 @@ def run_factory(out_dir: Path | None = None, branches: tuple[str, ...] = ("blood
     surface = discover_surface_and_gates() if "surface" in branches else []
     molecule = discover_molecule_candidates() if "molecule" in branches else []
     neoantigen = discover_neoantigen_candidates() if "neoantigen" in branches else []
+
+    # dedup (within-run + against candidates already in the project) BEFORE splitting/ranking
+    existing = _existing_candidate_keys()
+    blood, b_dup = dedup_candidates(blood, existing)
+    surface, s_dup = dedup_candidates(surface, existing)
+    molecule, m_dup = dedup_candidates(molecule, existing)
+    neoantigen, n_dup = dedup_candidates(neoantigen, existing)
+    dups = ([{"branch": "blood", **r} for r in b_dup] + [{"branch": "surface", **r} for r in s_dup]
+            + [{"branch": "molecule", **r} for r in m_dup] + [{"branch": "neoantigen", **r} for r in n_dup])
 
     # split novel vs rejected (known/trivial)
     def split(rows):
@@ -537,8 +685,8 @@ def run_factory(out_dir: Path | None = None, branches: tuple[str, ...] = ("blood
     b_novel, b_rej = split(blood)
     s_novel, s_rej = split(surface)
     m_novel, m_rej = split(molecule)
-    n_novel = [r for r in neoantigen if not r["already_in_project"]]
-    n_rej = [r for r in neoantigen if r["already_in_project"]]
+    n_novel = [r for r in neoantigen if not r["already_in_project"] and _is_novel(r.get("novelty_tier", ""))]
+    n_rej = [r for r in neoantigen if r["already_in_project"] or not _is_novel(r.get("novelty_tier", ""))]
 
     _csv(out_dir / "novel_blood_signature_candidates.csv", b_novel)
     _csv(out_dir / "surface_and_gate_candidates.csv", s_novel)
@@ -554,34 +702,67 @@ def run_factory(out_dir: Path | None = None, branches: tuple[str, ...] = ("blood
     _csv(out_dir / "candidate_validation_experiments.csv", experiments,
          header=["candidate_id", "branch", "next_experiment", "required_validation"])
 
-    rejected = ([{"branch": "blood", **r} for r in b_rej] + [{"branch": "surface", **r} for r in s_rej]
-                + [{"branch": "molecule", **r} for r in m_rej] + [{"branch": "neoantigen", **r} for r in n_rej])
-    _csv(out_dir / "rejected_known_or_trivial_candidates.csv",
-         [{"branch": r.get("branch"), "candidate": r.get("candidate_id") or r.get("candidate_gate") or r.get("peptide"),
-           "reason": "KNOWN_TRIVIAL/ALREADY_IN_PROJECT", "overlap": r.get("known_fact_overlap", "") or
-           ("already_in_project" if r.get("already_in_project") else "")} for r in rejected],
+    # rejected table: known/trivial singles + seed drugs + already-in-project peptides + de-duplicated rows.
+    rejected_rows = ([{"branch": "blood", **r} for r in b_rej] + [{"branch": "surface", **r} for r in s_rej]
+                     + [{"branch": "molecule", **r} for r in m_rej] + [{"branch": "neoantigen", **r} for r in n_rej])
+    rejected_out = []
+    for r in rejected_rows:
+        reason = "ALREADY_IN_PROJECT" if r.get("already_in_project") else "KNOWN_TRIVIAL"
+        rejected_out.append({
+            "branch": r.get("branch"), "candidate": _reject_label(r), "reason": reason,
+            "overlap": r.get("known_fact_overlap", "") or r.get("known_drug_overlap", "")
+            or ("already_in_project" if r.get("already_in_project") else "")})
+    for r in dups:
+        rejected_out.append({"branch": r.get("branch"), "candidate": _reject_label(r),
+                             "reason": r.get("_dup_reason", "DUPLICATE"), "overlap": r.get("dedup_key", "")})
+    _csv(out_dir / "rejected_known_or_trivial_candidates.csv", rejected_out,
          header=["branch", "candidate", "reason", "overlap"])
 
-    counts = {"blood": len(b_novel), "surface": len(s_novel), "molecule": len(m_novel),
-              "neoantigen": len(n_novel), "rejected_trivial": len(rejected), "master": len(master)}
+    # totals: a candidate is anything generated that carries a real identity (NEEDS_* placeholders are
+    # part of a peptide row, never counted on their own; markdown is never a candidate).
+    novel_counts = {"blood": len(b_novel), "surface": len(s_novel), "molecule": len(m_novel),
+                    "neoantigen": len(n_novel)}
+    total_generated = (len(blood) + len(surface) + len(molecule) + len(neoantigen)
+                       + len(dups))
+    synthetic_smoke_count = sum(1 for r in neoantigen if r.get("synthetic_smoke"))
+    branch_status = {}
+    for b in ("blood", "surface", "molecule", "neoantigen"):
+        if b not in branches:
+            branch_status[b] = "NOT_REQUESTED"
+        elif novel_counts[b] >= 5:
+            branch_status[b] = "OK"
+        elif novel_counts[b] == 0:
+            branch_status[b] = f"NO_DISCOVERY_CANDIDATES_GENERATED: missing {_MISSING_INPUT[b]}"
+        else:
+            branch_status[b] = f"ONLY_{novel_counts[b]}_LT_5: provide {_MISSING_INPUT[b]}"
+
+    counts = {**novel_counts, "rejected_trivial": len(rejected_out), "duplicates": len(dups),
+              "master": len(master), "total_generated": total_generated,
+              "novel_total": sum(novel_counts.values()), "synthetic_smoke": synthetic_smoke_count}
+    smoke_warn = (f"{synthetic_smoke_count} neoantigen candidate(s) used a SYNTHETIC_SMOKE sequence "
+                  "(no real FASTA present): heavily down-weighted, treat as placeholders until a UniProt "
+                  "sequence is provided.") if synthetic_smoke_count else "no synthetic-smoke candidates"
     manifest = {
         "generated": datetime.now().isoformat(timespec="seconds"), "guard": dict(GUARD),
         "counts": counts, "branches_run": list(branches),
+        "branch_status": branch_status,
+        "synthetic_smoke_warning": smoke_warn,
         "top10": [{"candidate_id": r["candidate_id"], "branch": r["branch"],
                    "description": r["description"], "score": r["discovery_priority_score"],
-                   "novelty_tier": r["novelty_tier"]} for r in master[:10]],
+                   "novelty_tier": r["novelty_tier"], "provenance": r["provenance"],
+                   "next_experiment": r["next_experiment"]} for r in master[:10]],
         "honesty": "Candidatos = hipotesis computacionales nuevas/combinadas, NO terapias. Predicho != "
                    "presentado; presentado != seguro. Sin dosis/uso humano/cura.",
-        "minimum_contract": {b: ("OK" if counts[b] >= 5 else f"ONLY_{counts[b]}_see_branch_note")
+        "minimum_contract": {b: ("OK" if novel_counts.get(b, 0) >= 5 else branch_status[b])
                              for b in ("blood", "surface", "molecule", "neoantigen")},
     }
     (out_dir / "discovery_run_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    total_novel = len(b_novel) + len(s_novel) + len(m_novel) + len(n_novel)
+    total_novel = sum(novel_counts.values())
     if total_novel == 0:
         raise NO_DISCOVERY_CANDIDATES_GENERATED(
-            "No novel candidates. Minimum input missing: a cohort (blood), expression data (surface), "
-            "RDKit (molecule), or mutation+sequence (neoantigen).")
+            "No novel candidates across requested branches. Minimum input missing per branch: "
+            + "; ".join(f"{b}={_MISSING_INPUT[b]}" for b in branches if b in _MISSING_INPUT))
     manifest["out_dir"] = str(out_dir)
     return manifest
 

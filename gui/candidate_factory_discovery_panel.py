@@ -158,15 +158,21 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
             self.summary.insert("end", i18n.t("cdf_summary_empty"))
             return
         c = man.get("counts", {})
+        top = man.get("top10", [])
         lines = [
+            f"{i18n.t('cdf_total')}: {c.get('total_generated')}   "
+            f"{i18n.t('cdf_novel')}: {c.get('novel_total', c.get('master'))}   "
+            f"{i18n.t('cdf_rejected')}: {c.get('rejected_trivial')}   master={c.get('master')}",
             f"{i18n.t('cdf_novel')}: blood={c.get('blood')} surface={c.get('surface')} "
             f"molecule={c.get('molecule')} neoantigen={c.get('neoantigen')}",
-            f"{i18n.t('cdf_rejected')}: {c.get('rejected_trivial')}   master={c.get('master')}",
+            f"⚠ {i18n.t('cdf_synthetic_warning')}: {man.get('synthetic_smoke_warning', '')}",
             "",
             i18n.t("cdf_top10") + ":",
         ]
-        for t in man.get("top10", [])[:10]:
+        for t in top[:10]:
             lines.append(f"  [{t['novelty_tier']}] {t['branch']} {t['description']}  (score {t['score']})")
+        if top:
+            lines += ["", f"{i18n.t('cdf_next_exp')}: {top[0].get('next_experiment', '')}"]
         lines += ["", man.get("honesty", "")]
         self.summary.insert("end", "\n".join(lines))
 

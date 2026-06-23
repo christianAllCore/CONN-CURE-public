@@ -115,6 +115,78 @@ def test_no_candidates_raises() -> None:
         f.run_factory(branches=())  # nothing requested -> nothing novel
 
 
+# ---- V2: stricter novelty, dedup, synthetic-smoke penalty, recalibrated ranking
+def test_novelty_score_is_stricter() -> None:
+    # a 2-marker combination reusing a KNOWN marker is now < 0.5 (v1 gave 0.45+0.12*2 = 0.69)
+    tier, score, _ = f.compute_novelty_score("CYP11B2 AND LHCGR", "surface", components=2)
+    assert tier == "NEW_COMBINATION" and score < 0.5
+
+
+def test_dedup_drops_duplicates_and_project_existing() -> None:
+    rows = [
+        {"candidate_id": "X1", "dedup_key": "peptide:AAA", "novelty_tier": "NEW_CANDIDATE_COMPUTATIONAL"},
+        {"candidate_id": "X2", "dedup_key": "peptide:AAA", "novelty_tier": "NEW_CANDIDATE_COMPUTATIONAL"},
+        {"candidate_id": "X3", "dedup_key": "peptide:CPEGIILRL", "novelty_tier": "NEW_CANDIDATE_COMPUTATIONAL"},
+        {"candidate_id": "X4", "novelty_tier": "NEW_COMBINATION"},  # no key -> always kept
+    ]
+    uniq, dups = f.dedup_candidates(rows, f._existing_candidate_keys())
+    ids_u = {r["candidate_id"] for r in uniq}
+    ids_d = {(r["candidate_id"], r.get("_dup_reason")) for r in dups}
+    assert {"X1", "X4"} <= ids_u
+    assert ("X2", "DUPLICATE_IN_RUN") in ids_d
+    assert ("X3", "ALREADY_EXISTS_IN_PROJECT") in ids_d
+
+
+def test_synthetic_smoke_neoantigens_penalized() -> None:
+    rows = f.discover_neoantigen_candidates()
+    smoke = [r for r in rows if r.get("synthetic_smoke")]
+    assert smoke, "expected synthetic-smoke neoantigens when no real FASTA is present"
+    for r in smoke:
+        if f._is_novel(r["novelty_tier"]):
+            assert r["novelty_score"] <= 0.30  # heavily down-weighted vs the 0.55 base
+        assert r["candidate_tier"] == "PREDICTED_ONLY_SYNTHETIC_SEQUENCE"
+        assert r["provenance"] == "synthetic_smoke"
+
+
+def test_rejected_csv_lists_known_targets_and_seeds() -> None:
+    f.run_factory()
+    text = (f.REPORTS / "rejected_known_or_trivial_candidates.csv").read_text(encoding="utf-8").lower()
+    for token in ("htr4", "cyp11b2", "cxcr4", "arr", "seed_drug"):
+        assert token in text, f"rejected CSV missing {token}"
+
+
+def test_master_ranking_recalibrated_and_diverse() -> None:
+    man = f.run_factory()
+    top = man["top10"]
+    assert len({t["branch"] for t in top}) >= 2, "top10 must not be a single-branch monoculture"
+    assert all("provenance" in t for t in top)
+    assert top[0]["branch"] != "neoantigen"  # synthetic-smoke peptides must not lead the ranking
+
+
+def test_manifest_has_totals_and_smoke_warning() -> None:
+    man = f.run_factory()
+    c = man["counts"]
+    for k in ("total_generated", "novel_total", "synthetic_smoke", "duplicates"):
+        assert k in c
+    assert c["total_generated"] >= c["novel_total"]
+    assert man["synthetic_smoke_warning"]
+    assert "branch_status" in man
+
+
+def test_no_needs_or_markdown_counted_as_candidate() -> None:
+    import csv as _csv
+    f.run_factory()
+    rows = list(_csv.DictReader((f.REPORTS / "discovery_candidates_master.csv").open(encoding="utf-8")))
+    assert rows
+    assert all(not r["candidate_id"].startswith("NEEDS_") for r in rows)
+    assert all(not r["candidate_id"].lower().endswith(".md") for r in rows)
+
+
+def test_gui_shows_new_metric_keys() -> None:
+    for k in ("cdf_total", "cdf_synthetic_warning", "cdf_next_exp"):
+        assert i18n.ES.get(k) and i18n.EN.get(k)
+
+
 def test_guard_no_therapy() -> None:
     g = f.GUARD
     assert not any((g["proposes_therapy"], g["proposes_vector"], g["proposes_dose"],
