@@ -25,6 +25,7 @@ import numpy as np
 
 from branches.molecular_concept_constructor import apa_blood_signature_to_neoantigen_bridge as bridge
 from branches.molecular_concept_constructor import apa_blood_urine_signature_mutation_discovery_pipeline as pl
+from branches.molecular_concept_constructor import truth_ladder as tl
 from branches.neoantigen_catalog import engine as neo
 
 HERE = Path(__file__).resolve().parent
@@ -460,6 +461,44 @@ _SMOKE_SEQ = {
 }
 
 
+def _neo_truth(*, synthetic_smoke: bool, sequence_source: str, already_in_project: bool) -> dict[str, Any]:
+    """Truth ladder for a factory neoantigen row (peptide context). Synthetic-smoke sequence -> LEVEL_0;
+    a real/known-project peptide with no real HLA + no FFPE-confirmed mutation -> ceiling LEVEL_1."""
+    up = sequence_source.upper()
+    if synthetic_smoke or "SYNTHETIC_SMOKE" in up:
+        seq = "SYNTHETIC_SMOKE_SEQUENCE"
+    elif "UNIPROT" in up or already_in_project:
+        seq = "REAL_UNIPROT_SEQUENCE"
+    else:
+        seq = "MISSING_SEQUENCE"
+    return tl.assess_truth(synthetic_smoke=bool(synthetic_smoke), hla_status="MISSING_HLA",
+                           mutation_status="ASSUMED_MUTATION", sequence_status=seq,
+                           netmhcpan_status="NEEDS_NETMHCPAN", mhcflurry_status="NEEDS_MHCFLURRY",
+                           blast_status="NEEDS_BLAST", ms_status="NEEDS_MS", tcell_status="NEEDS_TCELL",
+                           kind="neoantigen")
+
+
+def _master_truth(branch: str, provenance: str) -> dict[str, Any]:
+    """Truth ladder for a master-ranking row. Peptide branches use the peptide ladder; other branches get
+    LEVEL_0 when synthetic and LEVEL_1 when grounded in a real compound/sequence/cohort (immuno-specific
+    statuses are NOT_AVAILABLE/NOT_DONE — they do not apply outside the neoantigen branch)."""
+    synth = provenance in ("synthetic_smoke", "synthetic_cohort", "synthetic_grounded_expression",
+                           "de_novo_in_silico")
+    if branch == "neoantigen":
+        if provenance == "synthetic_smoke":
+            return tl.assess_truth(synthetic_smoke=True, hla_status="MISSING_HLA",
+                                   mutation_status="ASSUMED_MUTATION",
+                                   sequence_status="SYNTHETIC_SMOKE_SEQUENCE", kind="neoantigen")
+        seq = "REAL_UNIPROT_SEQUENCE" if provenance == "real_uniprot_sequence" else "MISSING_SEQUENCE"
+        return tl.assess_truth(synthetic_smoke=False, hla_status="MISSING_HLA",
+                               mutation_status="ASSUMED_MUTATION", sequence_status=seq, kind="neoantigen")
+    return tl.assess_truth(synthetic_smoke=synth, hla_status="MISSING_HLA",
+                           mutation_status="MISSING_MUTATION_CONFIRMATION", sequence_status="MISSING_SEQUENCE",
+                           netmhcpan_status="NOT_AVAILABLE", mhcflurry_status="NOT_AVAILABLE",
+                           blast_status="NOT_AVAILABLE", ms_status="NOT_DONE", tcell_status="NOT_DONE",
+                           kind=branch)
+
+
 def discover_neoantigen_candidates() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     cid = 0
@@ -477,6 +516,7 @@ def discover_neoantigen_candidates() -> list[dict[str, Any]]:
             "synthetic_smoke": False, "provenance": "already_in_project",
             "dedup_key": f"peptide:{pep.upper()}",
             "next_validation_experiment": "already covered in project (peptide_hla); not a new candidate.",
+            **_neo_truth(synthetic_smoke=False, sequence_source="ALREADY_IN_PROJECT", already_in_project=True),
         })
     for gene, muts in neo.RECURRENT_DRIVERS.items():
         for mut, kind in muts:
@@ -509,6 +549,8 @@ def discover_neoantigen_candidates() -> list[dict[str, Any]]:
                     "candidate_tier": "PREDICTED_ONLY_SYNTHETIC_SEQUENCE" if is_smoke else "PREDICTED_ONLY",
                     "next_validation_experiment": "NetMHCpan/MHCflurry for patient HLA -> MS-immunopeptidomics "
                                                   "-> T-cell assay; confirm gene/mutation on real UniProt seq.",
+                    **_neo_truth(synthetic_smoke=is_smoke, sequence_source=src,
+                                 already_in_project=overlap == "ALREADY_IN_PROJECT"),
                 })
     return out
 
@@ -561,6 +603,7 @@ def rank_discovery_candidates(blood, surface, molecule, neoantigen) -> list[dict
             "why_not_trivial": why_not_trivial,
             "why_not_ready_for_humans": "predicted/in-silico only; no presentation/selectivity/safety proven; "
                                         "no dose/human use.",
+            **_master_truth(branch, provenance),
         })
     for r in blood:
         if not _is_novel(r["novelty_tier"]):

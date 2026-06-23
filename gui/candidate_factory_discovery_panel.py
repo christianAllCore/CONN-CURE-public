@@ -24,11 +24,15 @@ import gui.i18n as i18n
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FACTORY_MOD = "branches.molecular_concept_constructor.apa_discovery_candidate_factory"
+BLOOD_ENGINE_MOD = "branches.molecular_concept_constructor.apa_blood_signature_compute_engine"
 FAC_REPORTS = PROJECT_ROOT / "research_workflows" / "reports" / "apa_discovery_factory"
 MANIFEST = FAC_REPORTS / "discovery_run_manifest.json"
 MASTER_CSV = FAC_REPORTS / "discovery_candidates_master.csv"
 REJECTED_CSV = FAC_REPORTS / "rejected_known_or_trivial_candidates.csv"
 EXPERIMENTS_CSV = FAC_REPORTS / "candidate_validation_experiments.csv"
+BLOOD_MANIFEST = FAC_REPORTS / "blood_signature_compute_manifest.json"
+BLOOD_BRIDGE_CSV = FAC_REPORTS / "blood_to_neoantigen_signature_bridge.csv"
+BLOOD_LEADERBOARD_CSV = FAC_REPORTS / "blood_signature_model_leaderboard.csv"
 
 
 def _eng() -> bool:
@@ -75,17 +79,28 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
         self._mk(bar2, "cdf_btn_view_rejected", lambda: self._open(REJECTED_CSV), "#f59e0b")
         self._mk(bar2, "cdf_btn_experiments", lambda: self._open(EXPERIMENTS_CSV), "#f59e0b")
         self._mk(bar2, "cdf_btn_help", self.show_help, "#334155")
+        # Blood signature -> neoantigen (compute-only engine) — highlighted section controls
+        bar3 = tk.Frame(self, bg="#07101d"); bar3.pack(fill="x", padx=12, pady=(0, 6))
+        self._mk(bar3, "cdf_btn_blood_engine",
+                 lambda: self._run([], module=BLOOD_ENGINE_MOD), "#db2777")
+        self._mk(bar3, "cdf_btn_view_bridge", lambda: self._open(BLOOD_BRIDGE_CSV), "#f59e0b")
 
         body = tk.Frame(self, bg="#07101d"); body.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         tk.Label(body, text=i18n.t("cdf_summary_title"), bg="#07101d", fg="#e0f2fe",
                  font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        self.summary = tk.Text(body, bg="#020617", fg="#dbeafe", relief="flat", wrap="word", height=12)
+        self.summary = tk.Text(body, bg="#020617", fg="#dbeafe", relief="flat", wrap="word", height=10)
         self.summary.pack(fill="x", pady=(4, 6))
+        # highlighted Blood signature -> neoantigen panel
+        tk.Label(body, text="🩸 " + i18n.t("cdf_bsn_title"), bg="#07101d", fg="#fbcfe8",
+                 font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        self.blood_summary = tk.Text(body, bg="#1a0b18", fg="#fce7f3", relief="flat", wrap="word", height=11)
+        self.blood_summary.pack(fill="x", pady=(4, 6))
         tk.Label(body, text=i18n.t("cdf_console"), bg="#07101d", fg="#e0f2fe",
                  font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        self.console = tk.Text(body, bg="#020617", fg="#dbeafe", relief="flat", wrap="word", height=12)
+        self.console = tk.Text(body, bg="#020617", fg="#dbeafe", relief="flat", wrap="word", height=8)
         self.console.pack(fill="both", expand=True, pady=(4, 0))
         self._render_summary()
+        self._render_blood_section()
 
     def _mk(self, parent, key, cmd, color) -> tk.Button:
         b = tk.Button(parent, text=i18n.t(key), command=cmd, bg=color, fg="white", activebackground=color,
@@ -103,15 +118,15 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
             except Exception:
                 pass
 
-    def _run(self, args: list[str]) -> None:
+    def _run(self, args: list[str], module: str = FACTORY_MOD) -> None:
         if self._running:
             return
         self._set_busy(True)
-        self.console.insert("end", i18n.t("cdf_running").format(m="python -m " + " ".join([FACTORY_MOD, *args])) + "\n")
+        self.console.insert("end", i18n.t("cdf_running").format(m="python -m " + " ".join([module, *args])) + "\n")
         self.console.see("end")
-        threading.Thread(target=self._worker, args=(args,), daemon=True).start()
+        threading.Thread(target=self._worker, args=(args, module), daemon=True).start()
 
-    def _worker(self, args: list[str]) -> None:
+    def _worker(self, args: list[str], module: str = FACTORY_MOD) -> None:
         try:
             env = dict(os.environ)
             env["PYTHONIOENCODING"] = "utf-8"; env["PYTHONPATH"] = str(PROJECT_ROOT)
@@ -122,7 +137,7 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
             flag = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             if flag:
                 kwargs["creationflags"] = flag
-            proc = subprocess.Popen([sys.executable, "-u", "-m", FACTORY_MOD, *args], **kwargs)
+            proc = subprocess.Popen([sys.executable, "-u", "-m", module, *args], **kwargs)
             assert proc.stdout is not None
             for line in proc.stdout:
                 self._queue.put(("out", line))
@@ -140,6 +155,7 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
                 if kind == "done":
                     self._set_busy(False)
                     self._render_summary()
+                    self._render_blood_section()
                 elif text:
                     self.console.insert("end", text)
                     self.console.see("end")
@@ -175,6 +191,44 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
             lines += ["", f"{i18n.t('cdf_next_exp')}: {top[0].get('next_experiment', '')}"]
         lines += ["", man.get("honesty", "")]
         self.summary.insert("end", "\n".join(lines))
+
+    def _render_blood_section(self) -> None:
+        """Highlighted 'Blood signature -> neoantigen (compute-only)' block from the compute manifest."""
+        if not hasattr(self, "blood_summary"):
+            return
+        self.blood_summary.delete("1.0", "end")
+        if not BLOOD_MANIFEST.exists():
+            self.blood_summary.insert("end", i18n.t("cdf_bsn_empty"))
+            return
+        try:
+            man = json.loads(BLOOD_MANIFEST.read_text(encoding="utf-8"))
+        except Exception:
+            self.blood_summary.insert("end", i18n.t("cdf_bsn_empty"))
+            return
+        lines = [
+            "⚙ " + i18n.t("cdf_bsn_compute_only"),
+            (f"features={man.get('n_total_features')} · combos={man.get('n_feature_combinations')} · "
+             f"permutations={man.get('n_permutations')} · models={man.get('n_models_trained')} · "
+             f"algos={', '.join(man.get('algorithms_available', []))}"),
+            ("truth ladder (leaderboard): " + " · ".join(
+                f"{k.split('_')[0]}{k.split('_')[1]}={v}"
+                for k, v in (man.get("truth_ladder_leaderboard") or {}).items() if v)
+             + "  [todo LEVEL_0: synthetic smoke, no biológico]") if man.get("truth_ladder_leaderboard")
+            else "",
+            f"⚠ {i18n.t('cdf_bsn_warning')}",
+            "",
+            i18n.t("cdf_bsn_top") + ":",
+        ]
+        for r in man.get("top10_signatures", [])[:10]:
+            lines.append(f"  #{r.get('candidate_id')} [{r.get('target')}/{r.get('algorithm')}] "
+                         f"cv={r.get('cv_score')} boot={r.get('bootstrap_stability')} "
+                         f"abl={r.get('ablation_drop')} score={r.get('model_score')} :: {r.get('signature')}")
+        lines += ["", i18n.t("cdf_bsn_bridge") + ":"]
+        for b in man.get("top10_bridge", [])[:10]:
+            lines.append(f"  #{b.get('candidate_id')} {b.get('predicted_mutation_or_subtype')} → "
+                         f"{b.get('candidate_gene')} → {b.get('neoantigen_candidates')}")
+        lines += ["", man.get("honesty_warning", "")]
+        self.blood_summary.insert("end", "\n".join(lines))
 
     def _open(self, path: Path) -> None:
         if path.exists():

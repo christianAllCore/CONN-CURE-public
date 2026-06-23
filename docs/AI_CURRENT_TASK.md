@@ -1,5 +1,41 @@
 # AI_CURRENT_TASK
 
+## 2026-06-23 - Claude (CLAUDE_SOLO): Truth ladder / reliability gate (ADDENDUM)
+
+ESTADO: **COMPLETADO**. NUEVO `truth_ladder.py` (assess_truth, 10 reglas, 12 columnas, niveles LEVEL_0..5).
+Cableado en blood engine (leaderboard+bridge), fábrica (neoantigen_candidate_factory.csv + master) y manifest.
+Conteos: leaderboard 77 + bridge 15 + neoantigen 114 = LEVEL_0; master 174 LEVEL_0 + 6 LEVEL_1 (análogos de
+compuesto real); nada en LEVEL_3+. Tests: blood **38 passed**, fábrica **30 passed**. RUN_EVIDENCE: sección
+"Truth ladder / reliability gate". GUI: línea de truth-gate. Sin commit/push. Subir de nivel = data-gated
+(HLA real→L2, FFPE/ddPCR→L3, MS→L4, T-cell→L5).
+
+---
+
+## 2026-06-22 (PM) - Claude (CLAUDE_SOLO): Candidate Factory v3 — Blood COMPUTE-ONLY engine
+
+Pedido (`PROMPT_BLOOD_COMPUTE_ONLY.md`): motor computacional real para blood/urine/saliva, COMPUTE-ONLY.
+ESTADO: **COMPLETADO**. 5/5 archivos generados + 28 tests passed + 41 passed sin regresión + RUN_EVIDENCE
+actualizado. Sin commit/push.
+
+Entregables (en `research_workflows/reports/apa_discovery_factory/`):
+`blood_signature_search_space.csv` (20 features/10 familias), `blood_signature_permutation_results.csv`
+(88 filas = 77 computadas + 11 rechazadas), `blood_signature_model_leaderboard.csv` (77, model_score),
+`blood_to_neoantigen_signature_bridge.csv` (15, subtipo→gen→neoantígeno), `blood_signature_compute_manifest.json`.
+
+Código: NUEVO `branches/molecular_concept_constructor/apa_blood_signature_compute_engine.py`
+(`run_blood_signature_permutation_engine()` + auxiliares). NUEVO `tests/test_blood_signature_compute_engine.py`
+(28). GUI: sección "🩸 Firma sanguínea → neoantígeno (compute-only)" en candidate_factory_discovery_panel.py
++ i18n cdf_bsn_* / cdf_btn_blood_engine / cdf_btn_view_bridge (ES+EN).
+
+Cómputo (seed=0): 20 features, 67 combos (2/3/4), 2624 permutaciones, 132 modelos, 5 algoritmos, 7 subtipos
+en leaderboard. Cohorte SINTÉTICA -> todo SMOKE_ONLY_NOT_BIOLOGICAL_RESULT. ARR/18oxoF solos + literatura +
+heurística = rechazados (nunca leaderboard). Bridge: `*_like` solo, sin mutación exacta; reutiliza péptido
+real del proyecto (CPEGIILRL). Detalle completo en RUN_EVIDENCE.md sección "Candidate Factory v3".
+
+SIGUIENTE: (1) cohorte FFPE real → input_mode=pipeline_computation; (2) FASTA UniProt real → bridge real.
+
+---
+
 ## 2026-06-22 - Claude (CLAUDE_SOLO): Candidate Factory v2 (novelty estricto, dedup, anti-smoke, ranking)
 
 Pedido (`PROMPT_CANDIDATE_FACTORY_V2.md`): mejorar la fábrica para candidatos NO triviales en 4 ramas,

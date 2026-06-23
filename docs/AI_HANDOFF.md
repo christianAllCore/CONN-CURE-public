@@ -4252,3 +4252,86 @@ PENDIENTE/SIGUIENTE: (1) NO se corrio la suite COMPLETA (412+) por tiempo (solo 
 otra IA puede correr `pytest -q tests` completo para confirmar 0 regresiones globales. (2) Sin commit/push
 (por instruccion del objetivo). (3) Para subir el techo de neoantigeno: colocar FASTA real en
 `branches/neoantigen_catalog/sequences/` (hoy 114 son SYNTHETIC_SMOKE penalizados).
+
+---
+
+## 2026-06-22 - Claude (CLAUDE_SOLO): Candidate Factory v3 — Blood COMPUTE-ONLY engine
+
+Pedido (`PROMPT_BLOOD_COMPUTE_ONLY.md`): motor COMPUTACIONAL real para la rama blood/urine/saliva
+(search space -> permutación -> modelos -> CV -> bootstrap -> permutation importance -> ablación ->
+leakage/confounders -> puente a neoantígenos). Terminar con 5 CSV/JSON + tests + RUN_EVIDENCE. Sin commit/push.
+
+NUEVO `branches/molecular_concept_constructor/apa_blood_signature_compute_engine.py`:
+- `run_blood_signature_permutation_engine()` + auxiliares: `build_blood_signature_search_space`,
+  `plan_blood_combos`, `generate_blood_feature_permutations`, `train_blood_signature_models`,
+  `score_blood_signature_models`, `build_blood_to_neoantigen_bridge`.
+- Reusa la maquinaria HONESTA de `apa_blood_urine_signature_mutation_discovery_pipeline` (generate_features,
+  _safe_cv_auc, detect_leakage, _cv_splits) + `..._bridge` + `neoantigen_catalog.engine` (drivers/UniProt/
+  ALREADY_IN_PROJECT). 20 features en 10 familias; 18 permutables (mutation_hint excluido por leakage).
+- Cohorte SINTÉTICA determinista (seed=0, 150 filas, subtipo latente, solape realista AUC 0.7-0.99).
+  Todo marcado `pipeline_computation_synthetic_smoke` / `SMOKE_ONLY_NOT_BIOLOGICAL_RESULT`.
+- MI por-target -> permuta 2/3/4 features POR subtipo -> 67 combos / 77 candidatos hacia los 7 *_like.
+  Métricas reales por candidato: cv_score/cv_std, bootstrap_stability (OOB-AUC), permutation_importance,
+  ablation_drop, leakage_flag, confounder_flags. Leaderboard multi-algoritmo (5 algos) con `model_score`.
+- Rechazo duro auditable en permutation_results: `BTRIV-*` (ARR/18oxoF/... solos = KNOWN_TRIVIAL_SINGLE),
+  `BLIT-*` (literature_prior_only_rejected), `BHEUR-*` (heuristic_rule_low_confidence). Solo
+  pipeline_computation* + no-trivial entran al leaderboard.
+- Bridge: subtipo `*_like` -> gen candidato -> neoantígenos (ventanas reales; SMOKE sin FASTA, reutiliza
+  CPEGIILRL real del proyecto para KCNJ5 L168R). bilateral -> "no_single_somatic_driver" + explicación
+  computacional (sin inventar). hla/netmhcpan/blast/ms/tcell = NEEDS_*. `do_not_overclaim` por fila.
+- 5 archivos en research_workflows/reports/apa_discovery_factory/: blood_signature_search_space.csv,
+  blood_signature_permutation_results.csv, blood_signature_model_leaderboard.csv,
+  blood_to_neoantigen_signature_bridge.csv, blood_signature_compute_manifest.json.
+
+GUI: `gui/candidate_factory_discovery_panel.py` -> sección "🩸 Firma sanguínea → neoantígeno (compute-only)"
+(botón motor + botón ver puente + bloque que lee el compute-manifest: modo compute-only, conteos, ⚠ smoke,
+top firmas, top bridge). `_run`/`_worker` generalizados a `module`. i18n.py: +cdf_btn_blood_engine,
+cdf_btn_view_bridge, cdf_bsn_title/compute_only/warning/top/bridge/empty (ES+EN).
+
+Tests: NUEVO `tests/test_blood_signature_compute_engine.py` (28; cubre las 20 validaciones de la sección 15
++ extras + paridad i18n). `pytest -q tests/test_blood_signature_compute_engine.py` -> **28 passed** (121s).
+`pytest -q tests/test_apa_discovery_candidate_factory.py tests/test_gui_design_contract.py` -> **41 passed**
+(335s, sin regresión). RUN_EVIDENCE.md: nueva sección "Candidate Factory v3 — Blood Compute-Only Engine".
+
+Archivos tocados: NUEVO apa_blood_signature_compute_engine.py, NUEVO test_blood_signature_compute_engine.py,
+gui/candidate_factory_discovery_panel.py, gui/i18n.py, RUN_EVIDENCE.md, docs/AI_HANDOFF.md, docs/AI_CURRENT_TASK.md.
+`multiagente_conn/` intacto. Reglas duras respetadas. Sin commit/push.
+
+SIGUIENTE: (1) cohorte/labels FFPE reales -> input_mode pasa a pipeline_computation (hoy SMOKE). (2) FASTA
+UniProt real en branches/neoantigen_catalog/sequences/ -> ventanas reales en el bridge. (3) opcional: cablear
+el motor a run_factory tras una flag (no por defecto, es +2min).
+
+---
+
+## 2026-06-23 - Claude (CLAUDE_SOLO): Truth ladder / reliability gate (ADDENDUM CRÍTICO)
+
+Pedido (ADDENDUM de `PROMPT_BLOOD_COMPUTE_ONLY.md`): compuerta de verdad computacional obligatoria.
+Ningún candidato "strong/validated/ready/lab-ready/serious" bajo LEVEL_3; ningún neoantígeno validado
+bajo LEVEL_4. Implementar en código, CSVs, manifest, tests y RUN_EVIDENCE.
+
+NUEVO `branches/molecular_concept_constructor/truth_ladder.py` (fuente única): `assess_truth()` aplica las
+10 reglas duras y devuelve 12 columnas (truth_level LEVEL_0..5 + hla/mutation/sequence/netmhcpan/mhcflurry/
+blast/ms/tcell_status + computational_reliability + biological_validation_status + do_not_overclaim_reason).
+Helpers: level_index, top_tier_eligible (regla 7), count_by_level, FORBIDDEN_STRENGTH_WORDS.
+
+Cableado (misma escalera en todos lados):
+- `apa_blood_signature_compute_engine.py`: leaderboard + bridge ahora con las 12 columnas (LEADER_COLUMNS/
+  BRIDGE_COLUMNS += tl.TRUTH_COLUMNS). Manifest: truth_ladder_levels/leaderboard/bridge/gate.
+  Cohorte sintética -> 77 leaderboard + 15 bridge TODO LEVEL_0; sequence_status real para el péptido del
+  proyecto (REAL_UNIPROT_SEQUENCE) vs SYNTHETIC_SMOKE_SEQUENCE para los smoke; blast=NEEDS_BLAST, ninguno HIGH.
+- `apa_discovery_candidate_factory.py`: helpers `_neo_truth`/`_master_truth`; neoantigen_candidate_factory.csv
+  (114 LEVEL_0) y discovery_candidates_master.csv (174 LEVEL_0 + **6 LEVEL_1** = análogos de compuesto REAL).
+  La escalera diferencia honestamente dato real (LEVEL_1) de smoke (LEVEL_0). Nada en LEVEL_3+.
+
+Tests: +10 en `tests/test_blood_signature_compute_engine.py` (los 9 del addendum + manifest gate) -> **38 passed**
+(124s). +3 en `tests/test_apa_discovery_candidate_factory.py` (neoantigen/master truth + no-strength-words)
+-> **30 passed** (657s, RDKit). GUI: línea de truth-gate en la sección de sangre. RUN_EVIDENCE.md: sección
+"Truth ladder / reliability gate" con conteos por nivel.
+
+Archivos tocados: NUEVO truth_ladder.py, apa_blood_signature_compute_engine.py, apa_discovery_candidate_factory.py,
+gui/candidate_factory_discovery_panel.py, tests/test_blood_signature_compute_engine.py,
+tests/test_apa_discovery_candidate_factory.py, RUN_EVIDENCE.md, docs/AI_HANDOFF.md, docs/AI_CURRENT_TASK.md.
+`multiagente_conn/` intacto. Sin commit/push.
+
+SIGUIENTE: subir de nivel es DATA-GATED (no código): HLA real -> L2; FFPE/ddPCR -> L3; MS -> L4
+(netmhcpan/mhcflurry pasan a RUN_OK, reliability puede subir); T-cell -> L5.

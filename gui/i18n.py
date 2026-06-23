@@ -1048,6 +1048,18 @@ PARA INSTALAR SYSTEM TRAY:
                     "- Neoantigens: peptides new vs those already in the project.\n\n"
                     "Trivial/known go to 'rejected'. Each candidate has a next_experiment. "
                     "No output is for clinical or human use."),
+    # Sección Firma sanguínea -> neoantígeno (motor compute-only)
+    "cdf_btn_blood_engine": "Firma sanguínea → neoantígeno (compute-only)",
+    "cdf_btn_view_bridge": "Ver puente firma→neoantígeno",
+    "cdf_bsn_title": "Firma sanguínea → neoantígeno (motor compute-only)",
+    "cdf_bsn_compute_only": ("MODO COMPUTE-ONLY: cohorte SINTÉTICA determinista (seed=0). Todo sale de "
+                             "código ejecutado (permutación de features → modelos → CV → bootstrap → "
+                             "importancia por permutación → ablación). NO es resultado biológico."),
+    "cdf_bsn_warning": ("Smoke sintético: las firmas y subtipos son *_like (probables); NUNCA mutación "
+                        "exacta sin FFPE/ddPCR/secuenciación. Predicho ≠ presentado ≠ seguro."),
+    "cdf_bsn_top": "Top firmas computadas (subtipo · gen · score)",
+    "cdf_bsn_bridge": "Puente hacia neoantígenos (gen → péptidos candidatos → siguiente experimento)",
+    "cdf_bsn_empty": "Sin motor de sangre todavía. Pulsa 'Firma sanguínea → neoantígeno (compute-only)'.",
     # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
     "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
     "ccp_subtitle": ("Ejecuta el camino real desde botones: datos → firma → forma → mutación → HLA → "
@@ -2165,6 +2177,18 @@ TO INSTALL SYSTEM TRAY:
                     "- Neoantigens: peptides new vs those already in the project.\n\n"
                     "Trivial/known go to 'rejected'. Each candidate has a next_experiment. "
                     "No output is for clinical or human use."),
+    # Blood signature -> neoantigen section (compute-only engine)
+    "cdf_btn_blood_engine": "Blood signature → neoantigen (compute-only)",
+    "cdf_btn_view_bridge": "View signature→neoantigen bridge",
+    "cdf_bsn_title": "Blood signature → neoantigen (compute-only engine)",
+    "cdf_bsn_compute_only": ("COMPUTE-ONLY MODE: deterministic SYNTHETIC cohort (seed=0). Everything comes "
+                             "from executed code (feature permutation → models → CV → bootstrap → "
+                             "permutation importance → ablation). NOT a biological result."),
+    "cdf_bsn_warning": ("Synthetic smoke: signatures and subtypes are *_like (probable); NEVER an exact "
+                        "mutation without FFPE/ddPCR/sequencing. Predicted ≠ presented ≠ safe."),
+    "cdf_bsn_top": "Top computed signatures (subtype · gene · score)",
+    "cdf_bsn_bridge": "Bridge to neoantigens (gene → candidate peptides → next experiment)",
+    "cdf_bsn_empty": "No blood engine run yet. Click 'Blood signature → neoantigen (compute-only)'.",
     # CONN-CURE Path panel (full path from the GUI, no commands)
     "ccp_title": "🧬 CONN-CURE Path — full path",
     "ccp_subtitle": ("Run the real path from buttons: data → signature → form → mutation → HLA → "

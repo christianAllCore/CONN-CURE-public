@@ -6,9 +6,12 @@ from pathlib import Path
 
 import pytest
 
+import csv as _csvmod
+
 import gui.i18n as i18n
 from gui import interface_reengineering_patch as irp
 from branches.molecular_concept_constructor import apa_discovery_candidate_factory as f
+from branches.molecular_concept_constructor import truth_ladder as tl
 
 
 # ---- novelty / known-fact filter
@@ -229,3 +232,42 @@ def test_no_forbidden_marketing_in_factory_i18n() -> None:
     blob += " ".join(i18n.EN[k] for k in ("cdf_title", "cdf_subtitle", "cdf_disclaimer", "cdf_help_en")).lower()
     for bad in ("cura lista", "terapia lista", "vector seguro", "human-ready", "ready for patients"):
         assert bad not in blob
+
+
+# ---- ADDENDUM: truth ladder columns reach the factory tables -------------------------------------
+def _read(name):
+    with (f.REPORTS / name).open(encoding="utf-8") as fh:
+        return list(_csvmod.DictReader(fh))
+
+
+def test_truth_ladder_in_neoantigen_table() -> None:
+    f.run_factory(branches=("neoantigen",))
+    rows = _read("neoantigen_candidate_factory.csv")
+    assert rows and set(tl.TRUTH_COLUMNS) <= set(rows[0].keys())
+    for r in rows:
+        assert r["truth_level"] in tl.LEVELS
+        # rule 1: synthetic-smoke sequence -> LEVEL_0
+        if str(r.get("synthetic_smoke", "")).lower() == "true":
+            assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        # rule 2: no real HLA -> never beyond LEVEL_1
+        assert tl.level_index(r["truth_level"]) <= 1
+        assert r["do_not_overclaim_reason"].strip()
+
+
+def test_truth_ladder_in_master_table() -> None:
+    f.run_factory()
+    rows = _read("discovery_candidates_master.csv")
+    assert rows and set(tl.TRUTH_COLUMNS) <= set(rows[0].keys())
+    for r in rows:
+        assert r["truth_level"] in tl.LEVELS
+        assert tl.level_index(r["truth_level"]) <= 2  # nothing real-HLA+real-mutation in a synthetic run
+
+
+def test_no_strength_words_below_level3_in_master() -> None:
+    f.run_factory()
+    for name in ("discovery_candidates_master.csv", "neoantigen_candidate_factory.csv"):
+        for r in _read(name):
+            if tl.level_index(r["truth_level"]) < 3:
+                blob = " ".join(str(v) for v in r.values()).lower()
+                for bad in tl.FORBIDDEN_STRENGTH_WORDS:
+                    assert bad not in blob, (name, r.get("candidate_id"), bad)
