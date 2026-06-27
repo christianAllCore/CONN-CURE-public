@@ -1,5 +1,25 @@
 # AI_CURRENT_TASK
 
+## 2026-06-27 - Codex (PARALLEL_SPLIT): auditoria, frontier GUI, suite completa y preparacion de push
+
+ESTADO: **COMPLETADO TECNICAMENTE / PENDIENTE PUSH**. Se verifico el proyecto PA_GUI en rama
+`blood-compute-only-engine`; `AI_MODE = PARALLEL_SPLIT`. Se agrego/corrigio el motor
+`frontier_discovery_engine.py` (campanas A-D compute-only, truth ladder, gate `WEAK_SYNTHETIC_SIGNAL`
+para que ruido puro no se promueva) y se cableo a la GUI Candidate Factory con botones ES/EN
+(`cdf_btn_frontier_cycle`, `cdf_btn_view_frontier`) + resumen frontier.
+
+Verificacion: `pytest -q tests` -> **505 passed, 8 skipped**. Chequeos e2e GUI backend:
+`apa_conn_cure_gui_orchestrator --anti-false-audit` -> **REAL_GUI_PROGRAM 13/13** y `--e2e` ->
+**REAL_GUI_PATH_EXECUTED 7/7**. Import GUI OK. Smoke Tk real bloqueado por entorno local:
+Python 3.10 no inicializa Tcl/Tk (`Can't find a usable init.tcl`), aunque los archivos Tcl existen;
+parece problema de instalacion/runtime, no fallo de CONN-CURE.
+
+Limpieza pendiente antes de push: no versionar runners/logs temporales (`RUN_REPORTS`, `run_claude_*`,
+`run_conn_cure_*forever*`, `FIX_CI_PR2*`, `nultype`). Subir a `main` requiere commit/push con git
+safe.directory y red/GitHub disponibles. `multiagente_conn/` intacto.
+
+---
+
 ## 2026-06-23 - Claude (CLAUDE_SOLO): Truth ladder / reliability gate (ADDENDUM)
 
 ESTADO: **COMPLETADO**. NUEVO `truth_ladder.py` (assess_truth, 10 reglas, 12 columnas, niveles LEVEL_0..5).

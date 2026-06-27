@@ -1,6 +1,6 @@
 # CONN-CURE v30.1 - Expert Review Packet
 
-Generated: 2026-06-20T16:00:22
+Generated: 2026-06-27T13:34:20
 
 > CONN-CURE v30.1 executor output is a computational research artifact. It is not lab-ready, not clinically ready, not a treatment recommendation, and not biological validation.
 

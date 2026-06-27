@@ -1060,6 +1060,12 @@ PARA INSTALAR SYSTEM TRAY:
     "cdf_bsn_top": "Top firmas computadas (subtipo · gen · score)",
     "cdf_bsn_bridge": "Puente hacia neoantígenos (gen → péptidos candidatos → siguiente experimento)",
     "cdf_bsn_empty": "Sin motor de sangre todavía. Pulsa 'Firma sanguínea → neoantígeno (compute-only)'.",
+    "cdf_btn_frontier_cycle": "Ejecutar ciclo frontier",
+    "cdf_btn_view_frontier": "Ver tabla frontier",
+    "cdf_frontier_title": "Frontera autónoma de hipótesis",
+    "cdf_frontier_compute_only": "MODO COMPUTE-ONLY: ejecuta una campaña acotada por clic y conserva truth ladder.",
+    "cdf_frontier_top": "Top hipótesis frontier",
+    "cdf_frontier_empty": "Sin ciclo frontier todavía. Pulsa 'Ejecutar ciclo frontier'.",
     # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
     "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
     "ccp_subtitle": ("Ejecuta el camino real desde botones: datos → firma → forma → mutación → HLA → "
@@ -2189,6 +2195,12 @@ TO INSTALL SYSTEM TRAY:
     "cdf_bsn_top": "Top computed signatures (subtype · gene · score)",
     "cdf_bsn_bridge": "Bridge to neoantigens (gene → candidate peptides → next experiment)",
     "cdf_bsn_empty": "No blood engine run yet. Click 'Blood signature → neoantigen (compute-only)'.",
+    "cdf_btn_frontier_cycle": "Run frontier cycle",
+    "cdf_btn_view_frontier": "View frontier table",
+    "cdf_frontier_title": "Autonomous hypothesis frontier",
+    "cdf_frontier_compute_only": "COMPUTE-ONLY MODE: runs one bounded campaign per click and keeps truth ladder.",
+    "cdf_frontier_top": "Top frontier hypotheses",
+    "cdf_frontier_empty": "No frontier cycle yet. Click 'Run frontier cycle'.",
     # CONN-CURE Path panel (full path from the GUI, no commands)
     "ccp_title": "🧬 CONN-CURE Path — full path",
     "ccp_subtitle": ("Run the real path from buttons: data → signature → form → mutation → HLA → "

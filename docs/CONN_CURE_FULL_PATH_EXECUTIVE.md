@@ -2,7 +2,7 @@
 
 > Genera HIPOTESIS de investigacion. No produce uso clinico ni humano; sin farmaco, vector, dosis ni recomendacion medica.
 
-Generado: 2026-06-21T22:36:48
+Generado: 2026-06-27T13:31:11
 
 **Resultado e2e:** REAL_GUI_PATH_EXECUTED (7/7 acciones OK)
 

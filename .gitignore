@@ -85,6 +85,20 @@ branches/immunopeptidomics_atlas/reports/
 *.swo
 .claude/
 
+# Runners/logs locales de automatizacion IA (no versionar)
+RUN_REPORTS/
+FIX_CI_PR2*
+GITHUB_CI_ERROR.txt
+PROMPT_FRONTIER_DISCOVERY_FOREVER.md
+RUN_TASK_FRONTIER_ONE_LINE.txt
+NEXT_PROMPT_EXACTO.md
+nultype
+run_claude_*.py
+run_conn_cure_*forever*.ps1
+run_conn_cure_*forever*.bat
+run_conn_cure_autopilot_relay.ps1
+run_conn_cure_dual_ai_forever.ps1
+
 # Backups (Bloqueo total para evitar subir duplicados de código pesados)
 backups/
 .tmp.driveupload/

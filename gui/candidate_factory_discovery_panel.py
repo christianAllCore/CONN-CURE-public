@@ -25,6 +25,7 @@ import gui.i18n as i18n
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FACTORY_MOD = "branches.molecular_concept_constructor.apa_discovery_candidate_factory"
 BLOOD_ENGINE_MOD = "branches.molecular_concept_constructor.apa_blood_signature_compute_engine"
+FRONTIER_MOD = "branches.molecular_concept_constructor.frontier_discovery_engine"
 FAC_REPORTS = PROJECT_ROOT / "research_workflows" / "reports" / "apa_discovery_factory"
 MANIFEST = FAC_REPORTS / "discovery_run_manifest.json"
 MASTER_CSV = FAC_REPORTS / "discovery_candidates_master.csv"
@@ -33,6 +34,8 @@ EXPERIMENTS_CSV = FAC_REPORTS / "candidate_validation_experiments.csv"
 BLOOD_MANIFEST = FAC_REPORTS / "blood_signature_compute_manifest.json"
 BLOOD_BRIDGE_CSV = FAC_REPORTS / "blood_to_neoantigen_signature_bridge.csv"
 BLOOD_LEADERBOARD_CSV = FAC_REPORTS / "blood_signature_model_leaderboard.csv"
+FRONTIER_MANIFEST = FAC_REPORTS / "frontier_discovery_manifest.json"
+FRONTIER_CANDIDATES_CSV = FAC_REPORTS / "frontier_discovery_candidates.csv"
 
 
 def _eng() -> bool:
@@ -84,6 +87,9 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
         self._mk(bar3, "cdf_btn_blood_engine",
                  lambda: self._run([], module=BLOOD_ENGINE_MOD), "#db2777")
         self._mk(bar3, "cdf_btn_view_bridge", lambda: self._open(BLOOD_BRIDGE_CSV), "#f59e0b")
+        self._mk(bar3, "cdf_btn_frontier_cycle",
+                 lambda: self._run([], module=FRONTIER_MOD), "#7c3aed")
+        self._mk(bar3, "cdf_btn_view_frontier", lambda: self._open(FRONTIER_CANDIDATES_CSV), "#f59e0b")
 
         body = tk.Frame(self, bg="#07101d"); body.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         tk.Label(body, text=i18n.t("cdf_summary_title"), bg="#07101d", fg="#e0f2fe",
@@ -95,12 +101,17 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
                  font=("Segoe UI", 11, "bold")).pack(anchor="w")
         self.blood_summary = tk.Text(body, bg="#1a0b18", fg="#fce7f3", relief="flat", wrap="word", height=11)
         self.blood_summary.pack(fill="x", pady=(4, 6))
+        tk.Label(body, text=i18n.t("cdf_frontier_title"), bg="#07101d", fg="#ddd6fe",
+                 font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        self.frontier_summary = tk.Text(body, bg="#140f2d", fg="#ede9fe", relief="flat", wrap="word", height=8)
+        self.frontier_summary.pack(fill="x", pady=(4, 6))
         tk.Label(body, text=i18n.t("cdf_console"), bg="#07101d", fg="#e0f2fe",
                  font=("Segoe UI", 11, "bold")).pack(anchor="w")
         self.console = tk.Text(body, bg="#020617", fg="#dbeafe", relief="flat", wrap="word", height=8)
         self.console.pack(fill="both", expand=True, pady=(4, 0))
         self._render_summary()
         self._render_blood_section()
+        self._render_frontier_section()
 
     def _mk(self, parent, key, cmd, color) -> tk.Button:
         b = tk.Button(parent, text=i18n.t(key), command=cmd, bg=color, fg="white", activebackground=color,
@@ -156,6 +167,7 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
                     self._set_busy(False)
                     self._render_summary()
                     self._render_blood_section()
+                    self._render_frontier_section()
                 elif text:
                     self.console.insert("end", text)
                     self.console.see("end")
@@ -229,6 +241,37 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
                          f"{b.get('candidate_gene')} → {b.get('neoantigen_candidates')}")
         lines += ["", man.get("honesty_warning", "")]
         self.blood_summary.insert("end", "\n".join(lines))
+
+    def _render_frontier_section(self) -> None:
+        """Autonomous frontier cycle summary: one bounded campaign per click, all truth-ladder gated."""
+        if not hasattr(self, "frontier_summary"):
+            return
+        self.frontier_summary.delete("1.0", "end")
+        if not FRONTIER_MANIFEST.exists():
+            self.frontier_summary.insert("end", i18n.t("cdf_frontier_empty"))
+            return
+        try:
+            man = json.loads(FRONTIER_MANIFEST.read_text(encoding="utf-8"))
+        except Exception:
+            self.frontier_summary.insert("end", i18n.t("cdf_frontier_empty"))
+            return
+        lines = [
+            i18n.t("cdf_frontier_compute_only"),
+            f"cycle={man.get('cycle')} · campaign={man.get('campaign_chosen')} "
+            f"({man.get('campaign_name')}) · accepted={man.get('n_accepted_this_campaign')} · "
+            f"rejected={man.get('n_rejected_this_campaign')}",
+            "truth ladder: " + " · ".join(
+                f"{k.split('_')[0]}{k.split('_')[1]}={v}"
+                for k, v in (man.get("truth_ladder_distribution") or {}).items() if v
+            ),
+            "",
+            i18n.t("cdf_frontier_top") + ":",
+        ]
+        for row in man.get("top10", [])[:6]:
+            lines.append(f"  {row.get('candidate_id')} score={row.get('frontier_score')} "
+                         f"{row.get('description')}")
+        lines += ["", man.get("honesty_warning", "")]
+        self.frontier_summary.insert("end", "\n".join(lines))
 
     def _open(self, path: Path) -> None:
         if path.exists():

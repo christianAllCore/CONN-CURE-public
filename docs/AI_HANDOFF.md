@@ -4335,3 +4335,42 @@ tests/test_apa_discovery_candidate_factory.py, RUN_EVIDENCE.md, docs/AI_HANDOFF.
 
 SIGUIENTE: subir de nivel es DATA-GATED (no código): HLA real -> L2; FFPE/ddPCR -> L3; MS -> L4
 (netmhcpan/mhcflurry pasan a RUN_OK, reliability puede subir); T-cell -> L5.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): auditoria PA_GUI + frontier visible + suite completa
+
+Pedido: verificar estado actual de PA_GUI, que funcione, que las interfaces puedan ejecutar el flujo,
+mantener doble idioma, limpiar basura y preparar subida a nube/main. Modo confirmado:
+`AI_MODE = PARALLEL_SPLIT`.
+
+Hecho:
+- Verificacion de contexto AGENTS/AI_* + git. Rama actual: `blood-compute-only-engine`.
+- Nuevo/corregido `branches/molecular_concept_constructor/frontier_discovery_engine.py`: campanas
+  A-D compute-only con outputs acumulativos `frontier_*`, truth ladder y red-team gate nuevo
+  `WEAK_SYNTHETIC_SIGNAL` para matar modelos de ruido puro en campana C.
+- `tests/test_frontier_discovery_engine.py`: corregido para permitir negaciones honestas ("never exact
+  mutation") sin colgar pytest en diffs gigantes; detector de secuencias D ya no confunde palabras
+  explicativas como `TRANSPARENT` con peptidos.
+- GUI Candidate Factory: botones ES/EN para ejecutar un ciclo frontier y abrir la tabla acumulada
+  (`cdf_btn_frontier_cycle`, `cdf_btn_view_frontier`) + bloque resumen frontier.
+- Verificacion: `python -m pytest -q tests` -> **505 passed, 8 skipped** (17:01). Tambien:
+  `--anti-false-audit` -> **REAL_GUI_PROGRAM 13/13**; `--e2e` -> **REAL_GUI_PATH_EXECUTED 7/7**;
+  imports GUI OK.
+
+Bloqueo/nota de entorno:
+- Smoke Tkinter real no pudo crear `tk.Tk()` por error local de Tcl/Tk:
+  `Can't find a usable init.tcl`. Se encontro `init.tcl`, `tk.tcl`, `tcl86t.dll` y `tk86t.dll`; parece
+  problema de runtime Python/Tcl de la maquina, no fallo de codigo. Los tests GUI que requieren Tk se
+  saltan cuando Tk no esta disponible.
+
+Limpieza:
+- No tocar/borrar `multiagente_conn/`. Intacto.
+- Antes de push, no versionar residuos locales de automatizacion/logs: `RUN_REPORTS/`, `FIX_CI_PR2*`,
+  `GITHUB_CI_ERROR.txt`, `run_claude_*`, `run_conn_cure_*forever*`,
+  `run_conn_cure_autopilot_relay.ps1`, `run_conn_cure_dual_ai_forever.ps1`, `nultype`.
+
+Siguiente paso:
+- Commit/push de codigo probado. Para "todo en main", fast-forward/merge de
+  `blood-compute-only-engine` a `main` y push de `main`. No borrar ramas remotas sin aprobacion
+  explicita.
