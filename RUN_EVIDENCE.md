@@ -1800,3 +1800,275 @@ Read-only artifact validation:
 Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, subtypes are
 `*_like` only, no dose/human use/exact mutation/lab-ready claim, and all guard flags remain False.
 <!-- END FRONTIER_CYCLE_13_C_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_14_D_20260628 -->
+# Frontier discovery cycle 14 - Campaign D: Neoantigen / peptide discovery (+ register coverage audit)
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the in-process entry point:
+> `run_frontier_cycle(campaign="D")`. No engine/test code was modified; `multiagente_conn/` untouched.
+> One additional read-only analysis artifact (`frontier_D_register_coverage_audit.json`) was computed from the
+> freshly generated Campaign D rows. This is NOT a second production cycle.
+
+## Why Campaign D
+
+After cycle 13, `frontier_next_steps.json` recommended **D** because Campaigns A, B and C had
+`run_count=2` and D-J had `run_count=1`; D won the `(run_count asc, code asc)` tie-break.
+Campaign D was already implemented (`generate_neoantigen_peptide_candidates`), so this cycle only executed the
+bounded production run, computed one read-only audit, and wrote evidence.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_neoantigen_peptide_candidates`.
+- Recurrent driver register set: `KCNJ5 G151R/L168R/T158A`, `CACNA1D G403R/I750M`,
+  `ATP1A1 L104R/V332G`, `CTNNB1 S45P`, plus `ATP2B3 L425_V426del` as in-frame deletion control.
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Enumerated mutation-spanning class-I register specs for lengths 8-11 and mutated-residue positions inside
+  each peptide window.
+- Scored each register with `register_priority`, a transparent anchor/length/recurrence triage heuristic.
+  This is NOT a NetMHCpan or MHCflurry binding prediction.
+- Kept top 8 registers per missense driver; rejected lower-priority overlapping registers.
+- Always-on negative controls: matched wild-type/self window (`WILD_TYPE_NOT_NEOANTIGEN`) and in-frame deletion
+  ambiguity (`INDEL_REGISTER_AMBIGUOUS`).
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10`.
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+Reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (64 are Campaign D, refreshed cycle 14) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (249 are Campaign D) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 14 manifest |
+| `frontier_next_steps.json` | next campaign **E** |
+| `frontier_campaign_state.json` | A/B/C/D run_count=2, E-J run_count=1 |
+| `frontier_D_register_coverage_audit.json` | read-only register coverage / negative-control audit |
+
+Cycle D counts:
+- Accepted register windows: 64. Rejected controls: 249.
+- D rejection reasons: `WILD_TYPE_NOT_NEOANTIGEN=8`, `REDUNDANT_LOWER_PRIORITY_REGISTER=240`,
+  `INDEL_REGISTER_AMBIGUOUS=1`.
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational register rows
+
+All promoted rows are research-only register hypotheses. They are not peptide amino-acid sequences, not natural
+presentation claims and not T-cell activity claims.
+
+| Rank | Candidate | Register -> driver | Frontier | Register priority | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-D-NEO-000` | KCNJ5 G151R 9mer P5 tcr_contact_facing | 0.5190 | 1.0000 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-D-NEO-038` | KCNJ5 L168R 9mer P5 tcr_contact_facing | 0.5190 | 1.0000 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-D-NEO-006` | KCNJ5 G151R 10mer P6 tcr_contact_facing | 0.5087 | 0.9711 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-D-NEO-044` | KCNJ5 L168R 10mer P6 tcr_contact_facing | 0.5087 | 0.9711 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-D-NEO-001` | KCNJ5 G151R 9mer P4 tcr_contact_facing | 0.5008 | 0.9892 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The accepted set is a computed register enumeration over recurrent APA driver hotspots with explicit
+  register-priority triage and negative-control rejection, not a literature summary and not a fabricated
+  peptide table.
+- Each promoted row carries provenance, input/tool path, score components, output path, blockers, kill
+  criterion and a paired experiment-matrix row.
+
+## NEW computation: register coverage audit (`frontier_D_register_coverage_audit.json`)
+
+- Method: parse the freshly generated D `dedup_key` values (`gene:hgvs:L<len>:P<pos>`), recompute anchor mode
+  from position, summarize length/register coverage and rejection counts.
+- Result: 64 accepted rows across 8 missense drivers; each driver has 8 accepted registers.
+- Length coverage: 40 accepted 9mers and 24 accepted 10mers.
+- Anchor-mode coverage: 64/64 accepted rows place the mutation in `tcr_contact_facing` mode.
+- Peptide sequences emitted: 0. Campaign D remains register-spec only because no real UniProt FASTA was loaded.
+- Negative controls present: 8 wild-type/self windows, 1 in-frame indel ambiguity row and 240 redundant lower
+  priority registers.
+- Honest interpretation: this only audits internal coverage and falsification gates for the register table.
+  It does NOT raise the truth ladder.
+
+Blockers:
+- `NEEDS_SEQUENCE`: no real UniProt FASTA window sequence in Campaign D output.
+- `NEEDS_NETMHCPAN` / `NEEDS_MHCFLURRY`: no binding prediction was run.
+- `NEEDS_BLAST`: no human proteome off-target search was run.
+- `ASSUMED_MUTATION`: recurrent driver, not patient-confirmed FFPE/ddPCR/NGS.
+- `NEEDS_MS`: natural presentation unproven.
+- `NEEDS_TCELL`: T-cell recognition untested.
+
+Next validation gate:
+- Load real UniProt FASTA for each gene, emit actual mutation-spanning windows, run NetMHCpan/MHCflurry/BLAST
+  for a real HLA context, then require APA LC-MS/MS before any natural-presentation claim.
+
+## Verification
+
+Focused tests before the production cycle:
+
+```text
+python -X utf8 -c "import pytest, sys; rc=pytest.main(['-q','tests/test_frontier_discovery_engine.py']); ..."
+# 72 passed in 27.36s ; PYTEST_RC=0
+```
+
+Production cycle:
+
+```text
+run_frontier_cycle(campaign="D")
+# cycle 14 campaign D accepted 64 rejected 249 total_candidates 312 total_rejected 598
+```
+
+Read-only artifact validation:
+
+```text
+# state cycle=14 / last_campaign=D ; A/B/C/D run_count=2 ; E-J run_count=1
+# next_steps next_campaign_recommended=E (Surfaceome AND/NOT gate discovery)
+# D audit: accepted=64, rejected=249, unique missense drivers=8, L9=40, L10=24, peptide_sequences_emitted=0
+```
+
+Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, register specs
+only, no dose/human use/exact patient mutation/lab-ready claim, and all guard flags remain False.
+<!-- END FRONTIER_CYCLE_14_D_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_15_E_20260628 -->
+# Frontier discovery cycle 15 - Campaign E: Surfaceome AND/NOT gate discovery (+ organ-exclusion audit)
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the in-process entry point:
+> `run_frontier_cycle(campaign="E")`. No engine/test code was modified; `multiagente_conn/` untouched.
+> One additional read-only analysis artifact (`frontier_E_organ_exclusion_audit.json`) was computed by
+> independently recomputing the curated expression matrix. This is NOT a second production cycle.
+
+## Why Campaign E
+
+After cycle 14, `frontier_next_steps.json` recommended **E** because Campaigns A-D had `run_count=2` and
+E-J had `run_count=1`; E won the `(run_count asc, code asc)` tie-break. Campaign E was already implemented
+(`generate_surfaceome_gate_candidates`), so this cycle only executed the bounded production run, computed one
+independent read-only audit, and wrote evidence.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_surfaceome_gate_candidates`.
+- Curated ordinal (0-3) surfaceome matrix: `SURFACE_MARKERS` (9 surface keys, 2 intracellular context-only
+  markers, 3 NOT/exclusion markers) across organs
+  `adrenal_normal/heart/brain/kidney/liver/vascular/gonad/immune`.
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Enumerated double-key surface logic `marker A AND marker B`, optionally `AND NOT marker C`.
+- Hard rule: the POSITIVE AND pair itself must exclude heart and brain (min-intersection <= 1.0); a NOT gate may
+  trim residual adrenal/vital/immune background but can never rescue a heart/brain-positive pair.
+- Rejected: single-marker logic, intracellular-only surface keys, AND gates with no gain over the best single
+  marker, high normal-adrenal background, high immune/vital background, and duplicate gate logic.
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10*synthetic_penalty`.
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE` (curated matrix, not measured protein).
+
+## Machine-readable outputs
+
+Reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (60 are Campaign E, refreshed cycle 15) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (202 are Campaign E) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 15 manifest |
+| `frontier_next_steps.json` | next campaign **F** |
+| `frontier_campaign_state.json` | A/B/C/D/E run_count=2, F-J run_count=1 |
+| `frontier_E_organ_exclusion_audit.json` | read-only independent organ-exclusion / NOT-gate audit |
+
+Cycle E counts:
+- Generated gate hypotheses: 262. Accepted double-key gates: 60. Rejected controls: 202.
+- E rejection reasons: `DUPLICATE_GATE_LOGIC=144`, `NO_AND_GAIN_OVER_BEST_SINGLE=20`,
+  `HIGH_IMMUNE_VITAL_BACKGROUND=12`, `SINGLE_MARKER_NOT_AND_GATE=9`,
+  `HEART_BRAIN_POSITIVE_INTERSECTION_FAIL=8`, `INTRACELLULAR_ONLY_SURFACE_KEY=5`,
+  `NORMAL_ADRENAL_BACKGROUND_TOO_HIGH=4`.
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational gate rows
+
+All promoted rows are research-only localisation/diagnostic logic hypotheses. No gate authorises selective
+targeting; none is a measured protein co-expression and none is a flow/IHC readout.
+
+| Rank | Candidate | Gate -> logic | Frontier | Evidence | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-E-SURF-113` | GNRHR AND MC2R AND NOT PTPRC | 0.4137 | 0.8205 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-E-SURF-115` | GNRHR AND MC2R AND NOT ALB | 0.4117 | 0.8235 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-E-SURF-114` | GNRHR AND MC2R AND NOT PECAM1 | 0.4094 | 0.8190 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-E-SURF-085` | CXCR4 AND LHCGR AND NOT PTPRC | 0.4084 | 0.8285 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-E-SURF-081` | LHCGR AND MC2R AND NOT PTPRC | 0.4067 | 0.8192 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The accepted set is computed combinatorial AND/NOT logic over a curated expression matrix with explicit
+  heart/brain hard-exclusion, off-target penalties and negative-control rejection, not a literature summary.
+- Each promoted row carries provenance, input/tool path, score components (disease/surface/normal_exclusion/
+  and_gain/not_gain), output path, blockers, kill criterion and a paired experiment-matrix row.
+
+## NEW computation: organ-exclusion audit (`frontier_E_organ_exclusion_audit.json`)
+
+- Method: INDEPENDENTLY recompute, for every accepted E gate, the heart and brain min-intersection of the two
+  positive markers directly from the engine's `SURFACE_MARKERS` matrix (not trusting the engine's own verdict),
+  and verify each gate against the hard-exclusion threshold (<= 1.0).
+- Result: 60/60 accepted gates pass the heart/brain hard exclusion; max hard-organ intersection across all
+  accepted gates = 0.8 (below the 1.0 threshold).
+- Structural checks all PASS: every accepted gate is double-key; every positive marker is a `surface_key`;
+  every NOT marker is in the exclusion panel (PTPRC/PECAM1/ALB); intracellular markers (CYP11B2, NR4A1) never
+  appear as a positive key; no duplicate gate logic among accepted rows.
+- NOT-gate rescue check: every accepted gate already passes heart/brain on its positive pair alone, so no NOT
+  gate rescued a heart/brain-positive pair (consistent with the engine rule).
+- Negative-control coverage confirmed in the rejected E table: `HEART_BRAIN_POSITIVE_INTERSECTION_FAIL=8`,
+  `SINGLE_MARKER_NOT_AND_GATE=9`, `INTRACELLULAR_ONLY_SURFACE_KEY=5`, `NO_AND_GAIN_OVER_BEST_SINGLE=20`,
+  `NORMAL_ADRENAL_BACKGROUND_TOO_HIGH=4`, `HIGH_IMMUNE_VITAL_BACKGROUND=12`, `DUPLICATE_GATE_LOGIC=144`.
+- Honest interpretation: this only confirms the engine's exclusion logic is self-consistent on a CURATED
+  ORDINAL matrix. It does NOT raise the truth ladder and is NOT measured protein expression.
+
+Blockers:
+- `CURATED_MATRIX_NOT_MEASURED`: ordinal 0-3 literature matrix, not protein measurement; every gate is LEVEL_0.
+- `NEEDS_PROTEIN_ORGAN_PANEL`: protein-level expression on APA FFPE + normal vital-organ tissue microarray.
+- `NEEDS_IHC_FLOW_SPATIAL`: multiplex IHC / flow / spatial-omics to confirm membrane co-expression and the NOT
+  exclusions.
+- `NO_TARGETING_WITHOUT_MUTANT_IDENTITY`: gates are localisation/diagnostic only; an independent mutant identity
+  readout is required before any targeting claim.
+
+Next validation gate:
+- Replace the curated matrix with a real protein-level organ panel (APA FFPE + heart/brain/kidney/liver/
+  vascular/gonad/adrenal-normal + immune), validate co-expression and NOT exclusions by multiplex IHC/flow/
+  spatial transcriptomics, only then consider raising any gate above LEVEL_0.
+
+## Verification
+
+Focused tests before the production cycle:
+
+```text
+pytest.main(['-q','tests/test_frontier_discovery_engine.py'])
+# 72 passed in 56.06s ; PYTEST_RC=OK
+```
+
+Production cycle:
+
+```text
+run_frontier_cycle(campaign="E")
+# cycle 15 campaign E accepted 60 rejected 202 total_candidates 312 total_rejected 598
+```
+
+Read-only artifact validation:
+
+```text
+# state cycle=15 / last_campaign=E ; A/B/C/D/E run_count=2 ; F-J run_count=1
+# next_steps next_campaign_recommended=F (Drug / molecule / natural product discovery)
+# E audit: 60/60 accepted gates pass heart/brain hard exclusion; max hard-organ intersection=0.8 (<=1.0)
+```
+
+Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, curated-matrix
+combinatorial logic only, no dose/human use/targeting/lab-ready claim, and all guard flags remain False.
+<!-- END FRONTIER_CYCLE_15_E_20260628 -->

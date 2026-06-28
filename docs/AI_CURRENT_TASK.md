@@ -1,5 +1,84 @@
 # AI_CURRENT_TASK
 
+## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 15 ejecutado, Campaign E surfaceome AND/NOT + organ-exclusion audit
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni evidencia IP/legal**.
+Tras cycle 14, `frontier_next_steps.json` recomendaba **Campaign E** (A-D `run_count=2`, E-J `run_count=1`;
+E gana el tie-break `(run_count asc, code asc)`). E ya estaba implementada (`generate_surfaceome_gate_candidates`);
+se verifico la suite focal y se ejecuto exactamente un ciclo de produccion via el entrypoint in-process
+`run_frontier_cycle(campaign="E")`. No se edito el engine ni los tests.
+
+Hecho:
+- Produccion: cycle=15, campaign=E. 262 gates generadas, 60 aceptadas (doble-llave AND/NOT) y 202 controles
+  rechazados (`DUPLICATE_GATE_LOGIC=144`, `NO_AND_GAIN_OVER_BEST_SINGLE=20`, `HIGH_IMMUNE_VITAL_BACKGROUND=12`,
+  `SINGLE_MARKER_NOT_AND_GATE=9`, `HEART_BRAIN_POSITIVE_INTERSECTION_FAIL=8`, `INTRACELLULAR_ONLY_SURFACE_KEY=5`,
+  `NORMAL_ADRENAL_BACKGROUND_TOO_HIGH=4`). Acumulado `frontier_*`: **312 candidatos** y **598 rechazos**
+  (merge determinista; filas E refrescadas cycle 10->15, otras campanas intactas). Todo `LEVEL_0_SYNTHETIC_SMOKE`.
+- Computo adicional read-only (NO ciclo productivo extra): `frontier_E_organ_exclusion_audit.json`. Recomputo
+  INDEPENDIENTE del heart/brain min-intersection desde `SURFACE_MARKERS` para cada gate aceptada. Resultado:
+  60/60 pasan la exclusion dura heart/brain (max organo duro 0.8, umbral 1.0); todos los checks estructurales
+  PASS (doble-llave, positivos surface_key, NOT en panel PTPRC/PECAM1/ALB, intracelulares CYP11B2/NR4A1 nunca
+  como llave positiva, sin duplicados); ningun NOT-gate rescato un par heart/brain-positivo; cobertura de
+  controles negativos confirmada. NO sube el truth ladder.
+- Top E: `FRNT-E-SURF-113` (GNRHR AND MC2R AND NOT PTPRC, frontier 0.4137), `FRNT-E-SURF-115`
+  (GNRHR AND MC2R AND NOT ALB, 0.4117), `FRNT-E-SURF-114` (GNRHR AND MC2R AND NOT PECAM1, 0.4094).
+
+Verificacion:
+- `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed** (56.06s); PYTEST_RC=OK.
+- Validacion por artefactos: state cycle=15/last_campaign=E; A/B/C/D/E run_count=2, F-J run_count=1;
+  `frontier_next_steps.json` recomienda **F**; manifest guard todo False; truth_dist LEVEL_0=312.
+
+Bloqueos mantenidos:
+- LEVEL_0 synthetic smoke: la matriz de expresion es ordinal 0-3 curada (literatura), NO medicion de proteina.
+- Las gates son logica de localizacion/diagnostico, NO autorizan targeting selectivo sin identidad mutante
+  independiente. `CURATED_MATRIX_NOT_MEASURED`, `NEEDS_PROTEIN_ORGAN_PANEL`, `NEEDS_IHC_FLOW_SPATIAL`,
+  `NO_TARGETING_WITHOUT_MUTANT_IDENTITY`.
+- Falta panel real proteico (APA FFPE + microarray de organos vitales + immune) validado por IHC/flow/spatial.
+
+SIGUIENTE: ejecutar exactamente un ciclo para la campana menos corrida = **F (`Drug / molecule / natural
+product discovery`, run_count=1)**, que ahora gana el tie-break sobre G-J. F ya esta implementada. Si otra IA
+ya avanzo F, leer `frontier_next_steps.json` y ejecutar el siguiente least-run implementado. No re-correr E,
+no tocar `multiagente_conn/`, mantener todo research-only y `LEVEL_0` salvo datos reales verificables.
+
+## 2026-06-28 - Codex (PARALLEL_SPLIT): frontier cycle 14 ejecutado, Campaign D neoantigen/register + coverage audit
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni evidencia IP/legal**.
+Tras cycle 13, `frontier_next_steps.json` recomendaba **Campaign D** (A/B/C run_count=2, D-J run_count=1;
+D gana el tie-break `(run_count asc, code asc)`). D ya estaba implementada
+(`generate_neoantigen_peptide_candidates`); se verifico la suite focal y se ejecuto exactamente un ciclo de
+produccion via entrypoint in-process `run_frontier_cycle(campaign="D")`. No se edito el engine ni los tests.
+
+Hecho:
+- Produccion: cycle=14, campaign=D. 64 register windows aceptadas y 249 controles/rechazos
+  (`WILD_TYPE_NOT_NEOANTIGEN=8`, `REDUNDANT_LOWER_PRIORITY_REGISTER=240`,
+  `INDEL_REGISTER_AMBIGUOUS=1`). Acumulado `frontier_*`: **312 candidatos** y **598 rechazos**
+  (merge determinista; filas D refrescadas cycle 9->14, otras campanas intactas). Todo
+  `LEVEL_0_SYNTHETIC_SMOKE`.
+- Computo adicional read-only (NO ciclo productivo extra): `frontier_D_register_coverage_audit.json`.
+  Audita la cobertura de registers desde `dedup_key`: 64 aceptadas en 8 drivers missense, 8 registers por
+  driver, length coverage `L9=40` y `L10=24`, anchor mode `tcr_contact_facing=64`, peptide sequences emitted=0.
+  Confirma controles negativos presentes: wild-type/self, indel ambiguo y lower-priority register dedup.
+- Top D: `FRNT-D-NEO-000` (KCNJ5 G151R 9mer P5, frontier 0.5190, evidence/register_priority 1.0),
+  `FRNT-D-NEO-038` (KCNJ5 L168R 9mer P5, 0.5190), `FRNT-D-NEO-006` (KCNJ5 G151R 10mer P6, 0.5087).
+
+Verificacion:
+- `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed in 27.36s**; PYTEST_RC=0.
+- Validacion por artefactos: state cycle=14/last_campaign=D; A/B/C/D run_count=2, E-J run_count=1;
+  `frontier_next_steps.json` recomienda **E**; manifest guard todo False; truth_dist LEVEL_0=312.
+
+Bloqueos mantenidos:
+- LEVEL_0 synthetic smoke: `register_priority` es triage anchor/length/recurrence, NO binding ni presentacion.
+- D no emite secuencias peptidicas sin FASTA real: `NEEDS_SEQUENCE`, `NEEDS_NETMHCPAN`, `NEEDS_MHCFLURRY`,
+  `NEEDS_BLAST`.
+- Los hotspots son drivers recurrentes asumidos, NUNCA mutacion de paciente sin FFPE/ddPCR/NGS.
+- Presentacion natural requiere LC-MS/MS; actividad T-cell requiere ensayo.
+
+SIGUIENTE: ejecutar exactamente un ciclo para la campana menos corrida = **E (`Surfaceome AND/NOT gate
+discovery`, run_count=1)**, que ahora gana el tie-break sobre F-J. E ya esta implementada
+(`generate_surfaceome_gate_candidates`). Si otra IA ya avanzo E, leer `frontier_next_steps.json` y ejecutar
+el siguiente least-run implementado. No re-correr D, no tocar `multiagente_conn/`, mantener todo research-only
+y `LEVEL_0` salvo datos reales verificables.
+
 ## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 13 ejecutado, Campaign C mutation/subtype model + NC audit
 
 ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni evidencia IP/legal**.
