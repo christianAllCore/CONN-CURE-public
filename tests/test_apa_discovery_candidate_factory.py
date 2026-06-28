@@ -187,7 +187,10 @@ def test_no_needs_or_markdown_counted_as_candidate() -> None:
 
 def test_gui_shows_new_metric_keys() -> None:
     for k in ("cdf_total", "cdf_synthetic_warning", "cdf_next_exp", "cdf_btn_frontier_cycle",
-              "cdf_btn_view_frontier", "cdf_frontier_title", "cdf_frontier_empty"):
+              "cdf_btn_view_frontier", "cdf_btn_frontier_rejected", "cdf_btn_frontier_templates",
+              "cdf_btn_frontier_template_manifest", "cdf_btn_frontier_inputs", "cdf_frontier_title",
+              "cdf_frontier_empty", "cdf_frontier_dataset_title", "cdf_frontier_missing_inputs",
+              "cdf_frontier_dataset_note"):
         assert i18n.ES.get(k) and i18n.EN.get(k)
 
 
@@ -217,10 +220,37 @@ def test_factory_panel_has_real_buttons() -> None:
         keys = {getattr(b, "_i18n_key", None) for b in p._buttons}
         for need in ("cdf_btn_full", "cdf_btn_blood", "cdf_btn_surface", "cdf_btn_molecule",
                      "cdf_btn_neo", "cdf_btn_view_novel", "cdf_btn_view_rejected", "cdf_btn_experiments",
-                     "cdf_btn_frontier_cycle", "cdf_btn_view_frontier"):
+                     "cdf_btn_frontier_cycle", "cdf_btn_view_frontier", "cdf_btn_frontier_rejected",
+                     "cdf_btn_frontier_templates", "cdf_btn_frontier_template_manifest",
+                     "cdf_btn_frontier_inputs"):
             assert need in keys
     finally:
         r.destroy()
+
+
+def test_frontier_dataset_status_reads_g_missing_inputs(tmp_path) -> None:
+    from gui.candidate_factory_discovery_panel import frontier_dataset_artifact_status
+
+    tdir = tmp_path / "frontier_dataset_templates"
+    tdir.mkdir()
+    (tdir / "frontier_dataset_template_manifest.json").write_text(
+        json.dumps({"template_count": 2, "templates": [{"code": "A"}, {"code": "B"}]}),
+        encoding="utf-8",
+    )
+    rejected = tmp_path / "frontier_rejected_candidates.csv"
+    rejected.write_text(
+        "candidate_id,campaign,reject_reason\n"
+        "R1,G,REAL_INPUT_MISSING\n"
+        "R2,G,INVALID_SCHEMA\n"
+        "R3,A,REAL_INPUT_MISSING\n",
+        encoding="utf-8",
+    )
+
+    status = frontier_dataset_artifact_status(tmp_path)
+    assert status["template_count"] == 2
+    assert status["g_rejected_rows"] == 2
+    assert status["missing_real_inputs"] == 1
+    assert status["input_dir"].name == "frontier_dataset_inputs"
 
 
 def test_factory_screen_bilingual_help() -> None:

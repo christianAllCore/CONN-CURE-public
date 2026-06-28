@@ -10,11 +10,11 @@ behind `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`:
   * every candidate carries the 13-field frontier schema PLUS the shared TRUTH LADDER status
     (`truth_ladder.assess_truth`) so nothing is ever over-claimed.
 
-COMPUTE-ONLY honesty: the numbers here come from code, not narration. Campaign A (non-invasive variable
-discovery — blood/urine/saliva/sEV/cfDNA) and campaign B (dynamic-challenge discovery) are implemented;
-each builds a DETERMINISTIC SYNTHETIC SMOKE cohort and computes real rank-AUC separations; because the
-cohort is synthetic every candidate is `synthetic_smoke=True` -> truth LEVEL_0. A synthetic AUC is the
-separability of a latent label, NOT a biological result.
+COMPUTE-ONLY honesty: the numbers here come from code, not narration. Implemented campaigns either build
+DETERMINISTIC SYNTHETIC SMOKE cohorts, enumerate register/gate logic, or rank local molecule structures
+through reproducible descriptors. Because the evidence is still smoke/curated/in-silico only, every
+frontier candidate is `synthetic_smoke=True` -> truth LEVEL_0 unless future real data explicitly changes it.
+Any synthetic AUC or computed structure score is machinery output, NOT a biological result.
 
 ABSOLUTE HONESTY RULES (encoded + tested):
   * No cure / treatment / dose / human use / vector safety / lab-ready claim. GUARD is all False.
@@ -55,6 +55,19 @@ SRC_REGISTER = "register_enumeration_heuristic_no_predictor"
 # campaign E reasons over a CURATED LITERATURE expression matrix (ordinal 0-3 levels), NOT a measured
 # cohort and NOT an antibody/flow readout — every gate is combinatorial AND/NOT logic over that matrix.
 SRC_SURFACE = "curated_expression_matrix_combinatorial_no_measurement"
+# campaign F uses local public compound/natural-product structures as raw material and computes RDKit
+# descriptors + fingerprint similarity + coarse ADMET/off-target proxies. No activity, dose, or human-use
+# assertion is made from those structures.
+SRC_MOLECULE = "rdkit_descriptor_similarity_admet_screen_synthetic_smoke"
+# campaign G builds schemas/templates and validates candidate real-data input files. It does not mine
+# literature and it does not infer biology from absent data.
+SRC_DATASET = "dataset_schema_template_validator_no_real_input"
+# campaign H scores GUI controls and ES/EN parity for making Campaign G artifacts discoverable. This is a
+# software-control audit only; templates or missing files are never treated as biological evidence.
+SRC_GUI = "gui_artifact_discoverability_i18n_status_audit"
+
+DATASET_TEMPLATE_DIRNAME = "frontier_dataset_templates"
+DATASET_INPUT_DIRNAME = "frontier_dataset_inputs"
 
 # ---- output file names (all live in REPORTS, which is gitignored like the other factory tables) -----
 F_MANIFEST = "frontier_discovery_manifest.json"
@@ -72,7 +85,7 @@ CANDIDATE_COLUMNS = [
     "synthetic_smoke", "inference_source", "truth_level",
     "computational_reliability", "biological_validation_status",
     "why_not_trivial", "why_it_may_fail", "next_experiment", "kill_criterion",
-    "do_not_overclaim_reason", "dedup_key",
+    "do_not_overclaim_reason", "dedup_key", "output_path",
 ]
 REJECTED_COLUMNS = [
     "candidate_id", "campaign", "branch", "cycle", "description",
@@ -91,10 +104,11 @@ FRONTIER_FORMULA = ("frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*te
 
 # ---- honesty banner (campaign-aware) reused in the manifest ----------------------------------------
 _HONESTY_BASE = (
-    "FRONTIER engine, COMPUTE-ONLY on a DETERMINISTIC SYNTHETIC SMOKE cohort (random_seed=0). Every "
-    "candidate is synthetic_smoke=True -> truth LEVEL_0: this proves the discovery machinery runs, NOT a "
-    "biological result. Subtypes are *_like only — no exact mutation from blood/steroids. Predicted != "
-    "presented != safe; no dose/human use/therapy/vector/cure; lab_ready=False."
+    "FRONTIER engine, COMPUTE-ONLY on DETERMINISTIC synthetic-smoke inputs, curated matrices or local "
+    "in-silico structure screens (random_seed=0). Every frontier candidate is synthetic_smoke=True -> truth "
+    "LEVEL_0: this proves the discovery machinery runs, NOT a biological result. Subtypes are *_like only — "
+    "no exact mutation from blood/steroids. Predicted != presented != safe; no dose/human use/therapy/vector/"
+    "cure; lab_ready=False."
 )
 _CAMPAIGN_HONESTY: dict[str, str] = {
     "A": ("Non-invasive variables (blood/urine/saliva/sEV/cfDNA) are research-only INFERENCE signatures; "
@@ -119,6 +133,18 @@ _CAMPAIGN_HONESTY: dict[str, str] = {
           "NR4A1) cannot be a surface key (they serve only as IHC/NOT markers). No gate authorises selective "
           "targeting/attack without an independent mutant identity — every gate is LOCALISATION/DIAGNOSTIC "
           "only and needs protein-level IHC/flow validation on a real organ panel."),
+    "F": ("Molecule/natural-product rows are PRECLINICAL COMPUTATIONAL HYPOTHESES from a local public "
+          "structure pool. RDKit descriptors, fingerprint similarity, PAINS/descriptor filters and coarse "
+          "hERG/CNS/CYP/adrenal-axis proxies are raw screening layers only; seed compounds, non-molecule "
+          "priors and high off-target controls are rejected. No row recommends consumption, dose, patient "
+          "use or clinical action; activity/selectivity/toxicity require independent assays."),
+    "G": ("Dataset-acquisition rows are COMPUTE-ONLY schemas, templates and validator checks for real-data "
+          "upgrades. Missing or invalid files are rejected rows; accepted rows are ranked import packages "
+          "showing which data layer would remove the largest truth-ladder blocker first. No absent dataset "
+          "is treated as evidence."),
+    "H": ("GUI rows are COMPUTE-ONLY software controls for Campaign G artifact discoverability, ES/EN parity, "
+          "button wiring and missing-input status rendering. They improve operator visibility only; templates, "
+          "empty folders and missing-file rows are not biological evidence."),
 }
 
 # campaign-aware blockers / data needs surfaced in frontier_next_steps.json (generic fallback otherwise)
@@ -141,6 +167,18 @@ _CAMPAIGN_BLOCKERS: dict[str, list[str]] = {
           "LEVEL_0 until a real protein-level organ panel replaces the matrix",
           "no gate authorises selective targeting without an independent mutant identity; surface gates are "
           "localisation/diagnostic and must be confirmed by IHC/flow/spatial-omics on APA + normal organs"],
+    "F": ["molecule scores use local structures + RDKit descriptors only; no measured APA bioactivity, "
+          "CYP11B2/CYP11B1 selectivity, hERG, CNS, endocrine or adrenal-cell toxicity data are present",
+          "natural-product/public-compound identity is only raw material; ranking is computational and "
+          "stays LEVEL_0 until independent in-vitro and off-target assays exist"],
+    "G": ["no real FFPE/ddPCR/NGS, HLA, UniProt FASTA, predictor-output, BLAST, LC-MS/MS or T-cell files "
+          "were loaded in this cycle; Campaign G only created schemas and rejected missing real inputs",
+          "schema checks remove format ambiguity but cannot upgrade truth level without real provenance, "
+          "linked sample identifiers and orthogonal negative controls"],
+    "H": ["GUI controls can expose paths and status, but they cannot create real FFPE/HLA/FASTA/MS/T-cell or "
+          "steroidomics data",
+          "Tkinter availability, local path movement and stale frontier_* artifacts can break operator "
+          "visibility; a GUI smoke test is still required"],
 }
 _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
     "A": ["PA biobank: paired plasma + 24h urine + saliva steroidomics (optional sEV/cfDNA)",
@@ -156,6 +194,19 @@ _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
           "microarray (heart/kidney/brain/vascular/liver/gonad/adrenal-normal) + immune background",
           "multiplex IHC / flow cytometry / spatial transcriptomics to confirm membrane co-expression and "
           "the NOT-gate exclusions; an independent mutant identity readout before any targeting claim"],
+    "F": ["curated compound library with measured adrenal-cell aldosterone/cortisol readouts, CYP11B2 vs "
+          "CYP11B1 selectivity, viability, hERG and broad CYP/off-target panels",
+          "orthogonal negative controls: inactive structural decoys, known broad ion-channel blockers, "
+          "high-CNS/high-hERG controls and vehicle-only adrenal-cell assays"],
+    "G": ["populate `frontier_dataset_inputs/` using the generated CSV templates for FFPE labels, HLA "
+          "typing, UniProt sequence manifests, predictor outputs, BLAST, MS immunopeptidomics, T-cell "
+          "assays, LC-MS steroidomics, sEV/ddPCR and cohort metadata",
+          "rerun Campaign G so schema-valid real files can replace missing-input rejects before any "
+          "downstream campaign tries to climb the truth ladder"],
+    "H": ["operator smoke test: instantiate CandidateFactoryDiscoveryPanel, verify ES/EN labels, click the "
+          "Campaign G template/input buttons, and confirm missing-input counts match frontier_rejected_candidates.csv",
+          "populate `frontier_dataset_inputs/` with real files from Campaign G templates before any downstream "
+          "truth-ladder upgrade is attempted"],
 }
 
 
@@ -1020,12 +1071,1254 @@ def generate_neoantigen_peptide_candidates(cycle: int, seed: int = RANDOM_SEED
     return accepted, rejected
 
 
+# =================================================================================================
+# CAMPAIGN E - SURFACEOME AND/NOT GATE DISCOVERY (curated-matrix, compute-only)
+# =================================================================================================
+# The discovery thesis: a single APA/adrenal marker is too broad. Enumerate double-key surface logic
+# (marker A AND marker B, optionally AND NOT marker C) and require the POSITIVE pair itself to exclude
+# heart and brain. The NOT marker can improve adrenal/vital/immune exclusion, but it is never allowed to
+# rescue a heart/brain-positive pair. Ordinal expression values are a curated 0-3 matrix for smoke tests:
+# 0 absent/low, 1 low, 2 medium, 3 high. This is NOT protein measurement and NOT a targeting claim.
+SURFACE_ORGANS = ("adrenal_normal", "heart", "brain", "kidney", "liver", "vascular", "gonad", "immune")
+VITAL_SURFACE_ORGANS = ("kidney", "liver", "vascular", "gonad")
+HARD_EXCLUSION_ORGANS = ("heart", "brain")
+SURFACE_MARKERS: list[dict[str, Any]] = [
+    {"marker": "HTR4", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.8, "adrenal_normal": 1.7, "heart": 2.0, "brain": 2.1, "kidney": 0.8, "liver": 0.4,
+     "vascular": 0.6, "gonad": 0.8, "immune": 0.4, "surface_accessibility": 3.0,
+     "assay_readiness": 0.72, "subtype_hint": "APA_unilateral_like"},
+    {"marker": "GIPR", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.7, "adrenal_normal": 0.9, "heart": 0.5, "brain": 0.8, "kidney": 0.7, "liver": 1.0,
+     "vascular": 0.3, "gonad": 0.8, "immune": 0.5, "surface_accessibility": 3.0,
+     "assay_readiness": 0.70, "subtype_hint": "CACNA1D_like"},
+    {"marker": "LHCGR", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.3, "adrenal_normal": 0.9, "heart": 0.2, "brain": 0.1, "kidney": 0.2, "liver": 0.1,
+     "vascular": 0.2, "gonad": 3.0, "immune": 0.2, "surface_accessibility": 2.8,
+     "assay_readiness": 0.66, "subtype_hint": "APA_unilateral_like"},
+    {"marker": "GNRHR", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.2, "adrenal_normal": 0.8, "heart": 0.2, "brain": 0.7, "kidney": 0.2, "liver": 0.2,
+     "vascular": 0.3, "gonad": 2.1, "immune": 0.5, "surface_accessibility": 2.8,
+     "assay_readiness": 0.64, "subtype_hint": "APCC_like"},
+    {"marker": "RXFP1", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.2, "adrenal_normal": 1.0, "heart": 0.8, "brain": 0.4, "kidney": 0.7, "liver": 0.2,
+     "vascular": 0.5, "gonad": 1.9, "immune": 0.4, "surface_accessibility": 2.7,
+     "assay_readiness": 0.62, "subtype_hint": "APCC_like"},
+    {"marker": "MC2R", "localization": "surface_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.9, "adrenal_normal": 2.8, "heart": 0.2, "brain": 0.1, "kidney": 0.2, "liver": 0.1,
+     "vascular": 0.1, "gonad": 0.2, "immune": 0.1, "surface_accessibility": 2.7,
+     "assay_readiness": 0.68, "subtype_hint": "steroidogenic_adrenal_like"},
+    {"marker": "CXCR4", "localization": "surface_receptor", "surface_key": True, "not_gate": False,
+     "apa": 2.3, "adrenal_normal": 1.1, "heart": 1.1, "brain": 0.9, "kidney": 1.0, "liver": 1.1,
+     "vascular": 1.3, "gonad": 0.8, "immune": 3.0, "surface_accessibility": 3.0,
+     "assay_readiness": 0.74, "subtype_hint": "immune_microenvironment_like"},
+    {"marker": "ADGRV1", "localization": "surface_adhesion_gpcr", "surface_key": True, "not_gate": False,
+     "apa": 2.1, "adrenal_normal": 0.8, "heart": 0.6, "brain": 2.4, "kidney": 0.4, "liver": 0.3,
+     "vascular": 0.4, "gonad": 0.5, "immune": 0.3, "surface_accessibility": 2.2,
+     "assay_readiness": 0.46, "subtype_hint": "surfaceome_screen_like"},
+    {"marker": "CLCN5", "localization": "membrane_channel_endosomal", "surface_key": True, "not_gate": False,
+     "apa": 2.1, "adrenal_normal": 0.7, "heart": 0.3, "brain": 0.3, "kidney": 3.0, "liver": 0.3,
+     "vascular": 0.2, "gonad": 0.4, "immune": 0.2, "surface_accessibility": 2.1,
+     "assay_readiness": 0.50, "subtype_hint": "surfaceome_screen_like"},
+    {"marker": "CYP11B2", "localization": "mitochondrial_intracellular", "surface_key": False,
+     "not_gate": False, "apa": 3.0, "adrenal_normal": 1.6, "heart": 0.0, "brain": 0.0, "kidney": 0.0,
+     "liver": 0.0, "vascular": 0.0, "gonad": 0.0, "immune": 0.0, "surface_accessibility": 0.1,
+     "assay_readiness": 0.86, "subtype_hint": "steroidogenic_context_only"},
+    {"marker": "NR4A1", "localization": "nuclear_intracellular", "surface_key": False,
+     "not_gate": False, "apa": 2.2, "adrenal_normal": 1.8, "heart": 0.7, "brain": 1.0, "kidney": 0.7,
+     "liver": 1.0, "vascular": 1.0, "gonad": 0.9, "immune": 1.2, "surface_accessibility": 0.0,
+     "assay_readiness": 0.58, "subtype_hint": "activation_context_only"},
+    {"marker": "PTPRC", "localization": "surface_immune_marker", "surface_key": False, "not_gate": True,
+     "apa": 0.3, "adrenal_normal": 0.2, "heart": 0.1, "brain": 0.1, "kidney": 0.2, "liver": 0.4,
+     "vascular": 0.2, "gonad": 0.2, "immune": 3.0, "surface_accessibility": 3.0,
+     "assay_readiness": 0.82, "subtype_hint": "immune_exclusion"},
+    {"marker": "PECAM1", "localization": "surface_endothelial_marker", "surface_key": False,
+     "not_gate": True, "apa": 0.4, "adrenal_normal": 0.5, "heart": 0.8, "brain": 0.8, "kidney": 0.8,
+     "liver": 0.8, "vascular": 3.0, "gonad": 0.8, "immune": 0.4, "surface_accessibility": 3.0,
+     "assay_readiness": 0.78, "subtype_hint": "vascular_exclusion"},
+    {"marker": "ALB", "localization": "liver_secreted_context_marker", "surface_key": False,
+     "not_gate": True, "apa": 0.1, "adrenal_normal": 0.1, "heart": 0.0, "brain": 0.0, "kidney": 0.2,
+     "liver": 3.0, "vascular": 0.1, "gonad": 0.0, "immune": 0.1, "surface_accessibility": 0.4,
+     "assay_readiness": 0.74, "subtype_hint": "liver_exclusion"},
+]
+_SURF_BY_MARKER = {m["marker"]: m for m in SURFACE_MARKERS}
+
+
+def _surface_intersection(markers: tuple[str, str], organ: str) -> float:
+    """AND-gate expression in a normal organ: both positive markers must co-occur, so use min()."""
+    a, b = (_SURF_BY_MARKER[m] for m in markers)
+    return float(min(a[organ], b[organ]))
+
+
+def _surface_pair_offtarget(markers: tuple[str, str]) -> float:
+    return max(_surface_intersection(markers, organ) for organ in SURFACE_ORGANS)
+
+
+def _surface_single_offtarget(marker: str) -> float:
+    m = _SURF_BY_MARKER[marker]
+    return max(float(m[o]) for o in SURFACE_ORGANS)
+
+
+def _not_gate_gain(pair_risk: float, not_marker: str) -> tuple[float, float]:
+    """How much a NOT marker can reduce residual non-APA background without erasing APA. Returns
+    (adjusted_risk, gain). The factor is deliberately modest: a NOT marker cannot rescue weak positives."""
+    m = _SURF_BY_MARKER[not_marker]
+    exclusion = max(float(m[o]) for o in SURFACE_ORGANS)
+    apa_loss = float(m["apa"])
+    gain = max(0.0, exclusion - apa_loss) / 3.0
+    return round(max(0.0, pair_risk - 0.45 * gain), 4), round(gain, 4)
+
+
+def generate_surfaceome_gate_candidates(cycle: int, seed: int = RANDOM_SEED
+                                        ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign E generator. Enumerate double-key surfaceome AND gates plus optional NOT exclusions.
+
+    Combines disease/adrenal relevance, membrane accessibility, normal-organ exclusion, immune/vital-organ
+    penalty, novelty/testability and red-team kill gates. All rows stay LEVEL_0 because the input is a
+    curated ordinal matrix, not measured protein co-expression.
+    """
+    _ = seed  # deterministic matrix; kept for the shared generator signature
+    branch = CAMPAIGN_REGISTRY["E"]["branch"]
+    truth = tl.assess_truth(synthetic_smoke=True, mutation_status="SUBTYPE_LIKE_ONLY",
+                            sequence_status="MISSING_SEQUENCE", kind="surface")
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    positive = [m["marker"] for m in SURFACE_MARKERS if m["surface_key"]]
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["E"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["E"])
+
+    # --- reject singles and intracellular-only markers as positive surface keys ---------------------
+    for m in SURFACE_MARKERS:
+        marker = m["marker"]
+        if not m["surface_key"] or m["surface_accessibility"] < 2.0:
+            reason = "INTRACELLULAR_ONLY_SURFACE_KEY"
+            detail = (f"{marker} localization={m['localization']} and surface_accessibility="
+                      f"{m['surface_accessibility']}; it can provide context/NOT logic only, not a "
+                      f"positive surface key")
+        else:
+            reason = "SINGLE_MARKER_NOT_AND_GATE"
+            detail = (f"{marker} alone is not a double-key AND gate; discovery requires two positive "
+                      f"surface markers and optional NOT exclusion")
+        rejected.append({
+            "candidate_id": f"FRNT-E-REJ-SINGLE-{marker}", "campaign": "E", "branch": branch,
+            "cycle": cycle, "description": f"single surface marker {marker}",
+            "reject_reason": reason, "reject_detail": detail,
+            "novelty_score": 0.08, "evidence_score": float(m["apa"]) / 3.0,
+            "synthetic_smoke": True, "truth_level": truth["truth_level"], "dedup_key": marker})
+
+    seen: set[str] = set()
+    idx = 0
+    not_options: list[str | None] = [None] + [m["marker"] for m in SURFACE_MARKERS if m["not_gate"]]
+    for a, b in itertools.permutations(positive, 2):
+        pair = tuple(sorted((a, b)))
+        for not_marker in not_options:
+            if not_marker in pair:
+                continue
+            not_suffix = f"|NOT:{not_marker}" if not_marker else ""
+            dedup_key = f"surface:{'|'.join(pair)}{not_suffix}"
+            logic = f"{pair[0]} AND {pair[1]}" + (f" AND NOT {not_marker}" if not_marker else "")
+            base = {"candidate_id": f"FRNT-E-SURF-{idx:03d}", "campaign": "E", "branch": branch,
+                    "cycle": cycle, "description": f"surfaceome gate: {logic} -> localisation hypothesis",
+                    "synthetic_smoke": True, "dedup_key": dedup_key}
+            idx += 1
+            if dedup_key in seen:
+                rejected.append({**base, "reject_reason": "DUPLICATE_GATE_LOGIC",
+                                 "reject_detail": f"{logic} duplicates the same sorted AND/NOT logic",
+                                 "novelty_score": 0.12, "evidence_score": 0.0,
+                                 "truth_level": truth["truth_level"]})
+                continue
+            seen.add(dedup_key)
+
+            heart_brain = {o: _surface_intersection(pair, o) for o in HARD_EXCLUSION_ORGANS}
+            if max(heart_brain.values()) > 1.0:
+                rejected.append({**base, "reject_reason": "HEART_BRAIN_POSITIVE_INTERSECTION_FAIL",
+                                 "reject_detail": (f"positive AND pair intersects heart/brain above the "
+                                                   f"exclusion threshold: {heart_brain}; NOT gates cannot "
+                                                   f"rescue a heart/brain-positive pair"),
+                                 "novelty_score": 0.18, "evidence_score": 0.0,
+                                 "truth_level": truth["truth_level"]})
+                continue
+
+            pair_apa = float(min(_SURF_BY_MARKER[p]["apa"] for p in pair))
+            pair_adrenal = _surface_intersection(pair, "adrenal_normal")
+            pair_immune = _surface_intersection(pair, "immune")
+            vital_risk = max(_surface_intersection(pair, o) for o in VITAL_SURFACE_ORGANS)
+            pair_risk = _surface_pair_offtarget(pair)
+            single_risk = min(_surface_single_offtarget(p) for p in pair)
+            and_gain = round((single_risk - pair_risk) / 3.0, 4)
+            adjusted_risk, not_gain = (round(pair_risk, 4), 0.0)
+            if not_marker:
+                adjusted_risk, not_gain = _not_gate_gain(pair_risk, not_marker)
+                if not_gain <= 0.08:
+                    rejected.append({**base, "reject_reason": "NOT_GATE_NO_GAIN",
+                                     "reject_detail": (f"NOT {not_marker} adds only {not_gain} exclusion "
+                                                       f"gain over the positive pair; no useful normal-organ "
+                                                       f"exclusion computed"),
+                                     "novelty_score": 0.20, "evidence_score": pair_apa / 3.0,
+                                     "truth_level": truth["truth_level"]})
+                    continue
+            # Gate order is FAILURE-MODE FIRST, not symptom first. A pair that shares a HIGH vital/immune
+            # organ fails primarily because of that residual background; the fact that it then also shows no
+            # AND-gain over the better single marker is a DOWNSTREAM symptom of the very same shared organ
+            # (both markers being high there is exactly why min()-intersection can't beat the better single).
+            # So the normal-adrenal and the vital/immune-background gates are evaluated BEFORE the and-gain
+            # gate, otherwise every high-background pair would be mislabelled NO_AND_GAIN_OVER_BEST_SINGLE and
+            # HIGH_IMMUNE_VITAL_BACKGROUND could never fire on the curated matrix. NO_AND_GAIN still fires for
+            # the genuine case: a pair sharing only a MODERATE (<=1.6) organ where the double key adds nothing.
+            if pair_adrenal > 1.5:
+                rejected.append({**base, "reject_reason": "NORMAL_ADRENAL_BACKGROUND_TOO_HIGH",
+                                 "reject_detail": (f"positive AND intersection in normal adrenal is "
+                                                   f"{pair_adrenal}; gate is not adrenal-normal excluding"),
+                                 "novelty_score": 0.22, "evidence_score": pair_apa / 3.0,
+                                 "truth_level": truth["truth_level"]})
+                continue
+            if max(vital_risk, pair_immune, adjusted_risk) > 1.6:
+                rejected.append({**base, "reject_reason": "HIGH_IMMUNE_VITAL_BACKGROUND",
+                                 "reject_detail": (f"residual background too high after AND/NOT logic: "
+                                                   f"vital={vital_risk}, immune={pair_immune}, "
+                                                   f"adjusted_offtarget={adjusted_risk}"),
+                                 "novelty_score": 0.22, "evidence_score": pair_apa / 3.0,
+                                 "truth_level": truth["truth_level"]})
+                continue
+            if and_gain <= 0.05:
+                rejected.append({**base, "reject_reason": "NO_AND_GAIN_OVER_BEST_SINGLE",
+                                 "reject_detail": (f"positive pair off-target risk {pair_risk} is not lower "
+                                                   f"than the better single marker enough (AND gain {and_gain}); "
+                                                   f"no double-key advantage and residual background <=1.6"),
+                                 "novelty_score": 0.20, "evidence_score": pair_apa / 3.0,
+                                 "truth_level": truth["truth_level"]})
+                continue
+
+            accessibility = min(float(_SURF_BY_MARKER[p]["surface_accessibility"]) for p in pair) / 3.0
+            disease = float(np.clip(0.62 * (pair_apa / 3.0)
+                                    + 0.38 * ((pair_apa - pair_adrenal + 3.0) / 6.0), 0.0, 1.0))
+            exclusion = float(np.clip(1.0 - max(adjusted_risk, pair_immune) / 3.0, 0.0, 1.0))
+            evidence = round(float(np.clip(0.42 * disease + 0.28 * accessibility + 0.30 * exclusion,
+                                           0.0, 1.0)), 4)
+            novelty = round(float(np.clip(0.38 + 0.08 * len(pair) + (0.06 if not_marker else 0.0)
+                                          + 0.05 * and_gain, 0.10, 0.85)), 4)
+            testability = round(float(np.mean([_SURF_BY_MARKER[p]["assay_readiness"] for p in pair]
+                                              + ([_SURF_BY_MARKER[not_marker]["assay_readiness"]]
+                                                 if not_marker else []))), 4)
+            safety_penalty = round(float(0.08 * adjusted_risk + 0.06 * pair_immune + 0.03 * pair_adrenal), 4)
+            frontier = float(np.clip(0.30 * novelty + 0.30 * evidence + 0.20 * testability
+                                     - safety_penalty - 0.10, 0.0, 1.0))
+            subtype_hint = "/".join(sorted({_SURF_BY_MARKER[p]["subtype_hint"] for p in pair}))
+            score_components = (f"disease={round(disease, 4)}, surface={round(accessibility, 4)}, "
+                                f"normal_exclusion={round(exclusion, 4)}, and_gain={and_gain}, "
+                                f"not_gain={not_gain}")
+            accepted.append({
+                **base,
+                "novelty_score": novelty, "evidence_score": evidence,
+                "testability_score": testability, "safety_penalty": safety_penalty,
+                "frontier_score": round(frontier, 4),
+                "inference_source": SRC_SURFACE, "truth_level": truth["truth_level"],
+                "computational_reliability": truth["computational_reliability"],
+                "biological_validation_status": truth["biological_validation_status"],
+                "do_not_overclaim_reason": truth["do_not_overclaim_reason"],
+                "why_not_trivial": (f"double-key positive pair ({pair[0]} AND {pair[1]}) with optional NOT "
+                                    f"{not_marker or 'none'}; single markers and intracellular-only markers "
+                                    f"were rejected; computed layers: {score_components}; provenance={SRC_SURFACE}"),
+                "why_it_may_fail": (f"input is a curated ordinal surfaceome matrix, not measured protein "
+                                    f"co-expression; real heart/brain/immune/adrenal-normal tissue may still "
+                                    f"co-express the pair; blockers: {blockers}; data needed: {data_needed}; "
+                                    f"gate is localisation/diagnostic logic only and does not authorise "
+                                    f"selective targeting without independent mutant identity"),
+                "next_experiment": ("protein-level multiplex IHC/flow/spatial-omics on APA FFPE plus normal "
+                                    "adrenal, heart, brain, kidney, liver, vascular, gonad and immune controls; "
+                                    "measure positive-pair co-expression and the NOT exclusion before any "
+                                    "higher truth level"),
+                "kill_criterion": ("positive AND co-expression is seen in heart or brain, OR normal adrenal/"
+                                   "immune/vital-organ co-expression exceeds APA separation, OR the NOT marker "
+                                   "is present on APA cells and removes the signal, OR the pair fails to improve "
+                                   "over the better single marker"),
+                "_markers": pair, "_not": not_marker, "_subtype": subtype_hint,
+                "_score_components": score_components, "_normal_controls": SURFACE_ORGANS})
+
+    accepted.sort(key=lambda r: r["frontier_score"], reverse=True)
+    return accepted[:60], rejected
+
+
+# =================================================================================================
+# CAMPAIGN F - DRUG / MOLECULE / NATURAL PRODUCT DISCOVERY (RDKit, compute-only)
+# =================================================================================================
+# The discovery thesis: a molecule is never promoted because a paper/website/plant says it helps. This
+# campaign treats public structures as raw material, computes descriptors/fingerprint similarity, then
+# falsifies them through descriptor, PAINS and coarse off-target proxy gates. Direct seed compounds and
+# non-molecule/mineral-style priors are rejected controls. Every accepted row remains LEVEL_0 because no
+# APA adrenal-cell bioactivity, selectivity or tox assay is present.
+try:  # optional but present in the local CONN-CURE environment
+    from rdkit import Chem, DataStructs
+    from rdkit.Chem import Descriptors, FilterCatalog, Lipinski, rdFingerprintGenerator, rdMolDescriptors
+    _HAS_RDKIT = True
+except Exception:  # pragma: no cover - exercised only on machines without RDKit
+    Chem = DataStructs = Descriptors = FilterCatalog = Lipinski = rdFingerprintGenerator = None
+    rdMolDescriptors = None
+    _HAS_RDKIT = False
+
+
+MOLECULE_SEEDS: list[dict[str, Any]] = [
+    {"name": "nifedipine", "smiles": "CCOC(=O)C1=C(C)NC(C)=C(C(=O)OC)C1c1ccccc1[N+](=O)[O-]",
+     "anchor_class": "dihydropyridine_calcium_channel_prior"},
+    {"name": "verapamil", "smiles": "COc1ccc(CCN(C)CCCC(C#N)(C(C)C)c2ccc(OC)c(OC)c2)cc1OC",
+     "anchor_class": "phenylalkylamine_calcium_channel_prior"},
+    {"name": "cinnarizine", "smiles": "C(/C=C/c1ccccc1)N1CCN(CC1)C(c1ccccc1)c1ccccc1",
+     "anchor_class": "diphenylpiperazine_calcium_channel_prior"},
+]
+
+MOLECULE_POOL: list[dict[str, Any]] = [
+    {"name": "naringenin", "smiles": "O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c21",
+     "source_type": "natural_product_scaffold", "axis_score": 0.54, "selectivity_prior": 0.42,
+     "pathway_context": "flavonoid scaffold; steroidogenesis/calcium-axis raw-material hypothesis",
+     "subtype_hint": "CACNA1D_like", "testability": 0.70},
+    {"name": "piperine", "smiles": "O=C(/C=C/C=C/c1ccc2c(c1)OCO2)N1CCCCC1",
+     "source_type": "natural_product_scaffold", "axis_score": 0.48, "selectivity_prior": 0.36,
+     "pathway_context": "lipophilic alkaloid-like scaffold; membrane-perturbation raw-material hypothesis",
+     "subtype_hint": "APA_unilateral_like", "testability": 0.66},
+    {"name": "tetrandrine_fragment", "smiles": "COc1ccc2c(c1)CCN(C)C2Cc1ccc(OC)c(OC)c1",
+     "source_type": "public_scaffold_fragment", "axis_score": 0.62, "selectivity_prior": 0.40,
+     "pathway_context": "benzylisoquinoline-like fragment; calcium-channel scaffold-hop hypothesis",
+     "subtype_hint": "CACNA1D_like", "testability": 0.62},
+    {"name": "diphenylpiperazine_fragment", "smiles": "C(c1ccccc1)(c1ccccc1)N1CCNCC1",
+     "source_type": "public_scaffold_fragment", "axis_score": 0.58, "selectivity_prior": 0.32,
+     "pathway_context": "diphenylpiperazine scaffold-hop away from direct seed compounds",
+     "subtype_hint": "CACNA1D_like", "testability": 0.64},
+    {"name": "ferulic_acid", "smiles": "COc1cc(/C=C/C(=O)O)ccc1O",
+     "source_type": "natural_product_scaffold", "axis_score": 0.34, "selectivity_prior": 0.50,
+     "pathway_context": "low-lipophilicity phenolic scaffold; weak adrenal-axis raw material",
+     "subtype_hint": "APCC_like", "testability": 0.72},
+    {"name": "apigenin", "smiles": "O=c1cc(-c2ccc(O)cc2)oc2cc(O)cc(O)c12",
+     "source_type": "natural_product_scaffold", "axis_score": 0.52, "selectivity_prior": 0.43,
+     "pathway_context": "flavone scaffold; steroidogenesis-pathway raw-material hypothesis",
+     "subtype_hint": "CTNNB1_like", "testability": 0.68},
+]
+
+MOLECULE_NEGATIVE_CONTROLS: list[dict[str, Any]] = [
+    {"name": "terfenadine_high_hERG_control",
+     "smiles": "CC(C)(C)c1ccc(cc1)C(O)CCCN1CCC(CC1)C(O)(c1ccccc1)c1ccccc1",
+     "source_type": "offtarget_control", "axis_score": 0.10, "selectivity_prior": 0.05,
+     "pathway_context": "known high-cardio/CNS proxy control for the red-team gate",
+     "subtype_hint": "offtarget_control", "testability": 0.40},
+    {"name": "digoxin_descriptor_control",
+     "smiles": "CC1OC(OC2CCC3(C)C(CCC4C3CCC3(C)C(C5=CC(=O)OC5)CCC43O)C2)C(O)C(O)C1O",
+     "source_type": "descriptor_control", "axis_score": 0.05, "selectivity_prior": 0.05,
+     "pathway_context": "large glycoside descriptor-control, not an adrenal-selective hypothesis",
+     "subtype_hint": "descriptor_control", "testability": 0.30},
+    {"name": "long_alkane_descriptor_control", "smiles": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+     "source_type": "descriptor_control", "axis_score": 0.0, "selectivity_prior": 0.0,
+     "pathway_context": "lipophilic descriptor-control, not an adrenal-axis hypothesis",
+     "subtype_hint": "descriptor_control", "testability": 0.20},
+    {"name": "potassium_chloride_non_molecule_control", "smiles": "[K+].[Cl-]",
+     "source_type": "non_molecule_control", "axis_score": 0.0, "selectivity_prior": 0.0,
+     "pathway_context": "mineral/salt prior rejected as non-discovery raw material",
+     "subtype_hint": "non_molecule_control", "testability": 0.0},
+]
+
+
+def _mol_from_smiles(smiles: str):
+    if not _HAS_RDKIT:
+        return None
+    return Chem.MolFromSmiles(smiles)
+
+
+def _mol_fp(mol):
+    gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    return gen.GetFingerprint(mol)
+
+
+def _mol_tanimoto(fp_a, fp_b) -> float:
+    return float(DataStructs.TanimotoSimilarity(fp_a, fp_b))
+
+
+def _has_carbon(mol) -> bool:
+    return any(atom.GetAtomicNum() == 6 for atom in mol.GetAtoms())
+
+
+def _pains_flag(mol) -> bool:
+    try:
+        params = FilterCatalog.FilterCatalogParams()
+        params.AddCatalog(FilterCatalog.FilterCatalogParams.FilterCatalogs.PAINS)
+        return bool(FilterCatalog.FilterCatalog(params).HasMatch(mol))
+    except Exception:
+        return False
+
+
+def _mol_props(mol) -> dict[str, Any]:
+    mw = float(Descriptors.MolWt(mol))
+    logp = float(Descriptors.MolLogP(mol))
+    hbd = int(Lipinski.NumHDonors(mol))
+    hba = int(Lipinski.NumHAcceptors(mol))
+    rotb = int(Lipinski.NumRotatableBonds(mol))
+    tpsa = float(Descriptors.TPSA(mol))
+    aromatic = int(rdMolDescriptors.CalcNumAromaticRings(mol))
+    tertiary_amine = bool(mol.HasSubstructMatch(Chem.MolFromSmarts("[NX3;H0;!$(NC=O)]")))
+    lipinski_ok = sum([mw <= 500, logp <= 5, hbd <= 5, hba <= 10]) >= 3
+    veber_ok = rotb <= 10 and tpsa <= 140
+    pains = _pains_flag(mol)
+    herg_proxy = bool(logp >= 3.7 and aromatic >= 2 and tertiary_amine)
+    cns_proxy = bool(logp >= 3.0 and tpsa <= 70 and mw <= 500)
+    cyp_promiscuity_proxy = bool(logp >= 4.5 or aromatic >= 4)
+    descriptor_penalty = (0.18 if not lipinski_ok else 0.0) + (0.12 if not veber_ok else 0.0)
+    alert_penalty = (0.16 if pains else 0.0) + (0.18 if herg_proxy else 0.0)
+    alert_penalty += (0.10 if cns_proxy else 0.0) + (0.08 if cyp_promiscuity_proxy else 0.0)
+    admet_score = round(float(np.clip(1.0 - descriptor_penalty - alert_penalty, 0.0, 1.0)), 4)
+    return {"mw": round(mw, 1), "logp": round(logp, 2), "hbd": hbd, "hba": hba, "rotb": rotb,
+            "tpsa": round(tpsa, 1), "aromatic_rings": aromatic, "lipinski_ok": lipinski_ok,
+            "veber_ok": veber_ok, "pains": pains, "herg_proxy": herg_proxy, "cns_proxy": cns_proxy,
+            "cyp_promiscuity_proxy": cyp_promiscuity_proxy, "admet_score": admet_score}
+
+
+def _molecule_truth() -> dict[str, Any]:
+    return tl.assess_truth(synthetic_smoke=True, mutation_status="SUBTYPE_LIKE_ONLY",
+                           sequence_status="MISSING_SEQUENCE", kind="molecule")
+
+
+def generate_molecule_candidates(cycle: int, seed: int = RANDOM_SEED
+                                 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign F generator. Rank local molecule/natural-product structures by RDKit descriptors,
+    seed-fingerprint similarity, adrenal-axis plausibility and off-target proxy gates.
+
+    This is a reproducible computational screen only. It does not import activity claims, does not infer
+    human use, and does not create a dose/protocol.
+    """
+    _ = seed
+    branch = CAMPAIGN_REGISTRY["F"]["branch"]
+    truth = _molecule_truth()
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["F"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["F"])
+    output_hint = str(REPORTS / F_CANDIDATES)
+
+    if not _HAS_RDKIT:
+        rejected.append({
+            "candidate_id": "FRNT-F-REJ-RDKIT", "campaign": "F", "branch": branch, "cycle": cycle,
+            "description": "molecule screen blocked: RDKit unavailable",
+            "reject_reason": "RDKIT_UNAVAILABLE",
+            "reject_detail": "RDKit import failed; descriptor/fingerprint/PAINS layers cannot be computed",
+            "novelty_score": 0.0, "evidence_score": 0.0, "synthetic_smoke": True,
+            "truth_level": truth["truth_level"], "dedup_key": "molecule:rdkit_unavailable"})
+        return accepted, rejected
+
+    seed_mols = {s["name"]: _mol_from_smiles(s["smiles"]) for s in MOLECULE_SEEDS}
+    seed_fps = {name: _mol_fp(mol) for name, mol in seed_mols.items() if mol is not None}
+
+    idx = 0
+    rows = ([{**s, "source_type": "seed_control", "axis_score": 0.0, "selectivity_prior": 0.0,
+              "pathway_context": s["anchor_class"], "subtype_hint": "seed_control", "testability": 0.0}
+             for s in MOLECULE_SEEDS]
+            + MOLECULE_POOL + MOLECULE_NEGATIVE_CONTROLS)
+    for row in rows:
+        name = row["name"]
+        mol = _mol_from_smiles(row["smiles"])
+        base = {"candidate_id": f"FRNT-F-MOL-{idx:03d}", "campaign": "F", "branch": branch,
+                "cycle": cycle, "description": f"molecule hypothesis: {name} ({row['source_type']})",
+                "synthetic_smoke": True, "dedup_key": f"molecule:{name.lower()}"}
+        idx += 1
+
+        if mol is None:
+            rejected.append({**base, "reject_reason": "INVALID_STRUCTURE",
+                             "reject_detail": f"{name} could not be parsed by RDKit",
+                             "novelty_score": 0.0, "evidence_score": 0.0,
+                             "truth_level": truth["truth_level"]})
+            continue
+        props = _mol_props(mol)
+        if row["source_type"] == "seed_control":
+            rejected.append({**base, "reject_reason": "SEED_COMPOUND_NOT_DISCOVERY",
+                             "reject_detail": (f"{name} is a direct seed/anchor compound; campaign F only "
+                                               f"ranks non-seed analog/natural-product hypotheses and keeps "
+                                               f"seeds as negative controls"),
+                             "novelty_score": 0.0, "evidence_score": 0.0,
+                             "truth_level": truth["truth_level"]})
+            continue
+        if not _has_carbon(mol) or row["source_type"] == "non_molecule_control":
+            rejected.append({**base, "reject_reason": "NON_MOLECULE_PRIOR_REJECTED",
+                             "reject_detail": (f"{name} is a salt/mineral-style prior, not a drug-like "
+                                               f"organic scaffold for this RDKit structure screen"),
+                             "novelty_score": 0.0, "evidence_score": 0.0,
+                             "truth_level": truth["truth_level"]})
+            continue
+
+        fp = _mol_fp(mol)
+        best_seed, seed_similarity = max(((n, _mol_tanimoto(fp, sfp)) for n, sfp in seed_fps.items()),
+                                         key=lambda t: t[1])
+        sim_band = round(float(np.clip(1.0 - abs(seed_similarity - 0.35) / 0.35, 0.0, 1.0)), 4)
+        axis = float(row["axis_score"])
+        selectivity = float(np.clip(row["selectivity_prior"]
+                                    - (0.15 if props["cyp_promiscuity_proxy"] else 0.0)
+                                    - (0.10 if props["herg_proxy"] else 0.0), 0.0, 1.0))
+        action_layer = round(float(np.clip(0.45 * sim_band + 0.35 * axis + 0.20 * selectivity,
+                                           0.0, 1.0)), 4)
+        evidence = round(float(np.clip(0.40 * action_layer + 0.30 * props["admet_score"]
+                                       + 0.20 * selectivity + 0.10 * axis, 0.0, 1.0)), 4)
+
+        if not props["lipinski_ok"] or not props["veber_ok"] or props["pains"]:
+            rejected.append({**base, "reject_reason": "DESCRIPTOR_OR_PAIN_FLAG",
+                             "reject_detail": (f"descriptor/PAINS red-team gate: MW={props['mw']}, "
+                                               f"logP={props['logp']}, TPSA={props['tpsa']}, "
+                                               f"rotB={props['rotb']}, Lipinski={props['lipinski_ok']}, "
+                                               f"Veber={props['veber_ok']}, PAINS={props['pains']}"),
+                             "novelty_score": 0.18, "evidence_score": evidence,
+                             "truth_level": truth["truth_level"]})
+            continue
+        if props["herg_proxy"] and props["cns_proxy"]:
+            rejected.append({**base, "reject_reason": "HIGH_CARDIAC_CNS_PROXY",
+                             "reject_detail": (f"coarse off-target proxy too high: hERG_proxy="
+                                               f"{props['herg_proxy']}, CNS_proxy={props['cns_proxy']}, "
+                                               f"logP={props['logp']}, TPSA={props['tpsa']}; rejected as "
+                                               f"cardiac/CNS negative control"),
+                             "novelty_score": 0.20, "evidence_score": evidence,
+                             "truth_level": truth["truth_level"]})
+            continue
+        if action_layer < 0.24:
+            rejected.append({**base, "reject_reason": "WEAK_MOLECULAR_ACTION_LAYER",
+                             "reject_detail": (f"multi-layer action score {action_layer} is below the "
+                                               f"frontier floor; seed_similarity={round(seed_similarity, 3)}, "
+                                               f"axis={axis}, selectivity_proxy={round(selectivity, 3)}"),
+                             "novelty_score": 0.22, "evidence_score": evidence,
+                             "truth_level": truth["truth_level"]})
+            continue
+
+        source_bonus = {"natural_product_scaffold": 0.08, "public_scaffold_fragment": 0.10}.get(
+            row["source_type"], 0.05)
+        novelty = round(float(np.clip(0.36 + source_bonus + 0.12 * sim_band
+                                      - (0.08 if seed_similarity > 0.75 else 0.0), 0.10, 0.85)), 4)
+        testability = round(float(row["testability"]), 4)
+        safety_penalty = round(float((1.0 - props["admet_score"]) * 0.22
+                                     + (0.05 if props["cyp_promiscuity_proxy"] else 0.0)), 4)
+        frontier = float(np.clip(0.30 * novelty + 0.30 * evidence + 0.20 * testability
+                                 - safety_penalty - 0.10, 0.0, 1.0))
+        component_text = (f"seed={best_seed}:{round(seed_similarity, 3)}, sim_band={sim_band}, "
+                          f"axis={axis}, selectivity_proxy={round(selectivity, 3)}, "
+                          f"admet={props['admet_score']}, MW={props['mw']}, logP={props['logp']}, "
+                          f"TPSA={props['tpsa']}, hERG_proxy={props['herg_proxy']}, "
+                          f"CNS_proxy={props['cns_proxy']}, CYP_proxy={props['cyp_promiscuity_proxy']}")
+        accepted.append({
+            **base,
+            "novelty_score": novelty, "evidence_score": evidence,
+            "testability_score": testability, "safety_penalty": safety_penalty,
+            "frontier_score": round(frontier, 4),
+            "inference_source": SRC_MOLECULE, "truth_level": truth["truth_level"],
+            "computational_reliability": truth["computational_reliability"],
+            "biological_validation_status": truth["biological_validation_status"],
+            "do_not_overclaim_reason": truth["do_not_overclaim_reason"],
+            "why_not_trivial": (f"not a direct seed compound; newly ranked by three computed layers "
+                                f"(RDKit fingerprint similarity, descriptor/PAINS ADMET screen, adrenal-axis "
+                                f"selectivity proxy). Components: {component_text}. provenance="
+                                f"{SRC_MOLECULE}; reproducible_output_path={output_hint}"),
+            "why_it_may_fail": (f"no measured APA bioactivity or selectivity; RDKit descriptors and coarse "
+                                f"hERG/CNS/CYP proxies can miss real off-target liabilities; blockers: "
+                                f"{blockers}; data needed: {data_needed}; natural-product/public-compound "
+                                f"identity is raw material only"),
+            "next_experiment": ("research-only adrenal-cell screen: aldosterone and cortisol readouts in "
+                                "HAC15/H295R or primary adrenal cells, CYP11B2/CYP11B1 selectivity, hERG, "
+                                "broad CYP/off-target and viability counterscreens; no patient use"),
+            "kill_criterion": ("no adrenal-cell signal vs vehicle control, OR CYP11B1/cortisol/cardiac/CNS/"
+                               "viability counterscreen flags dominate, OR activity disappears after "
+                               "orthogonal retest with inactive structural decoys"),
+            "_molecule": name, "_source_type": row["source_type"], "_best_seed": best_seed,
+            "_seed_similarity": round(seed_similarity, 4), "_subtype": row["subtype_hint"],
+            "_props": props, "_pathway_context": row["pathway_context"]})
+
+    accepted.sort(key=lambda r: r["frontier_score"], reverse=True)
+    return accepted[:20], rejected
+
+
+# =================================================================================================
+# Campaign G - dataset acquisition and real-data upgrade
+# =================================================================================================
+DATASET_UPGRADE_FORMULA = (
+    "real_data_upgrade_score = 0.42*truth_blocker + 0.20*campaign_coverage + "
+    "0.16*schema_readiness + 0.12*negative_control + 0.10*latam_feasibility - dependency_penalty"
+)
+
+DATASET_UPGRADE_SPECS: list[dict[str, Any]] = [
+    {
+        "code": "FFPE_LABELS",
+        "label": "FFPE/ddPCR/NGS mutation and CYP11B2 IHC labels",
+        "filename": "ffpe_labels_template.csv",
+        "required_columns": ["sample_id", "patient_id", "specimen_type", "histology_label",
+                             "ffpe_driver_gene", "ffpe_variant_hgvs_p", "assay_method",
+                             "tumor_cell_fraction", "cyp11b2_ihc_status", "call_status"],
+        "primary_key": ["sample_id"],
+        "enum_checks": {"ffpe_driver_gene": ["KCNJ5", "CACNA1D", "ATP1A1", "ATP2B3", "CTNNB1",
+                                             "NONE_DETECTED", "UNKNOWN"],
+                        "call_status": ["positive", "negative", "indeterminate"],
+                        "cyp11b2_ihc_status": ["positive", "negative", "not_done"]},
+        "example_row": ["EX_FFPE_001", "EX_PAT_001", "APA_FFPE", "APA", "KCNJ5", "p.L168R",
+                        "targeted_ngs", "0.62", "positive", "positive"],
+        "truth_blocker": 1.00, "campaign_coverage": 0.95, "schema_readiness": 0.82,
+        "negative_control_score": 0.80, "latam_feasibility": 0.70, "dependency_penalty": 0.04,
+        "risk_penalty": 0.03, "unblocks": "real mutation/subtype labels for A/B/C/D/G",
+        "sample_needed": "archived APA FFPE with matched patient identifier and CYP11B2 IHC status",
+        "assay": "schema import for FFPE driver calls from ddPCR, targeted NGS or curated pathology table",
+        "positive_control": "known driver-positive FFPE control row with non-empty HGVS protein call",
+        "negative_control": "adjacent normal adrenal or driver-negative PA row with call_status=negative",
+        "next_gate": "load real FFPE label CSV, verify IDs, then join to non-invasive/HLA/MS tables",
+        "cost_tier": "LOW_RETROSPECTIVE_DATA_IMPORT",
+        "blockers": "no linked FFPE labels means signatures stay subtype-like only",
+    },
+    {
+        "code": "HLA_TYPING",
+        "label": "patient HLA class-I typing",
+        "filename": "hla_typing_template.csv",
+        "required_columns": ["patient_id", "sample_id", "hla_a_1", "hla_a_2", "hla_b_1", "hla_b_2",
+                             "hla_c_1", "hla_c_2", "typing_method", "resolution"],
+        "primary_key": ["patient_id"],
+        "enum_checks": {"resolution": ["2-field", "4-field", "low_resolution", "unknown"]},
+        "example_row": ["EX_PAT_001", "EX_BLOOD_001", "HLA-A*02:01", "HLA-A*24:02",
+                        "HLA-B*35:01", "HLA-B*44:03", "HLA-C*04:01", "HLA-C*07:02",
+                        "amplicon_ngs", "2-field"],
+        "truth_blocker": 0.90, "campaign_coverage": 0.72, "schema_readiness": 0.80,
+        "negative_control_score": 0.76, "latam_feasibility": 0.62, "dependency_penalty": 0.05,
+        "risk_penalty": 0.03, "unblocks": "real HLA for peptide-HLA prediction tables",
+        "sample_needed": "patient blood or existing clinical HLA typing export",
+        "assay": "schema import for HLA-A/B/C alleles; no peptide call is made here",
+        "positive_control": "sample with two alleles at each HLA-A/B/C locus",
+        "negative_control": "blank allele, impossible locus label or resolution mismatch row",
+        "next_gate": "join HLA typing to mutation windows before NetMHCpan/MHCflurry jobs",
+        "cost_tier": "MEDIUM_EXTERNAL_TYPING_OR_RECORD_IMPORT",
+        "blockers": "without real HLA, peptide rows cannot leave assumed-HLA logic",
+    },
+    {
+        "code": "UNIPROT_FASTA",
+        "label": "UniProt FASTA sequence manifest",
+        "filename": "uniprot_fasta_manifest_template.csv",
+        "required_columns": ["gene", "uniprot_accession", "isoform_id", "fasta_path",
+                             "sequence_sha256", "sequence_status"],
+        "primary_key": ["gene", "isoform_id"],
+        "enum_checks": {"gene": ["KCNJ5", "CACNA1D", "ATP1A1", "ATP2B3", "CTNNB1"],
+                        "sequence_status": ["real_uniprot", "patient_derived", "missing"]},
+        "example_row": ["KCNJ5", "P48549", "canonical", "sequences/KCNJ5.fasta",
+                        "SHA256_TO_FILL", "real_uniprot"],
+        "truth_blocker": 0.82, "campaign_coverage": 0.48, "schema_readiness": 0.85,
+        "negative_control_score": 0.70, "latam_feasibility": 0.92, "dependency_penalty": 0.02,
+        "risk_penalty": 0.02, "unblocks": "real sequence windows for Campaign D",
+        "sample_needed": "local FASTA files and checksums for recurrent driver genes",
+        "assay": "schema import for FASTA provenance and checksum; no binding prediction here",
+        "positive_control": "canonical driver-gene FASTA with stable checksum",
+        "negative_control": "wrong gene accession, missing file path or checksum mismatch",
+        "next_gate": "load FASTA manifest, verify checksums, then regenerate mutation-spanning windows",
+        "cost_tier": "LOW_LOCAL_DATA_IMPORT",
+        "blockers": "without real FASTA, peptide rows remain register or smoke-sequence placeholders",
+    },
+    {
+        "code": "NETMHCPAN_OUTPUT",
+        "label": "NetMHCpan peptide-HLA output table",
+        "filename": "netmhcpan_output_template.csv",
+        "required_columns": ["peptide_id", "peptide_sequence", "hla_allele", "netmhcpan_version",
+                             "rank_el", "affinity_nm", "input_sha256", "run_status"],
+        "primary_key": ["peptide_id", "hla_allele", "netmhcpan_version"],
+        "enum_checks": {"run_status": ["run_ok", "failed", "not_run"]},
+        "example_row": ["EX_PEP_001", "PEPTIDESEQ", "HLA-A*02:01", "4.1",
+                        "1.20", "145.0", "SHA256_TO_FILL", "run_ok"],
+        "truth_blocker": 0.66, "campaign_coverage": 0.40, "schema_readiness": 0.74,
+        "negative_control_score": 0.68, "latam_feasibility": 0.62, "dependency_penalty": 0.10,
+        "risk_penalty": 0.02, "unblocks": "one binding-predictor layer for peptide-HLA rows",
+        "sample_needed": "real peptide windows plus real or population HLA alleles",
+        "assay": "schema import of NetMHCpan output; binding score is still computational",
+        "positive_control": "known strong binder control for the same HLA allele",
+        "negative_control": "matched wild-type/self window and non-binder decoy peptide",
+        "next_gate": "run MHCflurry and BLAST on the same peptide-HLA set for cross-checking",
+        "cost_tier": "LOW_LOCAL_OR_WEB_TOOL_IMPORT",
+        "blockers": "single predictor output is not presentation evidence",
+    },
+    {
+        "code": "MHCFLURRY_OUTPUT",
+        "label": "MHCflurry peptide-HLA output table",
+        "filename": "mhcflurry_output_template.csv",
+        "required_columns": ["peptide_id", "peptide_sequence", "hla_allele", "mhcflurry_version",
+                             "presentation_score", "affinity_nm", "input_sha256", "run_status"],
+        "primary_key": ["peptide_id", "hla_allele", "mhcflurry_version"],
+        "enum_checks": {"run_status": ["run_ok", "failed", "not_run"]},
+        "example_row": ["EX_PEP_001", "PEPTIDESEQ", "HLA-A*02:01", "2.x",
+                        "0.42", "180.0", "SHA256_TO_FILL", "run_ok"],
+        "truth_blocker": 0.64, "campaign_coverage": 0.40, "schema_readiness": 0.74,
+        "negative_control_score": 0.68, "latam_feasibility": 0.58, "dependency_penalty": 0.10,
+        "risk_penalty": 0.02, "unblocks": "second binding-predictor layer for peptide-HLA rows",
+        "sample_needed": "real peptide windows plus real or population HLA alleles",
+        "assay": "schema import of MHCflurry output; predictor agreement is not tissue evidence",
+        "positive_control": "known binder control for the same allele",
+        "negative_control": "matched wild-type/self window and non-binder decoy peptide",
+        "next_gate": "compare against NetMHCpan and BLAST before any MS evidence request",
+        "cost_tier": "LOW_LOCAL_TOOL_IMPORT",
+        "blockers": "predictor agreement alone cannot show tissue presentation",
+    },
+    {
+        "code": "BLASTP_SCREEN",
+        "label": "BLAST-P human proteome off-target screen",
+        "filename": "blastp_screen_template.csv",
+        "required_columns": ["peptide_id", "peptide_sequence", "blast_db", "best_hit_gene",
+                             "max_identity_pct", "evalue", "self_match_flag", "run_status"],
+        "primary_key": ["peptide_id", "blast_db"],
+        "enum_checks": {"self_match_flag": ["yes", "no", "unknown"],
+                        "run_status": ["run_ok", "failed", "not_run"]},
+        "example_row": ["EX_PEP_001", "PEPTIDESEQ", "human_reference_proteome",
+                        "GENE_SYMBOL", "88.0", "1e-3", "no", "run_ok"],
+        "truth_blocker": 0.58, "campaign_coverage": 0.42, "schema_readiness": 0.78,
+        "negative_control_score": 0.90, "latam_feasibility": 0.80, "dependency_penalty": 0.04,
+        "risk_penalty": 0.02, "unblocks": "peptide off-target/self-similarity exclusion",
+        "sample_needed": "peptide windows and a documented human proteome BLAST database",
+        "assay": "schema import for BLAST-P hits and identity/e-value thresholds",
+        "positive_control": "known self-like peptide that should be flagged by BLAST",
+        "negative_control": "scrambled peptide or known non-self decoy",
+        "next_gate": "exclude high-self-similarity peptides before MS/T-cell planning",
+        "cost_tier": "LOW_LOCAL_OR_EBI_IMPORT",
+        "blockers": "without BLAST, peptide rows are not top-tier eligible",
+    },
+    {
+        "code": "MS_IMMUNOPEPTIDOMICS",
+        "label": "LC-MS/MS immunopeptidomics evidence table",
+        "filename": "ms_immunopeptidomics_template.csv",
+        "required_columns": ["ms_run_id", "sample_id", "hla_typing_available", "raw_file_path",
+                             "search_engine", "fdr_threshold", "observed_peptide_sequence",
+                             "q_value", "spectrum_count", "run_status"],
+        "primary_key": ["ms_run_id", "observed_peptide_sequence"],
+        "enum_checks": {"hla_typing_available": ["yes", "no"],
+                        "run_status": ["observed", "not_observed", "failed"]},
+        "example_row": ["EX_MS_001", "EX_FFPE_001", "yes", "raw/EX_MS_001.raw",
+                        "PEAKS_or_MaxQuant", "0.01", "PEPTIDESEQ", "0.005", "3", "observed"],
+        "truth_blocker": 0.98, "campaign_coverage": 0.55, "schema_readiness": 0.66,
+        "negative_control_score": 0.88, "latam_feasibility": 0.30, "dependency_penalty": 0.18,
+        "risk_penalty": 0.05, "unblocks": "observed peptide evidence for Campaign D",
+        "sample_needed": "HLA-typed APA tissue immunopeptidomics run with raw-file provenance",
+        "assay": "schema import for peptide observations, FDR and spectral support",
+        "positive_control": "known HLA ligand detected in the same run",
+        "negative_control": "matched blank, adjacent normal adrenal or decoy-spectrum row",
+        "next_gate": "only after schema-valid MS rows exist, compare observed peptides to predicted windows",
+        "cost_tier": "HIGH_EXTERNAL_MS",
+        "blockers": "MS requires scarce HLA-typed APA tissue and expert proteomics support",
+    },
+    {
+        "code": "TCELL_ASSAY",
+        "label": "T-cell assay readout table",
+        "filename": "tcell_assay_template.csv",
+        "required_columns": ["assay_id", "sample_id", "peptide_id", "assay_type", "effector_source",
+                             "readout_name", "negative_control", "positive_control", "result_status"],
+        "primary_key": ["assay_id", "peptide_id"],
+        "enum_checks": {"result_status": ["reactive", "non_reactive", "inconclusive", "not_done"]},
+        "example_row": ["EX_TCELL_001", "EX_PAT_001", "EX_PEP_001", "ELISpot",
+                        "PBMC_or_TIL", "IFNG_spots", "DMSO_or_irrelevant_peptide",
+                        "CEF_or_known_epitope_pool", "not_done"],
+        "truth_blocker": 0.96, "campaign_coverage": 0.35, "schema_readiness": 0.62,
+        "negative_control_score": 0.95, "latam_feasibility": 0.25, "dependency_penalty": 0.25,
+        "risk_penalty": 0.06, "unblocks": "T-cell readout for peptide hypotheses after MS evidence",
+        "sample_needed": "peptide IDs with prior MS evidence plus donor immune cells",
+        "assay": "schema import for ELISpot/tetramer-style readouts and controls",
+        "positive_control": "known immunogenic control pool",
+        "negative_control": "irrelevant peptide, vehicle-only and no-peptide wells",
+        "next_gate": "defer until MS evidence exists; then import assay table with controls",
+        "cost_tier": "HIGH_EXTERNAL_IMMUNOLOGY",
+        "blockers": "T-cell work is downstream of MS and cannot rescue missing tissue evidence",
+    },
+    {
+        "code": "LCMS_STEROIDOMICS",
+        "label": "paired plasma/urine/saliva LC-MS steroidomics cohort",
+        "filename": "lcms_steroidomics_template.csv",
+        "required_columns": ["patient_id", "sample_id", "matrix", "collection_time", "aldosterone",
+                             "renin", "potassium", "cortisol", "18oxocortisol",
+                             "18hydroxycortisol", "medication_state", "ffpe_label_link"],
+        "primary_key": ["sample_id"],
+        "enum_checks": {"matrix": ["plasma", "serum", "urine", "saliva"]},
+        "example_row": ["EX_PAT_001", "EX_PLASMA_001", "plasma", "morning",
+                        "25.0", "0.5", "3.4", "12.0", "1.1", "2.4", "MRA_held_or_recorded",
+                        "EX_FFPE_001"],
+        "truth_blocker": 0.78, "campaign_coverage": 0.92, "schema_readiness": 0.76,
+        "negative_control_score": 0.72, "latam_feasibility": 0.52, "dependency_penalty": 0.06,
+        "risk_penalty": 0.03, "unblocks": "real non-invasive feature matrices for A/C",
+        "sample_needed": "paired blood/urine/saliva steroid panels linked to FFPE labels",
+        "assay": "schema import for LC-MS steroidomics and medication-state covariates",
+        "positive_control": "driver-confirmed APA row linked to FFPE_LABELS",
+        "negative_control": "essential-hypertension or non-PA biochemical suppressor row",
+        "next_gate": "load real cohort and rerun A/C with nested CV and calibration",
+        "cost_tier": "MEDIUM_RETROSPECTIVE_BIOBANK",
+        "blockers": "without linked FFPE labels, steroid signatures stay subtype-like",
+    },
+    {
+        "code": "SEV_DDPCR_CFDNA",
+        "label": "sEV/ddPCR or cfDNA mutation-readout table",
+        "filename": "sev_ddpcr_cfdna_template.csv",
+        "required_columns": ["patient_id", "sample_id", "analyte", "target_gene", "variant_hgvs",
+                             "mutant_droplets", "wildtype_droplets", "total_droplets",
+                             "vaf", "limit_of_detection", "call_status"],
+        "primary_key": ["sample_id", "target_gene", "variant_hgvs"],
+        "enum_checks": {"analyte": ["sEV", "cfDNA", "plasma_DNA"],
+                        "call_status": ["positive", "negative", "indeterminate"]},
+        "example_row": ["EX_PAT_001", "EX_SEV_001", "sEV", "KCNJ5", "p.L168R",
+                        "12", "14980", "15000", "0.0008", "0.0002", "positive"],
+        "truth_blocker": 0.70, "campaign_coverage": 0.70, "schema_readiness": 0.72,
+        "negative_control_score": 0.84, "latam_feasibility": 0.46, "dependency_penalty": 0.12,
+        "risk_penalty": 0.04, "unblocks": "direct molecular readout for leakage-aware A/C bridge checks",
+        "sample_needed": "blood-derived sEV/ddPCR or cfDNA assay output linked to FFPE labels",
+        "assay": "schema import for droplet counts, VAF and limit of detection",
+        "positive_control": "FFPE-positive driver case with matching ddPCR target",
+        "negative_control": "wild-type plasma, no-template control and unrelated target row",
+        "next_gate": "use only as direct-detection control, not as an inference signature feature",
+        "cost_tier": "MEDIUM_SPECIALIZED_ASSAY_IMPORT",
+        "blockers": "direct molecular readouts can leak labels if used as predictors",
+    },
+    {
+        "code": "COHORT_METADATA",
+        "label": "real PA cohort metadata and linkage table",
+        "filename": "real_pa_cohort_metadata_template.csv",
+        "required_columns": ["patient_id", "site_id", "age_group", "sex", "diagnosis_group",
+                             "sampling_date", "avs_status", "ct_lateralization",
+                             "medication_state", "consent_scope", "linked_ffpe_sample_id"],
+        "primary_key": ["patient_id"],
+        "enum_checks": {"diagnosis_group": ["APA", "bilateral_hyperplasia", "essential_hypertension",
+                                            "non_PA_control", "unknown"],
+                        "avs_status": ["lateralized", "bilateral", "not_available", "failed"]},
+        "example_row": ["EX_PAT_001", "EX_SITE_EC", "40-49", "F", "APA",
+                        "2026-01-01", "not_available", "left", "recorded", "research_reuse",
+                        "EX_FFPE_001"],
+        "truth_blocker": 0.74, "campaign_coverage": 0.88, "schema_readiness": 0.84,
+        "negative_control_score": 0.70, "latam_feasibility": 0.86, "dependency_penalty": 0.02,
+        "risk_penalty": 0.02, "unblocks": "sample linkage, confounder tracking and negative-control groups",
+        "sample_needed": "de-identified cohort metadata linked to all assay tables by patient/sample IDs",
+        "assay": "schema import and ID-linkage checks; no biology inferred from metadata alone",
+        "positive_control": "row linking a diagnosis_group=APA patient to a FFPE sample",
+        "negative_control": "non-PA or essential-hypertension control row with no FFPE driver call",
+        "next_gate": "join metadata to all real assay tables before rerunning frontier campaigns",
+        "cost_tier": "LOW_RETROSPECTIVE_DATA_IMPORT",
+        "blockers": "without ID linkage, real assay tables cannot be joined safely",
+    },
+]
+
+
+def dataset_upgrade_spec_by_code(code: str) -> dict[str, Any]:
+    for spec in DATASET_UPGRADE_SPECS:
+        if spec["code"] == code:
+            return spec
+    raise KeyError(code)
+
+
+def validate_dataset_upgrade_schema(path: Path | str, spec: dict[str, Any]) -> dict[str, Any]:
+    """Validate a candidate real-data CSV against a Campaign G schema.
+
+    The validator intentionally checks only structure/provenance-safe fields: file presence, required
+    columns, non-empty rows, primary-key blanks/duplicates and simple enum domains. Biological meaning is
+    not inferred here.
+    """
+    p = Path(path)
+    required = list(spec["required_columns"])
+    if not p.exists():
+        return {"status": "REAL_INPUT_MISSING", "path": str(p), "row_count": 0,
+                "missing_columns": required, "errors": ["file does not exist"]}
+    try:
+        with p.open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            header = list(reader.fieldnames or [])
+            rows = list(reader)
+    except Exception as exc:
+        return {"status": "INVALID_SCHEMA", "path": str(p), "row_count": 0,
+                "missing_columns": required, "errors": [f"csv_read_error: {exc}"]}
+
+    missing = [c for c in required if c not in header]
+    errors: list[str] = []
+    if missing:
+        errors.append("missing required columns")
+    if not rows:
+        errors.append("no data rows")
+
+    pk = list(spec.get("primary_key", []))
+    if pk and not any(c not in header for c in pk):
+        seen: set[tuple[str, ...]] = set()
+        for idx, row in enumerate(rows, start=2):
+            key = tuple(str(row.get(c, "")).strip() for c in pk)
+            if any(not x for x in key):
+                errors.append(f"blank primary key at row {idx}")
+                continue
+            if key in seen:
+                errors.append(f"duplicate primary key at row {idx}: {'|'.join(key)}")
+            seen.add(key)
+
+    for col, allowed in spec.get("enum_checks", {}).items():
+        if col not in header:
+            continue
+        allowed_l = {str(x).lower() for x in allowed}
+        for idx, row in enumerate(rows, start=2):
+            val = str(row.get(col, "")).strip()
+            if val and val.lower() not in allowed_l:
+                errors.append(f"invalid enum {col}={val!r} at row {idx}")
+
+    status = "VALID" if not missing and not errors else "INVALID_SCHEMA"
+    return {"status": status, "path": str(p), "row_count": len(rows),
+            "missing_columns": missing, "errors": errors}
+
+
+def write_dataset_upgrade_templates(out_dir: Path | str) -> list[str]:
+    """Write reproducible Campaign G CSV templates plus a manifest into the given frontier output dir."""
+    out = Path(out_dir)
+    tdir = out / DATASET_TEMPLATE_DIRNAME
+    tdir.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+    for spec in DATASET_UPGRADE_SPECS:
+        path = tdir / spec["filename"]
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(spec["required_columns"])
+            w.writerow(spec["example_row"])
+        written.append(str(path.relative_to(out)))
+
+    manifest = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "campaign": "G",
+        "template_count": len(DATASET_UPGRADE_SPECS),
+        "input_dir_expected": DATASET_INPUT_DIRNAME,
+        "score_formula": DATASET_UPGRADE_FORMULA,
+        "templates": [{"code": s["code"], "label": s["label"], "filename": s["filename"],
+                       "required_columns": s["required_columns"],
+                       "primary_key": s.get("primary_key", []),
+                       "unblocks": s["unblocks"]} for s in DATASET_UPGRADE_SPECS],
+        "honesty_warning": ("Templates are scaffold artifacts only. Real files must be placed in "
+                            f"{DATASET_INPUT_DIRNAME}/ and pass schema checks before downstream use."),
+    }
+    mpath = tdir / "frontier_dataset_template_manifest.json"
+    mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    written.append(str(mpath.relative_to(out)))
+    return written
+
+
+def _dataset_truth() -> dict[str, Any]:
+    return tl.assess_truth(synthetic_smoke=True, hla_status="MISSING_HLA",
+                           mutation_status="MISSING_MUTATION_CONFIRMATION",
+                           sequence_status="MISSING_SEQUENCE",
+                           netmhcpan_status="NOT_AVAILABLE", mhcflurry_status="NOT_AVAILABLE",
+                           blast_status="NEEDS_BLAST", ms_status="NEEDS_MS",
+                           tcell_status="NEEDS_TCELL", kind="signature")
+
+
+def _dataset_score(spec: dict[str, Any]) -> tuple[float, float, float, float, float]:
+    evidence = round(float(np.clip(0.42 * spec["truth_blocker"]
+                                   + 0.20 * spec["campaign_coverage"]
+                                   + 0.16 * spec["schema_readiness"]
+                                   + 0.12 * spec["negative_control_score"]
+                                   + 0.10 * spec["latam_feasibility"]
+                                   - spec["dependency_penalty"], 0.0, 1.0)), 4)
+    novelty = round(float(np.clip(0.34 + 0.16 * spec["truth_blocker"]
+                                  + 0.08 * spec["campaign_coverage"], 0.10, 0.85)), 4)
+    testability = round(float(np.clip(0.52 * spec["schema_readiness"]
+                                      + 0.28 * spec["latam_feasibility"]
+                                      + 0.20 * spec["negative_control_score"]
+                                      - spec["dependency_penalty"], 0.0, 1.0)), 4)
+    safety_penalty = round(float(spec["risk_penalty"]), 4)
+    frontier = round(float(np.clip(0.30 * novelty + 0.30 * evidence + 0.20 * testability
+                                   - safety_penalty - 0.10, 0.0, 1.0)), 4)
+    return novelty, evidence, testability, safety_penalty, frontier
+
+
+def generate_dataset_acquisition_candidates(cycle: int, seed: int = RANDOM_SEED
+                                            ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign G generator. Enumerate real-data upgrade schemas, validate expected real inputs, and rank
+    which dataset would remove the largest truth-ladder blocker first.
+    """
+    _ = seed
+    branch = CAMPAIGN_REGISTRY["G"]["branch"]
+    truth = _dataset_truth()
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    input_dir = REPORTS / DATASET_INPUT_DIRNAME
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["G"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["G"])
+
+    for idx, spec in enumerate(DATASET_UPGRADE_SPECS, start=1):
+        actual_path = input_dir / spec["filename"]
+        template_rel = f"{DATASET_TEMPLATE_DIRNAME}/{spec['filename']}"
+        validation = validate_dataset_upgrade_schema(actual_path, spec)
+        novelty, evidence, testability, safety_penalty, frontier = _dataset_score(spec)
+        components = (f"truth_blocker={spec['truth_blocker']}, campaign_coverage={spec['campaign_coverage']}, "
+                      f"schema_readiness={spec['schema_readiness']}, negative_control="
+                      f"{spec['negative_control_score']}, latam_feasibility={spec['latam_feasibility']}, "
+                      f"dependency_penalty={spec['dependency_penalty']}, validation_status="
+                      f"{validation['status']}")
+        base = {"candidate_id": f"FRNT-G-DATA-{idx:03d}", "campaign": "G", "branch": branch,
+                "cycle": cycle, "description": f"real-data upgrade package: {spec['label']}",
+                "synthetic_smoke": True, "dedup_key": f"dataset:{spec['code'].lower()}"}
+
+        if validation["status"] != "VALID":
+            rejected.append({
+                "candidate_id": f"FRNT-G-REJ-{spec['code']}", "campaign": "G", "branch": branch,
+                "cycle": cycle, "description": f"real input check failed for {spec['label']}",
+                "reject_reason": validation["status"],
+                "reject_detail": (f"expected_input_path={DATASET_INPUT_DIRNAME}/{spec['filename']}; "
+                                  f"missing_columns={validation['missing_columns']}; "
+                                  f"errors={validation['errors']}; template remains ranked separately"),
+                "novelty_score": 0.0, "evidence_score": 0.0, "synthetic_smoke": True,
+                "truth_level": truth["truth_level"], "dedup_key": f"dataset_input:{spec['code'].lower()}",
+            })
+
+        accepted.append({
+            **base,
+            "novelty_score": novelty, "evidence_score": evidence,
+            "testability_score": testability, "safety_penalty": safety_penalty,
+            "frontier_score": frontier,
+            "inference_source": SRC_DATASET, "truth_level": truth["truth_level"],
+            "computational_reliability": truth["computational_reliability"],
+            "biological_validation_status": truth["biological_validation_status"],
+            "do_not_overclaim_reason": truth["do_not_overclaim_reason"],
+            "why_not_trivial": (f"not a literature summary: this is a schema/template/importer package "
+                                f"ranked by {DATASET_UPGRADE_FORMULA}. Components: {components}. "
+                                f"provenance={SRC_DATASET}; template_path={template_rel}; "
+                                f"expected_input_path={DATASET_INPUT_DIRNAME}/{spec['filename']}; "
+                                f"validator=frontier_discovery_engine.py::validate_dataset_upgrade_schema; "
+                                f"reproducible_output_path={F_CANDIDATES}"),
+            "why_it_may_fail": (f"schema checks can pass while provenance, linkage, batch effects or "
+                                f"negative controls fail; current real-input status={validation['status']}; "
+                                f"blockers: {blockers}; data needed: {data_needed}; row_count="
+                                f"{validation['row_count']}"),
+            "next_experiment": (f"{spec['next_gate']}; then rerun Campaign G and downstream frontier "
+                                f"campaigns without changing gates"),
+            "kill_criterion": (f"reject if required columns are absent, primary keys are blank/duplicated, "
+                               f"enum domains fail, linked controls are missing, or {spec['blockers']}"),
+            "_spec": spec, "_validation": validation, "_template_rel": template_rel,
+            "_score_components": components,
+        })
+
+    accepted.sort(key=lambda r: r["frontier_score"], reverse=True)
+    return accepted, rejected
+
+
+# =================================================================================================
+# CAMPAIGN H - GUI PERFECTION ES/EN (software-control audit, compute-only)
+# =================================================================================================
+GUI_SOURCE_PATH = ROOT / "gui" / "candidate_factory_discovery_panel.py"
+GUI_I18N_PATH = ROOT / "gui" / "i18n.py"
+GUI_CONTROL_FORMULA = ("gui_control_score = 0.34*artifact_visibility + 0.24*i18n_parity + "
+                       "0.18*button_wiring + 0.14*missing_status + 0.10*conservative_text "
+                       "- blocker_penalty")
+GUI_CONTROL_SPECS: list[dict[str, Any]] = [
+    {
+        "code": "TEMPLATE_DIR_BUTTON",
+        "label": "Campaign G template directory opener",
+        "artifact_paths": [REPORTS / DATASET_TEMPLATE_DIRNAME],
+        "i18n_keys": ["cdf_btn_frontier_templates", "cdf_frontier_dataset_title",
+                      "cdf_frontier_template_count"],
+        "source_tokens": ["FRONTIER_TEMPLATE_DIR", "cdf_btn_frontier_templates",
+                          "frontier_dataset_artifact_status"],
+        "blocker_penalty": 0.02,
+    },
+    {
+        "code": "TEMPLATE_MANIFEST_BUTTON",
+        "label": "Campaign G template manifest opener",
+        "artifact_paths": [REPORTS / DATASET_TEMPLATE_DIRNAME / "frontier_dataset_template_manifest.json"],
+        "i18n_keys": ["cdf_btn_frontier_template_manifest", "cdf_frontier_template_manifest"],
+        "source_tokens": ["FRONTIER_TEMPLATE_MANIFEST", "cdf_btn_frontier_template_manifest",
+                          "frontier_dataset_template_manifest.json"],
+        "blocker_penalty": 0.02,
+    },
+    {
+        "code": "EXPECTED_INPUT_DIR_EXPOSURE",
+        "label": "expected frontier_dataset_inputs directory exposure",
+        "artifact_paths": [REPORTS / DATASET_INPUT_DIRNAME],
+        "allow_missing_artifact": True,
+        "i18n_keys": ["cdf_btn_frontier_inputs", "cdf_frontier_input_dir", "cdf_frontier_path_missing"],
+        "source_tokens": ["FRONTIER_INPUT_DIR", "cdf_btn_frontier_inputs", "reveal_parent=True"],
+        "blocker_penalty": 0.03,
+    },
+    {
+        "code": "MISSING_INPUT_STATUS_RENDER",
+        "label": "missing real-input status renderer",
+        "artifact_paths": [REPORTS / F_REJECTED],
+        "needs_missing_status": True,
+        "i18n_keys": ["cdf_frontier_missing_inputs", "cdf_frontier_dataset_note"],
+        "source_tokens": ["REAL_INPUT_MISSING", "g_rejected_rows", "frontier_rejected_candidates.csv"],
+        "blocker_penalty": 0.02,
+    },
+    {
+        "code": "CONSERVATIVE_TEXT_PARITY",
+        "label": "research-only ES/EN wording parity",
+        "artifact_paths": [],
+        "i18n_keys": ["cdf_frontier_dataset_note", "cdf_frontier_compute_only",
+                      "cdf_btn_frontier_rejected"],
+        "source_tokens": ["not biological evidence", "cdf_frontier_dataset_note",
+                          "cdf_btn_frontier_rejected"],
+        "blocker_penalty": 0.01,
+    },
+]
+
+
+def _read_text_safe(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+
+def _rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except Exception:
+        return str(path)
+
+
+def _gui_truth() -> dict[str, Any]:
+    return tl.assess_truth(synthetic_smoke=True, hla_status="MISSING_HLA",
+                           mutation_status="MISSING_MUTATION_CONFIRMATION",
+                           sequence_status="MISSING_SEQUENCE", kind="signature")
+
+
+def _campaign_g_status_counts() -> dict[str, Any]:
+    rejected = REPORTS / F_REJECTED
+    out = {"rejected_csv_exists": rejected.exists(), "g_rejected_rows": 0,
+           "real_input_missing": 0, "template_count": 0}
+    tmanifest = REPORTS / DATASET_TEMPLATE_DIRNAME / "frontier_dataset_template_manifest.json"
+    if tmanifest.exists():
+        try:
+            man = json.loads(tmanifest.read_text(encoding="utf-8"))
+            out["template_count"] = int(man.get("template_count") or len(man.get("templates", [])))
+        except Exception:
+            out["template_count"] = 0
+    if rejected.exists():
+        try:
+            with rejected.open(encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            grows = [r for r in rows if r.get("campaign") == "G"]
+            out["g_rejected_rows"] = len(grows)
+            out["real_input_missing"] = sum(1 for r in grows if r.get("reject_reason") == "REAL_INPUT_MISSING")
+        except Exception:
+            out["g_rejected_rows"] = 0
+            out["real_input_missing"] = 0
+    return out
+
+
+def _artifact_visibility(paths: list[Path], allow_missing: bool = False) -> float:
+    if not paths:
+        return 1.0
+    scores: list[float] = []
+    for path in paths:
+        if path.exists():
+            scores.append(1.0)
+        elif allow_missing and path.parent.exists():
+            scores.append(0.68)
+        else:
+            scores.append(0.0)
+    return round(sum(scores) / len(scores), 4)
+
+
+def _token_score(haystack: str, tokens: list[str]) -> tuple[float, list[str]]:
+    missing = [tok for tok in tokens if tok not in haystack]
+    score = 1.0 if not tokens else (len(tokens) - len(missing)) / len(tokens)
+    return round(score, 4), missing
+
+
+def _i18n_parity_score(i18n_text: str, keys: list[str]) -> tuple[float, list[str]]:
+    missing = [key for key in keys if i18n_text.count(f'"{key}"') < 2]
+    score = 1.0 if not keys else (len(keys) - len(missing)) / len(keys)
+    return round(score, 4), missing
+
+
+def _conservative_text_score(source_text: str, i18n_text: str) -> float:
+    blob = (source_text + "\n" + i18n_text).lower()
+    en = "not biological evidence" in blob
+    es = "no son evidencia" in blob or "no es evidencia" in blob
+    later = "later cycle" in blob or "ciclo posterior" in blob
+    return round((0.45 if en else 0.0) + (0.35 if es else 0.0) + (0.20 if later else 0.0), 4)
+
+
+def _gui_score(spec: dict[str, Any], source_text: str, i18n_text: str,
+               counts: dict[str, Any]) -> tuple[float, float, float, float, float, str, list[str], list[str]]:
+    artifact = _artifact_visibility(list(spec.get("artifact_paths", [])),
+                                    bool(spec.get("allow_missing_artifact", False)))
+    i18n_score, missing_i18n = _i18n_parity_score(i18n_text, list(spec.get("i18n_keys", [])))
+    button_score, missing_source = _token_score(source_text, list(spec.get("source_tokens", [])))
+    if spec.get("needs_missing_status"):
+        missing_status = 1.0 if int(counts.get("real_input_missing", 0)) > 0 else (0.65 if counts["rejected_csv_exists"] else 0.0)
+    else:
+        missing_status = 1.0 if counts["rejected_csv_exists"] else 0.65
+    conservative = _conservative_text_score(source_text, i18n_text)
+    blocker = float(spec.get("blocker_penalty", 0.02))
+    evidence = round(float(np.clip(0.34 * artifact + 0.24 * i18n_score + 0.18 * button_score
+                                   + 0.14 * missing_status + 0.10 * conservative - blocker,
+                                   0.0, 1.0)), 4)
+    novelty = round(float(np.clip(0.42 + 0.14 * button_score + 0.12 * i18n_score
+                                  + 0.08 * artifact + 0.04 * conservative, 0.10, 0.86)), 4)
+    testability = round(float(np.clip(0.36 * button_score + 0.26 * i18n_score
+                                      + 0.22 * artifact + 0.16 * conservative, 0.0, 1.0)), 4)
+    safety_penalty = round(float(np.clip(blocker + (0.05 if conservative < 0.80 else 0.0), 0.0, 0.20)), 4)
+    frontier = round(float(np.clip(0.30 * novelty + 0.30 * evidence + 0.20 * testability
+                                   - safety_penalty - 0.10, 0.0, 1.0)), 4)
+    components = (f"artifact_visibility={artifact}, i18n_parity={i18n_score}, button_wiring={button_score}, "
+                  f"missing_status={missing_status}, conservative_text={conservative}, "
+                  f"blocker_penalty={blocker}, g_missing_real_inputs={counts['real_input_missing']}, "
+                  f"g_rejected_rows={counts['g_rejected_rows']}, template_count={counts['template_count']}")
+    return novelty, evidence, testability, safety_penalty, frontier, components, missing_i18n, missing_source
+
+
+def generate_gui_control_candidates(cycle: int, seed: int = RANDOM_SEED
+                                    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign H generator. Score GUI artifact discoverability and ES/EN parity for Campaign G controls."""
+    _ = seed
+    branch = CAMPAIGN_REGISTRY["H"]["branch"]
+    truth = _gui_truth()
+    source_text = _read_text_safe(GUI_SOURCE_PATH)
+    i18n_text = _read_text_safe(GUI_I18N_PATH)
+    counts = _campaign_g_status_counts()
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["H"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["H"])
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+
+    for idx, spec in enumerate(GUI_CONTROL_SPECS, start=1):
+        novelty, evidence, testability, safety_penalty, frontier, components, missing_i18n, missing_source = \
+            _gui_score(spec, source_text, i18n_text, counts)
+        paths = [_rel(Path(p)) for p in spec.get("artifact_paths", [])]
+        base = {"candidate_id": f"FRNT-H-GUI-{idx:03d}", "campaign": "H", "branch": branch,
+                "cycle": cycle, "description": f"GUI control package: {spec['label']}",
+                "synthetic_smoke": True, "dedup_key": f"gui:{spec['code'].lower()}"}
+        if missing_i18n or missing_source:
+            rejected.append({
+                "candidate_id": f"FRNT-H-REJ-{spec['code']}", "campaign": "H", "branch": branch,
+                "cycle": cycle, "description": f"GUI control check failed: {spec['label']}",
+                "reject_reason": "GUI_I18N_OR_WIRING_MISSING",
+                "reject_detail": (f"missing_i18n_keys={missing_i18n}; missing_source_tokens={missing_source}; "
+                                  f"artifact_paths={paths}; components={components}"),
+                "novelty_score": novelty, "evidence_score": evidence, "synthetic_smoke": True,
+                "truth_level": truth["truth_level"], "dedup_key": f"gui_reject:{spec['code'].lower()}",
+            })
+            continue
+
+        accepted.append({
+            **base,
+            "novelty_score": novelty, "evidence_score": evidence,
+            "testability_score": testability, "safety_penalty": safety_penalty,
+            "frontier_score": frontier, "inference_source": SRC_GUI,
+            "truth_level": truth["truth_level"],
+            "computational_reliability": truth["computational_reliability"],
+            "biological_validation_status": truth["biological_validation_status"],
+            "do_not_overclaim_reason": truth["do_not_overclaim_reason"],
+            "why_not_trivial": (f"not a label-only GUI change: this joins artifact visibility, source-code "
+                                f"button tokens, ES/EN i18n parity, Campaign G missing-input status and "
+                                f"conservative text audit. Formula: {GUI_CONTROL_FORMULA}. "
+                                f"provenance={SRC_GUI}; inputs={_rel(GUI_SOURCE_PATH)} + {_rel(GUI_I18N_PATH)}; "
+                                f"artifact_paths={paths}; components={components}; "
+                                f"reproducible_output_path={F_CANDIDATES}"),
+            "why_it_may_fail": (f"software controls can fail if Tk is unavailable, local paths move, frontier_* "
+                                f"artifacts are stale, or missing-file text is mistaken for evidence. "
+                                f"Negative-control logic: missing source token, missing i18n key, absent "
+                                f"template/manifest, REAL_INPUT_MISSING count mismatch, and conservative-text "
+                                f"audit. Blockers: {blockers}. Data needed: {data_needed}"),
+            "next_experiment": ("run focused GUI/i18n tests, instantiate CandidateFactoryDiscoveryPanel, click "
+                                "the Campaign G template/input buttons, then populate frontier_dataset_inputs/ "
+                                "with real files before rerunning Campaign G"),
+            "kill_criterion": ("reject if ES/EN keys diverge, button wiring disappears, template/manifest paths "
+                               "are hidden, REAL_INPUT_MISSING rows are not visible, or the GUI implies that "
+                               "templates or missing files are biological evidence"),
+            "_gui_spec": spec, "_score_components": components,
+        })
+
+    accepted.sort(key=lambda r: r["frontier_score"], reverse=True)
+    return accepted, rejected
+
+
 # generators registry: a campaign is IMPLEMENTED iff it has an entry here -------------------------------
 CAMPAIGN_GENERATORS: dict[str, Callable[[int, int], tuple[list[dict], list[dict]]]] = {
     "A": generate_noninvasive_variable_candidates,
     "B": generate_dynamic_challenge_candidates,
     "C": generate_subtype_model_candidates,
     "D": generate_neoantigen_peptide_candidates,
+    "E": generate_surfaceome_gate_candidates,
+    "F": generate_molecule_candidates,
+    "G": generate_dataset_acquisition_candidates,
+    "H": generate_gui_control_candidates,
 }
 
 
@@ -1121,9 +2414,90 @@ def _experiment_row_D(r: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _experiment_row_E(r: dict[str, Any]) -> dict[str, Any]:
+    markers = " + ".join(r.get("_markers", ()))
+    not_gate = r.get("_not")
+    not_text = f" + NOT {not_gate}" if not_gate else ""
+    controls = ", ".join(r.get("_normal_controls", SURFACE_ORGANS))
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"surfaceome double-key gate ({markers}{not_text}) marks an APA-enriched localisation "
+                      f"context with lower normal-organ co-expression than either single marker",
+        "sample_needed": "APA FFPE/tissue microarray with paired adjacent normal adrenal and normal-organ "
+                         f"reference tissues ({controls}); research-only",
+        "assay": "multiplex IHC or flow cytometry for the positive AND pair plus optional NOT marker; "
+                 "quantify membrane co-expression and single-marker background",
+        "positive_control": "CYP11B2-positive APA/adrenal sections used only as intracellular context control",
+        "negative_control": "heart, brain, immune, vascular, kidney, liver, gonad and normal adrenal controls",
+        "kill_criterion": r["kill_criterion"], "cost_tier": "LOW_TO_MEDIUM_PROTEIN_PANEL",
+        "truth_ladder_upgrade": ("LEVEL_0 -> at most LEVEL_1/2 after real protein co-expression data; an "
+                                 "independent FFPE/ddPCR/NGS or HLA/mutation readout is still required before "
+                                 "higher truth levels; surface gates never prove natural peptide presentation"),
+    }
+
+
+def _experiment_row_F(r: dict[str, Any]) -> dict[str, Any]:
+    mol = r.get("_molecule", "molecule")
+    source_type = r.get("_source_type", "structure")
+    props = r.get("_props", {})
+    seed = r.get("_best_seed", "seed")
+    sim = r.get("_seed_similarity", "")
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"{mol} ({source_type}) is a computable molecule hypothesis near {seed} "
+                      f"(fingerprint similarity {sim}) with descriptor filters that do not trip the "
+                      f"current red-team gates",
+        "sample_needed": "local compound aliquot or purchasable reference material plus adrenal-cell model; "
+                         "research-only, no patient use",
+        "assay": "adrenal-cell aldosterone/cortisol readout + CYP11B2/CYP11B1 selectivity + hERG/CYP/"
+                 "viability counterscreens; inactive structural decoys as negative controls",
+        "positive_control": "internal assay-control compound with known measurable adrenal-cell assay signal",
+        "negative_control": "vehicle-only wells + inactive structural decoys + high hERG/CNS proxy controls",
+        "kill_criterion": r["kill_criterion"], "cost_tier": "LOW_TO_MEDIUM_PRECLINICAL_SCREEN",
+        "truth_ladder_upgrade": ("LEVEL_0 -> LEVEL_1 only after real structure/provenance and reproducible "
+                                 "in-vitro assay data; higher levels require independent mutation/HLA/MS/T-cell "
+                                 "evidence where relevant. Descriptor screening alone never upgrades truth."),
+    }
+
+
+def _experiment_row_G(r: dict[str, Any]) -> dict[str, Any]:
+    spec = r.get("_spec", {})
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"schema-valid {spec.get('label', 'real-data')} import removes a major truth-ladder "
+                      f"blocker before downstream scoring is rerun",
+        "sample_needed": spec.get("sample_needed", "real de-identified PA cohort data file"),
+        "assay": spec.get("assay", "CSV schema import and linkage checks"),
+        "positive_control": spec.get("positive_control", "schema-valid positive-control row"),
+        "negative_control": spec.get("negative_control", "missing/invalid schema row and matched control row"),
+        "kill_criterion": r["kill_criterion"], "cost_tier": spec.get("cost_tier", "DATA_IMPORT"),
+        "truth_ladder_upgrade": ("LEVEL_0 template -> real-data computation only after schema-valid files with "
+                                 "provenance and controls are loaded; HLA, FFPE mutation, MS and T-cell gates "
+                                 "still upgrade separately and never by template alone"),
+    }
+
+
+def _experiment_row_H(r: dict[str, Any]) -> dict[str, Any]:
+    spec = r.get("_gui_spec", {})
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"GUI software control for {spec.get('label', 'frontier artifact control')} keeps "
+                      f"Campaign G templates and missing-input status discoverable from the Candidate Factory",
+        "sample_needed": "local PA_GUI workspace, Tkinter runtime when available, frontier_* artifacts and ES/EN i18n source",
+        "assay": "software smoke test: instantiate CandidateFactoryDiscoveryPanel, verify button keys, render "
+                 "template count and REAL_INPUT_MISSING counts, and switch ES/EN",
+        "positive_control": "Campaign G template manifest plus known REAL_INPUT_MISSING rows from frontier_rejected_candidates.csv",
+        "negative_control": "missing path, missing i18n key, missing source-token wiring and conservative-text audit",
+        "kill_criterion": r["kill_criterion"], "cost_tier": "LOW_LOCAL_SOFTWARE_SMOKE",
+        "truth_ladder_upgrade": ("LEVEL_0 software-control row only; it cannot upgrade biological truth. Real "
+                                 "files must pass Campaign G schema checks before any downstream campaign changes level"),
+    }
+
+
 def build_experiment_rows(accepted: list[dict[str, Any]]) -> list[dict[str, Any]]:
     builders = {"A": _experiment_row_A, "B": _experiment_row_B, "C": _experiment_row_C,
-                "D": _experiment_row_D}
+                "D": _experiment_row_D, "E": _experiment_row_E, "F": _experiment_row_F,
+                "G": _experiment_row_G, "H": _experiment_row_H}
     return [builders.get(r["campaign"], _experiment_row_B)(r) for r in accepted]
 
 
@@ -1201,7 +2575,13 @@ def _reconcile_status(state: dict[str, Any]) -> dict[str, Any]:
     camps = state.setdefault("campaigns", {})
     for code in CAMPAIGN_REGISTRY:
         info = camps.setdefault(code, {"run_count": 0, "last_cycle": None})
-        info["status"] = "IMPLEMENTED" if code in CAMPAIGN_GENERATORS else "PLANNED"
+        old_status = info.get("status")
+        new_status = "IMPLEMENTED" if code in CAMPAIGN_GENERATORS else "PLANNED"
+        if old_status == "PLANNED" and new_status == "IMPLEMENTED" and int(info.get("run_count", 0)) == 0:
+            info["_just_implemented"] = True
+        else:
+            info.pop("_just_implemented", None)
+        info["status"] = new_status
     return state
 
 
@@ -1225,6 +2605,9 @@ def pick_campaign(state: dict[str, Any], override: str | None) -> str:
         return override
     implemented = sorted(CAMPAIGN_GENERATORS)
     counts = state.get("campaigns", {})
+    newly_implemented = [c for c in implemented if counts.get(c, {}).get("_just_implemented")]
+    if newly_implemented:
+        return sorted(newly_implemented)[0]
     return min(implemented, key=lambda c: (counts.get(c, {}).get("run_count", 0), c))
 
 
@@ -1242,6 +2625,7 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
 
     accepted, rejected = generator(cycle, seed)
     experiments = build_experiment_rows(accepted)
+    extra_files = write_dataset_upgrade_templates(out_dir) if chosen == "G" else []
 
     # cumulative merge (this campaign refreshed, every other campaign preserved)
     cand_all = _merge_campaign(_read_existing(out_dir / F_CANDIDATES), accepted, chosen, "frontier_score")
@@ -1249,6 +2633,9 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
     exp_existing = _read_existing(out_dir / F_EXPERIMENTS)
     exp_kept = [r for r in exp_existing if r.get("campaign") != chosen]
     exp_all = exp_kept + experiments
+    output_path = str(out_dir / F_CANDIDATES)
+    for r in cand_all:
+        r["output_path"] = output_path
 
     _write_csv(out_dir / F_CANDIDATES, cand_all, CANDIDATE_COLUMNS)
     _write_csv(out_dir / F_REJECTED, rej_all, REJECTED_COLUMNS)
@@ -1289,7 +2676,7 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
                                      + (1 if code == chosen else 0)}
                               for code, meta in CAMPAIGN_REGISTRY.items()},
         "files_written": [F_CANDIDATES, F_REJECTED, F_EXPERIMENTS, F_TRUTH_SUMMARY, F_MANIFEST,
-                          F_NEXT_STEPS, F_STATE],
+                          F_NEXT_STEPS, F_STATE, *extra_files],
         "guard": dict(GUARD),
         "honesty_warning": _honesty_warning(chosen),
     }
@@ -1304,6 +2691,9 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
     cinfo["status"] = "IMPLEMENTED"
     state["history"].append({"cycle": cycle, "campaign": chosen,
                              "accepted": len(accepted), "rejected": len(rejected)})
+    for info in state.get("campaigns", {}).values():
+        if isinstance(info, dict):
+            info.pop("_just_implemented", None)
     (out_dir / F_STATE).write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
     planned = [c for c in CAMPAIGN_REGISTRY if c not in CAMPAIGN_GENERATORS]

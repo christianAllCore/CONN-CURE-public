@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -34,12 +35,22 @@ def _read(path: Path) -> list[dict[str, str]]:
 
 
 def _assert_absent(blob: str, phrases: tuple[str, ...]) -> None:
-    """Fail with a small context snippet; pytest diffs on huge blobs are painfully slow."""
+    """Fail with a small context snippet; pytest diffs on huge blobs are painfully slow.
+
+    Whole-word match only: a forbidden word must not be flagged when it is merely a substring of a
+    legitimate, required word. The prompt *requires* "provenance" on every promoted finding, so the
+    forbidden word "proven" must not trip on "provenance"; likewise "cure" must not trip on "secure".
+    """
     for phrase in phrases:
-        pos = blob.find(phrase)
-        if pos != -1:
+        m = re.search(rf"\b{re.escape(phrase)}\b", blob)
+        if m:
+            pos = m.start()
             ctx = blob[max(0, pos - 120):pos + len(phrase) + 120]
             pytest.fail(f"forbidden phrase leaked: {phrase!r}; context={ctx!r}")
+
+
+def _first_planned_campaign() -> str:
+    return next(c for c in fde.CAMPAIGN_REGISTRY if c not in fde.CAMPAIGN_GENERATORS)
 
 
 @pytest.fixture(scope="module")
@@ -451,3 +462,457 @@ def test_D_manifest_and_next_steps(runD):
     # D is implemented now -> the recommended next campaign is a not-yet-implemented one (E..J)
     assert ns["next_campaign_recommended"] in fde.CAMPAIGN_REGISTRY
     assert ns["next_campaign_recommended"] not in fde.CAMPAIGN_GENERATORS
+
+
+# =================================================================================================
+# Campaign E - surfaceome AND/NOT gate discovery
+# =================================================================================================
+@pytest.fixture(scope="module")
+def runE(tmp_path_factory):
+    out = tmp_path_factory.mktemp("frontierE")
+    man = fde.run_frontier_cycle(out, campaign="E")
+    return {
+        "out": out, "man": man,
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "E"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "E"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "E"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+    }
+
+
+def test_E_generates_surfaceome_and_not_gate_level0_candidates(runE):
+    assert runE["man"]["campaign_chosen"] == "E"
+    assert len(runE["cand"]) >= 5, "campaign E produced too few surfaceome gates"
+    assert any("|NOT:" in r["dedup_key"] for r in runE["cand"]), "expected optional NOT-gate candidates"
+    for r in runE["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_SURFACE
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert r["dedup_key"].startswith("surface:")
+        assert " AND " in r["description"]
+        assert "double-key" in r["why_not_trivial"]
+        assert "curated_expression_matrix" in r["why_not_trivial"]
+
+
+def test_E_rejection_reasons_cover_surfaceome_redteam_gates(runE):
+    reasons = {r["reject_reason"] for r in runE["rej"]}
+    assert "SINGLE_MARKER_NOT_AND_GATE" in reasons
+    assert "INTRACELLULAR_ONLY_SURFACE_KEY" in reasons
+    assert "HEART_BRAIN_POSITIVE_INTERSECTION_FAIL" in reasons
+    assert "HIGH_IMMUNE_VITAL_BACKGROUND" in reasons
+    assert "DUPLICATE_GATE_LOGIC" in reasons
+    assert "NO_AND_GAIN_OVER_BEST_SINGLE" in reasons
+    assert "NORMAL_ADRENAL_BACKGROUND_TOO_HIGH" in reasons
+
+
+def test_E_accepted_gates_exclude_heart_brain_and_intracellular_keys(runE):
+    intracellular = {m["marker"] for m in fde.SURFACE_MARKERS if not m["surface_key"]}
+    for r in runE["cand"]:
+        parts = r["dedup_key"].removeprefix("surface:").split("|")
+        positives = [p for p in parts if not p.startswith("NOT:")]
+        assert len(positives) == 2
+        assert not (set(positives) & intracellular)
+        assert fde._surface_intersection(tuple(sorted(positives)), "heart") <= 1.0
+        assert fde._surface_intersection(tuple(sorted(positives)), "brain") <= 1.0
+
+
+def test_E_experiment_rows_are_surfaceome_protein_panels(runE):
+    assert len(runE["exp"]) == len(runE["cand"])
+    for r in runE["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert "surfaceome double-key gate" in r["hypothesis"]
+        assert "multiplex IHC" in r["assay"]
+        assert "heart" in r["negative_control"] and "brain" in r["negative_control"]
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+
+
+def test_E_no_overclaim_text_and_manifest_uses_campaign_metadata(runE):
+    blob = " ".join(json.dumps(x) for x in (runE["cand"], runE["rej"], runE["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    man = runE["man"]
+    assert "CURATED LITERATURE expression matrix" in man["honesty_warning"]
+    assert man["campaign_registry"]["E"]["status"] == "IMPLEMENTED"
+    assert runE["next"]["campaign_completed"] == "E"
+    assert runE["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    assert any("protein-level expression" in x for x in runE["next"]["data_needed"])
+
+
+def test_E_cumulative_merge_preserves_other_campaigns_and_refreshes_E(tmp_path):
+    fde.run_frontier_cycle(tmp_path, campaign="B")
+    b_first = [r["candidate_id"] for r in _read(tmp_path / fde.F_CANDIDATES) if r["campaign"] == "B"]
+    fde.run_frontier_cycle(tmp_path, campaign="E")
+    merged = _read(tmp_path / fde.F_CANDIDATES)
+    assert {"B", "E"} <= {r["campaign"] for r in merged}
+    assert b_first == [r["candidate_id"] for r in merged if r["campaign"] == "B"]
+    e_first = [r["candidate_id"] for r in merged if r["campaign"] == "E"]
+    fde.run_frontier_cycle(tmp_path, campaign="E")
+    refreshed = _read(tmp_path / fde.F_CANDIDATES)
+    e_second = [r["candidate_id"] for r in refreshed if r["campaign"] == "E"]
+    assert len(e_second) == len(set(e_second))
+    assert len(e_second) == len(e_first)
+
+
+def test_E_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 2,
+        "last_campaign": "A",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "D": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "E": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "F": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "G": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "H": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "I": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 1, "campaign": "B", "accepted": 28, "rejected": 35},
+                    {"cycle": 2, "campaign": "A", "accepted": 117, "rejected": 81}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "E"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 3
+    assert st["campaigns"]["E"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["E"]
+
+
+# =================================================================================================
+# Campaign F - molecule / natural product RDKit screen
+# =================================================================================================
+@pytest.fixture(scope="module")
+def runF(tmp_path_factory):
+    if not fde._HAS_RDKIT:
+        pytest.skip("RDKit unavailable: campaign F records RDKIT_UNAVAILABLE instead of ranking molecules")
+    out = tmp_path_factory.mktemp("frontierF")
+    man = fde.run_frontier_cycle(out, campaign="F")
+    return {
+        "out": out, "man": man,
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "F"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "F"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "F"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+    }
+
+
+def test_F_generates_rdkit_admet_level0_molecule_candidates(runF):
+    assert runF["man"]["campaign_chosen"] == "F"
+    assert len(runF["cand"]) >= 4, "campaign F produced too few molecule hypotheses"
+    for r in runF["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_MOLECULE
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert r["output_path"].endswith(fde.F_CANDIDATES)
+        assert "RDKit fingerprint similarity" in r["why_not_trivial"]
+        assert "descriptor/PAINS ADMET screen" in r["why_not_trivial"]
+        assert "reproducible_output_path=" in r["why_not_trivial"]
+
+
+def test_F_rejection_reasons_cover_molecule_redteam_gates(runF):
+    reasons = {r["reject_reason"] for r in runF["rej"]}
+    assert "SEED_COMPOUND_NOT_DISCOVERY" in reasons
+    assert "HIGH_CARDIAC_CNS_PROXY" in reasons
+    assert "DESCRIPTOR_OR_PAIN_FLAG" in reasons
+    assert "NON_MOLECULE_PRIOR_REJECTED" in reasons
+    assert "WEAK_MOLECULAR_ACTION_LAYER" in reasons
+    seed_rejects = [r for r in runF["rej"] if r["reject_reason"] == "SEED_COMPOUND_NOT_DISCOVERY"]
+    assert len(seed_rejects) == len(fde.MOLECULE_SEEDS)
+
+
+def test_F_experiment_rows_are_preclinical_counterscreen_packages(runF):
+    assert len(runF["exp"]) == len(runF["cand"])
+    for r in runF["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert "hERG" in r["assay"]
+        assert "viability" in r["assay"]
+        assert "negative controls" in r["assay"]
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+
+
+def test_F_no_overclaim_text_and_manifest_uses_campaign_metadata(runF):
+    blob = " ".join(json.dumps(x) for x in (runF["cand"], runF["rej"], runF["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    man = runF["man"]
+    assert "Molecule/natural-product rows" in man["honesty_warning"]
+    assert man["campaign_registry"]["F"]["status"] == "IMPLEMENTED"
+    assert runF["next"]["campaign_completed"] == "F"
+    assert runF["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    assert any("CYP11B2 vs CYP11B1" in x for x in runF["next"]["data_needed"])
+
+
+def test_F_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 3,
+        "last_campaign": "E",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "D": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "E": {"run_count": 1, "last_cycle": 3, "status": "IMPLEMENTED"},
+            "F": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "G": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "H": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "I": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 1, "campaign": "B", "accepted": 28, "rejected": 35},
+                    {"cycle": 2, "campaign": "A", "accepted": 117, "rejected": 81},
+                    {"cycle": 3, "campaign": "E", "accepted": 60, "rejected": 85}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "F"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 4
+    assert st["campaigns"]["F"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["F"]
+
+
+# =================================================================================================
+# Campaign G - dataset acquisition and real-data upgrade
+# =================================================================================================
+@pytest.fixture(scope="module")
+def runG(tmp_path_factory):
+    out = tmp_path_factory.mktemp("frontierG")
+    man = fde.run_frontier_cycle(out, campaign="G")
+    return {
+        "out": out, "man": man,
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "G"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "G"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "G"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+    }
+
+
+def test_G_generates_dataset_upgrade_level0_candidates(runG):
+    assert runG["man"]["campaign_chosen"] == "G"
+    assert len(runG["cand"]) == len(fde.DATASET_UPGRADE_SPECS)
+    for r in runG["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_DATASET
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert r["output_path"].endswith(fde.F_CANDIDATES)
+        assert "schema/template/importer package" in r["why_not_trivial"]
+        assert fde.DATASET_UPGRADE_FORMULA in r["why_not_trivial"]
+        assert "validator=frontier_discovery_engine.py::validate_dataset_upgrade_schema" in r["why_not_trivial"]
+        assert "reproducible_output_path=" in r["why_not_trivial"]
+
+
+def test_G_writes_reproducible_templates_and_manifest(runG):
+    tdir = runG["out"] / fde.DATASET_TEMPLATE_DIRNAME
+    assert tdir.exists()
+    manifest_path = tdir / "frontier_dataset_template_manifest.json"
+    assert manifest_path.exists()
+    tm = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert tm["campaign"] == "G"
+    assert tm["template_count"] == len(fde.DATASET_UPGRADE_SPECS)
+    assert tm["score_formula"] == fde.DATASET_UPGRADE_FORMULA
+    for spec in fde.DATASET_UPGRADE_SPECS:
+        path = tdir / spec["filename"]
+        assert path.exists(), f"missing template {spec['filename']}"
+        header = path.read_text(encoding="utf-8").splitlines()[0].split(",")
+        assert header == spec["required_columns"]
+
+
+def test_G_rejects_missing_real_inputs_and_invalid_schema(tmp_path, runG):
+    reasons = {r["reject_reason"] for r in runG["rej"]}
+    assert "REAL_INPUT_MISSING" in reasons
+    assert len([r for r in runG["rej"] if r["reject_reason"] == "REAL_INPUT_MISSING"]) == \
+        len(fde.DATASET_UPGRADE_SPECS)
+
+    spec = fde.dataset_upgrade_spec_by_code("FFPE_LABELS")
+    bad = tmp_path / "bad_ffpe.csv"
+    bad.write_text("sample_id,patient_id\nS1,P1\n", encoding="utf-8")
+    v_bad = fde.validate_dataset_upgrade_schema(bad, spec)
+    assert v_bad["status"] == "INVALID_SCHEMA"
+    assert "ffpe_driver_gene" in v_bad["missing_columns"]
+
+    good = tmp_path / "good_ffpe.csv"
+    good.write_text(",".join(spec["required_columns"]) + "\n" + ",".join(spec["example_row"]) + "\n",
+                    encoding="utf-8")
+    v_good = fde.validate_dataset_upgrade_schema(good, spec)
+    assert v_good["status"] == "VALID"
+    assert v_good["row_count"] == 1
+
+
+def test_G_ranks_largest_truth_ladder_blocker_first(runG):
+    scores = [float(r["frontier_score"]) for r in runG["cand"]]
+    assert scores == sorted(scores, reverse=True)
+    assert runG["cand"][0]["dedup_key"] == "dataset:ffpe_labels"
+    assert "truth_blocker=1.0" in runG["cand"][0]["why_not_trivial"]
+
+
+def test_G_experiment_rows_are_dataset_ingestion_packages(runG):
+    assert len(runG["exp"]) == len(runG["cand"])
+    for r in runG["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert "schema" in r["hypothesis"].lower() or "schema" in r["assay"].lower()
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+
+
+def test_G_no_overclaim_text_and_manifest_uses_campaign_metadata(runG):
+    blob = " ".join(json.dumps(x) for x in (runG["cand"], runG["rej"], runG["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    man = runG["man"]
+    assert "Dataset-acquisition rows" in man["honesty_warning"]
+    assert man["campaign_registry"]["G"]["status"] == "IMPLEMENTED"
+    assert runG["next"]["campaign_completed"] == "G"
+    assert runG["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    assert any("frontier_dataset_inputs" in x for x in runG["next"]["data_needed"])
+
+
+def test_G_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 4,
+        "last_campaign": "F",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "D": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "E": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "F": {"run_count": 1, "last_cycle": 4, "status": "IMPLEMENTED"},
+            "G": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "H": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "I": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 1, "campaign": "B", "accepted": 28, "rejected": 35},
+                    {"cycle": 2, "campaign": "A", "accepted": 117, "rejected": 81},
+                    {"cycle": 3, "campaign": "E", "accepted": 60, "rejected": 85},
+                    {"cycle": 4, "campaign": "F", "accepted": 6, "rejected": 7}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "G"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 5
+    assert st["campaigns"]["G"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["G"]
+
+
+# =================================================================================================
+# Campaign H - GUI perfection ES/EN
+# =================================================================================================
+@pytest.fixture(scope="module")
+def runH(tmp_path_factory):
+    out = tmp_path_factory.mktemp("frontierH")
+    man = fde.run_frontier_cycle(out, campaign="H")
+    return {
+        "out": out, "man": man,
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "H"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "H"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "H"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+    }
+
+
+def test_H_generates_gui_control_level0_candidates(runH):
+    assert runH["man"]["campaign_chosen"] == "H"
+    assert len(runH["cand"]) == len(fde.GUI_CONTROL_SPECS)
+    assert not runH["rej"]
+    labels = " ".join(r["description"] for r in runH["cand"])
+    assert "template directory" in labels
+    assert "template manifest" in labels
+    assert "frontier_dataset_inputs" in labels
+    assert "missing real-input status" in labels
+    for r in runH["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_GUI
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert r["output_path"].endswith(fde.F_CANDIDATES)
+        assert fde.GUI_CONTROL_FORMULA in r["why_not_trivial"]
+        assert "reproducible_output_path=" in r["why_not_trivial"]
+        assert "Negative-control logic" in r["why_it_may_fail"]
+
+
+def test_H_score_components_include_i18n_buttons_and_missing_input_status(runH):
+    rows = {r["dedup_key"]: r for r in runH["cand"]}
+    assert "gui:template_dir_button" in rows
+    assert "gui:template_manifest_button" in rows
+    assert "gui:expected_input_dir_exposure" in rows
+    assert "gui:missing_input_status_render" in rows
+    assert "gui:conservative_text_parity" in rows
+    for r in rows.values():
+        assert "i18n_parity=1.0" in r["why_not_trivial"]
+        assert "button_wiring=1.0" in r["why_not_trivial"]
+    assert "g_missing_real_inputs=" in rows["gui:missing_input_status_render"]["why_not_trivial"]
+
+
+def test_H_experiment_rows_are_gui_smoke_controls(runH):
+    assert len(runH["exp"]) == len(runH["cand"])
+    for r in runH["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert "CandidateFactoryDiscoveryPanel" in r["assay"]
+        assert "REAL_INPUT_MISSING" in r["assay"]
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+
+
+def test_H_no_overclaim_text_and_manifest_uses_campaign_metadata(runH):
+    blob = " ".join(json.dumps(x) for x in (runH["cand"], runH["rej"], runH["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    man = runH["man"]
+    assert "GUI rows are COMPUTE-ONLY software controls" in man["honesty_warning"]
+    assert man["campaign_registry"]["H"]["status"] == "IMPLEMENTED"
+    assert runH["next"]["campaign_completed"] == "H"
+    assert runH["next"]["next_campaign_recommended"] == "I"
+    assert any("CandidateFactoryDiscoveryPanel" in x for x in runH["next"]["data_needed"])
+
+
+def test_H_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 5,
+        "last_campaign": "G",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "D": {"run_count": 0, "last_cycle": None, "status": "IMPLEMENTED"},
+            "E": {"run_count": 1, "last_cycle": 3, "status": "IMPLEMENTED"},
+            "F": {"run_count": 1, "last_cycle": 4, "status": "IMPLEMENTED"},
+            "G": {"run_count": 1, "last_cycle": 5, "status": "IMPLEMENTED"},
+            "H": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "I": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 1, "campaign": "B", "accepted": 28, "rejected": 35},
+                    {"cycle": 2, "campaign": "A", "accepted": 117, "rejected": 81},
+                    {"cycle": 3, "campaign": "E", "accepted": 60, "rejected": 85},
+                    {"cycle": 4, "campaign": "F", "accepted": 6, "rejected": 7},
+                    {"cycle": 5, "campaign": "G", "accepted": 11, "rejected": 11}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "H"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 6
+    assert st["campaigns"]["H"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["H"]

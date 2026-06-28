@@ -4374,3 +4374,397 @@ Siguiente paso:
 - Commit/push de codigo probado. Para "todo en main", fast-forward/merge de
   `blood-compute-only-engine` a `main` y push de `main`. No borrar ramas remotas sin aprobacion
   explicita.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 2 - Campaign A non-invasive variables
+
+Pedido: ejecutar exactamente un ciclo `COMPUTATIONAL_DISCOVERY_ONLY`, preservar trabajo no commiteado,
+no commit/push/reset/clean, no tocar evidencia IP/legal ni `multiagente_conn/`.
+
+Contexto leido antes de actuar: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`,
+`docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`,
+`PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`, artefactos factory/frontier,
+`frontier_discovery_engine.py`, `truth_ladder.py`, blood/factory engines, GUI Candidate Factory e i18n/tests.
+`NEXT_PROMPT_EXACTO.md` no existia al inicio.
+
+Hecho:
+- Ejecutado exactamente un ciclo de produccion:
+  `python -m branches.molecular_concept_constructor.frontier_discovery_engine`.
+- La rotacion eligio campaign A (`Non-invasive variables discovery`), cycle=2.
+- Outputs actualizados en `research_workflows/reports/apa_discovery_factory/`:
+  `frontier_discovery_candidates.csv`, `frontier_rejected_candidates.csv`,
+  `frontier_experiment_matrix.csv`, `frontier_truth_ladder_summary.csv`,
+  `frontier_discovery_manifest.json`, `frontier_next_steps.json`, `frontier_campaign_state.json`.
+- Resultado A: 198 generados, 117 aceptados, 81 rechazados. Acumulado A+B: 145 candidatos, 116 rechazos.
+- Truth ladder: 145/145 `LEVEL_0_SYNTHETIC_SMOKE`; nada sube por falta de cohortes/labels reales.
+- Top A: `FRNT-A-NIV-162`, `FRNT-A-NIV-119`, `FRNT-A-NIV-114`.
+- Rechazos A auditable: trivial single marker, single variable, direct-detection-only, same-family,
+  no multivariate gain, direct detection leakage.
+- Documentado en `RUN_EVIDENCE.md`, `docs/AI_CURRENT_TASK.md`, esta entrada y nuevo
+  `NEXT_PROMPT_EXACTO.md`.
+
+Validacion:
+- Script read-only sobre artefactos: manifest cycle=2/campaign=A, 145 filas en
+  `frontier_discovery_candidates.csv`, campanas presentes A+B, todas LEVEL_0.
+- No se corrio pytest en este ciclo para evitar ejecutar ciclos frontier adicionales en fixtures temporales.
+
+Archivos tocados:
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+- `NEXT_PROMPT_EXACTO.md`
+- Artefactos regenerables `research_workflows/reports/apa_discovery_factory/frontier_*`
+
+Bloqueos:
+- No hay cohorte PA real con paired plasma+urine+saliva steroidomics.
+- No hay labels FFPE/ddPCR/NGS para convertir firmas `*_like` en subtipos confirmados.
+- Harmonizacion de matrices, medicamentos y timing siguen no medidos en este run sintetico.
+
+Siguiente paso exacto para otra IA:
+- Implementar campaign E (`Surfaceome AND/NOT gate discovery`) en
+  `branches/molecular_concept_constructor/frontier_discovery_engine.py` con un generador
+  `generate_surfaceome_gate_candidates`, salida `SRC_SURFACE`, experiment builder `_experiment_row_E`,
+  tests focales en `tests/test_frontier_discovery_engine.py`, y luego ejecutar exactamente un ciclo de
+  produccion para que la rotacion avance a E.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): autopilot Claude/Codex estabilizado
+
+- Se agrego un modo `-GeminiReviewOnly` al runner para que, cuando Claude y Codex no estan disponibles, genere propuestas de revision seguras y no-editoriales en RUN_EVIDENCE.md y RUN_REPORTS/ sin tocar el codigo.
+
+Pedido: arreglar el loop Windows/PowerShell para que no falle por bloqueo de logs JSONL, no duplique
+evidencia, tenga modo acotado/dry-run/lock, y quede probado antes de loops largos. Sin commit/push.
+
+Diagnostico:
+- `run_conn_cure_dual_ai_forever.ps1` escribia cada linea de Codex con
+  `Add-Content -Path $log -Value $line -Encoding UTF8` dentro del pipeline. Si otra ventana leia el JSONL,
+  Windows podia negar el append y el ciclo terminaba con errores de logging aunque `ExitCode=0`.
+- El runner no tenia limite por defecto, dirty-tree gate, lock de instancia ni corte por fallos consecutivos.
+- `RUN_EVIDENCE.md` tenia una sola copia actual del bloque `Frontier discovery cycle 2 - Campaign A`, pero
+  no tenia marcadores estables para reemplazo idempotente en reintentos.
+
+Hecho:
+- Nuevo `scripts/conn_cure_autopilot_utils.ps1`:
+  `Write-SafeLogLine` usa `.NET FileStream` en append con `FileShare.ReadWrite`, reintentos y warning sin
+  abortar el ciclo; `Set-IdempotentMarkdownBlock` reemplaza bloques markdown por marcador; helpers de lock,
+  texto seguro y dirty-tree policy.
+- Reescrito el runner local `run_conn_cure_dual_ai_forever.ps1` (archivo ignorado por `.gitignore`, no aparece
+  en `git diff` normal): soporta `-MaxCycles`, `-Once`, `-Forever`, `-DryRun`, `-AllowDirty`,
+  `-MaxConsecutiveFailures`, `-NoSleep`; infinito solo con `-Forever`; lock en
+  `RUN_REPORTS/dual_ai_autopilot.lock`; un solo motor por ciclo; fallback Claude/Codex serial; logs Codex y
+  Claude pasan por `Write-SafeLogLine`; `Build-Task` exige evidencias con marcadores idempotentes.
+- `RUN_EVIDENCE.md`: bloque cycle 2 / campaign A envuelto con
+  `<!-- BEGIN FRONTIER_CYCLE_20260627_140900_A -->` y `<!-- END FRONTIER_CYCLE_20260627_140900_A -->`;
+  se preservo `LEVEL_0_SYNTHETIC_SMOKE` y blockers de cohorte/labels/armonizacion.
+- Nuevo `tests/test_autopilot_logging_and_evidence.ps1`: valida lectura concurrente, bloqueo exclusivo
+  temporal sin crash, JSONL valido, idempotencia/reemplazo, dirty-tree policy, dry-run `-MaxCycles 1` y
+  conteos documentales sin duplicados.
+
+Validacion:
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\test_autopilot_logging_and_evidence.ps1`
+  -> **PASS**. El warning de archivo bloqueado es esperado en el test negativo y confirma que no revienta.
+- `rg` no encontro `Add-Content`, `Tee-Object`, `Out-File` ni `Set-Content` en el runner principal/helper/test.
+- ADDENDUM post-prueba usuario: `-Forever -AllowDirty` se corto en `[git diff --stat]` porque PowerShell
+  con `$ErrorActionPreference=Stop` convertia warnings LF/CRLF de Git en excepcion. Se agrego
+  `Invoke-SafeNativeLines` en `scripts/conn_cure_autopilot_utils.ps1` y el runner ahora usa ese wrapper para
+  `Invoke-GitLines`. Se agrego `-Preflight` para probar snapshots sin lanzar agentes. Verificado:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -Preflight -AllowDirty -NoSleep`
+  -> snapshot Git completo con warnings LF/CRLF y `FinalExitCode: 0`.
+- ADDENDUM 2 post-prueba usuario: el siguiente corte fue en el probe de engines:
+  `No se encuentra la propiedad 'ArgumentList'`. Causa: Windows PowerShell 5.1 / .NET Framework no expone
+  `ProcessStartInfo.ArgumentList`. Se cambio `Invoke-CaptureCommand` a `ProcessStartInfo.Arguments` con
+  `ConvertTo-NativeArgumentString`, soporte `.ps1` via `powershell.exe -NoProfile -ExecutionPolicy Bypass -File`,
+  y `.cmd/.bat` via `cmd /d /c call`. Se agrego `-ProbeEngines`. Verificado:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -ProbeEngines -AllowDirty -NoSleep -ClaudeCheckTimeout 5 -CodexCheckTimeout 5`
+  -> `Claude available: False`, `Codex available: True`, `FinalExitCode: 0`.
+
+Comandos de uso:
+- Un ciclo seguro:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -MaxCycles 1 -AllowDirty`
+- Loop infinito explicito:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -Forever -AllowDirty`
+- Dry-run:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -DryRun -MaxCycles 1 -AllowDirty`
+- Preflight Git sin agentes:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -Preflight -AllowDirty -NoSleep`
+- Probe de motores sin ciclo de trabajo:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\run_conn_cure_dual_ai_forever.ps1 -ProbeEngines -AllowDirty -NoSleep -ClaudeCheckTimeout 5 -CodexCheckTimeout 5`
+
+Archivos tocados:
+- `run_conn_cure_dual_ai_forever.ps1` (ignorado por git; modificado localmente)
+- `scripts/conn_cure_autopilot_utils.ps1`
+- `tests/test_autopilot_logging_and_evidence.ps1`
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+
+Siguiente:
+- Antes de loops largos, correr dry-run. Si pasa, correr exactamente un ciclo real con `-MaxCycles 1`.
+- La siguiente tarea cientifica ya avanzo despues a Campaign F; el siguiente paso actual es Campaign G
+  (`Dataset acquisition and real-data upgrade`), sin tocar `multiagente_conn/`.
+
+ADDENDUM Codex 2026-06-27:
+- `run_conn_cure_dual_ai_forever.ps1` ahora usa el advisory Gemini como fallback por defecto SOLO cuando
+  `claude` y `codex` estan ambos no disponibles. No llama a Gemini externo: solo genera prompt/reporte
+  no-editorial y bloque idempotente en `RUN_EVIDENCE.md`.
+- `-GeminiReviewOnly` fuerza ese modo y no intenta agentes; `-NoGeminiReviewFallback` lo desactiva y deja
+  el comportamiento de fallo controlado `Engine=NONE`.
+- Prompt preestablecido: `docs/prompts/gemini_autopilot_advisory.md`. Reglas: no preguntas al usuario,
+  no requiere interaccion humana, advierte que Gemini free/limitado es fallible, produce reporte standalone,
+  compara contra advisory previo y entrega tabla ADOPT/REJECT/DEFER/NEEDS_VERIFICATION para Codex/Claude.
+- `scripts/conn_cure_autopilot_utils.ps1::New-GeminiReviewProposal` usa el prompt canonico si existe y,
+  en repos temporales sin docs, cae a un fallback inline con las mismas guardrails. El reporte generado
+  declara que el runner no invoca Gemini externo por si mismo.
+- `tests/test_autopilot_logging_and_evidence.ps1` ahora simula ausencia de motores con PATH/APPDATA/
+  LOCALAPPDATA temporales: verifica fallback advisory (`GEMINI_REVIEW_ONLY_1`) y opt-out sin evidence.
+- Validacion: `powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\test_autopilot_logging_and_evidence.ps1`
+  -> **PASS**. Mantiene warnings esperados de archivo bloqueado y de git no disponible en el repo temporal.
+
+---
+
+## 2026-06-27 - Claude (PARALLEL_SPLIT): relay robusto para loop infinito + 1 test rojo documentado
+
+Contexto: el usuario quiere dejar el relay dual-AI (Claude<->Codex) corriendo dias.
+Auditoria del ultimo ciclo de Codex (RUN_REPORTS/CODEX_cycle_20260627_153110.jsonl):
+Codex SI implemento campaign E (engine + tests), pero el ciclo termino en
+`CODEX RUN EXCEPTION` al correr pytest.
+
+Causa raiz (bug que mataba el loop "infinito"):
+- `run_conn_cure_dual_ai_forever.ps1` tiene `$ErrorActionPreference="Stop"` global.
+  Cuando un subcomando dentro de Codex falla (pytest rojo), Codex escribe `ERROR` a
+  stderr; via `2>&1` eso genera un `NativeCommandError` terminante -> se cazaba como
+  falso "CODEX RUN EXCEPTION" -> ciclo contado como fallo -> a los 3 fallos el loop
+  PARA. Es decir, un solo test rojo dentro de un agente detenia todo el piloto.
+
+Arreglos aplicados (Claude, esta sesion):
+1. `run_conn_cure_dual_ai_forever.ps1` (gitignored, local): Run-Codex y Run-Claude
+   ahora fijan `$ErrorActionPreference="Continue"` localmente. El exito del ciclo se
+   decide por el `$LASTEXITCODE` real del agente, no por aparicion de stderr. El loop
+   ya sobrevive a subcomandos/pytests rojos.
+2. `tests/test_frontier_discovery_engine.py`: `_assert_absent` ahora hace match de
+   palabra completa (regex `\b...\b`) en vez de substring. Antes marcaba la palabra
+   "proven" DENTRO de "provenance" (que el prompt EXIGE) -> falso positivo que rompia
+   `test_E_no_overclaim_text...`. El gate de seguridad mantiene su intencion (sigue
+   atrapando "proven", "cure", etc. como palabras sueltas). +`import re`.
+
+Verificacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> 39 passed, 1 failed.
+- `tests/test_autopilot_logging_and_evidence.ps1` -> PASS (exit 0).
+
+Test rojo que queda (1) -> tarea exacta del siguiente ciclo, ya escrita en
+`NEXT_PROMPT_EXACTO.md`:
+- `test_E_rejection_reasons_cover_surfaceome_redteam_gates` espera el reject reason
+  `HIGH_IMMUNE_VITAL_BACKGROUND`, pero la matriz curada `SURFACE_MARKERS` no lo
+  dispara: toda pareja con fondo vital alto (>1.6) la caza antes
+  `NO_AND_GAIN_OVER_BEST_SINGLE` (ambos marcadores comparten el mismo organo vital
+  alto -> el AND no gana sobre el mejor single). NO lo arregle yo: requiere afinar un
+  par de marcadores sinteticos como control positivo de red-team (terreno de
+  codigo/Codex en PARALLEL_SPLIT) y preferi no fabricar numeros biologicos sinteticos
+  de un solo tiro. Opciones honestas detalladas en NEXT_PROMPT_EXACTO.md.
+
+No toque: `multiagente_conn/`, secretos, IP/legal, ni el engine. No hice commit/push.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 3 - Campaign F molecule/RDKit
+
+Pedido: ejecutar exactamente un ciclo `COMPUTATIONAL_DISCOVERY_ONLY`, primero arreglar/verificar el test
+pendiente de Campaign E, luego implementar la siguiente campaña planeada (F), preservar trabajo no
+commiteado, no commit/push/reset/clean, no tocar evidencia IP/legal ni `multiagente_conn/`.
+
+Contexto leido antes de actuar: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`,
+`docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`,
+`NEXT_PROMPT_EXACTO.md`, `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`,
+artefactos `frontier_*`, `frontier_discovery_engine.py`, `truth_ladder.py`, blood/factory engines,
+GUI Candidate Factory e i18n/tests relevantes.
+
+Hecho:
+- Verificado que el arreglo honesto de E ya estaba presente en el working tree: el gate
+  `HIGH_IMMUNE_VITAL_BACKGROUND` se evalua antes de `NO_AND_GAIN_OVER_BEST_SINGLE` cuando corresponde.
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` paso **40 passed** antes de F, y **45 passed**
+  despues de agregar F.
+- Implementada Campaign F en `branches/molecular_concept_constructor/frontier_discovery_engine.py`:
+  RDKit local `2026.03.2`, Morgan fingerprints, Tanimoto vs seed controls, descriptores, Lipinski/Veber,
+  PAINS, proxies hERG/CNS/CYP, negative controls y ranking LEVEL_0. Se agrego `SRC_MOLECULE`,
+  `_experiment_row_F`, blockers/data_needed F, `output_path` reproducible por fila y `CAMPAIGN_GENERATORS["F"]`.
+- Tests F agregados en `tests/test_frontier_discovery_engine.py`: candidatos RDKit/ADMET LEVEL_0,
+  coverage de rechazos (`SEED_COMPOUND_NOT_DISCOVERY`, `HIGH_CARDIAC_CNS_PROXY`,
+  `DESCRIPTOR_OR_PAIN_FLAG`, `NON_MOLECULE_PRIOR_REJECTED`, `WEAK_MOLECULAR_ACTION_LAYER`), paquetes de
+  counterscreen y no-overclaim.
+- Ejecutado exactamente un ciclo de produccion:
+  `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign F`.
+
+Resultado:
+- cycle=3, campaign=F (`Drug / molecule / natural product discovery`), branch `molecule`.
+- F: 13 generados, 6 aceptados, 7 rechazados.
+- Acumulado `frontier_*`: 151 candidatos y 123 rechazos; campañas presentes A+B+F.
+- Truth ladder: 151/151 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Top F: `FRNT-F-MOL-006` diphenylpiperazine_fragment (0.3896), `FRNT-F-MOL-007` ferulic_acid (0.3753),
+  `FRNT-F-MOL-005` tetrandrine_fragment (0.3654). Son hipotesis computacionales preclinicas, no resultados
+  biologicos ni recomendaciones.
+
+Validacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **45 passed**.
+- Script read-only de artefactos OK: manifest cycle=3/campaign=F, 6 aceptados, 7 rechazados, 151 filas en
+  `frontier_discovery_candidates.csv`, todas `LEVEL_0_SYNTHETIC_SMOKE`, `output_path` presente.
+
+Archivos tocados:
+- `branches/molecular_concept_constructor/frontier_discovery_engine.py`
+- `tests/test_frontier_discovery_engine.py`
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+- `NEXT_PROMPT_EXACTO.md`
+- artefactos regenerables `research_workflows/reports/apa_discovery_factory/frontier_*`
+
+Bloqueos:
+- No hay bioactividad APA medida, selectividad CYP11B2/CYP11B1, hERG/CNS/endocrino ni toxicidad adrenal-cell.
+- RDKit descriptors/proxies son falsacion inicial; pueden fallar frente a ensayos reales.
+- E esta implementada y testeada, pero el ciclo productivo unico de esta sesion fue F; los artefactos
+  acumulados actuales contienen A+B+F.
+
+Siguiente paso exacto para otra IA:
+- Implementar Campaign G (`Dataset acquisition and real-data upgrade`) o el siguiente `PLANNED` en
+  `CAMPAIGN_REGISTRY`, creando plantillas/importadores para datos reales (FFPE labels, HLA typing, UniProt
+  FASTA, NetMHCpan/MHCflurry/BLAST/MS/T-cell/LC-MS steroidomics), tests focales y exactamente un ciclo de
+  produccion. No re-implementar A/E/F ni tocar `multiagente_conn/`.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 4 - Campaign G dataset acquisition
+
+Pedido: ejecutar exactamente un ciclo `COMPUTATIONAL_DISCOVERY_ONLY`, avanzar la rotacion con Campaign G
+(`Dataset acquisition and real-data upgrade`), preservar trabajo no commiteado, no commit/push/reset/clean,
+no tocar evidencia IP/legal ni `multiagente_conn/`.
+
+Contexto leido antes de actuar: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`,
+`docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`,
+`NEXT_PROMPT_EXACTO.md`, `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`,
+artefactos `frontier_*`, `frontier_discovery_engine.py`, `truth_ladder.py`, blood/factory engines,
+GUI Candidate Factory, i18n y tests relevantes.
+
+Hecho:
+- Implementada Campaign G en `branches/molecular_concept_constructor/frontier_discovery_engine.py`:
+  `SRC_DATASET`, 11 specs de real-data upgrade, `validate_dataset_upgrade_schema`,
+  `write_dataset_upgrade_templates`, `generate_dataset_acquisition_candidates`, `_experiment_row_G`,
+  blockers/data_needed G y `CAMPAIGN_GENERATORS["G"]`.
+- G escribe `frontier_dataset_templates/` con 11 CSV templates y
+  `frontier_dataset_template_manifest.json`.
+- G valida inputs esperados en `frontier_dataset_inputs/`; como no hay archivos reales, produce rechazos
+  `REAL_INPUT_MISSING` auditables en vez de asumir evidencia.
+- Tests G agregados en `tests/test_frontier_discovery_engine.py`: schema packages LEVEL_0, template writer,
+  missing/invalid input rejection, ranking por truth blocker, experiment rows, no-overclaim y rotacion.
+- Ejecutado exactamente un ciclo de produccion:
+  `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign G`.
+
+Resultado:
+- cycle=4, campaign=G (`Dataset acquisition and real-data upgrade`), branch `dataset_acquisition`.
+- G: 22 generados, 11 aceptados (schema/template/import packages), 11 rechazados (`REAL_INPUT_MISSING`).
+- Acumulado `frontier_*`: 162 candidatos y 134 rechazos; campanas presentes A+B+F+G.
+- Truth ladder: 162/162 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Top G: `FRNT-G-DATA-001` FFPE/ddPCR/NGS mutation + CYP11B2 IHC labels (0.4514),
+  `FRNT-G-DATA-011` real PA cohort metadata/linkage (0.4295), `FRNT-G-DATA-003` UniProt FASTA manifest
+  (0.4165), `FRNT-G-DATA-002` HLA typing (0.3968).
+
+Validacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **52 passed**.
+- Script read-only de artefactos OK: manifest cycle=4/campaign=G, 11 aceptados, 11 rechazados, 162 filas
+  en `frontier_discovery_candidates.csv`, 11 G rows con `SRC_DATASET`, todos `LEVEL_0_SYNTHETIC_SMOKE`,
+  11 templates y manifest G presentes.
+
+Archivos tocados:
+- `branches/molecular_concept_constructor/frontier_discovery_engine.py`
+- `tests/test_frontier_discovery_engine.py`
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+- `NEXT_PROMPT_EXACTO.md`
+- artefactos regenerables `research_workflows/reports/apa_discovery_factory/frontier_*`
+- nuevos artefactos regenerables `research_workflows/reports/apa_discovery_factory/frontier_dataset_templates/*`
+
+Bloqueos:
+- No hay inputs reales cargados en `frontier_dataset_inputs/`; todos los checks reales quedaron
+  `REAL_INPUT_MISSING`.
+- Las plantillas solo eliminan ambiguedad de formato; no suben truth ladder sin archivos reales,
+  provenance, links por sample_id/patient_id y controles negativos.
+- Los downstream A/C/D/E/F no deben tratar templates como evidencia.
+
+Siguiente paso exacto para otra IA:
+- Implementar Campaign H (`GUI perfection ES/EN`) o el siguiente `PLANNED` en `CAMPAIGN_REGISTRY`.
+  Recomendado: exponer desde GUI los templates G y `frontier_dataset_inputs/`, mensajes claros para
+  missing/invalid files, vista de `frontier_dataset_template_manifest.json`, i18n ES/EN y tests focales.
+  Luego ejecutar exactamente un ciclo de produccion de H. No re-implementar A/E/F/G ni tocar
+  `multiagente_conn/`.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 5 - Campaign H GUI ES/EN
+
+Pedido: ejecutar exactamente un ciclo `COMPUTATIONAL_DISCOVERY_ONLY`, avanzar la rotacion con Campaign H
+(`GUI perfection ES/EN`), preservar trabajo no commiteado, no commit/push/reset/clean, no tocar evidencia
+IP/legal ni `multiagente_conn/`.
+
+Contexto leido antes de actuar: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`,
+`docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`,
+`NEXT_PROMPT_EXACTO.md`, `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`,
+artefactos `frontier_*`, `frontier_discovery_engine.py`, GUI Candidate Factory, i18n y tests relevantes.
+
+Hecho:
+- GUI Candidate Factory ahora expone los artefactos G: botones para `frontier_dataset_templates/`,
+  `frontier_dataset_template_manifest.json`, `frontier_rejected_candidates.csv` y la carpeta esperada
+  `frontier_dataset_inputs/`.
+- `frontier_dataset_artifact_status()` resume conteo de plantillas, filas G rechazadas y
+  `REAL_INPUT_MISSING` desde `frontier_rejected_candidates.csv`; la GUI muestra que templates/faltantes no
+  son evidencia biologica.
+- i18n ES/EN agregado con paridad para los nuevos controles.
+- Campaign H implementada en `frontier_discovery_engine.py` con 5 paquetes de control GUI:
+  wording ES/EN, opener de directorio de templates, opener de manifest, renderer de missing-input status y
+  exposicion de input dir esperado.
+- Formula H:
+  `gui_control_score = 0.34*artifact_visibility + 0.24*i18n_parity + 0.18*button_wiring + 0.14*missing_status + 0.10*conservative_text - blocker_penalty`.
+- Ejecutado exactamente un ciclo de produccion:
+  `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign H`.
+
+Resultado:
+- cycle=5, campaign=H (`GUI perfection ES/EN`), branch `gui`.
+- H: 5 generados, 5 aceptados, 0 rechazados.
+- Acumulado `frontier_*`: 167 candidatos y 134 rechazos; campanas presentes A+B+F+G+H.
+- Truth ladder: 167/167 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Top H: `FRNT-H-GUI-005` wording ES/EN (0.6270), `FRNT-H-GUI-001` template directory opener (0.6140),
+  `FRNT-H-GUI-002` template manifest opener (0.6140), `FRNT-H-GUI-004` missing-input renderer (0.6140),
+  `FRNT-H-GUI-003` input-dir exposure (0.5466).
+
+Validacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **57 passed**.
+- `python -m pytest -q tests/test_apa_discovery_candidate_factory.py::test_gui_shows_new_metric_keys tests/test_apa_discovery_candidate_factory.py::test_factory_panel_has_real_buttons tests/test_apa_discovery_candidate_factory.py::test_frontier_dataset_status_reads_g_missing_inputs tests/test_gui_design_contract.py::test_visible_gui_text_avoids_forbidden_research_claim_words` -> **4 passed**.
+- Script read-only de artefactos OK: manifest cycle=5/campaign=H, 5 H rows, 167 filas totales,
+  134 rechazos totales, todos `LEVEL_0_SYNTHETIC_SMOKE`.
+
+Archivos tocados:
+- `branches/molecular_concept_constructor/frontier_discovery_engine.py`
+- `gui/candidate_factory_discovery_panel.py`
+- `gui/i18n.py`
+- `tests/test_frontier_discovery_engine.py`
+- `tests/test_apa_discovery_candidate_factory.py`
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+- `NEXT_PROMPT_EXACTO.md`
+- artefactos regenerables `research_workflows/reports/apa_discovery_factory/frontier_*`
+
+Bloqueos:
+- No hay archivos reales cargados en `frontier_dataset_inputs/`; Campaign G sigue mostrando
+  `REAL_INPUT_MISSING`.
+- Los controles GUI no suben truth ladder; solo reducen error operativo al localizar templates, manifest,
+  rechazos y carpeta esperada.
+- Falta smoke manual/Tk en entorno completo si se quiere confirmar clicks reales, aunque las pruebas de wiring
+  e i18n pasaron.
+
+Siguiente paso exacto para otra IA:
+- Implementar Campaign I (`Red-team / falsification`) o el siguiente `PLANNED` en `CAMPAIGN_REGISTRY`.
+  Recomendado: generar un red-team batch sobre candidatos acumulados A+B+F+G+H que marque trivialidad,
+  leakage, duplicados, synthetic-only dependency, ausencia de inputs reales, rows que dependan de templates
+  como si fueran evidencia, y riesgos/off-target ya codificados. Agregar tests focales y ejecutar exactamente
+  un ciclo de produccion de I. No re-implementar A/E/F/G/H ni tocar `multiagente_conn/`.

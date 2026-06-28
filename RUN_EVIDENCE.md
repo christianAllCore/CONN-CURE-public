@@ -432,3 +432,526 @@ subir de nivel solo: el techo lo pone el experimento, no el software.
 (truth_ladder.py + 12 columnas en 4 tablas + manifest gate). Tests: blood engine **38 passed**, fábrica
 **30 passed** (sin regresión). RUN_EVIDENCE.md actualizado con "Truth ladder / reliability gate". Sin commit,
 sin push.*
+
+---
+
+<!-- BEGIN FRONTIER_CYCLE_20260627_140900_A -->
+# Frontier discovery cycle 2 - Campaign A: Non-invasive variables discovery
+
+> Generated: 2026-06-27 14:09 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine`.
+> Campaign chosen by rotation: **A - Non-invasive variables discovery**.
+
+## Computation performed
+
+Input/provenance:
+- Local tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+- Dataset mode: deterministic synthetic smoke cohort, `random_seed=0`.
+- Evidence layers combined: PA/APA subtype-like latent labels, cross-matrix non-invasive variables
+  (blood, urine, saliva, electrolyte, sEV/cfDNA metadata), multivariate rank-AUC separation,
+  red-team rejection gates, truth ladder.
+
+Algorithm/scoring:
+- Enumerated non-invasive signatures across distinct feature families.
+- Rejected single markers, same-family combinations, direct molecular readout leakage, direct-detection-only
+  rows, and combinations without multivariate gain.
+- Score formula from manifest:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10*synthetic_penalty`.
+- Truth ladder applied to every accepted row. All rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 145 cumulative candidates (campaigns A+B) |
+| `frontier_rejected_candidates.csv` | 116 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 145 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 2 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+
+Cycle A counts:
+- Generated: 198
+- Accepted: 117
+- Rejected: 81
+- Cumulative accepted candidates: 145
+- Cumulative rejected rows: 116
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=145`, all higher levels 0.
+
+Reject reasons for this campaign:
+- `KNOWN_TRIVIAL_SINGLE_NONINVASIVE_MARKER`: 4
+- `SINGLE_VARIABLE_NOT_A_DISCOVERY`: 6
+- `DIRECT_DETECTION_NOT_INFERENCE_SIGNATURE`: 2
+- `SAME_FAMILY_NOT_CROSS_FAMILY`: 9
+- `NO_MULTIVARIATE_GAIN`: 39
+- `DIRECT_DETECTION_LEAKAGE`: 21
+
+## Top promoted computational hypotheses
+
+All promoted rows are synthetic smoke, subtype-like only, and not biological results.
+
+| Rank | Candidate | Signature | Frontier score | Evidence AUC | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-A-NIV-162` | urine_aldo + saliva_aldo + electrolyte_nak -> APCC_like | 0.4535 | 0.7651 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-A-NIV-119` | blood_18oxoF + urine_18oxoF + electrolyte_nak -> KCNJ5_like | 0.4499 | 0.8197 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-A-NIV-114` | blood_18oxoF + urine_aldo + electrolyte_nak -> APCC_like | 0.4489 | 0.7987 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-A-NIV-118` | blood_18oxoF + urine_18oxoF + sev_mirna -> KCNJ5_like | 0.4481 | 0.8137 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-A-NIV-093` | blood_arr + urine_THaldo + saliva_cortisol -> CTNNB1_like | 0.4448 | 0.7671 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- These are newly enumerated cross-family signatures in the frontier accumulator, not single ARR/urinary
+  aldosterone/sEV/cfDNA readouts.
+- The engine forces cross-family combinations and positive multivariate gain over best single component.
+
+Negative controls / off-target checks:
+- Single standard non-invasive markers were routed to rejected rows.
+- Direct molecular readouts (`sEV/cfDNA`) were treated as detection/leakage controls, not inference
+  signatures.
+- Same-family combinations and no-gain combinations were killed by explicit gates.
+- Experiment matrix includes negative controls: essential hypertension / non-PA biochemical suppressors.
+
+Blockers:
+- No real labelled PA cohort with paired plasma + urine + saliva steroidomics.
+- No FFPE/ddPCR/NGS subtype labels for these signatures.
+- Cross-matrix harmonisation, medication state and collection timing are unmeasured in this synthetic run.
+
+Next validation gate:
+- Retrospective PA biobank with paired plasma, 24h urine and saliva steroidomics, optional sEV/cfDNA,
+  and FFPE/ddPCR/NGS labels.
+- Re-run nested CV/calibration on real labels and keep candidates at low truth level until external data
+  removes the synthetic-smoke ceiling.
+
+## Verification
+
+Read-only artifact validation script:
+
+```powershell
+@'
+from pathlib import Path
+import csv, json
+p = Path("research_workflows/reports/apa_discovery_factory")
+man = json.loads((p / "frontier_discovery_manifest.json").read_text(encoding="utf-8"))
+assert man["cycle"] == 2
+assert man["campaign_chosen"] == "A"
+assert man["n_accepted_this_campaign"] == 117
+assert man["truth_ladder_distribution"]["LEVEL_0_SYNTHETIC_SMOKE"] == 145
+rows = list(csv.DictReader((p / "frontier_discovery_candidates.csv").open(encoding="utf-8")))
+assert len(rows) == 145
+assert {r["campaign"] for r in rows} == {"A", "B"}
+assert all(r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE" for r in rows)
+'@ | python -
+```
+
+No pytest was run for this cycle to avoid triggering extra frontier cycles in temporary test fixtures.
+The validation above only reads the generated artifacts.
+<!-- END FRONTIER_CYCLE_20260627_140900_A -->
+
+---
+
+<!-- BEGIN FRONTIER_CYCLE_20260627_172247_F -->
+# Frontier discovery cycle 3 - Campaign F: Drug / molecule / natural product discovery
+
+> Generated: 2026-06-27 17:22 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign F`.
+> Campaign chosen for this bounded cycle: **F - Drug / molecule / natural product discovery**.
+
+## Computation performed
+
+Input/provenance:
+- Local tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+- Structure tool: local RDKit `2026.03.2`.
+- Input pool: local public seed controls (`nifedipine`, `verapamil`, `cinnarizine`), natural-product/public
+  scaffold hypotheses (`naringenin`, `piperine`, `tetrandrine_fragment`, `diphenylpiperazine_fragment`,
+  `ferulic_acid`, `apigenin`) and negative controls (`terfenadine_high_hERG_control`,
+  `digoxin_descriptor_control`, `long_alkane_descriptor_control`, `potassium_chloride_non_molecule_control`).
+
+Algorithm/scoring:
+- RDKit parsed local SMILES, computed Morgan fingerprints, Tanimoto similarity to seed controls, molecular
+  descriptors, Lipinski/Veber checks, PAINS, aromatic-ring count, coarse hERG/CNS/CYP promiscuity proxies.
+- Rejected direct seed compounds, non-molecule/mineral priors, high cardiac/CNS proxy control, weak
+  molecular-action layer and descriptor/PAINS failures.
+- Evidence score combined four layers:
+  `0.40*action_layer + 0.30*admet_score + 0.20*selectivity_proxy + 0.10*axis_score`.
+- Frontier score used the engine formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence + 0.20*testability - safety_penalty - 0.10*synthetic_penalty`.
+- Truth ladder applied to every accepted row. All rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 151 cumulative candidates (campaigns A+B+F) |
+| `frontier_rejected_candidates.csv` | 123 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 151 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 3 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+
+Cycle F counts:
+- Generated: 13
+- Accepted: 6
+- Rejected: 7
+- Cumulative accepted candidates: 151
+- Cumulative rejected rows: 123
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=151`, all higher levels 0.
+
+Reject reasons for this campaign:
+- `SEED_COMPOUND_NOT_DISCOVERY`: 3
+- `HIGH_CARDIAC_CNS_PROXY`: 1
+- `WEAK_MOLECULAR_ACTION_LAYER`: 1
+- `DESCRIPTOR_OR_PAIN_FLAG`: 1
+- `NON_MOLECULE_PRIOR_REJECTED`: 1
+
+## Top promoted computational hypotheses
+
+All promoted rows are synthetic-smoke computational hypotheses, not biological or clinical results.
+
+| Rank | Candidate | Structure hypothesis | Frontier score | Evidence score | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-F-MOL-006` | diphenylpiperazine_fragment / public scaffold fragment | 0.3896 | 0.6587 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-F-MOL-007` | ferulic_acid / natural-product scaffold | 0.3753 | 0.6073 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-F-MOL-005` | tetrandrine_fragment / public scaffold fragment | 0.3654 | 0.6630 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-F-MOL-003` | naringenin / natural-product scaffold | 0.3579 | 0.5906 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-F-MOL-004` | piperine / natural-product scaffold | 0.3561 | 0.5906 | LEVEL_0_SYNTHETIC_SMOKE |
+| 6 | `FRNT-F-MOL-008` | apigenin / natural-product scaffold | 0.3502 | 0.5825 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The promoted rows are not direct seed compounds. The new result is the computed RDKit ranking that joins
+  fingerprint similarity, adrenal-axis proxy, descriptor/PAINS ADMET screen and off-target proxy filters.
+- Natural-product/public-compound identity is treated only as raw material; no online or literature claim is
+  accepted as a conclusion.
+
+Negative controls / off-target checks:
+- Direct seed compounds were rejected as non-discovery controls.
+- A high hERG/CNS proxy control was rejected.
+- A descriptor/PAINS control and a non-molecule salt/mineral control were rejected.
+- Every accepted row carries a kill criterion requiring loss on adrenal-cell signal, CYP11B1/cortisol,
+  hERG/CYP/off-target or viability counterscreens, or inactive structural-decoy retest.
+
+Blockers:
+- No measured APA bioactivity, CYP11B2/CYP11B1 selectivity, hERG, CNS, endocrine or adrenal-cell toxicity
+  data are present.
+- RDKit descriptors and coarse proxies can miss real off-target liabilities.
+- All findings remain `LEVEL_0` until independent preclinical assay data exist.
+
+Next validation gate:
+- Curated compound library with measured adrenal-cell aldosterone/cortisol readouts, CYP11B2 vs CYP11B1
+  selectivity, viability, hERG and broad CYP/off-target panels.
+- Orthogonal negative controls: inactive structural decoys, known broad ion-channel blockers,
+  high-CNS/high-hERG controls and vehicle-only adrenal-cell assays.
+
+## Verification
+
+Focused tests:
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 45 passed
+```
+
+Read-only artifact validation script:
+
+```powershell
+@'
+from pathlib import Path
+import csv, json
+p = Path("research_workflows/reports/apa_discovery_factory")
+man = json.loads((p / "frontier_discovery_manifest.json").read_text(encoding="utf-8"))
+assert man["cycle"] == 3
+assert man["campaign_chosen"] == "F"
+assert man["n_accepted_this_campaign"] == 6
+assert man["n_rejected_this_campaign"] == 7
+rows = list(csv.DictReader((p / "frontier_discovery_candidates.csv").open(encoding="utf-8")))
+assert len(rows) == 151
+assert {r["campaign"] for r in rows} == {"A", "B", "F"}
+assert all(r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE" for r in rows)
+assert all(r["output_path"].endswith("frontier_discovery_candidates.csv") for r in rows)
+'@ | python -
+```
+<!-- END FRONTIER_CYCLE_20260627_172247_F -->
+
+<!-- BEGIN AUTOPILOT_GEMINI_FALLBACK_20260627 -->
+# Autopilot Gemini advisory fallback - 2026-06-27
+
+## Change
+
+The Windows autopilot now uses Gemini review-only as a non-editing advisory fallback by default only when
+both primary engines are unavailable.
+
+Behavior:
+- If Claude or Codex is available, the runner keeps the normal one-engine-per-cycle relay.
+- If both engines are unavailable, it writes a review-only prompt/report under `RUN_REPORTS/` and an
+  idempotent advisory block in `RUN_EVIDENCE.md`.
+- `-GeminiReviewOnly` forces advisory mode without attempting agents.
+- `-NoGeminiReviewFallback` disables the fallback and returns the controlled no-engine failure path.
+- The canonical downtime prompt is fixed at `docs/prompts/gemini_autopilot_advisory.md`.
+- The prompt explicitly says: no human questions, no human interaction requirement, free-tier/limited Gemini
+  warning, standalone advisory report, and Codex/Claude filtering before action.
+
+Guardrails:
+- The fallback does not call an external Gemini process.
+- The fallback does not edit code, tests, docs, scientific artifacts, or repository state beyond the
+  advisory prompt/report/evidence block.
+- The advisory is non-binding: Codex/Claude must still filter any external review before applying it.
+
+## Verification
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\test_autopilot_logging_and_evidence.ps1
+```
+
+Result:
+- PASS: autopilot logging, evidence idempotence, safe mode, and documentation checks.
+- The test simulates no `claude`/`codex` in PATH and verifies advisory fallback marker
+  `GEMINI_REVIEW_ONLY_1`.
+- The test also verifies `-NoGeminiReviewFallback` exits through `Engine=NONE` without writing advisory
+  evidence.
+- The test verifies the prompt contains the free-tier warning, forbids follow-up questions, forbids repo
+  edits, and cites `docs/prompts/gemini_autopilot_advisory.md`.
+<!-- END AUTOPILOT_GEMINI_FALLBACK_20260627 -->
+
+---
+
+<!-- BEGIN FRONTIER_CYCLE_20260627_174242_G -->
+# Frontier discovery cycle 4 - Campaign G: Dataset acquisition and real-data upgrade
+
+> Generated: 2026-06-27 17:42 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign G`.
+> Campaign chosen for this bounded cycle: **G - Dataset acquisition and real-data upgrade**.
+
+## Computation performed
+
+Input/provenance:
+- Local tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+- Template artifacts: `research_workflows/reports/apa_discovery_factory/frontier_dataset_templates/`.
+- Expected real-input directory checked by the validator:
+  `research_workflows/reports/apa_discovery_factory/frontier_dataset_inputs/`.
+- Inference source: `dataset_schema_template_validator_no_real_input`.
+
+Algorithm/scoring:
+- Enumerated 11 real-data upgrade schemas: FFPE labels, HLA typing, UniProt FASTA manifest,
+  NetMHCpan, MHCflurry, BLAST-P, MS immunopeptidomics, T-cell assay, LC-MS steroidomics,
+  sEV/ddPCR or cfDNA, and real PA cohort metadata.
+- Wrote one CSV template per schema plus `frontier_dataset_template_manifest.json`.
+- Validated expected real-input files for presence, required columns, non-empty rows, primary-key blanks
+  or duplicates, and simple enum domains.
+- Missing real-input files were rejected explicitly as `REAL_INPUT_MISSING`.
+- Ranking formula:
+  `real_data_upgrade_score = 0.42*truth_blocker + 0.20*campaign_coverage + 0.16*schema_readiness + 0.12*negative_control + 0.10*latam_feasibility - dependency_penalty`.
+- Frontier score used the engine formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence + 0.20*testability - safety_penalty - 0.10*synthetic_penalty`.
+- Truth ladder applied to every accepted row. All rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 162 cumulative candidates (campaigns A+B+F+G) |
+| `frontier_rejected_candidates.csv` | 134 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 162 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 4 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+| `frontier_dataset_templates/*.csv` | 11 CSV templates |
+| `frontier_dataset_templates/frontier_dataset_template_manifest.json` | template manifest |
+
+Cycle G counts:
+- Generated: 22
+- Accepted schema/import packages: 11
+- Rejected real-input checks: 11
+- Cumulative accepted candidates: 162
+- Cumulative rejected rows: 134
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=162`, all higher levels 0.
+
+Reject reasons for this campaign:
+- `REAL_INPUT_MISSING`: 11
+
+## Top promoted computational scaffold rows
+
+All promoted rows are schema/template/importer packages, not biological results.
+
+| Rank | Candidate | Upgrade package | Frontier score | Evidence score | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-G-DATA-001` | FFPE/ddPCR/NGS mutation and CYP11B2 IHC labels | 0.4514 | 0.8672 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-G-DATA-011` | real PA cohort metadata and linkage table | 0.4295 | 0.7712 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-G-DATA-003` | UniProt FASTA sequence manifest | 0.4165 | 0.7324 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-G-DATA-002` | patient HLA class-I typing | 0.3968 | 0.7532 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-G-DATA-009` | paired plasma/urine/saliva LC-MS steroidomics cohort | 0.3700 | 0.7116 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The new result is a computed truth-blocker ranking of real-data upgrades, not a literature summary.
+- Each accepted row carries template path, expected input path, validator path, score components,
+  blockers, negative-control logic, output path and next gate in `frontier_discovery_candidates.csv`.
+- The top row is FFPE/ddPCR/NGS labels because it removes the largest mutation/subtype truth-ladder blocker
+  shared by multiple campaigns.
+
+Negative controls / off-target checks:
+- Missing real-input files are explicit rejected rows, not silent assumptions.
+- The validator rejects missing required columns, empty files, blank or duplicated primary keys, and enum
+  domain failures.
+- Each template includes positive-control and negative-control row expectations.
+- Schema pass alone is not enough: provenance, linked IDs and orthogonal controls remain blockers.
+
+Blockers:
+- No real FFPE/ddPCR/NGS, HLA, UniProt FASTA, predictor-output, BLAST, LC-MS/MS or T-cell files were loaded.
+- The created schemas remove format ambiguity but cannot raise truth level without real files and linked
+  sample provenance.
+- Downstream campaigns must not treat templates as evidence.
+
+Next validation gate:
+- Populate `research_workflows/reports/apa_discovery_factory/frontier_dataset_inputs/` using the templates.
+- Rerun Campaign G so schema-valid real files can replace `REAL_INPUT_MISSING` rejects.
+- Then rerun downstream campaigns only after the relevant real inputs pass schema and linkage checks.
+
+## Verification
+
+Focused tests:
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 52 passed
+```
+
+Read-only artifact validation script:
+
+```powershell
+@'
+from pathlib import Path
+import csv, json
+p = Path("research_workflows/reports/apa_discovery_factory")
+man = json.loads((p / "frontier_discovery_manifest.json").read_text(encoding="utf-8"))
+assert man["cycle"] == 4
+assert man["campaign_chosen"] == "G"
+assert man["n_accepted_this_campaign"] == 11
+assert man["n_rejected_this_campaign"] == 11
+assert man["truth_ladder_distribution"]["LEVEL_0_SYNTHETIC_SMOKE"] == 162
+rows = list(csv.DictReader((p / "frontier_discovery_candidates.csv").open(encoding="utf-8")))
+assert len(rows) == 162
+assert {"A", "B", "F", "G"} <= {r["campaign"] for r in rows}
+assert all(r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE" for r in rows)
+grows = [r for r in rows if r["campaign"] == "G"]
+assert len(grows) == 11
+tdir = p / "frontier_dataset_templates"
+assert (tdir / "frontier_dataset_template_manifest.json").exists()
+tm = json.loads((tdir / "frontier_dataset_template_manifest.json").read_text(encoding="utf-8"))
+assert tm["template_count"] == 11
+'@ | python -
+```
+<!-- END FRONTIER_CYCLE_20260627_174242_G -->
+
+<!-- BEGIN FRONTIER_CYCLE_20260627_180200_H -->
+# Frontier discovery cycle 5 - Campaign H: GUI perfection ES/EN
+
+> Generated: 2026-06-27 18:02 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign H`.
+> Campaign chosen for this bounded cycle: **H - GUI perfection ES/EN**.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- GUI source audited by H: `gui/candidate_factory_discovery_panel.py`.
+- ES/EN source audited by H: `gui/i18n.py`.
+- Campaign G artifacts exposed by GUI controls:
+  `research_workflows/reports/apa_discovery_factory/frontier_dataset_templates/`,
+  `research_workflows/reports/apa_discovery_factory/frontier_dataset_templates/frontier_dataset_template_manifest.json`,
+  `research_workflows/reports/apa_discovery_factory/frontier_rejected_candidates.csv`, and expected
+  `research_workflows/reports/apa_discovery_factory/frontier_dataset_inputs/`.
+- Inference source: `gui_artifact_discoverability_i18n_status_audit`.
+
+Algorithm/scoring:
+- Enumerated 5 GUI-control packages: ES/EN wording parity, Campaign G template directory opener, Campaign G
+  template manifest opener, missing real-input status renderer, and expected input-directory exposure.
+- Joined five software evidence layers: artifact visibility, ES/EN key parity, source-code button wiring,
+  `REAL_INPUT_MISSING` status visibility, and conservative wording audit.
+- Score formula:
+  `gui_control_score = 0.34*artifact_visibility + 0.24*i18n_parity + 0.18*button_wiring + 0.14*missing_status + 0.10*conservative_text - blocker_penalty`.
+- Negative-control logic: missing source token, missing ES/EN key, absent template/manifest, mismatch against
+  `REAL_INPUT_MISSING` rows, and wording that could imply templates or missing files are biological evidence.
+- Truth ladder applied to every accepted row. All rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 167 cumulative candidates (campaigns A+B+F+G+H) |
+| `frontier_rejected_candidates.csv` | 134 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 167 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 5 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+
+Cycle H counts:
+- Generated: 5
+- Accepted GUI-control rows: 5
+- Rejected H rows: 0
+- Cumulative accepted candidates: 167
+- Cumulative rejected rows: 134
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=167`, all higher levels 0.
+
+## Top promoted software-control hypotheses
+
+All promoted rows are GUI/software controls, not biological results.
+
+| Rank | Candidate | GUI-control package | Frontier score | Evidence score | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-H-GUI-005` | research-only ES/EN wording parity | 0.6270 | 0.9900 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-H-GUI-001` | Campaign G template directory opener | 0.6140 | 0.9800 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-H-GUI-002` | Campaign G template manifest opener | 0.6140 | 0.9800 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-H-GUI-004` | missing real-input status renderer | 0.6140 | 0.9800 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-H-GUI-003` | expected `frontier_dataset_inputs/` directory exposure | 0.5466 | 0.8612 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The new result is a computed GUI-control audit that joins source-code wiring, i18n parity, real artifact paths,
+  Campaign G rejected-row status, and conservative-text checks.
+- It is not a literature summary and not a new biological candidate.
+
+Blockers:
+- GUI controls expose paths and status only; they cannot create real FFPE/HLA/FASTA/MS/T-cell or steroidomics data.
+- Tkinter runtime, local path movement or stale `frontier_*` artifacts can break operator visibility.
+- Campaign G still has no real files in `frontier_dataset_inputs/`; downstream campaigns must not treat templates
+  or missing-file rows as evidence.
+
+Next validation gate:
+- Run a GUI smoke check where `CandidateFactoryDiscoveryPanel` opens the Campaign G templates, manifest, rejected
+  table and expected input directory while ES/EN labels remain paired.
+- Populate `frontier_dataset_inputs/` with real files from Campaign G templates, rerun Campaign G, then rerun only
+  the downstream campaign whose required input layer passed schema and linkage checks.
+
+## Verification
+
+Focused tests:
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 57 passed
+
+python -m pytest -q tests/test_apa_discovery_candidate_factory.py::test_gui_shows_new_metric_keys tests/test_apa_discovery_candidate_factory.py::test_factory_panel_has_real_buttons tests/test_apa_discovery_candidate_factory.py::test_frontier_dataset_status_reads_g_missing_inputs tests/test_gui_design_contract.py::test_visible_gui_text_avoids_forbidden_research_claim_words
+# 4 passed
+```
+
+Read-only artifact check:
+
+```powershell
+# manifest cycle=5/campaign=H, 5 H rows, 167 total candidates, 134 total rejected rows, all LEVEL_0
+```
+<!-- END FRONTIER_CYCLE_20260627_180200_H -->

@@ -3,10 +3,11 @@
 Runs the real discovery factory (branches.molecular_concept_constructor.apa_discovery_candidate_factory)
 from buttons (subprocess, no commands), and shows generated/novel/rejected counts + top candidates from
 discovery_run_manifest.json. Opens the candidate tables. Honest: candidates are research hypotheses, not
-therapy/cure; no dose/human use.
+clinical outputs; no dose/human use.
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
 import queue
@@ -36,6 +37,10 @@ BLOOD_BRIDGE_CSV = FAC_REPORTS / "blood_to_neoantigen_signature_bridge.csv"
 BLOOD_LEADERBOARD_CSV = FAC_REPORTS / "blood_signature_model_leaderboard.csv"
 FRONTIER_MANIFEST = FAC_REPORTS / "frontier_discovery_manifest.json"
 FRONTIER_CANDIDATES_CSV = FAC_REPORTS / "frontier_discovery_candidates.csv"
+FRONTIER_REJECTED_CSV = FAC_REPORTS / "frontier_rejected_candidates.csv"
+FRONTIER_TEMPLATE_DIR = FAC_REPORTS / "frontier_dataset_templates"
+FRONTIER_TEMPLATE_MANIFEST = FRONTIER_TEMPLATE_DIR / "frontier_dataset_template_manifest.json"
+FRONTIER_INPUT_DIR = FAC_REPORTS / "frontier_dataset_inputs"
 
 
 def _eng() -> bool:
@@ -43,6 +48,52 @@ def _eng() -> bool:
         return i18n.is_english()
     except Exception:
         return False
+
+
+def frontier_dataset_artifact_status(reports_dir: Path = FAC_REPORTS) -> dict[str, Any]:
+    """Return Campaign G template/input status for GUI rendering.
+
+    This is a software-control view only: templates and missing files are not biological evidence.
+    """
+    template_dir = reports_dir / "frontier_dataset_templates"
+    template_manifest = template_dir / "frontier_dataset_template_manifest.json"
+    input_dir = reports_dir / "frontier_dataset_inputs"
+    rejected_csv = reports_dir / "frontier_rejected_candidates.csv"
+    status: dict[str, Any] = {
+        "template_dir": template_dir,
+        "template_manifest": template_manifest,
+        "input_dir": input_dir,
+        "rejected_csv": rejected_csv,
+        "template_dir_exists": template_dir.exists(),
+        "template_manifest_exists": template_manifest.exists(),
+        "input_dir_exists": input_dir.exists(),
+        "input_file_count": 0,
+        "template_count": 0,
+        "missing_real_inputs": 0,
+        "g_rejected_rows": 0,
+    }
+    if input_dir.exists():
+        try:
+            status["input_file_count"] = len([p for p in input_dir.iterdir() if p.is_file()])
+        except Exception:
+            status["input_file_count"] = 0
+    if template_manifest.exists():
+        try:
+            man = json.loads(template_manifest.read_text(encoding="utf-8"))
+            status["template_count"] = int(man.get("template_count") or len(man.get("templates", [])))
+        except Exception:
+            status["template_count"] = 0
+    if rejected_csv.exists():
+        try:
+            with rejected_csv.open(encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            g_rows = [r for r in rows if r.get("campaign") == "G"]
+            status["g_rejected_rows"] = len(g_rows)
+            status["missing_real_inputs"] = sum(1 for r in g_rows if r.get("reject_reason") == "REAL_INPUT_MISSING")
+        except Exception:
+            status["g_rejected_rows"] = 0
+            status["missing_real_inputs"] = 0
+    return status
 
 
 class CandidateFactoryDiscoveryPanel(tk.Frame):
@@ -90,6 +141,13 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
         self._mk(bar3, "cdf_btn_frontier_cycle",
                  lambda: self._run([], module=FRONTIER_MOD), "#7c3aed")
         self._mk(bar3, "cdf_btn_view_frontier", lambda: self._open(FRONTIER_CANDIDATES_CSV), "#f59e0b")
+        self._mk(bar3, "cdf_btn_frontier_rejected", lambda: self._open(FRONTIER_REJECTED_CSV), "#f59e0b")
+        bar4 = tk.Frame(self, bg="#07101d"); bar4.pack(fill="x", padx=12, pady=(0, 6))
+        self._mk(bar4, "cdf_btn_frontier_templates", lambda: self._open(FRONTIER_TEMPLATE_DIR), "#475569")
+        self._mk(bar4, "cdf_btn_frontier_template_manifest",
+                 lambda: self._open(FRONTIER_TEMPLATE_MANIFEST), "#475569")
+        self._mk(bar4, "cdf_btn_frontier_inputs",
+                 lambda: self._open(FRONTIER_INPUT_DIR, reveal_parent=True), "#475569")
 
         body = tk.Frame(self, bg="#07101d"); body.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         tk.Label(body, text=i18n.t("cdf_summary_title"), bg="#07101d", fg="#e0f2fe",
@@ -270,14 +328,30 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
         for row in man.get("top10", [])[:6]:
             lines.append(f"  {row.get('candidate_id')} score={row.get('frontier_score')} "
                          f"{row.get('description')}")
+        ds = frontier_dataset_artifact_status()
+        lines += [
+            "",
+            i18n.t("cdf_frontier_dataset_title") + ":",
+            f"  {i18n.t('cdf_frontier_template_count')}: {ds['template_count']} "
+            f"({ds['template_dir']})",
+            f"  {i18n.t('cdf_frontier_template_manifest')}: {ds['template_manifest']}",
+            f"  {i18n.t('cdf_frontier_missing_inputs')}: {ds['missing_real_inputs']} "
+            f"(G rejected rows={ds['g_rejected_rows']})",
+            f"  {i18n.t('cdf_frontier_input_dir')}: {ds['input_dir']} "
+            f"(files={ds['input_file_count']})",
+            "  " + i18n.t("cdf_frontier_dataset_note"),
+        ]
         lines += ["", man.get("honesty_warning", "")]
         self.frontier_summary.insert("end", "\n".join(lines))
 
-    def _open(self, path: Path) -> None:
+    def _open(self, path: Path, *, reveal_parent: bool = False) -> None:
         if path.exists():
             webbrowser.open(path.resolve().as_uri())
+        elif reveal_parent and path.parent.exists():
+            messagebox.showinfo(i18n.t("cdf_title"), i18n.t("cdf_frontier_path_missing").format(path=str(path)))
+            webbrowser.open(path.parent.resolve().as_uri())
         else:
-            messagebox.showinfo(i18n.t("cdf_title"), i18n.t("cdf_summary_empty"))
+            messagebox.showinfo(i18n.t("cdf_title"), i18n.t("cdf_frontier_path_missing").format(path=str(path)))
 
     def show_help(self) -> None:
         top = tk.Toplevel(self); top.title(i18n.t("cdf_title")); top.configure(bg="#0b1220"); top.geometry("640x420")
