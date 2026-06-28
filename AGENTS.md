@@ -32,7 +32,7 @@ palabras como "vaccine", "cure", "treatment", "validated", "proven".
 
 | Carpeta / archivo | Por qué NO tocar |
 |---|---|
-| `multiagente_conn/` | Pipeline core estable. Solo agregar cosas NUEVAS opt-in (env vars), nunca modificar comportamiento default. Si agregas algo, debe ser invisible cuando la flag no está activa. |
+| `multiagente_conn/.env` y cualquier secreto | Credenciales VIVAS (API keys, password Gmail). **Nunca** modificar, exponer ni commitear; leer solo en runtime vía `branches/molecular_concept_constructor/key_loader.py`. El **código** de `multiagente_conn/` ya NO es intocable: es editable con cuidado (preferir cambios aditivos/opt-in, no romper el comportamiento por defecto, smoke-test antes de declarar listo). **Solo Claude Code (Opus 4.8) puede MODIFICAR el código de `multiagente_conn/`**; Codex y cualquier otro modelo lo tratan como READ-ONLY (el relay se lo inyecta como regla dura). Cambios grandes, en sesión supervisada. |
 | Archivos `.ots` en `IP_REGISTROS/` | Pruebas blockchain. **Nunca** borrar. |
 | `01_IP_LEGAL/INVENTION_RECORDS/*-signed.pdf` | Registros de invención firmados. Inmutables. |
 | `02_CONFIDENCIAL_TRADE_SECRET/` | Secuencias específicas, IC50, scores. **Nunca** difundir fuera del repo. |

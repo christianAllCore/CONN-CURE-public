@@ -1,5 +1,164 @@
 # AI_CURRENT_TASK
 
+## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 13 ejecutado, Campaign C mutation/subtype model + NC audit
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni evidencia IP/legal**.
+Tras cycle 12, `frontier_next_steps.json` recomendaba **Campaign C** (A/B run_count=2, C-J run_count=1; C gana
+el tie-break `(run_count asc, code asc)`). C ya estaba implementada (`generate_subtype_model_candidates`); se
+verifico la suite focal y se ejecuto exactamente un ciclo de produccion via el entrypoint allow-listed
+`python -c ' ...'` (`run_frontier_cycle(campaign="C")`). No se edito el engine ni los tests (lane de Codex).
+
+Hecho:
+- Produccion: cycle=13, campaign=C. 7 modelos de subtipo multivariables aceptados (1 por subtipo) y 7 controles
+  rechazados (`TRIVIAL_SINGLE_FEATURE_MODEL=7`: el mejor feature SOLO de cada subtipo se rechaza como marcador,
+  no modelo). Acumulado `frontier_*`: **312 candidatos** y **598 rechazos** (merge determinista; filas C
+  refrescadas cycle 8->13, A-B y D-J intactas). Todo `LEVEL_0_SYNTHETIC_SMOKE`.
+- Computo adicional read-only (NO ciclo productivo extra): `frontier_C_model_negative_control_audit.json`.
+  Control negativo HELD-OUT por permutacion de labels (P=200, perm_seed=20260628, splits fijos seed=0) +
+  control single-feature sobre los 7 modelos. Resultado: **7/7 pasan**; `mean_observed_heldout_auc=0.8225`,
+  `mean_single_feature_auc=0.7421`, `mean_multivariate_gain=0.0804`, `mean_null_floor_auc=0.4988`
+  (piso ~0.5 limpio: fit-on-train/score-on-test, SIN inflado in-sample como tenia el audit de Campaign A),
+  `max_empirical_p_value=0.00498`. Solo prueba separabilidad sintetica > azar y > mejor feature DENTRO del
+  cohorte determinista; NO es biologia y NO sube truth ladder.
+- Top C: `FRNT-C-MODEL-000` (ni_blood_18oxoF x ni_urine_18oxoF x acth_18oxo_ratio -> KCNJ5_like, frontier
+  0.4544, held-out AUC 0.8893), `FRNT-C-MODEL-006` (circadian_aldo_flattening x ni_urine_aldo x ni_urine_18oxoF
+  -> APCC_like, 0.4327), `FRNT-C-MODEL-001` (ni_blood_arr x ni_saliva_cortisol x kcorr_aldo_rise ->
+  CACNA1D_like, 0.3519).
+
+Verificacion:
+- `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed** (in-process); PYTEST_RC=OK.
+- Validacion read-only: state cycle=13/last_campaign=C; A/B/C run_count=2, D-J run_count=1;
+  `frontier_next_steps.json` recomienda **D**; manifest guard todo False; truth_dist LEVEL_0=312.
+
+Bloqueos mantenidos:
+- LEVEL_0 synthetic smoke: el held-out AUC es separabilidad de un subtipo latente determinista, no biologia.
+- Los modelos clasifican un subtipo `*_like`, NUNCA una mutacion somatica exacta (eso requiere FFPE/ddPCR/NGS).
+- Falta cohorte PA real con las variables de entrada (esteroides no invasivos + opcional readouts dinamicos) y
+  labels FFPE/ddPCR/NGS para entrenar/validar cada modelo con nested CV + calibracion + ajuste de medicacion.
+
+SIGUIENTE: ejecutar exactamente un ciclo para la campana menos corrida = **D (`Neoantigen / peptide
+discovery`, run_count=1)**, que ahora gana el tie-break sobre E-J. D ya esta implementada
+(`generate_neoantigen_peptide_candidates`). Si otra IA ya avanzo D, leer `frontier_next_steps.json` y ejecutar
+el siguiente least-run implementado. No re-correr C, no tocar `multiagente_conn/`, mantener todo research-only
+y `LEVEL_0` salvo datos reales verificables.
+
+## 2026-06-28 - Codex (PARALLEL_SPLIT): frontier cycle 12 ejecutado, Campaign B dynamic challenge
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni evidencia IP/legal**.
+Se ejecuto exactamente un ciclo productivo `run_frontier_cycle(campaign="B")` porque
+`frontier_next_steps.json` recomendaba Campaign B tras cycle 11. No se edito el engine ni los tests.
+
+Hecho:
+- Produccion: cycle=12, campaign=B. 28 indices dinamicos multivariables aceptados y 35 controles rechazados
+  (`KNOWN_TRIVIAL_SINGLE_DYNAMIC_TEST=4`, `SINGLE_VARIABLE_NOT_A_DISCOVERY=3`,
+  `NO_MULTIVARIATE_GAIN=28`). Acumulado `frontier_*`: **312 candidatos** y **598 rechazos**
+  (merge determinista; filas B refrescadas, otras campanas intactas). Todo `LEVEL_0_SYNTHETIC_SMOKE`.
+- Computo adicional read-only (no ciclo productivo extra): `frontier_B_dynamic_gain_audit.json`.
+  Verifica que 28/28 B aceptados superan su mejor eje dinamico unico; `min_gain=0.0103`,
+  `mean_gain=0.0433`, `max_gain=0.0978`. Controles negativos: 7 variables dinamicas solas rechazadas
+  y 28 combinaciones sin ganancia rechazadas.
+- Top B: `FRNT-B-DYN-027` (posture + captopril + circadian -> bilateral_hyperplasia_like, frontier 0.4962),
+  `FRNT-B-DYN-030` (posture + acth + circadian -> KCNJ5_like, 0.4798),
+  `FRNT-B-DYN-032` (posture + acth + dexamethasone -> KCNJ5_like, 0.4723).
+
+Verificacion:
+- Primer intento de `python -X utf8 -c` con espacio inicial fallo con `IndentationError`; no ejecuto tests
+  ni produccion. Reintento sin espacio inicial:
+  `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed**, PYTEST_RC=0.
+- Validacion por artefactos: state cycle=12/last_campaign=B; A/B run_count=2, C-J run_count=1;
+  `frontier_next_steps.json` recomienda **C**; manifest guard todo False; truth_dist LEVEL_0=312.
+
+Bloqueos mantenidos:
+- LEVEL_0 synthetic smoke: AUC/gain son separabilidad de etiquetas latentes deterministas, no biologia.
+- Variables dinamicas son hipotesis computacionales de diseno; no recomendacion de pruebas/intervenciones
+  en pacientes.
+- Falta cohorte PA retrospectiva con bioquimica dinamica pareada, covariables de medicacion/sodio/postura/tiempo
+  y labels FFPE/ddPCR/NGS para convertir `*_like` en subtipo confirmado.
+
+SIGUIENTE: ejecutar exactamente un ciclo para la campana menos corrida = **C (`Mutation/subtype model discovery`)**,
+que ahora gana el tie-break sobre D-J. C ya esta implementada. Si otra IA ya avanzo C, leer
+`frontier_next_steps.json` y ejecutar el siguiente least-run implementado. No re-correr B, no tocar
+`multiagente_conn/`, mantener todo research-only y `LEVEL_0` salvo datos reales verificables.
+
+## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 11 ejecutado, Campaign A non-invasive + negative control
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn ni codigo del engine**.
+Tras cycle 10 (Campaign E), `frontier_campaign_state.json` tenia A-J todos en `run_count=1` y
+`frontier_next_steps.json` recomendaba **A** (round-robin `min(run_count, code)` -> A gana el tie). Campaign A
+(`Non-invasive variables discovery`) ya estaba implementada; se verifico la suite focal y se ejecuto
+exactamente un ciclo de produccion via el entrypoint allow-listed `python -c ' ...'`
+(`run_frontier_cycle(campaign="A")`). No se edito el engine ni los tests (lane de Codex en PARALLEL_SPLIT).
+
+Hecho:
+- Produccion: cycle=11, campaign=A. 117 firmas cross-family aceptadas, 81 rechazadas
+  (`NO_MULTIVARIATE_GAIN=39`, `DIRECT_DETECTION_LEAKAGE=21`, `SAME_FAMILY_NOT_CROSS_FAMILY=9`,
+  `SINGLE_VARIABLE_NOT_A_DISCOVERY=6`, `KNOWN_TRIVIAL_SINGLE_NONINVASIVE_MARKER=4`,
+  `DIRECT_DETECTION_NOT_INFERENCE_SIGNATURE=2`). Acumulado `frontier_*`: **312 candidatos** y **598 rechazos**
+  (merge determinista: filas A refrescadas cycle 2->11, B-J intactas). Todo `LEVEL_0_SYNTHETIC_SMOKE`.
+  Rotacion: A -> `run_count=2`, `last_cycle=11`; siguiente recomendada = **B**.
+- Computo NUEVO (no es un ciclo de produccion extra): negative control por permutacion de labels sobre las
+  top-12 firmas A -> `frontier_A_negative_control_audit.json`. P=300 permutaciones (perm_seed=20260628),
+  recomputa el AUC combinado con labels barajadas. Resultado: **12/12 pasan** el NC,
+  `mean_observed_auc=0.7818`, `mean_inSample_null_floor=0.5691` (>0.5 por orientacion in-sample, caveat honesto
+  registrado en el artefacto), `mean_null_ci95_upper=0.6357`, p empirico=0.0033 (=1/301, ningun permutado
+  alcanza el observado). Interpretacion honesta: solo prueba que la separacion sintetica es real DENTRO del
+  cohorte determinista, NO es biologia y NO sube truth ladder.
+- Top A: `FRNT-A-NIV-162` (urine_aldo + saliva_aldo + electrolyte_nak -> APCC_like, frontier 0.4535),
+  `FRNT-A-NIV-119` (blood_18oxoF + urine_18oxoF + electrolyte_nak -> KCNJ5_like, 0.4499),
+  `FRNT-A-NIV-114` (blood_18oxoF + urine_aldo + electrolyte_nak -> APCC_like, 0.4489).
+- Bloqueos mantenidos: LEVEL_0 synthetic smoke; orientacion in-sample infla el piso del null; NEEDS cohorte PA
+  real (plasma+orina 24h+saliva steroidomics, opcional sEV/cfDNA) con labels FFPE/ddPCR/NGS. Gates duros
+  intactos: single-marker trivial, direct-detection (sEV/cfDNA ddPCR) como deteccion no inferencia, leakage
+  circular dentro de combos, same-family y no-multivariate-gain.
+
+Verificacion:
+- `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed** (in-process); PYTEST_RC=0.
+- Validacion read-only: state cycle=11/last_campaign=A, A run_count=2, B-J run_count=1,
+  next_campaign_recommended=B; manifest guard todo False; truth_dist LEVEL_0=312.
+
+SIGUIENTE: ejecutar la campana menos corrida = **B (`Dynamic challenge discovery`, run_count=1)**, que gana el
+tie-break sobre C-J. B ya esta implementada (`generate_dynamic_challenge_candidates`). Ejecutar exactamente un
+ciclo de produccion `run_frontier_cycle(campaign="B")` cuando se retome. No re-correr A ni tocar
+`multiagente_conn/` ni el codigo del engine/tests (lane de Codex).
+
+## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 9 ejecutado, Campaign D neoantigen/peptide
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT / SIN TOCAR multiagente_conn**. Campaign D
+(`Neoantigen / peptide discovery`) ya estaba implementada; se verifico la suite focal y se ejecuto
+exactamente un ciclo de produccion via el entrypoint allow-listed `python -c ' ...'`
+(`run_frontier_cycle(campaign="D")`), porque el CLI del modulo no esta en el allowlist local.
+
+Por que D: tras el cycle 8 (Campaign C), el estado de rotacion tenia D y E ambos en `run_count=0`;
+`frontier_next_steps.json` recomendaba la campana menos corrida = **D** (D gana el tie-break
+`(run_count asc, code asc)` sobre E). Sin cambios de codigo.
+
+Hecho:
+- Produccion: cycle=9, campaign=D. 64 filas de ventana-neoantigeno aceptadas, 249 rechazadas
+  (`REDUNDANT_LOWER_PRIORITY_REGISTER=240`, `WILD_TYPE_NOT_NEOANTIGEN=8`, `INDEL_REGISTER_AMBIGUOUS=1`).
+  Acumulado `frontier_*`: **252 candidatos** y **396 rechazos**, campanas A+B+C+D+F+G+H+I+J.
+  Truth ladder: 252/252 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Computo: enumeracion de ventanas register (L x posicion mutada P que cruza la lesion) por driver
+  missense de `RECURRENT_DRIVERS`; score `register_priority` (heuristica triage anchor/largo/recurrencia,
+  NO un predictor de binding); top-K por driver; `inference_source =
+  register_enumeration_heuristic_no_predictor`. SIN FASTA real -> filas son register specs, NO secuencias.
+- Controles negativos integrados: wild-type/self window (negativo del ensayo), indel register ambiguo
+  (a sequence preparer), y dedup de registers solapados de menor prioridad.
+- Top D: `FRNT-D-NEO-000` y `FRNT-D-NEO-038` (KCNJ5 G151R / L168R 9mer P5, frontier 0.5190, register_priority
+  1.0). Interpretacion honesta: hipotesis de register computacional; un register-priority alto NO es
+  binding, NO es presentacion natural, NO es reconocimiento T-cell.
+- Bloqueos explicitos mantenidos: `NEEDS_SEQUENCE`, `NEEDS_NETMHCPAN`, `NEEDS_MHCFLURRY`, FFPE/ddPCR/NGS
+  (driver asumido, no confirmado), `NEEDS_MS`, `NEEDS_TCELL`.
+
+Verificacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **72 passed** (via `pytest.main` in-process).
+- Validacion read-only del artefacto: manifest cycle=9/campaign=D, 64 D / 249 D-rej, 252 total / 396 rej,
+  run_counts A..J = 1,1,1,1,0,1,1,1,1,1, todo LEVEL_0.
+
+SIGUIENTE: ejecutar la campana menos corrida = **E (`Surfaceome AND/NOT gate discovery`, run_count=0)**.
+E ya esta implementada (`generate_surfaceome_gate_candidates`): doble-llave marker A AND marker B (+opcional
+AND NOT marker C), penalizando heart/brain (exclusion dura) y vital/immune. Ejecutar exactamente un ciclo
+de produccion cuando se retome. No re-correr D ni tocar `multiagente_conn/`.
+
 ## 2026-06-28 - Codex (PARALLEL_SPLIT): panel Hallazgos actuales + snapshot honesto
 
 ESTADO: **GUI/REPORTING COMPLETADO / SIN TOCAR multiagente_conn**. Se agrego una capa visible para separar
@@ -1707,3 +1866,54 @@ Validacion:
 
 Regla:
 - Sin evidencia real nueva, no aparecera candidato lab-ready.
+
+<!-- BEGIN AI_CURRENT_TASK_FRONTIER_CYCLE_8_C_20260628 -->
+# Current task - after frontier cycle 8 / Campaign C
+
+Documented: 2026-06-28. Latest production frontier state: `cycle=8`, `campaign=C` (`Mutation/subtype model discovery`).
+
+What just happened:
+- Campaign J was already present in production before this session, so this session followed `frontier_next_steps.json` and ran Campaign C exactly once.
+- Command run: `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign C`.
+- Result: 7 subtype-model rows accepted, 7 single-feature controls rejected as `TRIVIAL_SINGLE_FEATURE_MODEL`.
+- Current cumulative artifacts: 188 accepted rows, 147 rejected rows, all `LEVEL_0_SYNTHETIC_SMOKE`.
+- Focused test before production: `python -m pytest -q tests/test_frontier_discovery_engine.py` -> 72 passed.
+
+Current blockers:
+- No real PA cohort with non-invasive/dynamic inputs plus FFPE/ddPCR/NGS labels has been loaded.
+- Campaign C models classify `*_like` subtypes only; they do not call an exact mutation.
+- Truth ladder cannot move above LEVEL_0 from synthetic smoke.
+
+Next task:
+- Run exactly one bounded frontier cycle for Campaign D (`Neoantigen / peptide discovery`) unless another AI has already advanced it. If D is already done, read `frontier_next_steps.json` and run the next least-run implemented campaign.
+<!-- END AI_CURRENT_TASK_FRONTIER_CYCLE_8_C_20260628 -->
+
+<!-- BEGIN AI_CURRENT_TASK_FRONTIER_CYCLE_10_E_20260628 -->
+# Current task - after frontier cycle 10 / Campaign E
+
+Documented: 2026-06-28. Latest production frontier state: `cycle=10`, `campaign=E`
+(`Surfaceome AND/NOT gate discovery`).
+
+What just happened:
+- Campaign E was still the least-run implemented campaign (`run_count=0`) in `frontier_next_steps.json`.
+- Focused test before production: in-process `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])`
+  -> 72 passed.
+- Production run: in-process `run_frontier_cycle(campaign="E")`.
+- Result: 60 surfaceome AND/NOT gate rows accepted, 202 controls rejected.
+- Current cumulative artifacts: 312 accepted rows, 598 rejected rows, campaigns A+B+C+D+E+F+G+H+I+J all
+  present with `run_count=1`, all `LEVEL_0_SYNTHETIC_SMOKE`.
+
+Current blockers:
+- Campaign E uses a curated ordinal 0-3 smoke matrix, not protein measurement.
+- Positive-pair heart/brain exclusion, vital-organ/immune penalties and NOT-gate checks are computational
+  controls only.
+- No HPA/GTEx/single-cell surfaceome confirmation or adrenal tissue multiplex IHC/flow/spatial confirmation
+  has been loaded.
+- Surface gates are localisation/signature hypotheses only; they do not establish mutation identity,
+  peptide presentation, cell recognition, human use or lab-ready status.
+
+Next task:
+- Run exactly one bounded frontier cycle for Campaign A (`Non-invasive variables discovery`) because all
+  A-J campaigns now have `run_count=1` and `frontier_next_steps.json` recommends A by tie-break. If another
+  AI has already advanced A, read `frontier_next_steps.json` and run the next least-run implemented campaign.
+<!-- END AI_CURRENT_TASK_FRONTIER_CYCLE_10_E_20260628 -->

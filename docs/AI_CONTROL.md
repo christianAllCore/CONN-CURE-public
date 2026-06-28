@@ -216,7 +216,7 @@ Detenerse solo si:
 
 No tocar sin permiso explícito:
 
-- `multiagente_conn/`
+- `multiagente_conn/.env` y secretos (API keys / password): nadie los toca/expone/commitea. El **código** de `multiagente_conn/` es editable con cuidado (aditivo, no romper default, smoke-test) pero **solo por Claude Code Opus 4.8**; Codex y otros modelos = READ-ONLY.
 - Carpetas confidenciales (`02_CONFIDENCIAL_TRADE_SECRET/`)
 - Archivos `.ots`
 - PDFs firmados (`01_IP_LEGAL/INVENTION_RECORDS/*-signed.pdf`)

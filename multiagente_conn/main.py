@@ -246,6 +246,7 @@ def cargar_agentes():
     from agents.agent13_qmmm import AgenteQMMM
     from agents.agent14_tcr_repertoire import AgenteTCR
     from agents.agent15_laboratorio_virtual import AgenteLabVirtual
+    from agents.agent16_real_data import AgenteDatosReales
 
     return {
         1:  AgenteLiteratura,
@@ -263,6 +264,7 @@ def cargar_agentes():
         13: AgenteQMMM,               # Selectividad molecular QM/MM semiempírico
         14: AgenteTCR,                # Repertorio TCR — cobertura poblacional inmune
         15: AgenteLabVirtual,         # Laboratorio Virtual — docking + MD + ImmSim + Blueprint
+        16: AgenteDatosReales,        # Datos Reales (ChEMBL + GEO) — OPT-IN (PHASE 2)
     }
 
 
@@ -363,6 +365,11 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
     # Orden: 1,2,3,4 → [5,6,7 paralelo] → 11(Red Teamer) → 12(PBPK) → 13(QM/MM) → 14(TCR)
     #        → 15(Lab Virtual — docking+MD+ImmSim+Blueprint) → 8(Director) → 9,10
     agentes_a_ejecutar = [agente_solo] if agente_solo else [1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 8, 9, 10]
+
+    # Agente 16 (Datos Reales, ChEMBL+GEO) es OPT-IN: NO cambia el ciclo por defecto.
+    # Se activa con CONN_ENABLE_REAL_DATA_AGENT=1, o invocándolo directo con --agente 16.
+    if (not agente_solo) and os.environ.get("CONN_ENABLE_REAL_DATA_AGENT"):
+        agentes_a_ejecutar.append(16)
 
     # Rastrear qué agentes ya fueron despachados por el bloque paralelo
     _ya_en_paralelo: set = set()
@@ -508,6 +515,10 @@ hipotesis del ciclo anterior, en encontrar evidencia adicional o contradictoria.
                     ciclo=ciclo,
                 )
                 ctx["lab_virtual"] = resultado[:30000] if resultado else ""
+
+            elif num_agente == 16:
+                resultado = agente.ejecutar()
+                ctx["datos_reales"] = resultado[:6000] if resultado else ""
 
             elif num_agente == 8:
                 ctx["director"] = ""   # se sobreescribe al final del bloque

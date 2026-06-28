@@ -81,6 +81,7 @@ branches/immunopeptidomics_atlas/reports/
 
 # IDEs y herramientas de IA
 .vscode/
+.vs/
 .idea/
 *.swo
 .claude/

@@ -33,7 +33,7 @@ Además de todo lo que dice `AGENTS.md`:
 
 ## Durante el trabajo
 
-- Si el usuario te pide cambiar GUI: trabaja en `gui/`. NO toques `multiagente_conn/`.
+- Si el usuario te pide cambiar GUI: trabaja en `gui/`. `multiagente_conn/` es editable con cuidado (aditivo/opt-in, no romper el comportamiento por defecto, smoke-test); lo único intocable son los **secretos** de `multiagente_conn/.env` (nunca modificar/exponer/commitear).
 - Si agregas nueva pestaña o panel: usa el patrón `EtapaWrapper` +
   i18n (ver `gui/etapa_wrapper.py`, `gui/i18n.py`). Cada string nuevo
   debe estar en i18n.py ES + EN, y el panel debe tener `apply_lang()`.

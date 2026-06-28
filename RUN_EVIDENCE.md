@@ -1066,3 +1066,737 @@ Read-only artifact check:
 # reject_reason_breakdown={'REDUNDANT_WITH_ENGINE_GATE': 2}, all LEVEL_0
 ```
 <!-- END FRONTIER_CYCLE_20260627_221702_I -->
+
+<!-- BEGIN FRONTIER_CYCLE_8_C_20260628 -->
+# Frontier discovery cycle 8 - Campaign C: Mutation/subtype model discovery
+
+> Engine timestamp: 2026-06-27 23:20 local time. Documented: 2026-06-28. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign C`.
+> Campaign chosen for this bounded cycle: **C - Mutation/subtype model discovery**.
+
+## Why Campaign C
+
+Campaign J was already implemented and present in production artifacts before this session (`cycle=7`, `campaign=J`). The current `frontier_next_steps.json` recommended the least-run implemented campaign C. No code changes were needed for C; this cycle computed new production artifacts by running C once.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Inputs are deterministic synthetic-smoke feature matrices from the Campaign C generator: non-invasive steroid variables plus dynamic challenge readouts. Direct molecular readouts are excluded from the model feature pool to avoid circular leakage.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- For each of 7 `*_like` subtypes, the engine ranked individual features, searched multivariate 2- and 3-feature transparent discriminants, and evaluated repeated held-out random 50/50 splits.
+- Negative controls: each subtype emits an explicit single-feature rejection as `TRIVIAL_SINGLE_FEATURE_MODEL`; a promoted model must beat the best single feature, clear the synthetic signal floor, and remain split-stable.
+- Frontier formula: `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10*synthetic_penalty`.
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`; planning or synthetic held-out AUC is not biological evidence.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 188 cumulative candidates |
+| `frontier_rejected_candidates.csv` | 147 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 188 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 8 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+
+Cycle C counts:
+- Generated: 14
+- Accepted subtype-model rows: 7
+- Rejected rows: 7
+- Rejection reason: `TRIVIAL_SINGLE_FEATURE_MODEL=7`
+- Cumulative accepted rows: 188
+- Cumulative rejected rows: 147
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=188`, all higher levels 0.
+
+## Promoted computational model rows
+
+All promoted rows are research-only subtype-model hypotheses, not exact mutation calls.
+
+| Rank | Candidate | Model package | Frontier score | Evidence AUC | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-C-MODEL-000` | `ni_blood_18oxoF x ni_urine_18oxoF x acth_18oxo_ratio -> KCNJ5_like` | 0.4544 | 0.8893 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-C-MODEL-006` | `circadian_aldo_flattening x ni_urine_aldo x ni_urine_18oxoF -> APCC_like` | 0.4327 | 0.7834 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-C-MODEL-001` | `ni_blood_arr x ni_saliva_cortisol x kcorr_aldo_rise -> CACNA1D_like` | 0.3519 | 0.7743 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-C-MODEL-004` | `captopril_suppression_pct x saline_suppression_pct x ni_blood_hybrid_index -> APA_unilateral_like` | 0.3455 | 0.8394 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-C-MODEL-002` | `kcorr_aldo_rise x circadian_aldo_flattening x saline_suppression_pct -> ATP1A1_ATP2B3_like` | 0.3402 | 0.8486 | LEVEL_0_SYNTHETIC_SMOKE |
+| 6 | `FRNT-C-MODEL-005` | `posture_aldo_delta x captopril_suppression_pct x saline_suppression_pct -> bilateral_hyperplasia_like` | 0.3197 | 0.8722 | LEVEL_0_SYNTHETIC_SMOKE |
+| 7 | `FRNT-C-MODEL-003` | `saline_suppression_pct x circadian_aldo_flattening x ni_saliva_cortisol -> CTNNB1_like` | 0.3107 | 0.7503 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The new result is a computed multivariate subtype-model batch, not a literature summary.
+- Each accepted row fuses at least 3 features, reports held-out split AUC, single-feature negative-control logic, provenance, scoring formula, blocker text, output path and next gate in `frontier_discovery_candidates.csv`.
+
+Blockers:
+- No real labelled PA cohort was loaded; model AUCs are held-out on synthetic smoke only.
+- Real subtype-model work needs FFPE/ddPCR/NGS labels, nested CV, probability calibration, and medication/collection-time adjustment.
+- These rows classify `*_like` subtypes only. They do not assert an exact patient mutation.
+
+Next validation gate:
+- Use the Campaign G templates to populate a real PA cohort with non-invasive steroids, optional dynamic readouts, and FFPE/ddPCR/NGS subtype labels.
+- Rerun C only after schema/linkage checks pass, then compare each multivariate model against its best single-feature control under nested CV and calibration.
+
+## Verification
+
+Focused tests before the production cycle:
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 72 passed
+```
+
+Production cycle:
+
+```powershell
+python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign C
+# cycle=8 campaign=C accepted=7 rejected=7 total_candidates=188
+```
+
+Read-only artifact validation:
+
+```powershell
+# manifest cycle=8/campaign=C, 7 C rows, 7 C rejects, 188 total candidates,
+# 147 total rejected rows, reject_reason_breakdown={'TRIVIAL_SINGLE_FEATURE_MODEL': 7}, all LEVEL_0
+```
+<!-- END FRONTIER_CYCLE_8_C_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_9_D_20260628 -->
+# Frontier discovery cycle 9 - Campaign D: Neoantigen / peptide discovery
+
+> Engine timestamp: 2026-06-28 02:19 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign D`
+> (invoked through the allow-listed `python -c '...'` entry point `run_frontier_cycle(campaign="D")`;
+> the module CLI itself is not on the local permission allowlist).
+> Campaign chosen for this bounded cycle: **D - Neoantigen / peptide discovery**.
+
+## Why Campaign D
+
+After cycle 8 (Campaign C) the rotation state had `D` and `E` both at `run_count=0`; `frontier_next_steps.json` recommended the least-run implemented campaign **D** (D wins the `(run_count asc, code asc)` tie-break over E). No engine code changes were needed — Campaign D was already implemented (`generate_neoantigen_peptide_candidates`). This cycle computed new production artifacts by running D once.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py` (`generate_neoantigen_peptide_candidates`).
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py` (`assess_truth(synthetic_smoke=True, mutation_status="ASSUMED_MUTATION", sequence_status="MISSING_SEQUENCE", kind="neoantigen")`).
+- Driver hotspot list: `RECURRENT_DRIVERS` (KCNJ5 G151R / L168R, CACNA1D, ATP1A1, ATP2B3, CTNNB1, plus in-frame indel and well/under-characterised flags). **No UniProt FASTA was loaded — no peptide residue sequence is fabricated**; rows are *register specifications* (length + the mutated residue's position), not sequences.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- For each missense driver, enumerate every mutation-spanning 8-11mer register window (length L x mutated-position P that actually spans the lesion), score with `register_priority` (anchor/length/recurrence triage heuristic), keep the top-K registers per driver, red-team the rest.
+- `inference_source = register_enumeration_heuristic_no_predictor` — explicitly NOT a NetMHCpan/MHCflurry binding prediction.
+- Frontier formula: `frontier_score = 0.30*novelty + 0.30*evidence(register_priority) + 0.20*testability - safety_penalty - 0.10` (synthetic penalty), clipped to [0,1].
+- Negative controls / off-target logic (built into the generator, emitted as rejected rows):
+  - `WILD_TYPE_NOT_NEOANTIGEN` (8) — the matched germline/self window per driver is the assay's negative control, never a neoantigen.
+  - `INDEL_REGISTER_AMBIGUOUS` (1) — in-frame indel drivers have an ambiguous register/junction; routed to the sequence preparer, not register enumeration.
+  - `REDUNDANT_LOWER_PRIORITY_REGISTER` (240) — lower-priority overlapping registers covering the same lesion are de-duplicated against the top-K.
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`. A register-priority triage is not biology, not a binder, not natural presentation.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 252 cumulative candidates (64 are Campaign D) |
+| `frontier_rejected_candidates.csv` | 396 cumulative rejected rows (249 are Campaign D) |
+| `frontier_experiment_matrix.csv` | 252 experiment-gate rows (64 are Campaign D) |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 9 manifest |
+| `frontier_next_steps.json` | next campaign (E) / blockers |
+| `frontier_campaign_state.json` | rotation state (D run_count=1) |
+
+Cycle D counts:
+- Generated: 313 (64 accepted + 249 rejected).
+- Accepted neoantigen register-window rows: 64.
+- Rejected rows: 249 — `REDUNDANT_LOWER_PRIORITY_REGISTER=240`, `WILD_TYPE_NOT_NEOANTIGEN=8`, `INDEL_REGISTER_AMBIGUOUS=1`.
+- Cumulative accepted rows: 252. Cumulative rejected rows: 396.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=252`, all higher levels 0.
+
+## Promoted computational neoantigen-window rows
+
+All promoted rows are research-only mutation-spanning *register hypotheses*, not peptide sequences, not presented epitopes, not T-cell antigens.
+
+| Rank | Candidate | Register window | Frontier score | Evidence (register_priority) |
+|---:|---|---|---:|---:|
+| 1 | `FRNT-D-NEO-000` | KCNJ5 G151R [9mer, P5 tcr_contact_facing] | 0.5190 | 1.0000 |
+| 2 | `FRNT-D-NEO-038` | KCNJ5 L168R [9mer, P5 tcr_contact_facing] | 0.5190 | 1.0000 |
+| 3 | `FRNT-D-NEO-006` | KCNJ5 G151R [10mer, P6 tcr_contact_facing] | 0.5087 | 0.9711 |
+| 4 | `FRNT-D-NEO-044` | KCNJ5 L168R [10mer, P6 tcr_contact_facing] | 0.5087 | 0.9711 |
+| 5 | `FRNT-D-NEO-001` | KCNJ5 G151R [9mer, P4 tcr_contact_facing] | 0.5008 | 0.9892 |
+| 6 | `FRNT-D-NEO-002` | KCNJ5 G151R [9mer, P6 tcr_contact_facing] | 0.5008 | 0.9892 |
+| 7 | `FRNT-D-NEO-039` | KCNJ5 L168R [9mer, P4 tcr_contact_facing] | 0.5008 | 0.9892 |
+| 8 | `FRNT-D-NEO-040` | KCNJ5 L168R [9mer, P6 tcr_contact_facing] | 0.5008 | 0.9892 |
+
+Novelty rationale:
+- The new result is a computed, de-duplicated, ranked register-window batch with explicit wild-type/self and ambiguous-register negative controls — not a literature summary and not a copied epitope list.
+- Each accepted row carries provenance, `inference_source`, scoring formula, `output_path`, `why_not_trivial`, `why_it_may_fail`, `next_experiment`, `kill_criterion` and a paired `frontier_experiment_matrix.csv` gate (hypothesis / sample / assay / positive+negative control / cost tier / truth-ladder upgrade path).
+
+Blockers (kept explicit, never silently resolved):
+- `NEEDS_SEQUENCE` — no real UniProt FASTA for KCNJ5/CACNA1D/ATP1A1/ATP2B3/CTNNB1; windows are register specs only, the actual 8-11mer residues are unknown.
+- `register_priority` is a transparent anchor/length/recurrence triage, **not** a NetMHCpan-4.1/MHCflurry-2.x binding prediction (`NEEDS_NETMHCPAN`, `NEEDS_MHCFLURRY`).
+- The recurrent driver is ASSUMED, not patient-confirmed (`NEEDS_FFPE/ddPCR/NGS`).
+- Predicted binding != natural presentation (`NEEDS_MS` immunopeptidomics on APA tissue) != T-cell recognition (`NEEDS_TCELL` ELISpot/tetramer).
+
+Next validation gate:
+- Supply the real UniProt FASTA -> `apa_neoantigen_sequence_and_prediction_preparer.py` emits the actual L-mer for each register P and queues NetMHCpan-4.1 + MHCflurry-2.x over patient/population HLA supertypes, then BLAST vs the human proteome; MS-immunopeptidomics on APA tissue is required before any natural-presentation claim, and a T-cell assay before any recognition claim.
+
+## Verification
+
+Focused tests before the production cycle (run in-process via `pytest.main`):
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 72 passed in 25.43s
+```
+
+Production cycle:
+
+```powershell
+python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign D
+# cycle=9 campaign=D accepted=64 rejected=249 total_candidates=252
+```
+
+Read-only artifact validation:
+
+```text
+# manifest cycle=9 / campaign=D, 64 D candidate rows, 249 D rejected rows,
+# 252 total candidates, 396 total rejected rows,
+# reject_reason_breakdown={'WILD_TYPE_NOT_NEOANTIGEN':8,'REDUNDANT_LOWER_PRIORITY_REGISTER':240,'INDEL_REGISTER_AMBIGUOUS':1},
+# truth_ladder_distribution all LEVEL_0_SYNTHETIC_SMOKE=252; run_counts A..J = 1,1,1,1,0,1,1,1,1,1;
+# next_campaign_recommended = E (Surfaceome AND/NOT gate discovery)
+```
+<!-- END FRONTIER_CYCLE_9_D_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_10_E_20260628 -->
+# Frontier discovery cycle 10 - Campaign E: Surfaceome AND/NOT gate discovery
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the in-process entry point:
+> `run_frontier_cycle(campaign="E")`.
+> Campaign chosen for this bounded cycle: **E - Surfaceome AND/NOT gate discovery**.
+
+## Why Campaign E
+
+After cycle 9, `frontier_next_steps.json` recommended Campaign E and
+`frontier_campaign_state.json` showed E at `run_count=0`. Campaign E was already implemented
+(`generate_surfaceome_gate_candidates`), so no engine code change was needed. This cycle computed the
+missing production E artifacts once and stopped.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_surfaceome_gate_candidates`.
+- Input matrix: `SURFACE_MARKERS`, a curated ordinal 0-3 smoke matrix inside the tool, not measured protein.
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Enumerated double-key positive pairs from surface-accessible markers: marker A AND marker B.
+- Added optional NOT markers from context/exclusion markers where useful.
+- Required the positive pair itself to pass heart and brain hard exclusions; a NOT marker was not allowed to
+  rescue a heart/brain-positive pair.
+- Penalized residual normal adrenal, kidney, liver, vascular, gonad and immune background.
+- Rejected single-marker, intracellular-only, duplicate, no-gain, normal-adrenal-background, hard-exclusion
+  and high-background controls.
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence + 0.20*testability - safety_penalty - 0.10`.
+- Evidence combines disease/adrenal contrast, surface accessibility and normal-organ exclusion.
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (60 are Campaign E) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (202 are Campaign E) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 10 manifest |
+| `frontier_next_steps.json` | next campaign A |
+| `frontier_campaign_state.json` | all A-J run_count=1 |
+
+Cycle E counts:
+- Accepted surfaceome gate rows: 60.
+- Rejected controls: 202.
+- E rejection reasons:
+  `DUPLICATE_GATE_LOGIC=144`, `NO_AND_GAIN_OVER_BEST_SINGLE=20`,
+  `HIGH_IMMUNE_VITAL_BACKGROUND=12`, `SINGLE_MARKER_NOT_AND_GATE=9`,
+  `HEART_BRAIN_POSITIVE_INTERSECTION_FAIL=8`, `INTRACELLULAR_ONLY_SURFACE_KEY=5`,
+  `NORMAL_ADRENAL_BACKGROUND_TOO_HIGH=4`.
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational surface-gate rows
+
+All promoted rows are research-only localisation/signature hypotheses, not measured protein, not selective
+delivery, not human use.
+
+| Rank | Candidate | Gate | Frontier score | Evidence score | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-E-SURF-113` | `GNRHR AND MC2R AND NOT PTPRC` | 0.4137 | 0.8205 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-E-SURF-115` | `GNRHR AND MC2R AND NOT ALB` | 0.4117 | 0.8235 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-E-SURF-114` | `GNRHR AND MC2R AND NOT PECAM1` | 0.4094 | 0.8190 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-E-SURF-085` | `CXCR4 AND LHCGR AND NOT PTPRC` | 0.4084 | 0.8285 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-E-SURF-081` | `LHCGR AND MC2R AND NOT PTPRC` | 0.4067 | 0.8192 | LEVEL_0_SYNTHETIC_SMOKE |
+| 6 | `FRNT-E-SURF-087` | `CXCR4 AND LHCGR AND NOT ALB` | 0.4064 | 0.8315 | LEVEL_0_SYNTHETIC_SMOKE |
+| 7 | `FRNT-E-SURF-083` | `LHCGR AND MC2R AND NOT ALB` | 0.4046 | 0.8222 | LEVEL_0_SYNTHETIC_SMOKE |
+| 8 | `FRNT-E-SURF-086` | `CXCR4 AND LHCGR AND NOT PECAM1` | 0.4041 | 0.8270 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The result is a computed combinatorial AND/NOT surface-gate batch over a curated matrix, not a literature
+  summary and not a single-marker list.
+- Each accepted row includes provenance, score components, AND/NOT logic, output path, negative-control
+  logic, blockers, kill criterion and a paired experiment-matrix row.
+
+Negative controls / off-target checks:
+- Single markers and intracellular/context-only markers are explicitly rejected.
+- Positive pairs with heart or brain intersection above threshold are rejected before any NOT gate is applied.
+- Normal adrenal background, vital-organ/immune residual background, duplicate logic and no AND-gain gates are
+  rejected as controls.
+
+Blockers:
+- The matrix is curated ordinal smoke only; it is not protein measurement or co-expression in tissue.
+- Real HPA/GTEx/single-cell/surfaceome confirmation is missing.
+- APA FFPE or tissue microarray multiplex IHC/flow/spatial confirmation is missing.
+- Surface gates do not prove mutation identity, peptide presentation, cell recognition or selective delivery.
+
+Next validation gate:
+- Replace the curated matrix with real surfaceome/protein evidence from HPA/GTEx/single-cell references and
+  adrenal tissue IHC/flow/spatial panels across APA, adjacent adrenal and normal-organ controls.
+- Kill any gate if positive AND co-expression appears in heart/brain, if normal adrenal/vital/immune background
+  removes APA separation, or if the NOT marker removes the APA signal.
+
+## Verification
+
+Focused tests before the production cycle (run in-process via `pytest.main`):
+
+```powershell
+python -c " #
+import pytest
+raise SystemExit(pytest.main(['-q', 'tests/test_frontier_discovery_engine.py']))
+"
+# 72 passed in 27.32s
+```
+
+Production cycle:
+
+```powershell
+python -c " #
+from branches.molecular_concept_constructor.frontier_discovery_engine import run_frontier_cycle
+man = run_frontier_cycle(campaign='E')
+print('cycle', man['cycle'], 'campaign', man['campaign_chosen'], ...)
+"
+# cycle 10 campaign E accepted 60 rejected 202 total_candidates 312 total_rejected 598
+```
+
+Read-only artifact validation:
+
+```text
+# manifest cycle=10 / campaign=E, 60 E candidate rows, 202 E rejected rows,
+# 312 total candidates, 598 total rejected rows,
+# truth_ladder_distribution all LEVEL_0_SYNTHETIC_SMOKE=312;
+# run_counts A..J = 1 each; next_campaign_recommended = A.
+```
+<!-- END FRONTIER_CYCLE_10_E_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_11_A_20260628 -->
+# Frontier discovery cycle 11 - Campaign A: Non-invasive variables discovery (+ permutation negative control)
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the allow-listed in-process entry point:
+> `run_frontier_cycle(campaign="A")`. No engine/test code was modified (Codex's lane in PARALLEL_SPLIT);
+> `multiagente_conn/` untouched. One additional read-only analysis artifact (label-permutation negative
+> control) was computed from the freshly generated Campaign A table — this is NOT an extra production cycle.
+
+## Why Campaign A
+
+After cycle 10 (Campaign E), `frontier_campaign_state.json` showed every campaign A-J at `run_count=1`, and
+`frontier_next_steps.json` recommended **A** (round-robin `min(run_count, code)` -> A wins the tie). Campaign A
+was already implemented (`generate_noninvasive_variable_candidates`), so no engine code change was needed: this
+cycle recomputed the production A artifacts and advanced the rotation (A -> `run_count=2`, `last_cycle=11`).
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_noninvasive_variable_candidates`; cohort `make_noninvasive_cohort(seed=0)` (n=240),
+  DETERMINISTIC SYNTHETIC SMOKE (12 non-invasive variables across blood/urine/saliva/sEV/cfDNA families).
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Enumerated cross-family combinations: C(12,2)=66 size-2 pairs over ALL variables + C(10,3)=120 size-3 triples
+  over inferential (non-direct) variables -> 186 combos + 12 single-variable falsifications = 198 generated.
+- Per combo: best `*_like` subtype + combined AUC via tie-aware rank AUC over an oriented z-sum discriminant.
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10` (clipped).
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE` (synthetic cohort, no real data).
+
+## Machine-readable outputs
+
+Reproducible outputs under `research_workflows/reports/apa_discovery_factory/` (this dir is gitignored, so the
+tracked diff is docs-only; the artifacts are regenerated deterministically):
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (117 are Campaign A, refreshed cycle 11) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (81 are Campaign A) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 11 manifest |
+| `frontier_next_steps.json` | next campaign **B** |
+| `frontier_campaign_state.json` | A run_count=2, B-J run_count=1 |
+| `frontier_A_negative_control_audit.json` | **NEW** label-permutation NC on top-12 A signatures |
+
+Cycle A counts:
+- Accepted cross-family signatures: 117. Rejected controls: 81.
+- A rejection reasons: `NO_MULTIVARIATE_GAIN=39`, `DIRECT_DETECTION_LEAKAGE=21`,
+  `SAME_FAMILY_NOT_CROSS_FAMILY=9`, `SINGLE_VARIABLE_NOT_A_DISCOVERY=6`,
+  `KNOWN_TRIVIAL_SINGLE_NONINVASIVE_MARKER=4`, `DIRECT_DETECTION_NOT_INFERENCE_SIGNATURE=2`.
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598 (deterministic merge: A rows refreshed, B-J kept).
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational non-invasive signature rows
+
+All promoted rows are research-only inferential `*_like` signature hypotheses — never an exact mutation from
+blood/steroids, never human use.
+
+| Rank | Candidate | Signature -> subtype | Frontier | Evidence AUC | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-A-NIV-162` | urine_aldo + saliva_aldo + electrolyte_nak -> APCC_like | 0.4535 | 0.7651 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-A-NIV-119` | blood_18oxoF + urine_18oxoF + electrolyte_nak -> KCNJ5_like | 0.4499 | 0.8197 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-A-NIV-114` | blood_18oxoF + urine_aldo + electrolyte_nak -> APCC_like | 0.4489 | 0.7987 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The accepted set is a computed cross-family combinatorial enumeration with a multivariate-gain gate, not a
+  literature claim and not a single-marker list. Each row carries provenance, score components, output path,
+  leakage/negative-control logic, blockers, kill criterion and a paired experiment-matrix row.
+- The **new** layer this cycle is the label-permutation negative control (below): it turns the deterministic
+  AUCs into a falsifiable, calibrated effect measured against a proper in-sample null floor (with empirical p
+  and 95% CI) — a computation no previous cycle produced.
+
+## NEW computation: label-permutation negative control (`frontier_A_negative_control_audit.json`)
+
+- Test: shuffle the `subtype_latent` labels P=300 times (perm_seed=20260628) and recompute, for the top-12
+  Campaign A signatures, the combined AUC of the SAME variable combo under the shuffled labels.
+- Formula: `obs=_auc(_oriented_sum(feat,combo,y),y)`;
+  `null_i=_auc(_oriented_sum(feat,combo,y[perm_i]),y[perm_i])`; `p=(1+#{null>=obs})/(P+1)`.
+- Honest caveat captured in the artifact: orientation is fit on the SAME labels it scores (no held-out split),
+  so the permutation null floor sits ABOVE 0.5; the NC therefore compares observed AUC against THIS realistic
+  in-sample null, not against a naive 0.5.
+- Result: all 12 top signatures clear the null — `n_pass_negative_control=12`,
+  `mean_observed_auc=0.7818`, `mean_inSample_null_floor=0.5691`, `mean_null_ci95_upper=0.6357`,
+  empirical one-sided p=0.0033 (= 1/301 floor; no permutation reached the observed AUC).
+- Interpretation: this only proves the synthetic separation is real *within the deterministic cohort* and not a
+  selection/orientation artifact; it is NOT biology and does NOT raise the truth ladder.
+
+Blockers:
+- LEVEL_0 synthetic smoke: AUC is separability of a deterministic latent label, not a biological effect.
+- In-sample orientation (no train/test split) inflates the null floor above 0.5.
+- NEEDS a real labelled PA cohort with paired plasma + 24h urine + saliva steroidomics (optional sEV/cfDNA) and
+  FFPE/ddPCR/NGS subtype labels before any of these signatures means anything biological.
+
+Next validation gate:
+- Re-run the permutation NC on a REAL labelled cohort with nested cross-validation (orientation fit on TRAIN
+  only), adjusting for baseline ARR + medication (MRA/ACEi/CCB) + sodium intake + collection timing; kill any
+  signature whose held-out AUC falls within the permutation null CI.
+
+## Verification
+
+Focused tests before the production cycle (run in-process via `pytest.main`):
+
+```text
+pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])  -> 72 passed in 26.57s ; PYTEST_RC=0
+```
+
+Production cycle (allow-listed `python -c ' ...'` entry point):
+
+```text
+run_frontier_cycle(campaign="A")
+# cycle 11 campaign A accepted 117 rejected 81 total_candidates 312 total_rejected 598
+# truth_ladder LEVEL_0_SYNTHETIC_SMOKE=312 ; guard all False (no dose/human use/therapy/cure/exact-mutation)
+```
+
+Read-only artifact validation:
+
+```text
+# state cycle=11 / last_campaign=A ; A run_count=2 last_cycle=11 ; B-J run_count=1
+# next_steps next_campaign_recommended=B (Dynamic challenge discovery)
+# negative control: n_audited=12 n_pass=12 mean_obs_auc=0.7818 null_floor=0.5691 ci95_upper=0.6357 p=0.0033
+```
+
+Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, no exact mutation
+from blood/steroids (`*_like` only), no dose/human use/therapy/vector/cure, `lab_ready=False`.
+<!-- END FRONTIER_CYCLE_11_A_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_12_B_20260628 -->
+# Frontier discovery cycle 12 - Campaign B: Dynamic challenge discovery (+ multivariable gain audit)
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the in-process entry point:
+> `run_frontier_cycle(campaign="B")`. No engine/test code was modified; `multiagente_conn/` untouched.
+> One additional read-only analysis artifact (`frontier_B_dynamic_gain_audit.json`) was computed from the
+> freshly generated Campaign B rows. This is NOT a second production cycle.
+
+## Why Campaign B
+
+After cycle 11, `frontier_next_steps.json` recommended **B** because Campaign A had `run_count=2` and B-J had
+`run_count=1`; B won the `(run_count asc, code asc)` tie-break. Campaign B was already implemented
+(`generate_dynamic_challenge_candidates`), so this cycle only executed the bounded production run and wrote
+evidence.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_dynamic_challenge_candidates`; cohort `make_dynamic_cohort(seed=0)` (n=220),
+  deterministic synthetic smoke over dynamic axes.
+- Dynamic axes: posture, saline, captopril, ACTH, circadian, potassium correction, dexamethasone.
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Enumerated all size-2 and size-3 combinations across distinct dynamic axes, plus single-axis falsification rows.
+- For each combination: best `*_like` subtype and combined AUC via tie-aware rank AUC over an oriented z-sum.
+- Negative-control gate: reject single dynamic variables and reject combinations whose combined AUC does not beat
+  the best single component (`NO_MULTIVARIATE_GAIN`).
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10` (clipped).
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+Reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (28 are Campaign B, refreshed cycle 12) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (35 are Campaign B) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 12 manifest |
+| `frontier_next_steps.json` | next campaign **C** |
+| `frontier_campaign_state.json` | A/B run_count=2, C-J run_count=1 |
+| `frontier_B_dynamic_gain_audit.json` | read-only multivariable-gain audit |
+
+Cycle B counts:
+- Accepted dynamic indices: 28. Rejected controls: 35.
+- B rejection reasons: `KNOWN_TRIVIAL_SINGLE_DYNAMIC_TEST=4`, `SINGLE_VARIABLE_NOT_A_DISCOVERY=3`,
+  `NO_MULTIVARIATE_GAIN=28`.
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational dynamic-index rows
+
+All promoted rows are research-only `*_like` dynamic signature hypotheses. They are not exact mutation calls and
+do not recommend any dynamic test or intervention for patient use.
+
+| Rank | Candidate | Dynamic index -> subtype | Frontier | Evidence AUC | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-B-DYN-027` | posture + captopril + circadian -> bilateral_hyperplasia_like | 0.4962 | 0.8828 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-B-DYN-030` | posture + acth + circadian -> KCNJ5_like | 0.4798 | 0.8371 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-B-DYN-032` | posture + acth + dexamethasone -> KCNJ5_like | 0.4723 | 0.8167 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-B-DYN-046` | captopril + acth + circadian -> APA_unilateral_like | 0.4640 | 0.8021 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-B-DYN-002` | posture + acth -> KCNJ5_like | 0.4518 | 0.8461 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The accepted set is a computed cross-axis dynamic enumeration with a multivariable-gain gate, not a literature
+  claim and not a single-test list.
+- Each promoted row carries provenance, input matrix/tool path, score components, output path, negative-control
+  logic, blockers, kill criterion and a paired experiment-matrix row.
+
+## NEW computation: multivariable gain audit (`frontier_B_dynamic_gain_audit.json`)
+
+- Test: regenerate the Campaign B rows in memory and quantify `gain = combined_auc - best_single_axis_auc` for
+  each accepted dynamic index.
+- Result: 28/28 accepted rows passed positive gain over their best single axis.
+- Gain summary: `min=0.0103`, `mean=0.0433`, `max=0.0978`.
+- Accepted combo sizes: 10 two-axis and 18 three-axis indices.
+- Dynamic-axis coverage among accepted rows: saline 12, posture 11, circadian 11, potassium 11, ACTH 10,
+  captopril 10, dexamethasone 9.
+- Negative controls: 7 single dynamic variables rejected and 28 no-gain combinations rejected.
+
+Blockers:
+- LEVEL_0 synthetic smoke: AUC/gain is separability of deterministic latent labels, not biology.
+- Dynamic challenge variables here are computational design axes only; no patient-facing action is recommended.
+- A real retrospective PA cohort is needed with paired dynamic biochemistry, medication/sodium/posture/time
+  covariates and FFPE/ddPCR/NGS subtype labels.
+
+Next validation gate:
+- Re-run the same multivariable-gain audit under nested cross-validation on an existing labelled cohort.
+- Kill any dynamic index whose held-out combined AUC is <= best single axis or loses signal after ARR,
+  medication, sodium and posture/time adjustment.
+
+## Verification
+
+Focused tests before the production cycle:
+
+```text
+python -X utf8 -c "import pytest, sys; rc=pytest.main(['-q','tests/test_frontier_discovery_engine.py']); ..."
+# 72 passed in 24.93s ; PYTEST_RC=0
+```
+
+Production cycle:
+
+```text
+run_frontier_cycle(campaign="B")
+# cycle 12 campaign B accepted 28 rejected 35 total_candidates 312 total_rejected 598
+```
+
+Read-only artifact validation:
+
+```text
+# state cycle=12 / last_campaign=B ; A/B run_count=2 ; C-J run_count=1
+# next_steps next_campaign_recommended=C (Mutation/subtype model discovery)
+# B gain audit: n=28 accepted, 28/28 positive gain, mean_gain=0.0433
+```
+
+Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, subtypes are
+`*_like` only, no dose/human use/exact mutation/lab-ready claim, and all guard flags remain False.
+<!-- END FRONTIER_CYCLE_12_B_20260628 -->
+
+<!-- BEGIN FRONTIER_CYCLE_13_C_20260628 -->
+# Frontier discovery cycle 13 - Campaign C: Mutation/subtype model discovery (+ negative-control audit)
+
+> Engine timestamp: 2026-06-28 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed through the in-process entry point:
+> `run_frontier_cycle(campaign="C")`. No engine/test code was modified; `multiagente_conn/` untouched.
+> One additional read-only analysis artifact (`frontier_C_model_negative_control_audit.json`) was computed
+> from the freshly generated Campaign C rows. This is NOT a second production cycle.
+
+## Why Campaign C
+
+After cycle 12, `frontier_next_steps.json` recommended **C** because Campaigns A and B had `run_count=2`
+and C-J had `run_count=1`; C won the `(run_count asc, code asc)` tie-break. Campaign C was already
+implemented (`generate_subtype_model_candidates`), so this cycle only executed the bounded production run,
+computed one read-only audit, and wrote evidence.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Generator: `generate_subtype_model_candidates`; cohort `make_subtype_model_cohort(seed=0)` (n=260),
+  deterministic synthetic smoke over non-invasive + dynamic feature axes.
+- Subtypes modelled: `KCNJ5_like`, `CACNA1D_like`, `ATP1A1_ATP2B3_like`, `CTNNB1_like`,
+  `APA_unilateral_like`, `bilateral_hyperplasia_like`, `APCC_like` (one best model per subtype).
+- Truth ladder source: `branches/molecular_concept_constructor/truth_ladder.py`.
+- Output directory: `research_workflows/reports/apa_discovery_factory/`.
+
+Algorithm/scoring:
+- Per subtype: shortlist the top `_C_TOP_K=5` single features by in-sample rank-AUC, then search all
+  size-2 (`linear_discriminant_2`, `interaction_2`) and size-3 (`linear_discriminant_3`) models over the
+  shortlist. Each model is scored by a split-stable HELD-OUT AUC (`_split_stable_auc`, fit-on-train /
+  score-on-test, `_C_N_SPLITS=20` repeated 50/50 splits).
+- Red-team gates (negative controls, all enforced by the engine): reject the best single feature as a
+  `TRIVIAL_SINGLE_FEATURE_MODEL`; reject `NO_MODEL_BEATS_SINGLE_FEATURE` (gain <= 0.01); reject
+  `WEAK_SYNTHETIC_SIGNAL` (best held-out AUC < `_C_MIN_HELDOUT_AUC=0.70`); reject `UNSTABLE_ACROSS_SPLITS`
+  (held-out std > `_C_STABILITY_MAX_STD=0.12`).
+- Frontier formula:
+  `frontier_score = 0.30*novelty + 0.30*evidence_auc + 0.20*testability - safety_penalty - 0.10` (clipped).
+- Truth ladder: all accepted rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+Reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 312 cumulative candidates (7 are Campaign C, refreshed cycle 13) |
+| `frontier_rejected_candidates.csv` | 598 cumulative rejected rows (7 are Campaign C) |
+| `frontier_experiment_matrix.csv` | 312 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 13 manifest |
+| `frontier_next_steps.json` | next campaign **D** |
+| `frontier_campaign_state.json` | A/B/C run_count=2, D-J run_count=1 |
+| `frontier_C_model_negative_control_audit.json` | read-only label-permutation NC + single-feature audit |
+
+Cycle C counts:
+- Accepted subtype models: 7 (one per subtype). Rejected controls: 7.
+- C rejection reasons: `TRIVIAL_SINGLE_FEATURE_MODEL=7` (every subtype's best single feature is rejected
+  as a marker, not a model).
+- Cumulative accepted rows: 312. Cumulative rejected rows: 598.
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=312`, all higher levels 0.
+
+## Promoted computational subtype-model rows
+
+All promoted rows are research-only `*_like` subtype-classifier hypotheses. They are not exact mutation calls
+and recommend no patient test or intervention. Each classifies a `*_like` subtype, NEVER a somatic mutation.
+
+| Rank | Candidate | Model -> subtype | Frontier | Held-out AUC | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-C-MODEL-000` | LDA3 ni_blood_18oxoF x ni_urine_18oxoF x acth_18oxo_ratio -> KCNJ5_like | 0.4544 | 0.8893 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-C-MODEL-006` | LDA3 circadian_aldo_flattening x ni_urine_aldo x ni_urine_18oxoF -> APCC_like | 0.4327 | 0.7834 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-C-MODEL-001` | LDA3 ni_blood_arr x ni_saliva_cortisol x kcorr_aldo_rise -> CACNA1D_like | 0.3519 | 0.7743 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-C-MODEL-004` | LDA3 captopril_suppression_pct x saline_suppression_pct x ni_blood_hybrid_index -> APA_unilateral_like | 0.3455 | 0.8394 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-C-MODEL-002` | LDA3 kcorr_aldo_rise x circadian_aldo_flattening x saline_suppression_pct -> ATP1A1_ATP2B3_like | 0.3402 | 0.8486 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The accepted set is a computed per-subtype multivariable model search with a held-out, split-stable AUC
+  and an explicit single-feature negative control, not a literature claim and not a single-marker list.
+- Each promoted row carries provenance, input matrix/tool path, model family/formula, score components,
+  output path, negative-control logic, blockers, kill criterion and a paired experiment-matrix row.
+
+## NEW computation: negative-control audit (`frontier_C_model_negative_control_audit.json`)
+
+- Method: for each of the 7 accepted models, recompute the held-out AUC and run a HELD-OUT
+  label-permutation negative control (P=200, perm_seed=20260628, splits held fixed at seed=0 so only labels
+  shuffle), plus a single-feature control (the best single feature per subtype).
+- Result: **7/7 models pass** the negative control (observed AUC beats both the best single feature and the
+  95th-percentile permuted null; `max_empirical_p_value=0.00498`).
+- Summary: `mean_observed_heldout_auc=0.8225`, `mean_single_feature_auc=0.7421`,
+  `mean_multivariate_gain=0.0804`, `mean_null_floor_auc=0.4988` (a clean ~0.5 null floor — fit-on-train /
+  score-on-test means there is NO in-sample orientation inflation, unlike the Campaign A signature audit).
+- Honest interpretation: this only proves the multivariate separation exceeds chance AND beats the best
+  single feature WITHIN the deterministic synthetic cohort. It is NOT biology and does NOT raise the truth
+  ladder (stays `LEVEL_0`).
+
+Blockers:
+- LEVEL_0 synthetic smoke: held-out AUC is separability of a deterministic latent subtype, not biology.
+- Models classify a `*_like` subtype, never an exact somatic mutation (that needs FFPE/ddPCR/NGS).
+- A real labelled PA cohort is needed with the model input variables (non-invasive steroids + optional
+  dynamic readouts) and FFPE/ddPCR/NGS subtype labels for nested-CV training/validation.
+
+Next validation gate:
+- Research-only RETROSPECTIVE: train/validate each subtype model under nested CV + probability calibration
+  on a labelled PA cohort, adjusting for baseline ARR + medication; no patient intervention.
+- Kill any model whose held-out AUC <= best single feature, OR not split-stable, OR loses significance
+  after nested CV / calibration / medication adjustment in a real labelled cohort.
+
+## Verification
+
+Focused tests before the production cycle:
+
+```text
+python -c ' import pytest, sys; rc=pytest.main(["-q","tests/test_frontier_discovery_engine.py"]); ...'
+# 72 passed in 24.92s ; PYTEST_RC=ExitCode.OK
+```
+
+Production cycle:
+
+```text
+run_frontier_cycle(campaign="C")
+# cycle 13 campaign C accepted 7 rejected 7 total_candidates 312 total_rejected 598
+```
+
+Read-only artifact validation:
+
+```text
+# state cycle=13 / last_campaign=C ; A/B/C run_count=2 ; D-J run_count=1
+# next_steps next_campaign_recommended=D (Neoantigen / peptide discovery)
+# C NC audit: n=7 models, 7/7 pass, mean_obs=0.8225, mean_gain=0.0804, mean_null=0.4988, max_p=0.00498
+```
+
+Guard / honesty: `results_are_synthetic=true`, every accepted row `LEVEL_0_SYNTHETIC_SMOKE`, subtypes are
+`*_like` only, no dose/human use/exact mutation/lab-ready claim, and all guard flags remain False.
+<!-- END FRONTIER_CYCLE_13_C_20260628 -->
