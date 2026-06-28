@@ -883,7 +883,8 @@ def test_H_no_overclaim_text_and_manifest_uses_campaign_metadata(runH):
     assert "GUI rows are COMPUTE-ONLY software controls" in man["honesty_warning"]
     assert man["campaign_registry"]["H"]["status"] == "IMPLEMENTED"
     assert runH["next"]["campaign_completed"] == "H"
-    assert runH["next"]["next_campaign_recommended"] == "I"
+    # I is implemented now, so the first NOT-yet-implemented campaign recommended after H is the next planned
+    assert runH["next"]["next_campaign_recommended"] == _first_planned_campaign()
     assert any("CandidateFactoryDiscoveryPanel" in x for x in runH["next"]["data_needed"])
 
 
@@ -916,3 +917,243 @@ def test_H_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
     assert st["cycle"] == 6
     assert st["campaigns"]["H"]["run_count"] == 1
     assert "_just_implemented" not in st["campaigns"]["H"]
+
+
+# =================================================================================================
+# Campaign I - red-team / falsification (compute-only audit of the ACCUMULATED frontier rows)
+# =================================================================================================
+_I_N_FALSIFICATION = sum(1 for c in fde.RED_TEAM_CHECKS if c["kind"] == "falsification")
+_I_N_REDUNDANT = sum(1 for c in fde.RED_TEAM_CHECKS if c["kind"] == "redundant_control")
+
+
+@pytest.fixture(scope="module")
+def runI(tmp_path_factory):
+    """Populate the cumulative tables with two REAL campaigns (A + B), then red-team them with I, so the
+    audit runs over genuine accumulated rows from more than one campaign (production-like)."""
+    out = tmp_path_factory.mktemp("frontierI")
+    fde.run_frontier_cycle(out, campaign="A")
+    fde.run_frontier_cycle(out, campaign="B")
+    man = fde.run_frontier_cycle(out, campaign="I")
+    return {
+        "out": out, "man": man,
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "I"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "I"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "I"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+    }
+
+
+def test_I_generates_red_team_falsification_level0_packages(runI):
+    assert runI["man"]["campaign_chosen"] == "I"
+    # every falsification probe yields exactly one accepted PACKAGE row (redundant controls do not)
+    assert len(runI["cand"]) == _I_N_FALSIFICATION
+    for r in runI["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_REDTEAM
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert r["output_path"].endswith(fde.F_CANDIDATES)
+        # a package is a falsification PACKAGE, never a biological candidate
+        assert "red-team falsification package" in r["description"]
+        assert fde.RED_TEAM_FORMULA in r["why_not_trivial"]
+        assert "reproducible_output_path=" in r["why_not_trivial"]
+        # multi-layer: it JOINS the candidates + rejected tables of the audited campaigns
+        assert "campaigns [A,B]" in r["why_not_trivial"]
+        assert fde.F_CANDIDATES in r["why_not_trivial"] and fde.F_REJECTED in r["why_not_trivial"]
+        # negative-control logic is carried on every package
+        assert "Negative-control logic" in r["why_it_may_fail"]
+
+
+def test_I_redundant_controls_are_rejected_as_non_falsifications(runI):
+    reasons = [r["reject_reason"] for r in runI["rej"]]
+    # every redundant_control probe is itself rejected (a negative control ON the red-team)
+    assert reasons.count("REDUNDANT_WITH_ENGINE_GATE") == _I_N_REDUNDANT
+    redundant = [r for r in runI["rej"] if r["reject_reason"] == "REDUNDANT_WITH_ENGINE_GATE"]
+    for r in redundant:
+        assert "no falsification power" in r["reject_detail"]
+        assert r["synthetic_smoke"] == "True"
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+
+
+def test_I_detectors_flag_injected_defects_and_pass_clean_controls():
+    """Unit test of every falsification probe: a deliberately injected defect MUST be flagged and a clean
+    engine-gated control MUST NOT be — the positive/negative controls on the detectors themselves."""
+    direct_var = sorted(fde._DIRECT_NI_VARS)[0]
+    clean = {
+        "candidate_id": "FRNT-A-NIV-001", "campaign": "A",
+        "dedup_key": "ni_blood_arr|ni_urine_aldo", "synthetic_smoke": "True",
+        "truth_level": "LEVEL_0_SYNTHETIC_SMOKE", "frontier_score": "0.40",
+        "output_path": "x/" + fde.F_CANDIDATES, "why_it_may_fail": "synthetic cohort",
+        "kill_criterion": "AUC <= best single component",
+        "description": "non-invasive signature", "why_not_trivial": "fuses distinct families",
+    }
+
+    # ILLEGITIMATE_TRUTH_CLIMB
+    climb = {**clean, "candidate_id": "FRNT-A-NIV-BAD", "truth_level": "LEVEL_2_COMPUTED_WITH_REAL_HLA"}
+    res = fde._red_team_detect("ILLEGITIMATE_TRUTH_CLIMB", [clean, climb], [])
+    assert res["flagged"] == ["FRNT-A-NIV-BAD"]
+
+    # DUPLICATE_CANDIDATE_ID
+    res = fde._red_team_detect("DUPLICATE_CANDIDATE_ID", [clean, dict(clean)], [])
+    assert clean["candidate_id"] in res["flagged"]
+    res = fde._red_team_detect("DUPLICATE_CANDIDATE_ID",
+                               [clean, {**clean, "candidate_id": "FRNT-A-NIV-002"}], [])
+    assert res["flagged"] == []
+
+    # DEDUP_KEY_COLLISION (same campaign + same dedup_key, distinct ids)
+    coll = {**clean, "candidate_id": "FRNT-A-NIV-002"}
+    res = fde._red_team_detect("DEDUP_KEY_COLLISION", [clean, coll], [])
+    assert "A:ni_blood_arr|ni_urine_aldo" in res["flagged"]
+
+    # DIRECT_DETECTION_LEAKAGE (accepted Campaign A row carrying a direct-molecular var)
+    leak = {**clean, "candidate_id": "FRNT-A-NIV-LEAK", "dedup_key": f"ni_blood_arr|{direct_var}"}
+    res = fde._red_team_detect("DIRECT_DETECTION_LEAKAGE", [clean, leak], [])
+    assert leak["candidate_id"] in res["flagged"] and clean["candidate_id"] not in res["flagged"]
+
+    # TEMPLATE_AS_EVIDENCE (a row asserting a template IS biological evidence) vs the disclaimer control
+    tmpl = {**clean, "candidate_id": "FRNT-G-DATA-X",
+            "why_not_trivial": "this template is biological evidence"}
+    ok = {**clean, "candidate_id": "FRNT-H-GUI-X",
+          "why_it_may_fail": "templates and empty folders are not biological evidence"}
+    res = fde._red_team_detect("TEMPLATE_AS_EVIDENCE", [ok, tmpl], [])
+    assert tmpl["candidate_id"] in res["flagged"] and ok["candidate_id"] not in res["flagged"]
+
+    # STALE_OUTPUT_PATH
+    stale = {**clean, "candidate_id": "FRNT-A-NIV-STALE", "output_path": "old/path.csv"}
+    res = fde._red_team_detect("STALE_OUTPUT_PATH", [clean, stale], [])
+    assert stale["candidate_id"] in res["flagged"] and clean["candidate_id"] not in res["flagged"]
+
+    # ABSENT_FALSIFICATION_TEXT
+    absent = {**clean, "candidate_id": "FRNT-A-NIV-ABSENT", "kill_criterion": ""}
+    res = fde._red_team_detect("ABSENT_FALSIFICATION_TEXT", [clean, absent], [])
+    assert absent["candidate_id"] in res["flagged"] and clean["candidate_id"] not in res["flagged"]
+
+
+def test_I_score_overconcentration_flags_dominated_top_decile_only():
+    dominated = ([{"candidate_id": f"B{i}", "campaign": "B", "frontier_score": str(0.10 + 0.01 * i)}
+                  for i in range(18)]
+                 + [{"candidate_id": "TOP1", "campaign": "A", "frontier_score": "0.99"},
+                    {"candidate_id": "TOP2", "campaign": "A", "frontier_score": "0.98"}])
+    assert fde._red_team_detect("SCORE_OVERCONCENTRATION", dominated, [])["flagged"]
+
+    balanced = ([{"candidate_id": f"B{i}", "campaign": "B", "frontier_score": str(0.10 + 0.01 * i)}
+                 for i in range(18)]
+                + [{"candidate_id": "T1", "campaign": "A", "frontier_score": "0.99"},
+                   {"candidate_id": "T2", "campaign": "B", "frontier_score": "0.98"}])
+    assert fde._red_team_detect("SCORE_OVERCONCENTRATION", balanced, [])["flagged"] == []
+
+
+def test_I_flag_path_emits_explicit_rejected_rows(tmp_path):
+    """Pre-seed the cumulative candidates table with injected defects, then run Campaign I end-to-end and
+    confirm each failed control produces an explicit FRNT-I-FLAG-* rejected row (the audit is never silent)."""
+    direct_var = sorted(fde._DIRECT_NI_VARS)[0]
+
+    def row(**kw):
+        base = {c: "" for c in fde.CANDIDATE_COLUMNS}
+        base.update(synthetic_smoke="True", truth_level="LEVEL_0_SYNTHETIC_SMOKE",
+                    novelty_score="0.30", evidence_score="0.60", frontier_score="0.30",
+                    why_it_may_fail="synthetic cohort", kill_criterion="AUC <= best single",
+                    output_path="x/" + fde.F_CANDIDATES)
+        base.update(kw)
+        return base
+
+    seeded = [
+        row(candidate_id="FRNT-A-NIV-001", campaign="A", dedup_key="k1"),
+        row(candidate_id="FRNT-A-NIV-001", campaign="A", dedup_key="k2"),            # DUPLICATE id
+        row(candidate_id="FRNT-A-NIV-BAD", campaign="A", dedup_key="k3",
+            truth_level="LEVEL_2_COMPUTED_WITH_REAL_HLA"),                            # ILLEGITIMATE climb
+        row(candidate_id="FRNT-A-NIV-LEAK", campaign="A",
+            dedup_key=f"ni_blood_arr|{direct_var}"),                                  # DIRECT leakage
+    ]
+    fde._write_csv(tmp_path / fde.F_CANDIDATES, seeded, fde.CANDIDATE_COLUMNS)
+    fde._write_csv(tmp_path / fde.F_REJECTED, [], fde.REJECTED_COLUMNS)
+
+    fde.run_frontier_cycle(tmp_path, campaign="I")
+    rej = [r for r in _read(tmp_path / fde.F_REJECTED) if r["campaign"] == "I"]
+    reasons = {r["reject_reason"] for r in rej}
+    assert "DUPLICATE_CANDIDATE_ID_FLAGGED" in reasons
+    assert "ILLEGITIMATE_TRUTH_CLIMB_FLAGGED" in reasons
+    assert "DIRECT_DETECTION_LEAKAGE_FLAGGED" in reasons
+    assert "REDUNDANT_WITH_ENGINE_GATE" in reasons          # redundant controls still rejected
+    for r in rej:
+        if r["reject_reason"].endswith("_FLAGGED"):
+            assert "NOT a biological rejection" in r["reject_detail"]
+    # the matching accepted PACKAGE still exists and reports the flag count
+    cand = [r for r in _read(tmp_path / fde.F_CANDIDATES) if r["campaign"] == "I"]
+    climb_pkg = next(r for r in cand if r["dedup_key"] == "redteam:illegitimate_truth_climb")
+    assert "FLAGGED" in climb_pkg["why_not_trivial"]
+
+
+def test_I_experiment_rows_are_zero_cost_internal_audits(runI):
+    assert len(runI["exp"]) == len(runI["cand"])
+    for r in runI["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["cost_tier"] == "ZERO_COST_INTERNAL_AUDIT"
+        assert "NONE" in r["sample_needed"]
+        assert "_red_team_detect" in r["assay"]
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+        assert "NEVER raises a truth level" in r["truth_ladder_upgrade"]
+
+
+def test_I_pass_is_not_evidence_no_overclaim_and_rotation_to_J(runI):
+    blob = " ".join(json.dumps(x) for x in (runI["cand"], runI["rej"], runI["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    # the central honesty firewall: a red-team PASS is NOT biological validation and never raises a level
+    for r in runI["cand"]:
+        assert "NOT biological validation" in r["do_not_overclaim_reason"]
+        assert "never raises a truth level" in r["do_not_overclaim_reason"]
+        assert "is NOT evidence the biology is real" in r["why_it_may_fail"]
+    man = runI["man"]
+    assert "Red-team rows are COMPUTE-ONLY falsification packages" in man["honesty_warning"]
+    assert man["campaign_registry"]["I"]["status"] == "IMPLEMENTED"
+    assert runI["next"]["campaign_completed"] == "I"
+    # I is implemented now, so the rotation advances to the next PLANNED campaign: J
+    assert runI["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    assert runI["next"]["next_campaign_recommended"] == "J"
+
+
+def test_I_self_excludes_own_rows_and_is_idempotent(tmp_path):
+    fde.run_frontier_cycle(tmp_path, campaign="A")
+    fde.run_frontier_cycle(tmp_path, campaign="I")
+    first = [r for r in _read(tmp_path / fde.F_CANDIDATES) if r["campaign"] == "I"]
+    # re-running I must audit only the OTHER campaigns (never its own rows) and not grow the I set
+    fde.run_frontier_cycle(tmp_path, campaign="I")
+    second = [r for r in _read(tmp_path / fde.F_CANDIDATES) if r["campaign"] == "I"]
+    assert len(second) == len(first) == _I_N_FALSIFICATION
+    ids = [r["candidate_id"] for r in second]
+    assert len(ids) == len(set(ids))
+    for r in second:
+        # the audited universe is campaign A only -> I never red-teams itself
+        assert "campaigns [A]" in r["why_not_trivial"]
+
+
+def test_I_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 7,
+        "last_campaign": "H",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 1, "last_cycle": 3, "status": "IMPLEMENTED"},
+            "D": {"run_count": 1, "last_cycle": 4, "status": "IMPLEMENTED"},
+            "E": {"run_count": 1, "last_cycle": 5, "status": "IMPLEMENTED"},
+            "F": {"run_count": 1, "last_cycle": 6, "status": "IMPLEMENTED"},
+            "G": {"run_count": 1, "last_cycle": 6, "status": "IMPLEMENTED"},
+            "H": {"run_count": 1, "last_cycle": 7, "status": "IMPLEMENTED"},
+            "I": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 7, "campaign": "H", "accepted": 5, "rejected": 0}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "I"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 8
+    assert st["campaigns"]["I"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["I"]

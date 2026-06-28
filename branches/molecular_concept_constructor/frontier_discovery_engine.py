@@ -65,6 +65,10 @@ SRC_DATASET = "dataset_schema_template_validator_no_real_input"
 # campaign H scores GUI controls and ES/EN parity for making Campaign G artifacts discoverable. This is a
 # software-control audit only; templates or missing files are never treated as biological evidence.
 SRC_GUI = "gui_artifact_discoverability_i18n_status_audit"
+# campaign I red-teams the ACCUMULATED frontier candidate/rejected rows of the OTHER campaigns. It scores
+# falsification PACKAGES (consistency probes), never biological candidates, and a red-team PASS is explicitly
+# NOT evidence that any biology is real — it only audits internal consistency of synthetic-smoke LEVEL_0 rows.
+SRC_REDTEAM = "red_team_falsification_over_accumulated_frontier_rows"
 
 DATASET_TEMPLATE_DIRNAME = "frontier_dataset_templates"
 DATASET_INPUT_DIRNAME = "frontier_dataset_inputs"
@@ -145,6 +149,13 @@ _CAMPAIGN_HONESTY: dict[str, str] = {
     "H": ("GUI rows are COMPUTE-ONLY software controls for Campaign G artifact discoverability, ES/EN parity, "
           "button wiring and missing-input status rendering. They improve operator visibility only; templates, "
           "empty folders and missing-file rows are not biological evidence."),
+    "I": ("Red-team rows are COMPUTE-ONLY falsification packages that audit the ACCUMULATED frontier "
+          "candidate/rejected rows of the other campaigns for internal consistency (illegitimate truth "
+          "climbs, duplicate ids / dedup-key collisions, direct-detection leakage, template-as-evidence "
+          "misuse, stale output paths, missing falsification text and ranking overconcentration). A red-team "
+          "PASS is NOT biological evidence and never raises a truth level — it only confirms the synthetic-"
+          "smoke LEVEL_0 rows are internally consistent; redundant checks already guaranteed by an engine gate "
+          "are rejected as non-falsifications."),
 }
 
 # campaign-aware blockers / data needs surfaced in frontier_next_steps.json (generic fallback otherwise)
@@ -179,6 +190,10 @@ _CAMPAIGN_BLOCKERS: dict[str, list[str]] = {
           "steroidomics data",
           "Tkinter availability, local path movement and stale frontier_* artifacts can break operator "
           "visibility; a GUI smoke test is still required"],
+    "I": ["a red-team pass only audits internal consistency of synthetic-smoke LEVEL_0 rows; it cannot create "
+          "real cohort/HLA/FFPE/MS/T-cell evidence and never raises any truth level",
+          "the checks only see the columns written to the frontier_* CSVs; defects outside those scanned "
+          "fields or inside the upstream generators are not caught, so a clean audit is not validation"],
 }
 _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
     "A": ["PA biobank: paired plasma + 24h urine + saliva steroidomics (optional sEV/cfDNA)",
@@ -207,6 +222,10 @@ _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
           "Campaign G template/input buttons, and confirm missing-input counts match frontier_rejected_candidates.csv",
           "populate `frontier_dataset_inputs/` with real files from Campaign G templates before any downstream "
           "truth-ladder upgrade is attempted"],
+    "I": ["real-data rows from Campaign G inputs so the same falsification checks can be re-run against "
+          "non-synthetic candidates instead of synthetic-smoke LEVEL_0 rows",
+          "an independent reviewer or external test harness to meta-validate that the red-team detectors "
+          "themselves are correct (a false-negative detector would let a weak hypothesis through)"],
 }
 
 
@@ -2309,8 +2328,306 @@ def generate_gui_control_candidates(cycle: int, seed: int = RANDOM_SEED
     return accepted, rejected
 
 
+# =================================================================================================
+# CAMPAIGN I - RED-TEAM / FALSIFICATION (compute-only audit of the ACCUMULATED frontier rows)
+# =================================================================================================
+# The discovery thesis: a discovery engine that only ever PROMOTES rows is suspect. Campaign I tries to KILL
+# the accumulated output. It reads the cumulative `frontier_discovery_candidates.csv` +
+# `frontier_rejected_candidates.csv` of the OTHER campaigns (never its own rows -> idempotent + conceptually
+# clean) and runs a battery of DETERMINISTIC consistency probes. Each accepted row scores a FALSIFICATION
+# PACKAGE (the probe itself), never a biological candidate. Three honesty firewalls:
+#   * a red-team PASS (zero rows flagged) is NOT evidence the biology is real — it only confirms the
+#     synthetic-smoke LEVEL_0 rows are internally consistent; every row says so;
+#   * a probe that merely re-states a gate the engine already guarantees is REJECTED as REDUNDANT_WITH_
+#     ENGINE_GATE (a negative control on the red-team itself: not every conceivable check has falsification
+#     power);
+#   * when a probe actually FLAGS rows (a real defect, or ranking overconcentration) it emits an explicit
+#     REJECTED row naming the failed control — the audit trail is never silent.
+RED_TEAM_FORMULA = ("red_team_score = 0.30*novelty + 0.30*falsification_evidence + 0.20*testability "
+                    "- safety_penalty - 0.10 ; falsification_evidence = 0.40*falsification_power "
+                    "+ 0.24*coverage + 0.18*reproducibility + 0.18*negative_control_strength  (LEVEL_0 "
+                    "audit; a red-team pass is NOT biological evidence)")
+
+# overconcentration fires when a single campaign holds more than this share of the top-decile by score
+_I_OVERCONCENTRATION_SHARE = 0.50
+_I_TRIVIAL_NOVELTY_FLOOR = 0.10   # the engine clips novelty to >=0.10, so a ">=floor" probe is redundant
+
+# Each probe: code, label, scans target, kind (falsification|redundant_control), curated falsification_power
+# / negative_control_strength / severity / base_novelty, the negative control it relies on, and the
+# reject_reason it raises when it flags a real defect.
+RED_TEAM_CHECKS: list[dict[str, Any]] = [
+    {"code": "ILLEGITIMATE_TRUTH_CLIMB", "label": "synthetic-smoke rows that illegitimately climbed above LEVEL_0",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.95,
+     "negative_control_strength": 0.92, "severity": 1.0, "base_novelty": 0.58,
+     "neg_control_text": "a synthetic_smoke=True row whose truth_level is intentionally set above LEVEL_0 must "
+                         "be flagged; the real LEVEL_0 rows must not be",
+     "flag_reason": "ILLEGITIMATE_TRUTH_CLIMB_FLAGGED"},
+    {"code": "DUPLICATE_CANDIDATE_ID", "label": "duplicate candidate_id across accumulated candidates",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.80,
+     "negative_control_strength": 0.88, "severity": 0.85, "base_novelty": 0.50,
+     "neg_control_text": "an injected duplicate candidate_id must be flagged; unique ids must not be",
+     "flag_reason": "DUPLICATE_CANDIDATE_ID_FLAGGED"},
+    {"code": "DEDUP_KEY_COLLISION", "label": "dedup_key shared by more than one candidate within a campaign",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.74,
+     "negative_control_strength": 0.84, "severity": 0.78, "base_novelty": 0.52,
+     "neg_control_text": "two distinct candidate_ids sharing one dedup_key in the same campaign must be "
+                         "flagged; the namespaced per-campaign keys must not collide otherwise",
+     "flag_reason": "DEDUP_KEY_COLLISION_FLAGGED"},
+    {"code": "DIRECT_DETECTION_LEAKAGE", "label": "Campaign A signatures leaking a direct-molecular readout",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.90,
+     "negative_control_strength": 0.90, "severity": 0.95, "base_novelty": 0.56,
+     "neg_control_text": "an accepted Campaign A signature whose dedup_key contains a direct_molecular variable "
+                         "must be flagged; the engine's DIRECT_DETECTION_LEAKAGE rejects are the witness it works",
+     "flag_reason": "DIRECT_DETECTION_LEAKAGE_FLAGGED"},
+    {"code": "TEMPLATE_AS_EVIDENCE", "label": "rows that imply a template / missing file is biological evidence",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.86,
+     "negative_control_strength": 0.86, "severity": 0.9, "base_novelty": 0.55,
+     "neg_control_text": "a row asserting a template/missing-file 'is biological evidence' must be flagged; the "
+                         "G/H rows carry the 'not biological evidence' disclaimer as the passing control",
+     "flag_reason": "TEMPLATE_AS_EVIDENCE_FLAGGED"},
+    {"code": "STALE_OUTPUT_PATH", "label": "accepted rows whose output_path drifted from the candidates table",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.62,
+     "negative_control_strength": 0.80, "severity": 0.6, "base_novelty": 0.48,
+     "neg_control_text": "a row whose output_path does not end with frontier_discovery_candidates.csv must be "
+                         "flagged; correctly merged rows must not be",
+     "flag_reason": "STALE_OUTPUT_PATH_FLAGGED"},
+    {"code": "ABSENT_FALSIFICATION_TEXT", "label": "accepted rows missing why_it_may_fail or kill_criterion",
+     "scans": "candidates", "kind": "falsification", "falsification_power": 0.70,
+     "negative_control_strength": 0.82, "severity": 0.7, "base_novelty": 0.50,
+     "neg_control_text": "a row with an empty why_it_may_fail or kill_criterion must be flagged; every honest "
+                         "candidate must carry both a failure mode and a kill criterion",
+     "flag_reason": "ABSENT_FALSIFICATION_TEXT_FLAGGED"},
+    {"code": "SCORE_OVERCONCENTRATION", "label": "top-decile frontier_score dominated by a single campaign",
+     "scans": "ranking", "kind": "falsification", "falsification_power": 0.66,
+     "negative_control_strength": 0.74, "severity": 0.65, "base_novelty": 0.54,
+     "neg_control_text": "if one campaign holds more than half of the top-decile by frontier_score the ranking "
+                         "is flagged as overconcentrated; a balanced top decile passes",
+     "flag_reason": "RANKING_OVERCONCENTRATION_FLAGGED"},
+    # ---- negative controls ON the red-team itself: probes that add no falsification power ---------------
+    {"code": "NOVELTY_NONNEGATIVE", "label": "trivial probe: novelty_score >= floor (already engine-clipped)",
+     "scans": "candidates", "kind": "redundant_control", "falsification_power": 0.05,
+     "negative_control_strength": 0.30, "severity": 0.1, "base_novelty": 0.15,
+     "neg_control_text": "the engine clips novelty_score to >= the floor, so this probe can never fire -> it has "
+                         "no falsification power and is rejected as a non-check",
+     "flag_reason": "REDUNDANT_WITH_ENGINE_GATE"},
+    {"code": "SINGLE_MARKER_ALREADY_REJECTED", "label": "trivial probe: re-reject single-marker candidates",
+     "scans": "candidates", "kind": "redundant_control", "falsification_power": 0.05,
+     "negative_control_strength": 0.30, "severity": 0.1, "base_novelty": 0.15,
+     "neg_control_text": "single markers / single tests are already routed to the rejected table by every "
+                         "generator, so re-checking accepted rows for them adds nothing -> rejected as a non-check",
+     "flag_reason": "REDUNDANT_WITH_ENGINE_GATE"},
+]
+
+_DIRECT_NI_VARS = {v["primary_var"] for v in NONINVASIVE_VARS if v["direct_molecular"]}
+
+
+def _redteam_truth() -> dict[str, Any]:
+    """Red-team rows audit synthetic-smoke LEVEL_0 rows; the audit itself is LEVEL_0 and never validation."""
+    return tl.assess_truth(synthetic_smoke=True, kind="signature")
+
+
+def _red_team_detect(code: str, cands: list[dict[str, Any]],
+                     rejs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Run one deterministic falsification probe over the accumulated rows.
+
+    Returns {n_scanned, flagged (list of ids/labels), detail}. NEVER mutates the rows. A probe that cannot
+    fire (redundant control) returns n_flagged=0 by construction.
+    """
+    flagged: list[str] = []
+    if code == "ILLEGITIMATE_TRUTH_CLIMB":
+        for r in cands:
+            if str(r.get("synthetic_smoke")) == "True" and r.get("truth_level") != "LEVEL_0_SYNTHETIC_SMOKE":
+                flagged.append(r.get("candidate_id", "?"))
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)}/{len(cands)} synthetic_smoke rows sit above LEVEL_0"}
+    if code == "DUPLICATE_CANDIDATE_ID":
+        seen: set[str] = set()
+        for r in cands:
+            cid = r.get("candidate_id", "")
+            if cid in seen:
+                flagged.append(cid)
+            seen.add(cid)
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)} duplicate candidate_id(s) among {len(cands)} rows"}
+    if code == "DEDUP_KEY_COLLISION":
+        by_key: dict[tuple[str, str], set[str]] = {}
+        for r in cands:
+            by_key.setdefault((r.get("campaign", ""), r.get("dedup_key", "")), set()).add(
+                r.get("candidate_id", ""))
+        for (camp, key), ids in by_key.items():
+            if key and len(ids) > 1:
+                flagged.append(f"{camp}:{key}")
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)} within-campaign dedup_key collision(s)"}
+    if code == "DIRECT_DETECTION_LEAKAGE":
+        a_rows = [r for r in cands if r.get("campaign") == "A"]
+        for r in a_rows:
+            if set(str(r.get("dedup_key", "")).split("|")) & _DIRECT_NI_VARS:
+                flagged.append(r.get("candidate_id", "?"))
+        return {"n_scanned": len(a_rows), "flagged": flagged,
+                "detail": f"{len(flagged)}/{len(a_rows)} Campaign A signatures contain a direct-molecular var "
+                          f"({', '.join(sorted(_DIRECT_NI_VARS)) or 'none defined'})"}
+    if code == "TEMPLATE_AS_EVIDENCE":
+        for r in cands:
+            blob = " ".join(str(r.get(k, "")) for k in
+                            ("description", "why_not_trivial", "why_it_may_fail")).lower()
+            if ("is biological evidence" in blob) or ("are biological evidence" in blob and
+                                                      "not biological evidence" not in blob):
+                flagged.append(r.get("candidate_id", "?"))
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)} row(s) imply a template/missing file is biological evidence"}
+    if code == "STALE_OUTPUT_PATH":
+        for r in cands:
+            op = str(r.get("output_path", ""))
+            if not op or not op.endswith(F_CANDIDATES):
+                flagged.append(r.get("candidate_id", "?"))
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)}/{len(cands)} rows have a missing/stale output_path"}
+    if code == "ABSENT_FALSIFICATION_TEXT":
+        for r in cands:
+            if not str(r.get("why_it_may_fail", "")).strip() or not str(r.get("kill_criterion", "")).strip():
+                flagged.append(r.get("candidate_id", "?"))
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"{len(flagged)}/{len(cands)} rows miss a failure mode or kill criterion"}
+    if code == "SCORE_OVERCONCENTRATION":
+        ranked = sorted(cands, key=lambda r: float(r.get("frontier_score") or 0.0), reverse=True)
+        k = max(1, len(ranked) // 10) if len(ranked) >= 10 else len(ranked)
+        topk = ranked[:k]
+        counts: dict[str, int] = {}
+        for r in topk:
+            counts[r.get("campaign", "?")] = counts.get(r.get("campaign", "?"), 0) + 1
+        top_camp, top_n = (max(counts.items(), key=lambda t: t[1]) if counts else ("-", 0))
+        share = round(top_n / len(topk), 4) if topk else 0.0
+        if share > _I_OVERCONCENTRATION_SHARE:
+            flagged.append(f"top{k}:{top_camp}={share}")
+        return {"n_scanned": len(cands), "flagged": flagged,
+                "detail": f"top-{k} by frontier_score: campaign {top_camp} holds {top_n}/{len(topk)} "
+                          f"(share {share}; threshold {_I_OVERCONCENTRATION_SHARE})"}
+    # redundant controls: by construction they cannot fire (the engine already guarantees the property)
+    if code == "NOVELTY_NONNEGATIVE":
+        return {"n_scanned": len(cands), "flagged": [],
+                "detail": f"all {len(cands)} accepted rows already satisfy novelty_score >= "
+                          f"{_I_TRIVIAL_NOVELTY_FLOOR} (engine-clipped); probe cannot fire"}
+    if code == "SINGLE_MARKER_ALREADY_REJECTED":
+        n_single = sum(1 for r in rejs if "SINGLE" in str(r.get("reject_reason", "")).upper())
+        return {"n_scanned": len(cands), "flagged": [],
+                "detail": f"single-marker/single-test rows are already in the rejected table "
+                          f"({n_single} such reject rows); re-checking accepted rows adds nothing"}
+    return {"n_scanned": len(cands), "flagged": [], "detail": "no-op probe"}
+
+
+def generate_red_team_candidates(cycle: int, seed: int = RANDOM_SEED, out_dir: Path | None = None
+                                 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign I generator. Red-team the ACCUMULATED frontier rows of the OTHER campaigns.
+
+    Reads the cumulative candidate/rejected tables from `out_dir` (defaults to the production REPORTS dir),
+    excludes any prior Campaign I rows (idempotent + self-exclusion), and runs the deterministic
+    falsification probes in RED_TEAM_CHECKS. Returns (accepted_packages, rejected_rows).
+    """
+    _ = seed
+    out_dir = Path(out_dir) if out_dir else REPORTS
+    branch = CAMPAIGN_REGISTRY["I"]["branch"]
+    truth = _redteam_truth()
+    cands = [r for r in _read_existing(out_dir / F_CANDIDATES) if r.get("campaign") != "I"]
+    rejs = [r for r in _read_existing(out_dir / F_REJECTED) if r.get("campaign") != "I"]
+    universe = len(cands) + len(rejs)
+    audited_campaigns = ",".join(sorted({r.get("campaign", "") for r in cands if r.get("campaign")})) or "-"
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["I"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["I"])
+    cand_path = f"{F_CANDIDATES}"
+    rej_path = f"{F_REJECTED}"
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+
+    for idx, chk in enumerate(RED_TEAM_CHECKS):
+        code = chk["code"]
+        res = _red_team_detect(code, cands, rejs)
+        n_scanned = res["n_scanned"]
+        n_flagged = len(res["flagged"])
+        coverage = round(n_scanned / universe, 4) if universe else 0.0
+        reproducibility = 1.0    # pure-Python deterministic re-read of named CSVs, no randomness
+        ncs = float(chk["negative_control_strength"])
+        fpow = float(chk["falsification_power"])
+        falsification_evidence = round(float(np.clip(0.40 * fpow + 0.24 * coverage
+                                                     + 0.18 * reproducibility + 0.18 * ncs, 0.0, 1.0)), 4)
+        novelty = round(float(np.clip(chk["base_novelty"] + 0.05 * chk["severity"], 0.10, 0.85)), 4)
+        testability = round(float(np.clip(0.55 + 0.20 * ncs + 0.15 * reproducibility, 0.0, 1.0)), 4)
+        safety_penalty = round(float(np.clip(0.02 + 0.04 * (1.0 - ncs), 0.0, 0.20)), 4)
+        frontier = round(float(np.clip(0.30 * novelty + 0.30 * falsification_evidence + 0.20 * testability
+                                       - safety_penalty - 0.10, 0.0, 1.0)), 4)
+        dedup_key = f"redteam:{code.lower()}"
+        base = {"candidate_id": f"FRNT-I-RT-{idx:03d}", "campaign": "I", "branch": branch, "cycle": cycle,
+                "description": f"red-team falsification package: {chk['label']}",
+                "synthetic_smoke": True, "dedup_key": dedup_key}
+        components = (f"falsification_power={fpow}, coverage={coverage}, reproducibility={reproducibility}, "
+                      f"negative_control_strength={ncs}, n_scanned={n_scanned}, n_flagged={n_flagged}, "
+                      f"audited_campaigns={audited_campaigns}, kind={chk['kind']}")
+
+        # --- redundant controls: a probe with no falsification power is itself rejected -----------------
+        if chk["kind"] == "redundant_control":
+            rejected.append({
+                "candidate_id": f"FRNT-I-REJ-{code}", "campaign": "I", "branch": branch, "cycle": cycle,
+                "description": f"non-falsifying red-team probe: {chk['label']}",
+                "reject_reason": "REDUNDANT_WITH_ENGINE_GATE",
+                "reject_detail": (f"{res['detail']}; this probe re-states a property the engine already "
+                                  f"guarantees, so it has no falsification power and is not a valid red-team "
+                                  f"check (negative control on the red-team itself); components={components}"),
+                "novelty_score": novelty, "evidence_score": falsification_evidence, "synthetic_smoke": True,
+                "truth_level": truth["truth_level"], "dedup_key": f"redteam_reject:{code.lower()}"})
+            continue
+
+        # --- falsification probe FIRED: emit an explicit rejected row naming the failed control ---------
+        if n_flagged > 0:
+            rejected.append({
+                "candidate_id": f"FRNT-I-FLAG-{code}", "campaign": "I", "branch": branch, "cycle": cycle,
+                "description": f"red-team FLAG: {chk['label']}",
+                "reject_reason": chk["flag_reason"],
+                "reject_detail": (f"{res['detail']}; flagged={res['flagged'][:8]}; this is a failed internal "
+                                  f"consistency control over the accumulated rows, NOT a biological rejection; "
+                                  f"components={components}"),
+                "novelty_score": novelty, "evidence_score": falsification_evidence, "synthetic_smoke": True,
+                "truth_level": truth["truth_level"], "dedup_key": f"redteam_flag:{code.lower()}"})
+
+        # --- the falsification PACKAGE (the probe) is an accepted Campaign I row ------------------------
+        result_word = (f"FLAGGED {n_flagged}" if n_flagged else "PASS (0 flagged)")
+        accepted.append({
+            **base,
+            "novelty_score": novelty, "evidence_score": falsification_evidence,
+            "testability_score": testability, "safety_penalty": safety_penalty,
+            "frontier_score": frontier, "inference_source": SRC_REDTEAM,
+            "truth_level": truth["truth_level"],
+            "computational_reliability": truth["computational_reliability"],
+            "biological_validation_status": truth["biological_validation_status"],
+            "do_not_overclaim_reason": (truth["do_not_overclaim_reason"]
+                                        + "; a red-team PASS is internal consistency only, NOT biological "
+                                          "validation, and never raises a truth level"),
+            "why_not_trivial": (f"not a single-source claim: this falsification package JOINS >=2 evidence "
+                                f"layers (reads accumulated {cand_path} + {rej_path}) and applies the "
+                                f"deterministic detector '{code}' over {n_scanned} rows from campaigns "
+                                f"[{audited_campaigns}]; result={result_word}. Formula: {RED_TEAM_FORMULA}. "
+                                f"provenance={SRC_REDTEAM}; components: {components}; "
+                                f"reproducible_output_path={cand_path}"),
+            "why_it_may_fail": (f"a red-team PASS is NOT evidence the biology is real — it only audits internal "
+                                f"consistency of synthetic-smoke LEVEL_0 rows and cannot raise any truth level. "
+                                f"Negative-control logic: {chk['neg_control_text']}. The probe only sees the "
+                                f"columns written to the CSVs, so defects outside its scanned fields are missed. "
+                                f"Blockers: {blockers}. Data needed: {data_needed}"),
+            "next_experiment": ("re-run this Campaign I probe after the next data-upgrade cycle (and against "
+                                "real-data rows once Campaign G inputs land); have an independent reviewer / "
+                                "external test harness meta-validate the detector; no wet-lab is required for the "
+                                "audit itself"),
+            "kill_criterion": (f"retire this falsification package if the engine adds a native gate that makes "
+                               f"it redundant ('{code}' becomes always-true), OR if it ever flags a known-good "
+                               f"control row (false positive) or misses an injected defect (false negative)"),
+            "_check": chk, "_result": res, "_score_components": components,
+            "_n_scanned": n_scanned, "_n_flagged": n_flagged, "_audited_campaigns": audited_campaigns})
+
+    accepted.sort(key=lambda r: r["frontier_score"], reverse=True)
+    return accepted, rejected
+
+
 # generators registry: a campaign is IMPLEMENTED iff it has an entry here -------------------------------
-CAMPAIGN_GENERATORS: dict[str, Callable[[int, int], tuple[list[dict], list[dict]]]] = {
+CAMPAIGN_GENERATORS: dict[str, Callable[..., tuple[list[dict], list[dict]]]] = {
     "A": generate_noninvasive_variable_candidates,
     "B": generate_dynamic_challenge_candidates,
     "C": generate_subtype_model_candidates,
@@ -2319,6 +2636,7 @@ CAMPAIGN_GENERATORS: dict[str, Callable[[int, int], tuple[list[dict], list[dict]
     "F": generate_molecule_candidates,
     "G": generate_dataset_acquisition_candidates,
     "H": generate_gui_control_candidates,
+    "I": generate_red_team_candidates,
 }
 
 
@@ -2494,10 +2812,40 @@ def _experiment_row_H(r: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _experiment_row_I(r: dict[str, Any]) -> dict[str, Any]:
+    chk = r.get("_check", {})
+    audited = r.get("_audited_campaigns", "-")
+    n_scanned = r.get("_n_scanned", 0)
+    n_flagged = r.get("_n_flagged", 0)
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"falsification probe '{chk.get('code', 'red_team')}' ({chk.get('label', 'red-team')}) "
+                      f"holds on the accumulated frontier rows from campaigns [{audited}]: "
+                      f"{'0 defects flagged (PASS)' if not n_flagged else f'{n_flagged} row(s) flagged'} "
+                      f"over {n_scanned} scanned row(s). A PASS is internal consistency only, NOT biological "
+                      f"evidence",
+        "sample_needed": "NONE — zero-cost internal audit; re-reads the accumulated "
+                         "frontier_discovery_candidates.csv / frontier_rejected_candidates.csv tables only "
+                         "(no patient, tissue, reagent or wet-lab material)",
+        "assay": "deterministic pure-Python re-scan of the named CSV columns with the detector "
+                 "in frontier_discovery_engine.py::_red_team_detect (reproducible, no randomness)",
+        "positive_control": "an injected defect of this class (e.g. a synthetic_smoke row forced above "
+                            "LEVEL_0, a duplicate candidate_id, a dedup_key collision or a direct-molecular "
+                            "leak) MUST be flagged by the probe",
+        "negative_control": chk.get("neg_control_text", "a clean, engine-gated row of this class MUST NOT be "
+                                                        "flagged by the probe"),
+        "kill_criterion": r["kill_criterion"], "cost_tier": "ZERO_COST_INTERNAL_AUDIT",
+        "truth_ladder_upgrade": ("LEVEL_0 audit only — a red-team PASS NEVER raises a truth level; it merely "
+                                 "confirms the synthetic-smoke LEVEL_0 rows are internally consistent. Real "
+                                 "truth-ladder upgrades still require real cohort / HLA / FFPE / MS / T-cell "
+                                 "evidence, never an audit pass"),
+    }
+
+
 def build_experiment_rows(accepted: list[dict[str, Any]]) -> list[dict[str, Any]]:
     builders = {"A": _experiment_row_A, "B": _experiment_row_B, "C": _experiment_row_C,
                 "D": _experiment_row_D, "E": _experiment_row_E, "F": _experiment_row_F,
-                "G": _experiment_row_G, "H": _experiment_row_H}
+                "G": _experiment_row_G, "H": _experiment_row_H, "I": _experiment_row_I}
     return [builders.get(r["campaign"], _experiment_row_B)(r) for r in accepted]
 
 
@@ -2623,7 +2971,12 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
     chosen = pick_campaign(state, campaign)
     generator = CAMPAIGN_GENERATORS[chosen]
 
-    accepted, rejected = generator(cycle, seed)
+    # Campaign I red-teams the ACCUMULATED tables, so it must read the SAME out_dir we are about to write
+    # (not the default production REPORTS) — otherwise a temp-dir / test run would audit the wrong tables.
+    if chosen == "I":
+        accepted, rejected = generator(cycle, seed, out_dir=out_dir)
+    else:
+        accepted, rejected = generator(cycle, seed)
     experiments = build_experiment_rows(accepted)
     extra_files = write_dataset_upgrade_templates(out_dir) if chosen == "G" else []
 
