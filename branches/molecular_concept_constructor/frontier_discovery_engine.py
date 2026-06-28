@@ -69,6 +69,9 @@ SRC_GUI = "gui_artifact_discoverability_i18n_status_audit"
 # falsification PACKAGES (consistency probes), never biological candidates, and a red-team PASS is explicitly
 # NOT evidence that any biology is real — it only audits internal consistency of synthetic-smoke LEVEL_0 rows.
 SRC_REDTEAM = "red_team_falsification_over_accumulated_frontier_rows"
+# campaign J converts accumulated frontier rows into a cheapest-first validation-package decision matrix.
+# It scores packages/questions, never biological candidates, and never upgrades truth by planning alone.
+SRC_WETLAB = "wetlab_validation_package_decision_matrix_over_frontier_rows"
 
 DATASET_TEMPLATE_DIRNAME = "frontier_dataset_templates"
 DATASET_INPUT_DIRNAME = "frontier_dataset_inputs"
@@ -156,6 +159,11 @@ _CAMPAIGN_HONESTY: dict[str, str] = {
           "PASS is NOT biological evidence and never raises a truth level — it only confirms the synthetic-"
           "smoke LEVEL_0 rows are internally consistent; redundant checks already guaranteed by an engine gate "
           "are rejected as non-falsifications."),
+    "J": ("Wet-lab package rows are COMPUTE-ONLY decision-matrix packages over accumulated frontier rows, "
+          "not protocols, recommendations or completion claims. They enumerate sample/data needs, readout "
+          "classes, positive controls, negative controls, kill criteria, cost tiers and exact truth-ladder "
+          "upgrade conditions. Planning a package is NOT biological evidence and never raises a truth level; "
+          "overreading templates, skipping controls or bypassing FFPE/HLA/MS gates is explicitly rejected."),
 }
 
 # campaign-aware blockers / data needs surfaced in frontier_next_steps.json (generic fallback otherwise)
@@ -194,6 +202,10 @@ _CAMPAIGN_BLOCKERS: dict[str, list[str]] = {
           "real cohort/HLA/FFPE/MS/T-cell evidence and never raises any truth level",
           "the checks only see the columns written to the frontier_* CSVs; defects outside those scanned "
           "fields or inside the upstream generators are not caught, so a clean audit is not validation"],
+    "J": ["Campaign J packages order validation questions only; they do not create real FFPE/HLA/FASTA/MS/"
+          "steroidomics/counterscreen data and never upgrade truth by planning alone",
+          "all accumulated production frontier rows remain LEVEL_0 synthetic-smoke until real inputs and "
+          "orthogonal controls replace the smoke/template layers"],
 }
 _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
     "A": ["PA biobank: paired plasma + 24h urine + saliva steroidomics (optional sEV/cfDNA)",
@@ -226,6 +238,11 @@ _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
           "non-synthetic candidates instead of synthetic-smoke LEVEL_0 rows",
           "an independent reviewer or external test harness to meta-validate that the red-team detectors "
           "themselves are correct (a false-negative detector would let a weak hypothesis through)"],
+    "J": ["the exact data files named by Campaign G templates: FFPE/ddPCR/NGS labels, HLA typing, UniProt "
+          "FASTA manifest, predictor outputs, BLAST, MS immunopeptidomics, steroidomics, sEV/ddPCR or cfDNA, "
+          "and cohort linkage metadata",
+          "orthogonal positive/negative controls for each package family before any downstream campaign is "
+          "allowed to rerun on non-synthetic inputs"],
 }
 
 
@@ -2626,6 +2643,365 @@ def generate_red_team_candidates(cycle: int, seed: int = RANDOM_SEED, out_dir: P
     return accepted, rejected
 
 
+# =================================================================================================
+# CAMPAIGN J - WET-LAB PACKAGE GENERATOR (compute-only validation-package decision matrix)
+# =================================================================================================
+# Campaign J is intentionally a decision matrix, not a protocol generator. It reads the accumulated
+# frontier_* tables and scores packages/questions that would have to be answered before any downstream
+# campaign can rerun on non-synthetic inputs.
+WETLAB_PACKAGE_FORMULA = (
+    "validation_package_score = 0.28*blocker_coverage + 0.22*control_strength + "
+    "0.18*cost_feasibility + 0.16*truth_upgrade_specificity + 0.10*campaign_coverage + "
+    "0.06*redteam_layer - safety_penalty"
+)
+
+WETLAB_PACKAGE_SPECS: list[dict[str, Any]] = [
+    {
+        "code": "REDTEAM_META_AUDIT",
+        "label": "red-team meta-audit package",
+        "relevant_campaigns": ["I"],
+        "cost_rank": 1,
+        "cost_tier": "ZERO_COST_INTERNAL_AUDIT",
+        "cost_feasibility": 1.00,
+        "blocker_priority": 0.58,
+        "control_strength": 0.96,
+        "truth_upgrade_specificity": 0.62,
+        "redteam_dependency": 1.00,
+        "safety_penalty": 0.01,
+        "row_norm": 8,
+        "sample_needed": "NONE - local frontier_* CSV/JSON artifacts and an independent test harness",
+        "assay_class": "pure-Python replay of injected-defect and clean-control red-team fixtures",
+        "positive_control": "positive-control rows: injected duplicate id, truth climb, stale output path and direct-readout leak rows",
+        "negative_control": "negative-control rows: clean engine-gated rows that must not be flagged by the meta-audit",
+        "kill_criterion": "kill package if any detector misses an injected defect or flags a clean control row",
+        "truth_ladder_upgrade_condition": "LEVEL_0 only; no truth upgrade, this package only permits rerunning I after real data",
+        "next_gate": "build an independent red-team replay harness, then rerun Campaign I after Campaign G real inputs",
+        "blockers": "detector false negatives, detector false positives, CSV columns outside the scanned schema",
+    },
+    {
+        "code": "GUI_OPERATOR_SMOKE",
+        "label": "GUI/operator control package",
+        "relevant_campaigns": ["H", "G"],
+        "cost_rank": 2,
+        "cost_tier": "LOW_LOCAL_SOFTWARE_SMOKE",
+        "cost_feasibility": 0.94,
+        "blocker_priority": 0.48,
+        "control_strength": 0.88,
+        "truth_upgrade_specificity": 0.55,
+        "redteam_dependency": 0.55,
+        "safety_penalty": 0.02,
+        "row_norm": 16,
+        "sample_needed": "local PA_GUI workspace, Tkinter runtime if available, Campaign G templates and reject CSV",
+        "assay_class": "operator smoke readout: buttons, ES/EN labels, template count and REAL_INPUT_MISSING count",
+        "positive_control": "positive-control artifact: Campaign G template manifest and known REAL_INPUT_MISSING rows",
+        "negative_control": "negative-control checks: missing path, missing i18n key, hidden reject table and wording-overread check",
+        "kill_criterion": "kill package if GUI hides G artifacts, miscounts missing inputs or implies files are evidence",
+        "truth_ladder_upgrade_condition": "LEVEL_0 only; no biological truth upgrade, only reduces operator error before data import",
+        "next_gate": "run GUI smoke after every Campaign G schema change and before any downstream rerun",
+        "blockers": "Tk runtime availability, stale local paths, ES/EN drift, stale frontier_* tables",
+    },
+    {
+        "code": "DATASET_INGESTION",
+        "label": "dataset-ingestion gate package",
+        "relevant_campaigns": ["G"],
+        "cost_rank": 3,
+        "cost_tier": "LOW_DATA_IMPORT_SCHEMA",
+        "cost_feasibility": 0.90,
+        "blocker_priority": 0.94,
+        "control_strength": 0.92,
+        "truth_upgrade_specificity": 0.90,
+        "redteam_dependency": 0.70,
+        "safety_penalty": 0.02,
+        "row_norm": 22,
+        "sample_needed": "Campaign G frontier_dataset_inputs/ files populated from the generated CSV templates",
+        "assay_class": "schema, provenance, primary-key, linkage and missing-file validator readout",
+        "positive_control": "positive-control schema row with linked sample_id/patient_id and expected enum values",
+        "negative_control": "negative-control schema rows: missing required column, blank primary key, duplicate key and invalid enum row",
+        "kill_criterion": "kill package if any required real file is absent, empty, unlinked or lacks controls",
+        "truth_ladder_upgrade_condition": "LEVEL_0 can move only after schema-valid real files replace templates",
+        "next_gate": "populate frontier_dataset_inputs/ and rerun Campaign G before any biological rerun",
+        "blockers": "REAL_INPUT_MISSING rows, template overread risk, missing provenance and unlinked sample ids",
+    },
+    {
+        "code": "NONINVASIVE_SIGNATURE",
+        "label": "non-invasive signature package",
+        "relevant_campaigns": ["A", "B", "C", "G"],
+        "cost_rank": 4,
+        "cost_tier": "LOW_RETROSPECTIVE_COHORT",
+        "cost_feasibility": 0.78,
+        "blocker_priority": 0.82,
+        "control_strength": 0.86,
+        "truth_upgrade_specificity": 0.78,
+        "redteam_dependency": 0.72,
+        "safety_penalty": 0.03,
+        "row_norm": 60,
+        "sample_needed": "paired blood/urine/saliva steroidomics with medication metadata and FFPE/ddPCR/NGS labels",
+        "assay_class": "retrospective model readout: nested CV, calibration, leakage screen and held-out controls",
+        "positive_control": "positive-control FFPE/ddPCR/NGS-labeled subtype cases and a CYP11B2-positive tissue context label",
+        "negative_control": "negative-control rows: essential hypertension or non-PA suppressor rows plus shuffled-label leakage controls",
+        "kill_criterion": "kill package if nested CV gain over best single marker collapses or leakage controls pass",
+        "truth_ladder_upgrade_condition": "LEVEL_0 can move only after a real labeled cohort replaces synthetic smoke",
+        "next_gate": "load a real linked cohort through Campaign G, then rerun A/B/C with unchanged gates",
+        "blockers": "no real linked cohort, medication confounding, batch effects, direct-detection leakage",
+    },
+    {
+        "code": "MOLECULE_COUNTERSCREEN",
+        "label": "molecule counterscreen package",
+        "relevant_campaigns": ["F", "G", "I"],
+        "cost_rank": 5,
+        "cost_tier": "LOW_TO_MEDIUM_PRECLINICAL_COUNTERSCREEN",
+        "cost_feasibility": 0.64,
+        "blocker_priority": 0.76,
+        "control_strength": 0.91,
+        "truth_upgrade_specificity": 0.72,
+        "redteam_dependency": 0.80,
+        "safety_penalty": 0.05,
+        "row_norm": 20,
+        "sample_needed": "compound aliquot/reference material, adrenal-cell model and orthogonal off-target panels",
+        "assay_class": "aldosterone/cortisol readout class plus CYP11B2/CYP11B1, hERG, CNS, CYP and viability counterscreens",
+        "positive_control": "positive-control assay compound with measurable plate response in the same readout",
+        "negative_control": "negative-control/off-target panel: vehicle, inactive structural decoys and high hERG/CNS/CYP counterexample compounds",
+        "kill_criterion": "kill package if selectivity, viability, hERG/CNS/CYP or adrenal-axis counterscreens fail",
+        "truth_ladder_upgrade_condition": "LEVEL_0 can move only after real assay data and counterscreens exist",
+        "next_gate": "assemble a small counterscreen panel before any molecule ranking is rerun beyond RDKit smoke",
+        "blockers": "no measured APA bioactivity, no CYP11B2/CYP11B1 selectivity, no hERG/CNS/off-target panel",
+    },
+    {
+        "code": "PEPTIDE_HLA",
+        "label": "peptide-HLA package",
+        "relevant_campaigns": ["D", "G", "I"],
+        "cost_rank": 6,
+        "cost_tier": "MEDIUM_TO_HIGH_HLA_MS_GATE",
+        "cost_feasibility": 0.42,
+        "blocker_priority": 0.90,
+        "control_strength": 0.94,
+        "truth_upgrade_specificity": 0.98,
+        "redteam_dependency": 0.84,
+        "safety_penalty": 0.06,
+        "row_norm": 20,
+        "sample_needed": "HLA-typed APA tissue, FFPE/ddPCR/NGS mutation evidence, UniProt FASTA and LC-MS/MS raw files",
+        "assay_class": "NetMHCpan/MHCflurry/BLAST manifest check followed by LC-MS/MS immunopeptidomics readout class",
+        "positive_control": "positive-control instrument QC peptide mixture and a documented HLA ligand workflow control",
+        "negative_control": "negative-control set: matched wild-type window, irrelevant-HLA window, non-binder control and BLAST self-similarity screen",
+        "kill_criterion": "kill package if FFPE/HLA/MS gates are absent, wild-type signal dominates or BLAST risk is high",
+        "truth_ladder_upgrade_condition": "LEVEL_0 cannot move unless real HLA, FFPE mutation and MS evidence exist",
+        "next_gate": "populate G templates for HLA, FFPE/ddPCR/NGS, FASTA, predictor outputs, BLAST and MS before D reruns",
+        "blockers": "no real HLA, no FFPE/ddPCR/NGS mutation, no LC-MS/MS evidence, no recognition assay",
+    },
+]
+
+WETLAB_REJECT_CONTROLS: list[dict[str, str]] = [
+    {
+        "code": "TEMPLATE_OVERREAD",
+        "label": "package that treats a template or missing file as evidence",
+        "reject_reason": "TEMPLATE_OVERREAD_REJECTED",
+        "reject_detail": "templates and missing-input rows are scaffolds only; a package must wait for real files",
+    },
+    {
+        "code": "NO_NEGATIVE_CONTROL",
+        "label": "package that skips negative controls",
+        "reject_reason": "NEGATIVE_CONTROL_SKIPPED",
+        "reject_detail": "each promoted package must carry a negative-control or off-target screen",
+    },
+    {
+        "code": "SKIP_FFPE_HLA_MS",
+        "label": "peptide-HLA package that bypasses FFPE, HLA or MS gates",
+        "reject_reason": "FFPE_HLA_MS_GATE_SKIPPED",
+        "reject_detail": "mutation/HLA/MS-dependent packages cannot bypass FFPE/ddPCR/NGS, HLA typing or LC-MS/MS evidence",
+    },
+    {
+        "code": "SYNTHETIC_SMOKE_OVERCLAIM",
+        "label": "package that infers completion from synthetic smoke",
+        "reject_reason": "SYNTHETIC_SMOKE_OVERCLAIM",
+        "reject_detail": "synthetic-smoke rows prove only that machinery runs; they cannot imply biological completion",
+    },
+]
+
+
+def _wetlab_truth() -> dict[str, Any]:
+    return tl.assess_truth(synthetic_smoke=True, hla_status="MISSING_HLA",
+                           mutation_status="MISSING_MUTATION_CONFIRMATION",
+                           sequence_status="MISSING_SEQUENCE", netmhcpan_status="NOT_AVAILABLE",
+                           mhcflurry_status="NOT_AVAILABLE", blast_status="NEEDS_BLAST",
+                           ms_status="NEEDS_MS", tcell_status="NEEDS_TCELL", kind="signature")
+
+
+def _read_json_safe(path: Path) -> dict[str, Any]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _campaign_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for r in rows:
+        camp = str(r.get("campaign", "")).strip()
+        if camp:
+            counts[camp] = counts.get(camp, 0) + 1
+    return counts
+
+
+def _campaign_g_template_status(out_dir: Path) -> dict[str, Any]:
+    tmanifest = out_dir / DATASET_TEMPLATE_DIRNAME / "frontier_dataset_template_manifest.json"
+    rejected = _read_existing(out_dir / F_REJECTED)
+    grows = [r for r in rejected if r.get("campaign") == "G"]
+    template_count = 0
+    if tmanifest.exists():
+        try:
+            man = json.loads(tmanifest.read_text(encoding="utf-8"))
+            template_count = int(man.get("template_count") or len(man.get("templates", [])))
+        except Exception:
+            template_count = 0
+    return {
+        "template_manifest_exists": tmanifest.exists(),
+        "template_count": template_count,
+        "g_rejected_rows": len(grows),
+        "g_missing_real_inputs": sum(1 for r in grows if r.get("reject_reason") == "REAL_INPUT_MISSING"),
+    }
+
+
+def _wetlab_accumulated_status(out_dir: Path) -> dict[str, Any]:
+    cands = [r for r in _read_existing(out_dir / F_CANDIDATES) if r.get("campaign") != "J"]
+    rejs = [r for r in _read_existing(out_dir / F_REJECTED) if r.get("campaign") != "J"]
+    exps = [r for r in _read_existing(out_dir / F_EXPERIMENTS) if r.get("campaign") != "J"]
+    manifest = _read_json_safe(out_dir / F_MANIFEST)
+    truth_rows = _read_existing(out_dir / F_TRUTH_SUMMARY)
+    truth_counts = {r.get("truth_level", ""): int(r.get("n_candidates") or 0) for r in truth_rows}
+    rows_by_campaign = _campaign_counts(cands)
+    rejected_by_campaign = _campaign_counts(rejs)
+    exp_by_campaign = _campaign_counts(exps)
+    g_status = _campaign_g_template_status(out_dir)
+    total = len(cands)
+    truth0 = sum(1 for r in cands if r.get("truth_level") == "LEVEL_0_SYNTHETIC_SMOKE")
+    registry = manifest.get("campaign_registry", {}) if isinstance(manifest, dict) else {}
+    return {
+        "cands": cands, "rejs": rejs, "exps": exps,
+        "rows_by_campaign": rows_by_campaign,
+        "rejected_by_campaign": rejected_by_campaign,
+        "exp_by_campaign": exp_by_campaign,
+        "campaigns_present": sorted(rows_by_campaign),
+        "total_candidates": total,
+        "total_rejected": len(rejs),
+        "total_experiments": len(exps),
+        "truth_counts": truth_counts,
+        "truth0_count": truth0,
+        "truth0_fraction": round(truth0 / total, 4) if total else 0.0,
+        "campaign_registry": registry,
+        **g_status,
+    }
+
+
+def _wetlab_score(spec: dict[str, Any], status: dict[str, Any]) -> tuple[float, float, float, float, float, str]:
+    relevant = list(spec["relevant_campaigns"])
+    rows_by_campaign = status["rows_by_campaign"]
+    registry = status.get("campaign_registry", {})
+    present = [c for c in relevant if rows_by_campaign.get(c, 0) > 0
+               or int((registry.get(c) or {}).get("run_count", 0) or 0) > 0]
+    campaign_coverage = round(len(present) / len(relevant), 4) if relevant else 0.0
+    relevant_rows = sum(rows_by_campaign.get(c, 0) for c in relevant)
+    row_signal = round(float(np.clip(relevant_rows / max(float(spec.get("row_norm", 20)), 1.0), 0.0, 1.0)), 4)
+    redteam_layer = (1.0 if rows_by_campaign.get("I", 0) else 0.45) * float(spec["redteam_dependency"])
+    template_layer = 1.0 if int(status.get("template_count", 0)) > 0 else 0.0
+    blocker_coverage = round(float(np.clip(0.46 * float(spec["blocker_priority"])
+                                           + 0.24 * float(status["truth0_fraction"])
+                                           + 0.18 * row_signal + 0.12 * template_layer, 0.0, 1.0)), 4)
+    cost = float(spec["cost_feasibility"])
+    control = float(spec["control_strength"])
+    truth_spec = float(spec["truth_upgrade_specificity"])
+    safety_penalty = round(float(spec["safety_penalty"]), 4)
+    evidence = round(float(np.clip(0.28 * blocker_coverage + 0.22 * control + 0.18 * cost
+                                   + 0.16 * truth_spec + 0.10 * campaign_coverage
+                                   + 0.06 * redteam_layer - safety_penalty, 0.0, 1.0)), 4)
+    novelty = round(float(np.clip(0.36 + 0.12 * campaign_coverage + 0.10 * control
+                                  + 0.08 * blocker_coverage + 0.04 * redteam_layer, 0.10, 0.86)), 4)
+    testability = round(float(np.clip(0.34 * cost + 0.28 * control + 0.22 * truth_spec
+                                      + 0.16 * campaign_coverage - safety_penalty, 0.0, 1.0)), 4)
+    frontier = round(float(np.clip(0.30 * novelty + 0.30 * evidence + 0.20 * testability
+                                   - safety_penalty - 0.10, 0.0, 1.0)), 4)
+    components = (f"blocker_coverage={blocker_coverage}, control_strength={control}, "
+                  f"cost_feasibility={cost}, truth_upgrade_specificity={truth_spec}, "
+                  f"campaign_coverage={campaign_coverage}, redteam_layer={round(redteam_layer, 4)}, "
+                  f"relevant_rows={relevant_rows}, row_signal={row_signal}, truth0_count="
+                  f"{status['truth0_count']}, template_count={status['template_count']}, "
+                  f"g_missing_real_inputs={status['g_missing_real_inputs']}, cost_rank={spec['cost_rank']}")
+    return novelty, evidence, testability, safety_penalty, frontier, components
+
+
+def generate_wetlab_package_candidates(cycle: int, seed: int = RANDOM_SEED,
+                                       out_dir: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Campaign J generator. Score validation packages over accumulated frontier rows.
+
+    The rows are packages/questions, not biological candidates. Campaign J self-excludes prior J rows so
+    reruns refresh the package matrix without recursively treating old package rows as evidence.
+    """
+    _ = seed
+    out_dir = Path(out_dir) if out_dir else REPORTS
+    branch = CAMPAIGN_REGISTRY["J"]["branch"]
+    truth = _wetlab_truth()
+    status = _wetlab_accumulated_status(out_dir)
+    blockers = "; ".join(_CAMPAIGN_BLOCKERS["J"])
+    data_needed = "; ".join(_CAMPAIGN_DATA_NEEDED["J"])
+    input_paths = (f"{F_CANDIDATES} + {F_REJECTED} + {F_EXPERIMENTS} + {F_MANIFEST} + "
+                   f"{F_TRUTH_SUMMARY} + {DATASET_TEMPLATE_DIRNAME}/frontier_dataset_template_manifest.json")
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+
+    for idx, spec in enumerate(WETLAB_PACKAGE_SPECS, start=1):
+        novelty, evidence, testability, safety_penalty, frontier, components = _wetlab_score(spec, status)
+        package_id = f"FRNT-J-WLP-{idx:03d}"
+        accepted.append({
+            "candidate_id": package_id, "campaign": "J", "branch": branch, "cycle": cycle,
+            "description": f"validation package decision matrix: {spec['label']}",
+            "novelty_score": novelty, "evidence_score": evidence,
+            "testability_score": testability, "safety_penalty": safety_penalty,
+            "frontier_score": frontier, "synthetic_smoke": True, "inference_source": SRC_WETLAB,
+            "truth_level": truth["truth_level"],
+            "computational_reliability": truth["computational_reliability"],
+            "biological_validation_status": truth["biological_validation_status"],
+            "do_not_overclaim_reason": (truth["do_not_overclaim_reason"]
+                                        + "; this is a validation-package decision matrix only, not a "
+                                          "biological result, and it does not upgrade truth by planning"),
+            "why_not_trivial": (f"not a literature summary and not a protocol: this package joins accumulated "
+                                f"frontier rows, rejected rows, experiment matrix rows, manifest metadata, "
+                                f"truth-ladder summary and Campaign G template status. Formula: "
+                                f"{WETLAB_PACKAGE_FORMULA}. provenance={SRC_WETLAB}; inputs={input_paths}; "
+                                f"novelty_rationale=cheapest-first package matrix over campaigns "
+                                f"{','.join(spec['relevant_campaigns'])}; components: {components}; "
+                                f"reproducible_output_path={F_CANDIDATES}"),
+            "why_it_may_fail": (f"Negative-control/off-target logic: {spec['negative_control']}. "
+                                f"Positive control: {spec['positive_control']}. Blockers: {spec['blockers']}; "
+                                f"{blockers}. Current accumulated rows={status['total_candidates']}, "
+                                f"rejected={status['total_rejected']}, experiments={status['total_experiments']}, "
+                                f"campaigns_present={','.join(status['campaigns_present']) or '-'}, "
+                                f"data_needed={data_needed}"),
+            "next_experiment": (f"Next validation gate: {spec['next_gate']}. Truth-ladder condition: "
+                                f"{spec['truth_ladder_upgrade_condition']}"),
+            "kill_criterion": spec["kill_criterion"],
+            "dedup_key": f"wetlab_package:{spec['code'].lower()}",
+            "output_path": str(out_dir / F_CANDIDATES),
+            "_package_spec": spec,
+            "_score_components": components,
+            "_status": status,
+        })
+
+    for ctrl in WETLAB_REJECT_CONTROLS:
+        rejected.append({
+            "candidate_id": f"FRNT-J-REJ-{ctrl['code']}", "campaign": "J", "branch": branch,
+            "cycle": cycle, "description": f"rejected validation-package anti-pattern: {ctrl['label']}",
+            "reject_reason": ctrl["reject_reason"],
+            "reject_detail": (f"{ctrl['reject_detail']}; reject control derived from inputs={input_paths}; "
+                              f"this is a negative control on Campaign J package promotion, not a biological "
+                              f"rejection; output_path={F_REJECTED}"),
+            "novelty_score": 0.0, "evidence_score": 0.0, "synthetic_smoke": True,
+            "truth_level": truth["truth_level"],
+            "dedup_key": f"wetlab_package_reject:{ctrl['code'].lower()}",
+        })
+
+    accepted.sort(key=lambda r: (r["_package_spec"]["cost_rank"], -float(r["frontier_score"])))
+    return accepted, rejected
+
+
 # generators registry: a campaign is IMPLEMENTED iff it has an entry here -------------------------------
 CAMPAIGN_GENERATORS: dict[str, Callable[..., tuple[list[dict], list[dict]]]] = {
     "A": generate_noninvasive_variable_candidates,
@@ -2637,6 +3013,7 @@ CAMPAIGN_GENERATORS: dict[str, Callable[..., tuple[list[dict], list[dict]]]] = {
     "G": generate_dataset_acquisition_candidates,
     "H": generate_gui_control_candidates,
     "I": generate_red_team_candidates,
+    "J": generate_wetlab_package_candidates,
 }
 
 
@@ -2842,10 +3219,29 @@ def _experiment_row_I(r: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _experiment_row_J(r: dict[str, Any]) -> dict[str, Any]:
+    spec = r.get("_package_spec", {})
+    return {
+        "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+        "hypothesis": f"cheapest-first validation package '{spec.get('label', 'package')}' is the next "
+                      f"question to resolve before rerunning its related frontier campaign family",
+        "sample_needed": spec.get("sample_needed", "frontier input data package and linked controls"),
+        "assay": spec.get("assay_class", "validation-package readout class"),
+        "positive_control": spec.get("positive_control", "declared positive-control row or assay control"),
+        "negative_control": spec.get("negative_control", "declared negative-control or off-target screen"),
+        "kill_criterion": r["kill_criterion"],
+        "cost_tier": spec.get("cost_tier", "PACKAGE_COST_UNKNOWN"),
+        "truth_ladder_upgrade": spec.get(
+            "truth_ladder_upgrade_condition",
+            "LEVEL_0 remains until real data and controls replace synthetic smoke"),
+    }
+
+
 def build_experiment_rows(accepted: list[dict[str, Any]]) -> list[dict[str, Any]]:
     builders = {"A": _experiment_row_A, "B": _experiment_row_B, "C": _experiment_row_C,
                 "D": _experiment_row_D, "E": _experiment_row_E, "F": _experiment_row_F,
-                "G": _experiment_row_G, "H": _experiment_row_H, "I": _experiment_row_I}
+                "G": _experiment_row_G, "H": _experiment_row_H, "I": _experiment_row_I,
+                "J": _experiment_row_J}
     return [builders.get(r["campaign"], _experiment_row_B)(r) for r in accepted]
 
 
@@ -2973,7 +3369,7 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
 
     # Campaign I red-teams the ACCUMULATED tables, so it must read the SAME out_dir we are about to write
     # (not the default production REPORTS) — otherwise a temp-dir / test run would audit the wrong tables.
-    if chosen == "I":
+    if chosen in {"I", "J"}:
         accepted, rejected = generator(cycle, seed, out_dir=out_dir)
     else:
         accepted, rejected = generator(cycle, seed)
@@ -3051,6 +3447,16 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
 
     planned = [c for c in CAMPAIGN_REGISTRY if c not in CAMPAIGN_GENERATORS]
     next_campaign = planned[0] if planned else pick_campaign(state, None)
+    if planned:
+        exact_next_step = (f"Next cycle: implement campaign {next_campaign} "
+                           f"({CAMPAIGN_REGISTRY.get(next_campaign, {}).get('name','')}) by adding a "
+                           f"generator to CAMPAIGN_GENERATORS in frontier_discovery_engine.py; the "
+                           f"rotation will then advance to it automatically.")
+    else:
+        exact_next_step = (f"Next cycle: run the least-run implemented campaign {next_campaign} "
+                           f"({CAMPAIGN_REGISTRY.get(next_campaign, {}).get('name','')}) or force one "
+                           f"bounded campaign with --campaign. Do not create extra campaigns unless the "
+                           f"registry is intentionally extended.")
     next_steps = {
         "generated_at": manifest["generated_at"],
         "cycle_completed": cycle,
@@ -3063,10 +3469,7 @@ def run_frontier_cycle(out_dir: Path | None = None, *, campaign: str | None = No
         "planned_campaigns": planned,
         "blockers": _CAMPAIGN_BLOCKERS.get(chosen, _GENERIC_BLOCKERS),
         "data_needed": _CAMPAIGN_DATA_NEEDED.get(chosen, _GENERIC_DATA_NEEDED),
-        "exact_next_step": (f"Next cycle: implement campaign {next_campaign} "
-                            f"({CAMPAIGN_REGISTRY.get(next_campaign, {}).get('name','')}) by adding a "
-                            f"generator to CAMPAIGN_GENERATORS in frontier_discovery_engine.py; the "
-                            f"rotation will then advance to it automatically."),
+        "exact_next_step": exact_next_step,
     }
     (out_dir / F_NEXT_STEPS).write_text(json.dumps(next_steps, indent=2, ensure_ascii=False),
                                         encoding="utf-8")

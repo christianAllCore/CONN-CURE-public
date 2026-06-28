@@ -49,8 +49,21 @@ def _assert_absent(blob: str, phrases: tuple[str, ...]) -> None:
             pytest.fail(f"forbidden phrase leaked: {phrase!r}; context={ctx!r}")
 
 
-def _first_planned_campaign() -> str:
-    return next(c for c in fde.CAMPAIGN_REGISTRY if c not in fde.CAMPAIGN_GENERATORS)
+def _first_planned_campaign() -> str | None:
+    return next((c for c in fde.CAMPAIGN_REGISTRY if c not in fde.CAMPAIGN_GENERATORS), None)
+
+
+def _assert_next_step_consistent(ns: dict[str, object]) -> None:
+    planned = [c for c in fde.CAMPAIGN_REGISTRY if c not in fde.CAMPAIGN_GENERATORS]
+    assert ns["next_campaign_recommended"] in fde.CAMPAIGN_REGISTRY
+    if planned:
+        assert ns["next_campaign_recommended"] == planned[0]
+        assert ns["next_campaign_recommended"] not in fde.CAMPAIGN_GENERATORS
+        assert "implement campaign" in str(ns["exact_next_step"])
+    else:
+        assert ns["next_campaign_recommended"] in fde.CAMPAIGN_GENERATORS
+        assert ns["planned_campaigns"] == []
+        assert "run the least-run implemented campaign" in str(ns["exact_next_step"])
 
 
 @pytest.fixture(scope="module")
@@ -158,9 +171,7 @@ def test_next_steps_names_a_next_campaign(run):
     ns = run["next"]
     assert ns["stop_clean"] is True
     assert ns["campaign_completed"] == "B"
-    assert ns["next_campaign_recommended"] in fde.CAMPAIGN_REGISTRY
-    assert ns["next_campaign_recommended"] not in fde.CAMPAIGN_GENERATORS  # a not-yet-implemented one
-    assert "implement campaign" in ns["exact_next_step"]
+    _assert_next_step_consistent(ns)
 
 
 def test_state_rotation_increments(run):
@@ -459,9 +470,7 @@ def test_D_manifest_and_next_steps(runD):
     ns = json.loads((runD["out"] / fde.F_NEXT_STEPS).read_text(encoding="utf-8"))
     assert ns["campaign_completed"] == "D"
     assert ns["stop_clean"] is True
-    # D is implemented now -> the recommended next campaign is a not-yet-implemented one (E..J)
-    assert ns["next_campaign_recommended"] in fde.CAMPAIGN_REGISTRY
-    assert ns["next_campaign_recommended"] not in fde.CAMPAIGN_GENERATORS
+    _assert_next_step_consistent(ns)
 
 
 # =================================================================================================
@@ -539,7 +548,7 @@ def test_E_no_overclaim_text_and_manifest_uses_campaign_metadata(runE):
     assert "CURATED LITERATURE expression matrix" in man["honesty_warning"]
     assert man["campaign_registry"]["E"]["status"] == "IMPLEMENTED"
     assert runE["next"]["campaign_completed"] == "E"
-    assert runE["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    _assert_next_step_consistent(runE["next"])
     assert any("protein-level expression" in x for x in runE["next"]["data_needed"])
 
 
@@ -651,7 +660,7 @@ def test_F_no_overclaim_text_and_manifest_uses_campaign_metadata(runF):
     assert "Molecule/natural-product rows" in man["honesty_warning"]
     assert man["campaign_registry"]["F"]["status"] == "IMPLEMENTED"
     assert runF["next"]["campaign_completed"] == "F"
-    assert runF["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    _assert_next_step_consistent(runF["next"])
     assert any("CYP11B2 vs CYP11B1" in x for x in runF["next"]["data_needed"])
 
 
@@ -779,7 +788,7 @@ def test_G_no_overclaim_text_and_manifest_uses_campaign_metadata(runG):
     assert "Dataset-acquisition rows" in man["honesty_warning"]
     assert man["campaign_registry"]["G"]["status"] == "IMPLEMENTED"
     assert runG["next"]["campaign_completed"] == "G"
-    assert runG["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    _assert_next_step_consistent(runG["next"])
     assert any("frontier_dataset_inputs" in x for x in runG["next"]["data_needed"])
 
 
@@ -884,7 +893,7 @@ def test_H_no_overclaim_text_and_manifest_uses_campaign_metadata(runH):
     assert man["campaign_registry"]["H"]["status"] == "IMPLEMENTED"
     assert runH["next"]["campaign_completed"] == "H"
     # I is implemented now, so the first NOT-yet-implemented campaign recommended after H is the next planned
-    assert runH["next"]["next_campaign_recommended"] == _first_planned_campaign()
+    _assert_next_step_consistent(runH["next"])
     assert any("CandidateFactoryDiscoveryPanel" in x for x in runH["next"]["data_needed"])
 
 
@@ -1113,8 +1122,7 @@ def test_I_pass_is_not_evidence_no_overclaim_and_rotation_to_J(runI):
     assert man["campaign_registry"]["I"]["status"] == "IMPLEMENTED"
     assert runI["next"]["campaign_completed"] == "I"
     # I is implemented now, so the rotation advances to the next PLANNED campaign: J
-    assert runI["next"]["next_campaign_recommended"] == _first_planned_campaign()
-    assert runI["next"]["next_campaign_recommended"] == "J"
+    _assert_next_step_consistent(runI["next"])
 
 
 def test_I_self_excludes_own_rows_and_is_idempotent(tmp_path):
@@ -1157,3 +1165,122 @@ def test_I_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
     assert st["cycle"] == 8
     assert st["campaigns"]["I"]["run_count"] == 1
     assert "_just_implemented" not in st["campaigns"]["I"]
+
+
+# =================================================================================================
+# Campaign J - wet-lab package generator (compute-only decision matrix)
+# =================================================================================================
+@pytest.fixture(scope="module")
+def runJ(tmp_path_factory):
+    """Build a production-like accumulated frontier in a temp dir, then run J exactly once."""
+    out = tmp_path_factory.mktemp("frontierJ")
+    for camp in ("A", "B", "F", "G", "H", "I"):
+        fde.run_frontier_cycle(out, campaign=camp)
+    man = fde.run_frontier_cycle(out, campaign="J")
+    return {
+        "out": out, "man": man, "accepted": man["_accepted"],
+        "cand": [r for r in _read(out / fde.F_CANDIDATES) if r["campaign"] == "J"],
+        "rej": [r for r in _read(out / fde.F_REJECTED) if r["campaign"] == "J"],
+        "exp": [r for r in _read(out / fde.F_EXPERIMENTS) if r["campaign"] == "J"],
+        "next": json.loads((out / fde.F_NEXT_STEPS).read_text(encoding="utf-8")),
+        "state": json.loads((out / fde.F_STATE).read_text(encoding="utf-8")),
+    }
+
+
+def test_J_generates_validation_package_decision_matrix_level0(runJ):
+    assert runJ["man"]["campaign_chosen"] == "J"
+    assert len(runJ["cand"]) == len(fde.WETLAB_PACKAGE_SPECS)
+    labels = " ".join(r["description"] for r in runJ["cand"])
+    for token in ("non-invasive", "peptide-HLA", "molecule", "dataset-ingestion",
+                  "GUI/operator", "red-team"):
+        assert token in labels
+    for r in runJ["cand"]:
+        for c in REQUIRED_13:
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["synthetic_smoke"] == "True"
+        assert r["inference_source"] == fde.SRC_WETLAB
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert tl.level_index(r["truth_level"]) == 0
+        assert "validation package decision matrix" in r["description"]
+        assert fde.WETLAB_PACKAGE_FORMULA in r["why_not_trivial"]
+        assert fde.F_CANDIDATES in r["why_not_trivial"] and fde.F_REJECTED in r["why_not_trivial"]
+        assert "provenance=" in r["why_not_trivial"]
+        assert "reproducible_output_path=" in r["why_not_trivial"]
+        assert "Negative-control/off-target logic" in r["why_it_may_fail"]
+        assert "Blockers:" in r["why_it_may_fail"]
+
+
+def test_J_rejects_package_antipattern_controls(runJ):
+    reasons = {r["reject_reason"] for r in runJ["rej"]}
+    assert {
+        "TEMPLATE_OVERREAD_REJECTED",
+        "NEGATIVE_CONTROL_SKIPPED",
+        "FFPE_HLA_MS_GATE_SKIPPED",
+        "SYNTHETIC_SMOKE_OVERCLAIM",
+    } <= reasons
+    for r in runJ["rej"]:
+        assert r["truth_level"] == "LEVEL_0_SYNTHETIC_SMOKE"
+        assert "negative control on Campaign J" in r["reject_detail"]
+        assert "not a biological rejection" in r["reject_detail"]
+
+
+def test_J_experiment_rows_have_controls_cost_and_upgrade_conditions(runJ):
+    assert len(runJ["exp"]) == len(runJ["cand"])
+    cost_tiers = {spec["cost_tier"] for spec in fde.WETLAB_PACKAGE_SPECS}
+    for r in runJ["exp"]:
+        for c in ("hypothesis", "sample_needed", "assay", "positive_control", "negative_control",
+                  "kill_criterion", "cost_tier", "truth_ladder_upgrade"):
+            assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
+        assert r["cost_tier"] in cost_tiers
+        assert "LEVEL_0" in r["truth_ladder_upgrade"]
+        assert "control" in r["positive_control"].lower() or "case" in r["positive_control"].lower()
+        assert "control" in r["negative_control"].lower() or "off-target" in r["negative_control"].lower()
+
+
+def test_J_no_overread_no_overclaim_and_cheapest_first_order(runJ):
+    blob = " ".join(json.dumps(x) for x in (runJ["cand"], runJ["rej"], runJ["exp"])).lower()
+    _assert_absent(blob, EXACT_MUTATION_OVERCLAIMS)
+    _assert_absent(blob, (*FORBIDDEN_STRENGTH_PHRASES, "natural presentation", "t-cell activity"))
+    for r in runJ["cand"]:
+        assert "not a protocol" in r["why_not_trivial"]
+        assert "not a biological result" in r["do_not_overclaim_reason"]
+        assert "does not upgrade truth by planning" in r["do_not_overclaim_reason"]
+    ranks = [r["_package_spec"]["cost_rank"] for r in runJ["accepted"]]
+    assert ranks == sorted(ranks)
+
+
+def test_J_stop_rotation_after_registry_complete(runJ):
+    man = runJ["man"]
+    assert man["campaign_registry"]["J"]["status"] == "IMPLEMENTED"
+    assert runJ["state"]["campaigns"]["J"]["run_count"] == 1
+    assert runJ["next"]["campaign_completed"] == "J"
+    assert runJ["next"]["planned_campaigns"] == []
+    assert runJ["next"]["next_campaign_recommended"] in fde.CAMPAIGN_GENERATORS
+    assert "run the least-run implemented campaign" in runJ["next"]["exact_next_step"]
+
+
+def test_J_newly_implemented_planned_campaign_is_selected_unforced(tmp_path):
+    prior_state = {
+        "cycle": 8,
+        "last_campaign": "I",
+        "campaigns": {
+            "A": {"run_count": 1, "last_cycle": 2, "status": "IMPLEMENTED"},
+            "B": {"run_count": 1, "last_cycle": 1, "status": "IMPLEMENTED"},
+            "C": {"run_count": 1, "last_cycle": 3, "status": "IMPLEMENTED"},
+            "D": {"run_count": 1, "last_cycle": 4, "status": "IMPLEMENTED"},
+            "E": {"run_count": 1, "last_cycle": 5, "status": "IMPLEMENTED"},
+            "F": {"run_count": 1, "last_cycle": 6, "status": "IMPLEMENTED"},
+            "G": {"run_count": 1, "last_cycle": 6, "status": "IMPLEMENTED"},
+            "H": {"run_count": 1, "last_cycle": 7, "status": "IMPLEMENTED"},
+            "I": {"run_count": 1, "last_cycle": 8, "status": "IMPLEMENTED"},
+            "J": {"run_count": 0, "last_cycle": None, "status": "PLANNED"},
+        },
+        "history": [{"cycle": 8, "campaign": "I", "accepted": 8, "rejected": 2}],
+    }
+    (tmp_path / fde.F_STATE).write_text(json.dumps(prior_state), encoding="utf-8")
+    man = fde.run_frontier_cycle(tmp_path)
+    assert man["campaign_chosen"] == "J"
+    st = json.loads((tmp_path / fde.F_STATE).read_text(encoding="utf-8"))
+    assert st["cycle"] == 9
+    assert st["campaigns"]["J"]["run_count"] == 1
+    assert "_just_implemented" not in st["campaigns"]["J"]

@@ -1016,7 +1016,19 @@ PARA INSTALAR SYSTEM TRAY:
     "nav_ip": "IP", "nav_help": "Ayuda", "nav_safe_flow": "▶ Flujo seguro",
     "nav_path": "🧬 Ruta CONN-CURE", "nav_wizard": "🪄 Asistente",
     "nav_needs": "📋 Estado NEEDS_*", "nav_reports": "📂 Reportes CONN-CURE",
+    "nav_findings": "Hallazgos",
     "nav_factory": "🏭 Fábrica de Candidatos",
+    "findings_title": "Hallazgos actuales",
+    "findings_subtitle": ("Separador honesto entre avance de software y evidencia biologica: "
+                          "truth ladder, bloqueos, firma sangre/orina/saliva, HTR4/MC2R y peptidos."),
+    "findings_disclaimer": ("Nivel 0 = prueba sintetica del motor, no hallazgo biologico. "
+                            "Predicho no significa presentado ni seguro; lab_ready siempre false."),
+    "findings_btn_refresh": "Refrescar",
+    "findings_btn_write": "Escribir HTML/JSON",
+    "findings_btn_json": "Abrir JSON",
+    "findings_btn_html": "Abrir HTML",
+    "findings_btn_dir": "Abrir carpeta",
+    "findings_missing_report": "Reporte no encontrado: {path}. Pulsa 'Escribir HTML/JSON'.",
     "cdf_title": "🏭 Fábrica de Candidatos — descubrimiento",
     "cdf_subtitle": ("Genera candidatos NUEVOS o combinaciones nuevas (firmas de sangre, AND-gates de "
                      "superficie, moléculas/análogos, neoantígenos). Rechaza lo trivial/conocido."),
@@ -2168,7 +2180,19 @@ TO INSTALL SYSTEM TRAY:
     "nav_ip": "IP", "nav_help": "Help", "nav_safe_flow": "▶ Safe flow",
     "nav_path": "🧬 CONN-CURE Path", "nav_wizard": "🪄 Wizard",
     "nav_needs": "📋 NEEDS_* Status", "nav_reports": "📂 CONN-CURE Reports",
+    "nav_findings": "Findings",
     "nav_factory": "🏭 Candidate Factory",
+    "findings_title": "Current findings",
+    "findings_subtitle": ("Honest separator between software progress and biological evidence: "
+                          "truth ladder, blockers, blood/urine/saliva signature, HTR4/MC2R and peptides."),
+    "findings_disclaimer": ("Level 0 = synthetic engine smoke test, not a biological finding. "
+                            "Predicted does not mean presented or safe; lab_ready always false."),
+    "findings_btn_refresh": "Refresh",
+    "findings_btn_write": "Write HTML/JSON",
+    "findings_btn_json": "Open JSON",
+    "findings_btn_html": "Open HTML",
+    "findings_btn_dir": "Open folder",
+    "findings_missing_report": "Report not found: {path}. Click 'Write HTML/JSON'.",
     "cdf_title": "🏭 Candidate Factory — discovery",
     "cdf_subtitle": ("Generates NEW candidates or new combinations (blood signatures, surface AND-gates, "
                      "molecule analogs, neoantigens). Rejects trivial/known facts."),

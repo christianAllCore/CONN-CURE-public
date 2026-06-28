@@ -955,3 +955,114 @@ Read-only artifact check:
 # manifest cycle=5/campaign=H, 5 H rows, 167 total candidates, 134 total rejected rows, all LEVEL_0
 ```
 <!-- END FRONTIER_CYCLE_20260627_180200_H -->
+
+<!-- BEGIN FRONTIER_CYCLE_20260627_221702_I -->
+# Frontier discovery cycle 6 - Campaign I: Red-team / falsification
+
+> Generated: 2026-06-27 22:17 local time. Mode: `AI_MODE = PARALLEL_SPLIT`.
+> Exactly one production frontier cycle was executed:
+> `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign I`.
+> Campaign chosen for this bounded cycle: **I - Red-team / falsification**.
+
+## Computation performed
+
+Input/provenance:
+- Local frontier tool: `branches/molecular_concept_constructor/frontier_discovery_engine.py`.
+- Red-team source: `SRC_REDTEAM = red_team_falsification_over_accumulated_frontier_rows`.
+- Cumulative inputs read before writing Campaign I rows:
+  `frontier_discovery_candidates.csv`, `frontier_rejected_candidates.csv`,
+  `frontier_discovery_manifest.json`, `frontier_truth_ladder_summary.csv`, and Campaign G template status.
+- Campaign I self-excludes prior I rows, so it audits accumulated rows from A+B+F+G+H only.
+
+Algorithm/scoring:
+- Enumerated 10 deterministic red-team checks: illegitimate truth climb, duplicate candidate IDs,
+  dedup-key collisions, direct-detection leakage, template-as-evidence misuse, stale output paths, absent
+  falsification text, score overconcentration, and 2 deliberately redundant non-checks.
+- Accepted rows score falsification packages, not biological candidates.
+- Redundant checks are explicitly rejected as `REDUNDANT_WITH_ENGINE_GATE`, which is a negative control on the
+  red-team itself.
+- Score formula:
+  `red_team_score = 0.30*novelty + 0.30*falsification_evidence + 0.20*testability - safety_penalty - 0.10`;
+  `falsification_evidence = 0.40*falsification_power + 0.24*coverage + 0.18*reproducibility + 0.18*negative_control_strength`.
+- Truth ladder applied to every accepted row. All rows remain `LEVEL_0_SYNTHETIC_SMOKE`.
+
+## Machine-readable outputs
+
+All files are reproducible outputs under `research_workflows/reports/apa_discovery_factory/`:
+
+| File | Rows / status |
+|---|---:|
+| `frontier_discovery_candidates.csv` | 175 cumulative candidates (campaigns A+B+F+G+H+I) |
+| `frontier_rejected_candidates.csv` | 136 cumulative rejected rows |
+| `frontier_experiment_matrix.csv` | 175 experiment-gate rows |
+| `frontier_truth_ladder_summary.csv` | 6 truth ladder levels |
+| `frontier_discovery_manifest.json` | cycle 6 manifest |
+| `frontier_next_steps.json` | next campaign/blockers |
+| `frontier_campaign_state.json` | rotation state |
+
+Cycle I counts:
+- Generated checks: 10
+- Accepted red-team packages: 8
+- Rejected non-falsifying controls: 2
+- Cumulative accepted candidates: 175
+- Cumulative rejected rows: 136
+- Truth ladder distribution: `LEVEL_0_SYNTHETIC_SMOKE=175`, all higher levels 0.
+
+Reject reasons for this campaign:
+- `REDUNDANT_WITH_ENGINE_GATE`: 2
+
+## Top promoted falsification packages
+
+All promoted rows are internal consistency audits, not biological results.
+
+| Rank | Candidate | Red-team package | Frontier score | Evidence score | Truth ladder |
+|---:|---|---|---:|---:|---|
+| 1 | `FRNT-I-RT-000` | synthetic-smoke rows that illegitimately climbed above LEVEL_0 | 0.5002 | 0.8588 | LEVEL_0_SYNTHETIC_SMOKE |
+| 2 | `FRNT-I-RT-003` | Campaign A signatures leaking a direct-molecular readout | 0.4728 | 0.7953 | LEVEL_0_SYNTHETIC_SMOKE |
+| 3 | `FRNT-I-RT-004` | template / missing-file wording misuse | 0.4709 | 0.8120 | LEVEL_0_SYNTHETIC_SMOKE |
+| 4 | `FRNT-I-RT-001` | duplicate candidate_id across accumulated candidates | 0.4506 | 0.7916 | LEVEL_0_SYNTHETIC_SMOKE |
+| 5 | `FRNT-I-RT-002` | dedup_key collision within a campaign | 0.4430 | 0.7604 | LEVEL_0_SYNTHETIC_SMOKE |
+
+Novelty rationale:
+- The new result is a computed falsification batch over accumulated machine-readable rows, not a literature
+  summary.
+- Each accepted row joins candidate + rejected tables, applies a named detector, reports scanned rows, score
+  components, negative-control logic, blockers, output path and next gate.
+- No red-team pass is promoted as evidence of biology; it only indicates that this detector did not find an
+  internal consistency defect in the scanned fields.
+
+Negative controls / off-target checks:
+- Two redundant probes were rejected because they restate gates already enforced by the engine.
+- Detector unit tests inject false rows for truth climb, duplicate IDs, dedup-key collision, direct leakage,
+  template-as-evidence wording, stale output path and absent falsification text.
+- The production cycle found no new flagged internal defect; it produced only the 2 expected redundant-control
+  rejects.
+
+Blockers:
+- Red-team checks audit CSV consistency only. They cannot create real FFPE/HLA/FASTA/MS/steroidomics/T-cell data.
+- All audited rows remain synthetic-smoke LEVEL_0.
+- Checks can miss defects outside the columns they scan.
+- Campaign G still has no real files in `frontier_dataset_inputs/`.
+
+Next validation gate:
+- Implement Campaign J (`Wet-lab package generator`) as a compute-only decision matrix over the accumulated
+  frontier rows, with sample/data needed, positive and negative controls, kill criteria, cost tier and truth
+  ladder upgrade condition.
+- Keep J conservative: it should define validation packages and blockers, not imply readiness or human use.
+
+## Verification
+
+Focused tests:
+
+```powershell
+python -m pytest -q tests/test_frontier_discovery_engine.py
+# 66 passed
+```
+
+Read-only artifact check:
+
+```powershell
+# manifest cycle=6/campaign=I, 8 I rows, 175 total candidates, 136 total rejected rows,
+# reject_reason_breakdown={'REDUNDANT_WITH_ENGINE_GATE': 2}, all LEVEL_0
+```
+<!-- END FRONTIER_CYCLE_20260627_221702_I -->

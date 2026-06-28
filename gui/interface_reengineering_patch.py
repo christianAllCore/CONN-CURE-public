@@ -19,7 +19,7 @@ import gui.i18n as i18n
 
 # key de navegación -> clave i18n (bilingüe ES/EN). El texto se resuelve en runtime.
 NAV_KEYS = {
-    "map": "nav_map", "path": "nav_path", "wizard": "nav_wizard", "factory": "nav_factory",
+    "map": "nav_map", "findings": "nav_findings", "path": "nav_path", "wizard": "nav_wizard", "factory": "nav_factory",
     "needs": "nav_needs", "reports": "nav_reports", "home": "nav_home",
     "candidates": "nav_candidates", "processes": "nav_processes", "v30": "nav_v30", "setup": "nav_setup",
     "discovery": "nav_discovery", "atlas": "nav_atlas", "risk": "nav_risk",
@@ -27,7 +27,7 @@ NAV_KEYS = {
     "ip": "nav_ip", "help": "nav_help",
 }
 NAV = [(k, NAV_KEYS[k], NAV_KEYS[k]) for k in (
-    "map", "path", "wizard", "factory", "needs", "reports", "home", "candidates", "processes", "v30",
+    "map", "findings", "path", "wizard", "factory", "needs", "reports", "home", "candidates", "processes", "v30",
     "setup", "discovery", "atlas", "risk", "v3d", "experts", "outreach", "ip", "help")]
 
 
@@ -129,6 +129,42 @@ def apply_interface_reengineering(MainWindow):
         _set_active(self, "wizard")
         try:
             panel.open_wizard()
+        except Exception:
+            pass
+
+    def _ensure_current_findings(self):
+        panel = getattr(self, "current_findings_panel", None)
+        if panel is not None:
+            return panel
+        try:
+            from gui.current_findings_panel import CurrentFindingsPanel
+            panel = CurrentFindingsPanel(self.notebook)
+            self.current_findings_panel = panel
+            self.notebook.add(panel, text=i18n.t("nav_findings"))
+
+            def _retab_findings(panel=panel):
+                try:
+                    self.notebook.tab(panel, text=i18n.t("nav_findings"))
+                except Exception:
+                    pass
+
+            try:
+                i18n.on_change(_retab_findings)
+            except Exception:
+                pass
+            return panel
+        except Exception as exc:
+            messagebox.showwarning(i18n.t("nav_findings"), f"Current findings: {exc}")
+            return None
+
+    def _select_current_findings(self):
+        panel = _ensure_current_findings(self)
+        if panel is None:
+            return
+        _select_widget(self, panel)
+        _set_active(self, "findings")
+        try:
+            panel.refresh()
         except Exception:
             pass
 
@@ -237,6 +273,7 @@ def apply_interface_reengineering(MainWindow):
     def _go(self, key):
         routes = {
             "map": lambda: self._select_map(),
+            "findings": lambda: self._select_current_findings(),
             "path": lambda: self._select_conn_cure_path(),
             "wizard": lambda: self._select_conn_cure_wizard(),
             "factory": lambda: self._select_candidate_factory_discovery(),
@@ -420,6 +457,7 @@ def apply_interface_reengineering(MainWindow):
     def _navigate_from_infographic_clean(self, target):
         route = {
             "map": "map",
+            "findings": "findings",
             "home": "home",
             "setup": "setup",
             "discovery": "discovery",
@@ -439,6 +477,7 @@ def apply_interface_reengineering(MainWindow):
 
     MainWindow._select_widget = _select_widget
     MainWindow._select_process_center = _select_process_center
+    MainWindow._select_current_findings = _select_current_findings
     MainWindow._select_conn_cure_path = _select_conn_cure_path
     MainWindow._select_conn_cure_wizard = _select_conn_cure_wizard
     MainWindow._select_conn_cure_needs = _select_conn_cure_needs

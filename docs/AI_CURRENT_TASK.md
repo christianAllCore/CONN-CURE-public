@@ -1,5 +1,37 @@
 # AI_CURRENT_TASK
 
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 6 ejecutado, Campaign I red-team
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT**. Campaign I
+(`Red-team / falsification`) ya estaba presente en el working tree actual; se verifico su suite focal y se
+ejecuto exactamente un ciclo de produccion:
+`python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign I`.
+
+Hecho:
+- `frontier_discovery_engine.py`: Campaign I esta implementada como auditoria compute-only sobre
+  `frontier_discovery_candidates.csv` + `frontier_rejected_candidates.csv`, excluyendo sus propias filas para
+  conservar idempotencia. Scans: truth climb ilegitimo, duplicados, dedup-key collisions, direct-detection
+  leakage, template-as-evidence misuse, stale output paths, texto de falsificacion ausente y score
+  overconcentration; controles redundantes se rechazan como `REDUNDANT_WITH_ENGINE_GATE`.
+- `tests/test_frontier_discovery_engine.py`: pruebas I presentes para detectores, rechazos explicitos,
+  texto de no sobrelectura, self-exclusion/idempotencia y rotacion a J.
+- Verificacion focal: `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **66 passed**.
+- Produccion: cycle=6, campaign=I, 10 checks generados, 8 paquetes red-team aceptados, 2 controles
+  redundantes rechazados. Acumulado `frontier_*`: 175 candidatos y 136 rechazos, campanas A+B+F+G+H+I.
+  Truth ladder: 175/175 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+
+Top I: `FRNT-I-RT-000` (truth climb audit, score 0.5002), `FRNT-I-RT-003`
+(direct-detection leakage audit, 0.4728), `FRNT-I-RT-004` (template-as-evidence wording audit, 0.4709),
+`FRNT-I-RT-001` (duplicate candidate_id audit, 0.4506), `FRNT-I-RT-002`
+(dedup-key collision audit, 0.4430). Interpretacion honesta: son paquetes de falsificacion interna; un pass
+red-team no es evidencia biologica ni sube truth ladder.
+
+SIGUIENTE: implementar Campaign J (`Wet-lab package generator`) o el siguiente `PLANNED` en
+`CAMPAIGN_REGISTRY`. J debe ser compute-only: matriz de decision cheapest-first sobre filas acumuladas,
+con sample/data needed, control positivo, control negativo, kill criterion, cost tier, blocker list y condicion
+exacta de upgrade de truth ladder. Ejecutar un solo ciclo de produccion cuando J exista. No re-implementar
+A/E/F/G/H/I ni tocar `multiagente_conn/`.
+
 ## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 5 ejecutado, Campaign H GUI ES/EN
 
 ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT**. Se implemento Campaign H

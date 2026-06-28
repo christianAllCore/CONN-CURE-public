@@ -4768,3 +4768,63 @@ Siguiente paso exacto para otra IA:
   leakage, duplicados, synthetic-only dependency, ausencia de inputs reales, rows que dependan de templates
   como si fueran evidencia, y riesgos/off-target ya codificados. Agregar tests focales y ejecutar exactamente
   un ciclo de produccion de I. No re-implementar A/E/F/G/H ni tocar `multiagente_conn/`.
+
+---
+
+## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 6 - Campaign I red-team/falsification
+
+Pedido: ejecutar exactamente un ciclo `COMPUTATIONAL_DISCOVERY_ONLY`, avanzar la rotacion con Campaign I
+(`Red-team / falsification`), preservar trabajo no commiteado, no commit/push/reset/clean, no tocar evidencia
+IP/legal ni `multiagente_conn/`.
+
+Contexto leido antes de actuar: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`,
+`docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`,
+`NEXT_PROMPT_EXACTO.md`, `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`,
+artefactos `frontier_*`, `frontier_discovery_engine.py`, `truth_ladder.py`, blood/factory engines,
+GUI Candidate Factory, i18n y tests relevantes.
+
+Hecho:
+- Se encontro Campaign I ya implementada en el working tree actual: `SRC_REDTEAM`,
+  `RED_TEAM_CHECKS`, `_red_team_detect`, `generate_red_team_candidates`, `_experiment_row_I` y
+  `CAMPAIGN_GENERATORS["I"]`.
+- I audita acumulados A+B+F+G+H leyendo `frontier_discovery_candidates.csv` y
+  `frontier_rejected_candidates.csv`, y se auto-excluye para idempotencia.
+- Checks I: truth climb ilegitimo, duplicate candidate_id, dedup-key collision, direct-detection leakage,
+  template-as-evidence misuse, stale output paths, missing falsification text, score overconcentration, y
+  2 controles redundantes que se rechazan como no-falsificaciones.
+- Ejecutado exactamente un ciclo de produccion:
+  `python -m branches.molecular_concept_constructor.frontier_discovery_engine --campaign I`.
+
+Resultado:
+- cycle=6, campaign=I (`Red-team / falsification`), branch `red_team`.
+- I: 10 checks generados, 8 paquetes red-team aceptados, 2 rechazados (`REDUNDANT_WITH_ENGINE_GATE`).
+- Acumulado `frontier_*`: 175 candidatos y 136 rechazos; campanas presentes A+B+F+G+H+I.
+- Truth ladder: 175/175 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Top I: `FRNT-I-RT-000` truth climb audit (0.5002), `FRNT-I-RT-003` direct-detection leakage audit
+  (0.4728), `FRNT-I-RT-004` template-as-evidence wording audit (0.4709), `FRNT-I-RT-001` duplicate ID audit
+  (0.4506), `FRNT-I-RT-002` dedup-key collision audit (0.4430).
+
+Validacion:
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **66 passed**.
+- Script read-only de artefactos OK: manifest cycle=6/campaign=I, 8 I rows, 175 filas totales,
+  136 rechazos totales, `reject_reason_breakdown={'REDUNDANT_WITH_ENGINE_GATE': 2}`, todos LEVEL_0.
+
+Archivos tocados:
+- `RUN_EVIDENCE.md`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+- `NEXT_PROMPT_EXACTO.md`
+- artefactos regenerables/ignorados `research_workflows/reports/apa_discovery_factory/frontier_*`
+
+Bloqueos:
+- Campaign I solo audita consistencia interna de CSVs; no crea datos reales FFPE/HLA/FASTA/MS/steroidomics/T-cell.
+- Un pass red-team no es evidencia biologica y nunca sube truth ladder.
+- Campaign G sigue sin archivos reales en `frontier_dataset_inputs/`.
+- Los detectores pueden no ver defectos fuera de las columnas escaneadas.
+
+Siguiente paso exacto para otra IA:
+- Implementar Campaign J (`Wet-lab package generator`) o el siguiente `PLANNED` en `CAMPAIGN_REGISTRY`.
+  Recomendado: generar una matriz compute-only cheapest-first sobre candidatos acumulados A+B+F+G+H+I con
+  sample/data needed, control positivo, control negativo, kill criterion, cost tier, blocker list y condicion
+  de upgrade de truth ladder. Agregar tests focales y ejecutar exactamente un ciclo de produccion de J. No
+  re-implementar A/E/F/G/H/I ni tocar `multiagente_conn/`.
