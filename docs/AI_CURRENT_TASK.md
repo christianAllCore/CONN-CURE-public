@@ -1,5 +1,49 @@
 # AI_CURRENT_TASK
 
+## 2026-06-28 - Codex (PARALLEL_SPLIT): panel Hallazgos actuales + snapshot honesto
+
+ESTADO: **GUI/REPORTING COMPLETADO / SIN TOCAR multiagente_conn**. Se agrego una capa visible para separar
+avance de software vs evidencia biologica real.
+
+Hecho:
+- Nuevo `gui/current_findings_panel.py`: lee artefactos reales (`frontier_discovery_manifest.json`,
+  `blood_signature_compute_manifest.json`, `conn_cure_pipeline_status.json`, `dynamic_status.json`) y arma
+  un snapshot honesto con truth ladder, bloqueos, estado de firma sangre/orina/saliva, HTR4/MC2R y peptidos.
+- `gui/interface_reengineering_patch.py`: nueva entrada de sidebar `Hallazgos/Findings`, con refresh del
+  panel desde la GUI.
+- `gui/i18n.py`: claves ES/EN para la pantalla y botones.
+- Reportes generados: `research_workflows/reports/current_findings/current_findings_snapshot.json` y `.html`.
+- Nuevo `tests/test_current_findings_panel.py`: verifica que smoke-only no suba evidencia, no haya green ni
+  lab_ready, se vean blockers, y el reporte no emita SMILES/dosis/ruta sintetica.
+
+Estado leido por el snapshot actual:
+- Frontier ya avanzo a **cycle=7, Campaign J (`Wet-lab package generator`)**: 181 frontier candidates,
+  140 rechazos, 6 paquetes J aceptados y 4 controles J rechazados.
+- Blood engine: 77 firmas + 15 bridge rows, todas synthetic smoke.
+- Truth ladder combinado: **273 en Nivel 0**, 0 en Nivel 1+, 0 candidatos seguros, `lab_ready=False`.
+- Blockers visibles: `NEEDS_COHORT`, `NEEDS_HLA_TYPING`, `NEEDS_FASTA`, `NEEDS_SEQUENCE`,
+  `NEEDS_NETMHCPAN`, `NEEDS_BLAST`, `NEEDS_HUMAN_PROTEOME_DB`, smoke frontier/blood/path, HLA parcial y
+  FASTA faltante.
+- El dynamic map principal sigue mas viejo (`2026-06-18`) que frontier (`2026-06-27`), por eso la GUI
+  anterior podia parecer estancada.
+
+Verificacion:
+- `python -m pytest -q tests/test_current_findings_panel.py` -> **4 passed, 1 skipped** (Tk skip si Tcl no
+  esta usable).
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **72 passed** con Campaign J actual.
+- `python -m pytest -q tests/test_gui_design_contract.py` -> **14 passed**.
+- Tests focales candidate/sidebar/i18n -> **3 passed**.
+- `python -m py_compile gui/current_findings_panel.py gui/interface_reengineering_patch.py gui/i18n.py` -> OK.
+- `python -c "import CONN_CURE_GUI; print('CONN_CURE_GUI import OK')"` -> OK.
+- Smoke Tk real sigue bloqueado por instalacion local Tcl/Tk (`Can't find a usable init.tcl`), ya documentado
+  previamente como problema de runtime local, no de CONN-CURE.
+
+SIGUIENTE:
+- Si se quiere que el mapa superior deje de verse viejo, conectar `dynamic_status.json` o el status strip al
+  snapshot `current_findings_snapshot.json`.
+- Si se deja el autopilot corriendo, vigilar lock/procesos porque una corrida paralela hizo commit/push
+  `13c26cf CONFIRMAR` mientras se trabajaba este panel; no pisar cambios concurrentes.
+
 ## 2026-06-27 - Codex (PARALLEL_SPLIT): frontier cycle 6 ejecutado, Campaign I red-team
 
 ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT**. Campaign I

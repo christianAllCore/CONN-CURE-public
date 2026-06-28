@@ -4828,3 +4828,58 @@ Siguiente paso exacto para otra IA:
   sample/data needed, control positivo, control negativo, kill criterion, cost tier, blocker list y condicion
   de upgrade de truth ladder. Agregar tests focales y ejecutar exactamente un ciclo de produccion de J. No
   re-implementar A/E/F/G/H/I ni tocar `multiagente_conn/`.
+
+---
+
+## 2026-06-28 - Codex (PARALLEL_SPLIT): GUI Hallazgos actuales + lectura honesta Campaign J
+
+Pedido: mejorar la GUI porque el usuario ve crecimiento de software pero no distingue si hay hallazgos
+biologicos reales. No tocar `multiagente_conn/`; evitar pisar `frontier_discovery_engine.py` porque una
+corrida paralela tenia cambios y errores `apply_patch`.
+
+Hecho:
+- Nuevo `gui/current_findings_panel.py`: panel read-only "Hallazgos actuales / Current findings".
+  Lee `frontier_discovery_manifest.json`, `blood_signature_compute_manifest.json`,
+  `conn_cure_pipeline_status.json` y `dynamic_status.json`. Resume truth ladder, bloqueos, firma
+  sangre/orina/saliva, HTR4/MC2R, peptidos y estado del mapa.
+- `gui/interface_reengineering_patch.py`: nueva entrada de sidebar `Hallazgos/Findings`.
+- `gui/i18n.py`: textos ES/EN para la pantalla.
+- Reportes emitidos por el panel: `research_workflows/reports/current_findings/current_findings_snapshot.json`
+  y `.html`.
+- Nuevo `tests/test_current_findings_panel.py` cubre smoke-only, blockers visibles, no green/lab_ready y
+  reporte no accionable.
+
+Estado observado:
+- Mientras se trabajaba, otro ciclo Codex/autopilot completo Campaign J y realizo commit/push
+  `13c26cf CONFIRMAR` con parte de la GUI. Estado remoto: `origin/main...HEAD = 0 0`.
+- Frontier actual: **cycle=7, Campaign J (`Wet-lab package generator`)**, 181 candidates, 140 rechazos,
+  6 paquetes J aceptados y 4 controles J rechazados (`TEMPLATE_OVERREAD_REJECTED`,
+  `NEGATIVE_CONTROL_SKIPPED`, `FFPE_HLA_MS_GATE_SKIPPED`, `SYNTHETIC_SMOKE_OVERCLAIM`).
+- Truth ladder combinado del snapshot: 273 en Nivel 0; 0 en Nivel 1+; safe_candidates=0; `lab_ready=False`.
+- Blockers visibles: cohorte, HLA, FASTA/secuencia, NetMHCpan, BLAST, proteoma humano y smoke path/frontier/blood.
+- `dynamic_status.json` sigue viejo (`2026-06-18`) frente a frontier (`2026-06-27`); por eso el mapa superior
+  puede parecer atrasado aunque frontier avance.
+
+Verificacion:
+- `python -m pytest -q tests/test_current_findings_panel.py` -> **4 passed, 1 skipped** (Tk skip por Tcl local).
+- `python -m pytest -q tests/test_frontier_discovery_engine.py` -> **72 passed** con Campaign J actual.
+- `python -m pytest -q tests/test_gui_design_contract.py` -> **14 passed**.
+- Focal sidebar/i18n/candidate factory -> **3 passed**.
+- `python -m py_compile gui/current_findings_panel.py gui/interface_reengineering_patch.py gui/i18n.py` -> OK.
+- `python -c "import CONN_CURE_GUI; print('CONN_CURE_GUI import OK')"` -> OK.
+- Smoke Tk real fallo por runtime local: `Can't find a usable init.tcl`; ya era un problema documentado de la
+  instalacion Python/Tcl local, no del codigo CONN-CURE.
+
+Archivos tocados por esta sesion:
+- `gui/current_findings_panel.py`
+- `gui/interface_reengineering_patch.py`
+- `gui/i18n.py`
+- `tests/test_current_findings_panel.py`
+- `research_workflows/reports/current_findings/current_findings_snapshot.{json,html}`
+- `docs/AI_CURRENT_TASK.md`
+- `docs/AI_HANDOFF.md`
+
+Pendiente recomendado:
+- Conectar el StatusStrip/mapa a `current_findings_snapshot.json` para que la barra superior deje de depender
+  solo de `dynamic_status.json` viejo.
+- Decidir si versionar los reportes `current_findings_snapshot` o regenerarlos localmente desde la GUI.

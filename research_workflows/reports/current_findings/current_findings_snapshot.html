@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset='utf-8'><title>CONN-CURE current findings</title><style>body{font-family:Arial,sans-serif;background:#07101d;color:#e5eefb;line-height:1.45;margin:28px} h1{color:#7dd3fc} code{color:#fbbf24}.box{border:1px solid #1e3a5f;padding:18px;background:#020617}</style></head><body><h1>CONN-CURE current findings</h1><div class='box'>Hallazgos actuales<br>
+==================<br>
+<br>
+Veredicto: NO_BIOLOGICAL_FINDING_YET<br>
+Candidatos seguros: 0 | lab_ready: False<br>
+Frontier: ciclo 7 / campana J (Wet-lab package generator)<br>
+Candidatos generados: 181 | rechazados: 140<br>
+El mapa principal esta desactualizado frente al ultimo manifiesto frontier.<br>
+<br>
+Escalera de evidencia<br>
+- Nivel 0 sintetico / smoke: 273 | El motor corre, pero no es evidencia biologica.<br>
+- Nivel 1 literatura / supuesto computacional: 0 | Aun no hay cohorte real enlazada para este camino.<br>
+- Nivel 2 cohorte real: 0 | Requiere datos reales y HLA real para empezar a subir.<br>
+- Nivel 3 HLA + mutacion real: 0 | Requiere HLA real y mutacion confirmada por tejido.<br>
+- Nivel 4 MS / T-cell: 0 | Requiere presentacion por MS y/o reconocimiento T-cell.<br>
+<br>
+Bloqueado por: NEEDS_COHORT, NEEDS_HLA_TYPING, NEEDS_FASTA, NEEDS_SEQUENCE, NEEDS_NETMHCPAN, NEEDS_BLAST, NEEDS_HUMAN_PROTEOME_DB, SYNTHETIC_SMOKE_PATH, FRONTIER_SYNTHETIC_SMOKE, BLOOD_SIGNATURE_SYNTHETIC_SMOKE, HLA_NOT_COMPLETE, FASTA_MISSING<br>
+<br>
+Interpretacion<br>
+- SOFTWARE_PROGRESS_ONLY: El loop llego a la campana J (Wet-lab package generator); todos los candidatos siguen en Nivel 0.<br>
+- NOT_RELIABLE_YET: La firma sangre/orina/saliva es una prueba sintetica del motor, no una firma confiable.<br>
+- REVIEW_ONLY: HTR4 sigue como hipotesis lider para revision; MC2R queda como reserva con fondo adrenal.<br>
+- BLOCKED_BY_PRESENTATION_EVIDENCE: Peptidos predichos no equivalen a presentacion natural; faltan HLA/FASTA/NetMHCpan/BLAST/proteoma segun status.<br>
+<br>
+Top blood signatures / firmas:<br>
+- BSIG-057 plasma_renin × ct_lateralization_index -&gt; bilateral_hyperplasia_like score=0.631 (synthetic_smoke_only)<br>
+- BSIG-059 aldosterone_renin_ratio × ct_lateralization_index -&gt; bilateral_hyperplasia_like score=0.6236 (synthetic_smoke_only)<br>
+- BSIG-060 aldosterone_renin_ratio × ct_nodule_size -&gt; bilateral_hyperplasia_like score=0.6154 (synthetic_smoke_only)<br>
+- BSIG-001 hybrid_steroid_index × delta_aldo_acth -&gt; KCNJ5_like score=0.6103 (synthetic_smoke_only)<br>
+- BSIG-005 delta_aldo_acth × s18oxocortisol -&gt; KCNJ5_like score=0.5966 (synthetic_smoke_only)<br>
+<br>
+Top frontier items:<br>
+- FRNT-J-WLP-001 score=0.5331 validation package decision matrix: red-team meta-audit package [LEVEL_0_SYNTHETIC_SMOKE]<br>
+- FRNT-J-WLP-002 score=0.4737 validation package decision matrix: GUI/operator control package [LEVEL_0_SYNTHETIC_SMOKE]<br>
+- FRNT-J-WLP-003 score=0.5248 validation package decision matrix: dataset-ingestion gate package [LEVEL_0_SYNTHETIC_SMOKE]<br>
+- FRNT-J-WLP-004 score=0.4548 validation package decision matrix: non-invasive signature package [LEVEL_0_SYNTHETIC_SMOKE]<br>
+- FRNT-J-WLP-005 score=0.4337 validation package decision matrix: molecule counterscreen package [LEVEL_0_SYNTHETIC_SMOKE]<br>
+<br>
+Software progress is visible, but no current artifact raises the evidence ladder above synthetic smoke. Predicted does not mean presented or safe; lab_ready remains false.</div></body></html>

@@ -1,0 +1,193 @@
+{
+  "generated_at": "2026-06-27T22:48:27",
+  "verdict": "NO_BIOLOGICAL_FINDING_YET",
+  "software_progress": {
+    "frontier_cycle": 7,
+    "frontier_campaign": "J",
+    "frontier_campaign_name": "Wet-lab package generator",
+    "frontier_total_candidates": 181,
+    "frontier_rejected_total": 140,
+    "frontier_level0": 181,
+    "blood_level0": 77,
+    "bridge_level0": 15,
+    "dynamic_status_stale": true,
+    "dynamic_status_last_update": "2026-06-18T20:06:06",
+    "frontier_generated_at": "2026-06-27T22:42:17"
+  },
+  "scientific_status": {
+    "safe_candidates": 0,
+    "lab_ready": false,
+    "blood_signature_reliable": false,
+    "blood_signature_input_mode": "synthetic_smoke",
+    "path_synthetic_smoke": true,
+    "frontier_input_mode": "synthetic_smoke",
+    "dynamic_summary": {
+      "best_hypothesis": "HTR4",
+      "reserve_hypothesis": "MC2R",
+      "lab_ready": 0,
+      "note": "Hipotesis priorizadas para REVISION EXPERTA, condicionadas a evidencia externa (IHC/MS/2do dataset). NUNCA lab-ready.",
+      "last_update": "2026-06-18T20:06:06",
+      "overall_readiness_index": 27.8
+    }
+  },
+  "truth_ladder": [
+    {
+      "level": "Nivel 0",
+      "name_es": "sintetico / smoke",
+      "name_en": "synthetic / smoke",
+      "count": 273,
+      "meaning_es": "El motor corre, pero no es evidencia biologica.",
+      "meaning_en": "The engine runs, but this is not biological evidence."
+    },
+    {
+      "level": "Nivel 1",
+      "name_es": "literatura / supuesto computacional",
+      "name_en": "literature / assumed computation",
+      "count": 0,
+      "meaning_es": "Aun no hay cohorte real enlazada para este camino.",
+      "meaning_en": "No linked real cohort exists for this path yet."
+    },
+    {
+      "level": "Nivel 2",
+      "name_es": "cohorte real",
+      "name_en": "real cohort",
+      "count": 0,
+      "meaning_es": "Requiere datos reales y HLA real para empezar a subir.",
+      "meaning_en": "Needs real data and real HLA to start climbing."
+    },
+    {
+      "level": "Nivel 3",
+      "name_es": "HLA + mutacion real",
+      "name_en": "real HLA + real mutation",
+      "count": 0,
+      "meaning_es": "Requiere HLA real y mutacion confirmada por tejido.",
+      "meaning_en": "Requires real HLA and tissue-confirmed mutation."
+    },
+    {
+      "level": "Nivel 4",
+      "name_es": "MS / T-cell",
+      "name_en": "MS / T-cell",
+      "count": 0,
+      "meaning_es": "Requiere presentacion por MS y/o reconocimiento T-cell.",
+      "meaning_en": "Requires MS presentation and/or T-cell recognition."
+    }
+  ],
+  "raw_truth_counts": {
+    "LEVEL_0_SYNTHETIC_SMOKE": 273,
+    "LEVEL_1_COMPUTED_WITH_ASSUMED_HLA": 0,
+    "LEVEL_2_COMPUTED_WITH_REAL_HLA": 0,
+    "LEVEL_3_COMPUTED_WITH_REAL_HLA_AND_REAL_MUTATION": 0,
+    "LEVEL_4_MS_PRESENTATION_CONFIRMED": 0,
+    "LEVEL_5_TCELL_RECOGNITION_CONFIRMED": 0
+  },
+  "blockers": [
+    "NEEDS_COHORT",
+    "NEEDS_HLA_TYPING",
+    "NEEDS_FASTA",
+    "NEEDS_SEQUENCE",
+    "NEEDS_NETMHCPAN",
+    "NEEDS_BLAST",
+    "NEEDS_HUMAN_PROTEOME_DB",
+    "SYNTHETIC_SMOKE_PATH",
+    "FRONTIER_SYNTHETIC_SMOKE",
+    "BLOOD_SIGNATURE_SYNTHETIC_SMOKE",
+    "HLA_NOT_COMPLETE",
+    "FASTA_MISSING"
+  ],
+  "current_findings": [
+    {
+      "area": "frontier_loop",
+      "status": "SOFTWARE_PROGRESS_ONLY",
+      "summary_es": "El loop llego a la campana J (Wet-lab package generator); todos los candidatos siguen en Nivel 0.",
+      "summary_en": "The loop reached campaign J (Wet-lab package generator); all candidates remain at Level 0."
+    },
+    {
+      "area": "blood_signature",
+      "status": "NOT_RELIABLE_YET",
+      "summary_es": "La firma sangre/orina/saliva es una prueba sintetica del motor, no una firma confiable.",
+      "summary_en": "The blood/urine/saliva signature is a synthetic engine test, not a reliable signature."
+    },
+    {
+      "area": "target_hypotheses",
+      "status": "REVIEW_ONLY",
+      "summary_es": "HTR4 sigue como hipotesis lider para revision; MC2R queda como reserva con fondo adrenal.",
+      "summary_en": "HTR4 remains the lead hypothesis for review; MC2R is a reserve with adrenal-background risk."
+    },
+    {
+      "area": "peptide_hla",
+      "status": "BLOCKED_BY_PRESENTATION_EVIDENCE",
+      "summary_es": "Peptidos predichos no equivalen a presentacion natural; faltan HLA/FASTA/NetMHCpan/BLAST/proteoma segun status.",
+      "summary_en": "Predicted peptides do not equal natural presentation; HLA/FASTA/NetMHCpan/BLAST/proteome remain blockers."
+    }
+  ],
+  "top_blood_signatures": [
+    {
+      "candidate_id": "BSIG-057",
+      "signature": "plasma_renin × ct_lateralization_index",
+      "target": "bilateral_hyperplasia_like",
+      "score": 0.631,
+      "status": "synthetic_smoke_only"
+    },
+    {
+      "candidate_id": "BSIG-059",
+      "signature": "aldosterone_renin_ratio × ct_lateralization_index",
+      "target": "bilateral_hyperplasia_like",
+      "score": 0.6236,
+      "status": "synthetic_smoke_only"
+    },
+    {
+      "candidate_id": "BSIG-060",
+      "signature": "aldosterone_renin_ratio × ct_nodule_size",
+      "target": "bilateral_hyperplasia_like",
+      "score": 0.6154,
+      "status": "synthetic_smoke_only"
+    },
+    {
+      "candidate_id": "BSIG-001",
+      "signature": "hybrid_steroid_index × delta_aldo_acth",
+      "target": "KCNJ5_like",
+      "score": 0.6103,
+      "status": "synthetic_smoke_only"
+    },
+    {
+      "candidate_id": "BSIG-005",
+      "signature": "delta_aldo_acth × s18oxocortisol",
+      "target": "KCNJ5_like",
+      "score": 0.5966,
+      "status": "synthetic_smoke_only"
+    }
+  ],
+  "top_frontier_items": [
+    {
+      "candidate_id": "FRNT-J-WLP-001",
+      "description": "validation package decision matrix: red-team meta-audit package",
+      "score": 0.5331,
+      "truth_level": "LEVEL_0_SYNTHETIC_SMOKE"
+    },
+    {
+      "candidate_id": "FRNT-J-WLP-002",
+      "description": "validation package decision matrix: GUI/operator control package",
+      "score": 0.4737,
+      "truth_level": "LEVEL_0_SYNTHETIC_SMOKE"
+    },
+    {
+      "candidate_id": "FRNT-J-WLP-003",
+      "description": "validation package decision matrix: dataset-ingestion gate package",
+      "score": 0.5248,
+      "truth_level": "LEVEL_0_SYNTHETIC_SMOKE"
+    },
+    {
+      "candidate_id": "FRNT-J-WLP-004",
+      "description": "validation package decision matrix: non-invasive signature package",
+      "score": 0.4548,
+      "truth_level": "LEVEL_0_SYNTHETIC_SMOKE"
+    },
+    {
+      "candidate_id": "FRNT-J-WLP-005",
+      "description": "validation package decision matrix: molecule counterscreen package",
+      "score": 0.4337,
+      "truth_level": "LEVEL_0_SYNTHETIC_SMOKE"
+    }
+  ],
+  "honesty": "Software progress is visible, but no current artifact raises the evidence ladder above synthetic smoke. Predicted does not mean presented or safe; lab_ready remains false."
+}

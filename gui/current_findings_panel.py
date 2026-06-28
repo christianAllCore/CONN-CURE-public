@@ -213,6 +213,9 @@ def build_current_findings_snapshot(project_root: Path = PROJECT_ROOT) -> dict[s
     if any(row["count"] for row in level_rows[2:]):
         verdict = "DATA_GATED_SIGNAL_PRESENT"
 
+    current_campaign = str(frontier.get("campaign_chosen") or "?")
+    current_campaign_name = str(frontier.get("campaign_name") or "unknown")
+
     snapshot = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "verdict": verdict,
@@ -245,8 +248,14 @@ def build_current_findings_snapshot(project_root: Path = PROJECT_ROOT) -> dict[s
             {
                 "area": "frontier_loop",
                 "status": "SOFTWARE_PROGRESS_ONLY",
-                "summary_es": "El loop llego a la campana I/red-team; todos los candidatos siguen en Nivel 0.",
-                "summary_en": "The loop reached campaign I/red-team; all candidates remain at Level 0.",
+                "summary_es": (
+                    f"El loop llego a la campana {current_campaign} ({current_campaign_name}); "
+                    "todos los candidatos siguen en Nivel 0."
+                ),
+                "summary_en": (
+                    f"The loop reached campaign {current_campaign} ({current_campaign_name}); "
+                    "all candidates remain at Level 0."
+                ),
             },
             {
                 "area": "blood_signature",
