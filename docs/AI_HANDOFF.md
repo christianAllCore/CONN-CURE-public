@@ -5344,3 +5344,149 @@ Siguiente paso exacto para otra IA:
   siguiente least-run implementado. No re-correr E, no tocar `multiagente_conn/`, mantener todo research-only y
   `LEVEL_0` salvo entradas reales verificables.
 <!-- END AI_HANDOFF_FRONTIER_CYCLE_15_E_20260628 -->
+
+<!-- BEGIN AI_HANDOFF_FRONTIER_CYCLE_16_F_20260628 -->
+## 2026-06-28 - Codex (PARALLEL_SPLIT): frontier cycle 16 - Campaign F molecule/natural product discovery + PubChem/ChEMBL probe
+
+ESTADO: **CICLO COMPUTACIONAL COMPLETADO / SIN COMMIT**. `AI_MODE = PARALLEL_SPLIT`. No se toco `multiagente_conn/`, credenciales ni evidencia IP/legal. Se preservo el trabajo no commiteado existente, incluida `.vs/slnx.sqlite`.
+
+Que se hizo:
+- Lectura de contexto requerida: `AGENTS.md`, `CLAUDE.md`, `docs/AI_CONTROL.md`, `docs/AI_CONTEXT.md`, `docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `docs/AI_DECISIONS.md`, `RUN_EVIDENCE.md`, `NEXT_PROMPT_EXACTO.md`, `PROMPT_FRONTIER_DISCOVERY_FOREVER.md`, `dynamic_map/dynamic_status.json`, artefactos `frontier_*`, engine F, truth ladder, GUI/i18n y tests relevantes.
+- Decision: `frontier_next_steps.json` recomendaba F; `frontier_campaign_state.json` tenia A-E run_count=2 y F-J run_count=1, asi que F ganaba el tie-break `(run_count asc, code asc)`.
+- Verificacion focal in-process: `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed in 33.47s**, PYTEST_RC=0.
+- Produccion: exactamente un ciclo `run_frontier_cycle(campaign="F")` -> cycle=16, campaign=F.
+- Computo extra read-only: `real_inputs/frontier_F_cycle16_pubchem_chembl_probe.json`, derivado de Campaign F; NO es segundo ciclo productivo, NO edita engine/tests y NO sube truth ladder.
+
+Resultado:
+- Campaign F genero 6 moleculas/fragmentos aceptados y 7 rechazos/control.
+- Acumulado `frontier_*`: 312 candidatos, 598 rechazos; campanas A+B+C+D+E+F+G+H+I+J.
+- Truth ladder: 312/312 `LEVEL_0_SYNTHETIC_SMOKE`; nada en LEVEL_1+.
+- Rechazos F: `SEED_COMPOUND_NOT_DISCOVERY=3`, `HIGH_CARDIAC_CNS_PROXY=1`, `WEAK_MOLECULAR_ACTION_LAYER=1`, `DESCRIPTOR_OR_PAIN_FLAG=1`, `NON_MOLECULE_PRIOR_REJECTED=1`.
+- Top F: `FRNT-F-MOL-006` diphenylpiperazine_fragment (0.3896), `FRNT-F-MOL-007` ferulic_acid (0.3753), `FRNT-F-MOL-005` tetrandrine_fragment (0.3654), `FRNT-F-MOL-003` naringenin (0.3579), `FRNT-F-MOL-004` piperine (0.3561), `FRNT-F-MOL-008` apigenin (0.3502).
+
+Computo:
+- RDKit: Morgan fingerprints, Tanimoto vs seeds, descriptors, Lipinski/Veber, PAINS, hERG/CNS/CYP proxies, novelty/evidence/testability/safety penalty.
+- Controles negativos integrados: seed compounds directos, high cardiac/CNS proxy, descriptor/PAINS flag, weak molecular-action layer, non-molecule prior.
+- Probe real-source: PubChem PUG-REST + ChEMBL REST. Resultado: 4/6 rows aceptadas resolvieron PubChem por nombre, 6/6 ChEMBL molecule search, 7/8 targets ChEMBL, 0 pares molecula-target con actividad directa en la consulta acotada. Interpretacion: disponibilidad de identifiers, no bioactividad APA ni seguridad; truth sigue LEVEL_0.
+
+Archivos tocados:
+- Regenerados en `research_workflows/reports/apa_discovery_factory/`: `frontier_discovery_candidates.csv`, `frontier_rejected_candidates.csv`, `frontier_experiment_matrix.csv`, `frontier_truth_ladder_summary.csv`, `frontier_discovery_manifest.json`, `frontier_next_steps.json`, `frontier_campaign_state.json`.
+- Nuevo artefacto: `research_workflows/reports/apa_discovery_factory/real_inputs/frontier_F_cycle16_pubchem_chembl_probe.json`.
+- Documentacion: `RUN_EVIDENCE.md` (bloque idempotente `FRONTIER_CYCLE_16_F_20260628`), `docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md` (este bloque), `NEXT_PROMPT_EXACTO.md`.
+
+Bloqueos:
+- LEVEL_0 synthetic smoke: F usa estructuras locales + RDKit/proxies; no hay bioactividad APA medida.
+- Probe real-source no esta integrado al scoring productivo y no encontro pares directos molecule-target en la consulta acotada.
+- Falta matriz real de actividad/selectividad/counterscreens: adrenal-cell aldosterone/cortisol, CYP11B2 vs CYP11B1, hERG/CYP/viability, inactive decoys and vehicle-only controls.
+
+Siguiente paso exacto para otra IA:
+- Ejecutar exactamente un ciclo para la campana recomendada ahora por `frontier_next_steps.json`: **G (`Dataset acquisition and real-data upgrade`)**, porque A-F tienen `run_count=2` y G-J tienen `run_count=1`. Si otra IA ya corrio G, leer `frontier_next_steps.json` y correr el siguiente least-run implemented. No re-correr F, no tocar `multiagente_conn/`, mantener todo research-only y `LEVEL_0` salvo entradas reales verificables. El movimiento de mayor valor en G es convertir el probe PubChem/ChEMBL en un adaptador probado/cacheado para Campaign F o registrar bloqueos `REAL_INPUT_MISSING` concretos si una fuente falla.
+<!-- END AI_HANDOFF_FRONTIER_CYCLE_16_F_20260628 -->
+
+---
+
+## 2026-06-28 - Claude (PARALLEL_SPLIT): frontier cycle 17, Campaign G + PHASE-2 real ChEMBL selectivity join
+<!-- BEGIN AI_HANDOFF_FRONTIER_CYCLE_17_G_20260628 -->
+
+Modo: `AI_MODE = PARALLEL_SPLIT`. Se ejecuto **exactamente un** ciclo frontier (Campaign G, recomendada por
+`frontier_next_steps.json` tras cycle 16) MAS la capa de dato real exigida por PHASE 2, sin editar el engine
+ni los tests (lane de Codex) y sin commit/push.
+
+Hecho (COVERAGE):
+- `run_frontier_cycle(campaign="G")` in-process -> cycle=17, 22 generados, 11 aceptados (paquetes
+  schema/template), 11 rechazados (`REAL_INPUT_MISSING=11`). Acumulado 312 candidatos / 598 rechazos, todo
+  `LEVEL_0_SYNTHETIC_SMOKE`. Rotacion: G run_count 1->2, siguiente recomendada = **H**.
+- Top G: `FRNT-G-DATA-001` (FFPE/ddPCR/NGS + CYP11B2 IHC, 0.4514), `FRNT-G-DATA-011` (cohort metadata, 0.4295),
+  `FRNT-G-DATA-003` (UniProt FASTA, 0.4165), `FRNT-G-DATA-002` (HLA typing, 0.3968).
+
+Hecho (DEPTH, NUEVO):
+- Nuevo `research_workflows/frontier_g_realdata_join.py`: convierte el probe read-only de cycle 16 en el join
+  que su `next_validation_gate` pedia. REUTILIZA `chembl_real_adapter.py` (cache real
+  `real_inputs/chembl_cyp11b2_selectivity.csv`, 1825 moleculas CYP11B2, 1197 con counter-target CYP11B1,
+  `DATASET_SUPPORTED_REAL_CHEMBL`) y une por ChEMBL molecule id exacto a los 6 candidatos F del probe.
+- Control negativo real: **0/6** scaffolds F estan en el set real de inhibidores CYP11B2 medidos -> el ranking
+  sintetico de F NO esta respaldado por potencia real de aldosterona-sintasa -> los 6 quedan `LEVEL_0`.
+- Capa real: top selectivos reales `CHEMBL6059664` (sel 2.9e6), `CHEMBL5755615` (4.29e5), `CHEMBL5853725`
+  (6.99e5), join-ready para scoring futuro de F.
+
+Verificacion: `pytest.main(['-q','tests/test_frontier_discovery_engine.py'])` -> **72 passed**. Artefactos:
+state cycle=17/G, run_counts A-G=2/H-J=1, next=H, guard todo False, LEVEL_0=312.
+
+Archivos tocados:
+- NUEVO codigo de analisis: `research_workflows/frontier_g_realdata_join.py`.
+- Regenerados (gitignored) en `research_workflows/reports/apa_discovery_factory/`: `frontier_*` (candidates,
+  rejected, experiment_matrix, truth_ladder_summary, manifest, next_steps, campaign_state) + plantillas
+  `frontier_dataset_templates/`.
+- NUEVOS artefactos (gitignored) en `real_inputs/`: `frontier_G_cycle17_chembl_selectivity_join.csv` y `.json`.
+- Documentacion (tracked): `RUN_EVIDENCE.md` (bloque `FRONTIER_CYCLE_17_G_20260628`), `docs/AI_CURRENT_TASK.md`,
+  `docs/AI_HANDOFF.md` (este bloque), `NEXT_PROMPT_EXACTO.md`.
+
+Bloqueos: IC50/selectividad in-vitro real != seguridad/eficacia/tratamiento/dosis/uso humano; F sigue
+`LEVEL_0` (sin lift); join depende del ChEMBL id de un probe fuzzy-name; falta readout adrenal-cell y panel
+off-target hERG/CNS/CYP unidos.
+
+Siguiente paso exacto para otra IA:
+- Ejecutar exactamente un ciclo para la campana menos corrida recomendada por `frontier_next_steps.json`:
+  **H (`GUI perfection ES/EN`, run_count=1)**. Si otra IA ya corrio H, leer `frontier_next_steps.json` y correr
+  el siguiente least-run implemented. No re-correr G, no tocar `multiagente_conn/`, todo research-only y
+  `LEVEL_0` salvo datos reales verificables. Movimiento de mayor valor: exponer en la GUI ES/EN el join real
+  CYP11B2 (`frontier_G_cycle17_chembl_selectivity_join.*`) separando claramente `DATASET_SUPPORTED_REAL_CHEMBL`
+  vs `LEVEL_0` sintetico, con caveat de que potencia real != seguridad.
+<!-- END AI_HANDOFF_FRONTIER_CYCLE_17_G_20260628 -->
+
+---
+
+## 2026-06-28 - Codex (PARALLEL_SPLIT): frontier cycle 18, Campaign H + GUI real ChEMBL join visibility
+<!-- BEGIN AI_HANDOFF_FRONTIER_CYCLE_18_H_20260628 -->
+
+Modo: `AI_MODE = PARALLEL_SPLIT`. Se ejecuto **exactamente un** ciclo frontier productivo para
+**Campaign H (`GUI perfection ES/EN`)**, recomendado por `frontier_next_steps.json` tras cycle 17. No se toco
+`multiagente_conn/`, credenciales ni evidencia IP/legal. No hubo commit/push/reset/clean.
+
+Que se hizo:
+- GUI: `gui/candidate_factory_discovery_panel.py` ahora lee el manifest real
+  `real_inputs/frontier_G_cycle17_chembl_selectivity_join.json` mediante
+  `frontier_real_chembl_join_status()`, muestra el universo ChEMBL real CYP11B2/CYP11B1, el control negativo
+  0/6 de Campaign F, top reales read-only, y abre JSON/CSV desde dos botones nuevos.
+- i18n: nuevas claves ES/EN (`cdf_btn_frontier_real_join`, `cdf_btn_frontier_real_join_csv`,
+  `cdf_frontier_real_*`) con caveat visible: potencia/selectividad real != seguridad; la vista separa
+  `DATASET_SUPPORTED_REAL_CHEMBL` de scaffolds F `LEVEL_0`.
+- Engine H: `branches/molecular_concept_constructor/frontier_discovery_engine.py` agrega el spec
+  `REAL_CHEMBL_JOIN_RENDER`, cuenta `real_f_matched=0/6`, `real_cyp11b2_molecules=1825` y
+  `real_counter_target_molecules=1197`, y genera la fila `FRNT-H-GUI-005`.
+- Tests: `tests/test_frontier_discovery_engine.py` y `tests/test_apa_discovery_candidate_factory.py`
+  cubren el nuevo control GUI y el parser del manifest real.
+
+Resultado productivo:
+- `run_frontier_cycle(campaign="H")` -> cycle=18, 6 aceptados, 0 rechazados.
+- Acumulado `frontier_*`: **313 candidatos**, **598 rechazos**, todos `LEVEL_0_SYNTHETIC_SMOKE`.
+- H queda `run_count=2`, `last_cycle=18`; `frontier_next_steps.json` recomienda **I**.
+- Fila nueva clave: `FRNT-H-GUI-005` (`gui:real_chembl_join_render`), score 0.614, components incluyen
+  `real_join_status=DATASET_SUPPORTED`, `real_f_matched=0/6`, `real_cyp11b2_molecules=1825`,
+  `real_counter_target_molecules=1197`.
+
+Verificacion:
+- `pytest.main(['-q', 'tests/test_frontier_discovery_engine.py'])` -> **72 passed**.
+- `pytest.main([...GUI/i18n focal + tests/test_gui_design_contract.py])` -> **20 passed**.
+- Smoke GUI `MainWindow` -> `OK 11`.
+
+Archivos tocados:
+- Codigo/test: `gui/candidate_factory_discovery_panel.py`, `gui/i18n.py`,
+  `branches/molecular_concept_constructor/frontier_discovery_engine.py`,
+  `tests/test_apa_discovery_candidate_factory.py`, `tests/test_frontier_discovery_engine.py`.
+- Regenerados en `research_workflows/reports/apa_discovery_factory/`: `frontier_discovery_candidates.csv`,
+  `frontier_rejected_candidates.csv`, `frontier_experiment_matrix.csv`, `frontier_truth_ladder_summary.csv`,
+  `frontier_discovery_manifest.json`, `frontier_next_steps.json`, `frontier_campaign_state.json`.
+- Documentacion: `RUN_EVIDENCE.md`, `docs/AI_CURRENT_TASK.md`, `docs/AI_HANDOFF.md`, `NEXT_PROMPT_EXACTO.md`.
+
+Bloqueos / honestidad:
+- H es control de software: no crea evidencia FFPE/HLA/FASTA/MS/T-cell, adrenal-cell ni counterscreen.
+- La potencia/selectividad ChEMBL real es raw material; no equivale a seguridad, dosis ni uso humano.
+- Los 6 scaffolds sinteticos F siguen `LEVEL_0`; el join aun no esta cableado al scoring de Campaign F.
+
+Siguiente paso exacto para otra IA:
+- Ejecutar exactamente un ciclo para **Campaign I (`Red-team / falsification`)**, porque I-J son los least-run
+  implementados (`run_count=1`) y I gana el tie-break. Si otra IA ya corrio I, leer
+  `frontier_next_steps.json` y correr el siguiente least-run implemented. No re-correr H, no tocar
+  `multiagente_conn/`, mantener todo research-only y conservar truth ladder.
+<!-- END AI_HANDOFF_FRONTIER_CYCLE_18_H_20260628 -->

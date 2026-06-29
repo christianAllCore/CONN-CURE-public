@@ -1078,6 +1078,8 @@ PARA INSTALAR SYSTEM TRAY:
     "cdf_btn_frontier_templates": "Abrir plantillas G",
     "cdf_btn_frontier_template_manifest": "Abrir manifest G",
     "cdf_btn_frontier_inputs": "Abrir carpeta inputs G",
+    "cdf_btn_frontier_real_join": "Abrir join real ChEMBL",
+    "cdf_btn_frontier_real_join_csv": "Abrir CSV join real",
     "cdf_frontier_title": "Frontera autónoma de hipótesis",
     "cdf_frontier_compute_only": "MODO COMPUTE-ONLY: ejecuta una campaña acotada por clic y conserva truth ladder.",
     "cdf_frontier_top": "Top hipótesis frontier",
@@ -1089,6 +1091,14 @@ PARA INSTALAR SYSTEM TRAY:
     "cdf_frontier_input_dir": "Carpeta esperada",
     "cdf_frontier_dataset_note": ("Plantillas o faltantes no son evidencia biológica; solo guían qué "
                                   "archivos cargar para un ciclo posterior."),
+    "cdf_frontier_real_title": "Join real ChEMBL CYP11B2/CYP11B1",
+    "cdf_frontier_real_status": "Estado de dataset",
+    "cdf_frontier_real_universe": "Universo real medido",
+    "cdf_frontier_real_negative_control": "Control negativo F",
+    "cdf_frontier_real_top": "Top reales por selectividad",
+    "cdf_frontier_real_note": ("Potencia/selectividad real != seguridad. Esta vista separa DATASET_SUPPORTED_REAL_CHEMBL "
+                               "de scaffolds F LEVEL_0 y no autoriza uso humano."),
+    "cdf_frontier_real_missing": "Join real no encontrado: {path}",
     "cdf_frontier_path_missing": "Ruta no encontrada: {path}",
     # CONN-CURE Path panel (camino completo desde la GUI, sin comandos)
     "ccp_title": "🧬 Ruta CONN-CURE — camino completo",
@@ -2237,6 +2247,8 @@ TO INSTALL SYSTEM TRAY:
     "cdf_btn_frontier_templates": "Open G templates",
     "cdf_btn_frontier_template_manifest": "Open G manifest",
     "cdf_btn_frontier_inputs": "Open G inputs folder",
+    "cdf_btn_frontier_real_join": "Open real ChEMBL join",
+    "cdf_btn_frontier_real_join_csv": "Open real join CSV",
     "cdf_frontier_title": "Autonomous hypothesis frontier",
     "cdf_frontier_compute_only": "COMPUTE-ONLY MODE: runs one bounded campaign per click and keeps truth ladder.",
     "cdf_frontier_top": "Top frontier hypotheses",
@@ -2248,6 +2260,14 @@ TO INSTALL SYSTEM TRAY:
     "cdf_frontier_input_dir": "Expected folder",
     "cdf_frontier_dataset_note": ("Templates or missing files are not biological evidence; they only guide "
                                   "which files to load for a later cycle."),
+    "cdf_frontier_real_title": "Real ChEMBL CYP11B2/CYP11B1 join",
+    "cdf_frontier_real_status": "Dataset status",
+    "cdf_frontier_real_universe": "Measured real universe",
+    "cdf_frontier_real_negative_control": "Campaign F negative control",
+    "cdf_frontier_real_top": "Top real rows by selectivity",
+    "cdf_frontier_real_note": ("Real potency/selectivity != safety. This view separates DATASET_SUPPORTED_REAL_CHEMBL "
+                               "from LEVEL_0 Campaign F scaffolds and does not authorize human use."),
+    "cdf_frontier_real_missing": "Real join not found: {path}",
     "cdf_frontier_path_missing": "Path not found: {path}",
     # CONN-CURE Path panel (full path from the GUI, no commands)
     "ccp_title": "🧬 CONN-CURE Path — full path",

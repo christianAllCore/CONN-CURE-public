@@ -150,8 +150,9 @@ _CAMPAIGN_HONESTY: dict[str, str] = {
           "showing which data layer would remove the largest truth-ladder blocker first. No absent dataset "
           "is treated as evidence."),
     "H": ("GUI rows are COMPUTE-ONLY software controls for Campaign G artifact discoverability, ES/EN parity, "
-          "button wiring and missing-input status rendering. They improve operator visibility only; templates, "
-          "empty folders and missing-file rows are not biological evidence."),
+          "button wiring, missing-input status rendering and real ChEMBL join visibility. They improve operator "
+          "visibility only; templates, empty folders, missing-file rows and real potency rows are not safety or "
+          "biological outcome evidence."),
     "I": ("Red-team rows are COMPUTE-ONLY falsification packages that audit the ACCUMULATED frontier "
           "candidate/rejected rows of the other campaigns for internal consistency (illegitimate truth "
           "climbs, duplicate ids / dedup-key collisions, direct-detection leakage, template-as-evidence "
@@ -196,6 +197,8 @@ _CAMPAIGN_BLOCKERS: dict[str, list[str]] = {
           "linked sample identifiers and orthogonal negative controls"],
     "H": ["GUI controls can expose paths and status, but they cannot create real FFPE/HLA/FASTA/MS/T-cell or "
           "steroidomics data",
+          "the real ChEMBL join is a measured CYP11B2/CYP11B1 potency/selectivity universe, but it is not "
+          "adrenal-cell functional evidence and not a human-use or safety clearance",
           "Tkinter availability, local path movement and stale frontier_* artifacts can break operator "
           "visibility; a GUI smoke test is still required"],
     "I": ["a red-team pass only audits internal consistency of synthetic-smoke LEVEL_0 rows; it cannot create "
@@ -231,9 +234,12 @@ _CAMPAIGN_DATA_NEEDED: dict[str, list[str]] = {
           "rerun Campaign G so schema-valid real files can replace missing-input rejects before any "
           "downstream campaign tries to climb the truth ladder"],
     "H": ["operator smoke test: instantiate CandidateFactoryDiscoveryPanel, verify ES/EN labels, click the "
-          "Campaign G template/input buttons, and confirm missing-input counts match frontier_rejected_candidates.csv",
+          "Campaign G template/input and real ChEMBL join buttons, and confirm missing-input plus 0/6 "
+          "negative-control counts match the frontier artifacts",
           "populate `frontier_dataset_inputs/` with real files from Campaign G templates before any downstream "
-          "truth-ladder upgrade is attempted"],
+          "truth-ladder upgrade is attempted",
+          "wire the real ChEMBL selectivity join into Campaign F scoring only after adrenal-cell readout and "
+          "hERG/CNS/CYP counterscreen files are available"],
     "I": ["real-data rows from Campaign G inputs so the same falsification checks can be re-run against "
           "non-synthetic candidates instead of synthetic-smoke LEVEL_0 rows",
           "an independent reviewer or external test harness to meta-validate that the red-team detectors "
@@ -2118,6 +2124,8 @@ def generate_dataset_acquisition_candidates(cycle: int, seed: int = RANDOM_SEED
 # =================================================================================================
 GUI_SOURCE_PATH = ROOT / "gui" / "candidate_factory_discovery_panel.py"
 GUI_I18N_PATH = ROOT / "gui" / "i18n.py"
+GUI_REAL_JOIN_JSON_PATH = REPORTS / "real_inputs" / "frontier_G_cycle17_chembl_selectivity_join.json"
+GUI_REAL_JOIN_CSV_PATH = REPORTS / "real_inputs" / "frontier_G_cycle17_chembl_selectivity_join.csv"
 GUI_CONTROL_FORMULA = ("gui_control_score = 0.34*artifact_visibility + 0.24*i18n_parity + "
                        "0.18*button_wiring + 0.14*missing_status + 0.10*conservative_text "
                        "- blocker_penalty")
@@ -2160,13 +2168,26 @@ GUI_CONTROL_SPECS: list[dict[str, Any]] = [
         "blocker_penalty": 0.02,
     },
     {
+        "code": "REAL_CHEMBL_JOIN_RENDER",
+        "label": "real ChEMBL CYP11B2/CYP11B1 selectivity join renderer",
+        "artifact_paths": [GUI_REAL_JOIN_JSON_PATH, GUI_REAL_JOIN_CSV_PATH],
+        "needs_real_join_status": True,
+        "i18n_keys": ["cdf_btn_frontier_real_join", "cdf_btn_frontier_real_join_csv",
+                      "cdf_frontier_real_title", "cdf_frontier_real_negative_control",
+                      "cdf_frontier_real_note"],
+        "source_tokens": ["FRONTIER_REAL_JOIN_JSON", "FRONTIER_REAL_JOIN_CSV",
+                          "frontier_real_chembl_join_status", "DATASET_SUPPORTED_REAL_CHEMBL",
+                          "cdf_frontier_real_negative_control"],
+        "blocker_penalty": 0.02,
+    },
+    {
         "code": "CONSERVATIVE_TEXT_PARITY",
         "label": "research-only ES/EN wording parity",
         "artifact_paths": [],
         "i18n_keys": ["cdf_frontier_dataset_note", "cdf_frontier_compute_only",
-                      "cdf_btn_frontier_rejected"],
+                      "cdf_btn_frontier_rejected", "cdf_frontier_real_note"],
         "source_tokens": ["not biological evidence", "cdf_frontier_dataset_note",
-                          "cdf_btn_frontier_rejected"],
+                          "cdf_btn_frontier_rejected", "real potency/selectivity is not safety"],
         "blocker_penalty": 0.01,
     },
 ]
@@ -2195,7 +2216,12 @@ def _gui_truth() -> dict[str, Any]:
 def _campaign_g_status_counts() -> dict[str, Any]:
     rejected = REPORTS / F_REJECTED
     out = {"rejected_csv_exists": rejected.exists(), "g_rejected_rows": 0,
-           "real_input_missing": 0, "template_count": 0}
+           "real_input_missing": 0, "template_count": 0,
+           "real_join_json_exists": GUI_REAL_JOIN_JSON_PATH.exists(),
+           "real_join_csv_exists": GUI_REAL_JOIN_CSV_PATH.exists(),
+           "real_join_dataset_status": "MISSING", "real_f_probed": 0,
+           "real_f_matched": 0, "real_f_unmatched": 0,
+           "real_cyp11b2_molecules": 0, "real_counter_target_molecules": 0}
     tmanifest = REPORTS / DATASET_TEMPLATE_DIRNAME / "frontier_dataset_template_manifest.json"
     if tmanifest.exists():
         try:
@@ -2213,6 +2239,21 @@ def _campaign_g_status_counts() -> dict[str, Any]:
         except Exception:
             out["g_rejected_rows"] = 0
             out["real_input_missing"] = 0
+    if GUI_REAL_JOIN_JSON_PATH.exists():
+        try:
+            man = json.loads(GUI_REAL_JOIN_JSON_PATH.read_text(encoding="utf-8"))
+            counts = man.get("real_universe_counts") or {}
+            summary = man.get("join_summary") or {}
+            out["real_join_dataset_status"] = man.get("status") or "UNKNOWN"
+            out["real_f_probed"] = int(summary.get("f_candidates_probed") or 0)
+            out["real_f_matched"] = int(summary.get("f_candidates_matched_to_real_cyp11b2") or 0)
+            out["real_f_unmatched"] = int(summary.get("f_candidates_unmatched_stay_level0") or 0)
+            out["real_cyp11b2_molecules"] = int(counts.get("real_cyp11b2_molecules") or 0)
+            out["real_counter_target_molecules"] = int(
+                counts.get("real_molecules_with_cyp11b1_counter_target") or 0
+            )
+        except Exception:
+            out["real_join_dataset_status"] = "UNREADABLE"
     return out
 
 
@@ -2256,7 +2297,15 @@ def _gui_score(spec: dict[str, Any], source_text: str, i18n_text: str,
                                     bool(spec.get("allow_missing_artifact", False)))
     i18n_score, missing_i18n = _i18n_parity_score(i18n_text, list(spec.get("i18n_keys", [])))
     button_score, missing_source = _token_score(source_text, list(spec.get("source_tokens", [])))
-    if spec.get("needs_missing_status"):
+    if spec.get("needs_real_join_status"):
+        probed = int(counts.get("real_f_probed", 0))
+        matched = int(counts.get("real_f_matched", -1))
+        unmatched = int(counts.get("real_f_unmatched", 0))
+        real_ok = (bool(counts.get("real_join_json_exists")) and bool(counts.get("real_join_csv_exists"))
+                   and counts.get("real_join_dataset_status") == "DATASET_SUPPORTED"
+                   and probed > 0 and matched == 0 and unmatched == probed)
+        missing_status = 1.0 if real_ok else (0.65 if counts.get("real_join_json_exists") else 0.0)
+    elif spec.get("needs_missing_status"):
         missing_status = 1.0 if int(counts.get("real_input_missing", 0)) > 0 else (0.65 if counts["rejected_csv_exists"] else 0.0)
     else:
         missing_status = 1.0 if counts["rejected_csv_exists"] else 0.65
@@ -2275,7 +2324,13 @@ def _gui_score(spec: dict[str, Any], source_text: str, i18n_text: str,
     components = (f"artifact_visibility={artifact}, i18n_parity={i18n_score}, button_wiring={button_score}, "
                   f"missing_status={missing_status}, conservative_text={conservative}, "
                   f"blocker_penalty={blocker}, g_missing_real_inputs={counts['real_input_missing']}, "
-                  f"g_rejected_rows={counts['g_rejected_rows']}, template_count={counts['template_count']}")
+                  f"g_rejected_rows={counts['g_rejected_rows']}, template_count={counts['template_count']}, "
+                  f"real_join_status={counts['real_join_dataset_status']}, "
+                  f"real_join_json_exists={counts['real_join_json_exists']}, "
+                  f"real_f_matched={counts['real_f_matched']}/{counts['real_f_probed']}, "
+                  f"real_f_unmatched={counts['real_f_unmatched']}, "
+                  f"real_cyp11b2_molecules={counts['real_cyp11b2_molecules']}, "
+                  f"real_counter_target_molecules={counts['real_counter_target_molecules']}")
     return novelty, evidence, testability, safety_penalty, frontier, components, missing_i18n, missing_source
 
 
@@ -3174,6 +3229,24 @@ def _experiment_row_G(r: dict[str, Any]) -> dict[str, Any]:
 
 def _experiment_row_H(r: dict[str, Any]) -> dict[str, Any]:
     spec = r.get("_gui_spec", {})
+    if spec.get("code") == "REAL_CHEMBL_JOIN_RENDER":
+        return {
+            "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
+            "hypothesis": ("GUI software control for the real ChEMBL CYP11B2/CYP11B1 join separates the "
+                           "DATASET_SUPPORTED_REAL_CHEMBL universe from LEVEL_0 Campaign F scaffold rows and "
+                           "keeps the 0/6 negative control visible"),
+            "sample_needed": "local PA_GUI workspace, Tkinter runtime when available, real_inputs/frontier_G_cycle17_chembl_selectivity_join.{json,csv}",
+            "assay": ("software smoke test: instantiate CandidateFactoryDiscoveryPanel, render the real ChEMBL "
+                      "join block, verify DATASET_SUPPORTED_REAL_CHEMBL, 0/6 F scaffold matches, "
+                      "REAL_INPUT_MISSING status and ES/EN switching"),
+            "positive_control": "cycle-17 real join manifest with 1825 CYP11B2 measured molecules and 1197 CYP11B1 counter-target rows",
+            "negative_control": "0/6 synthetic Campaign F scaffolds matched to real measured CYP11B2 inhibitors; missing JSON/CSV or missing i18n/source tokens rejects the GUI row",
+            "kill_criterion": r["kill_criterion"], "cost_tier": "LOW_LOCAL_SOFTWARE_SMOKE",
+            "truth_ladder_upgrade": ("LEVEL_0 software-control row only; it cannot upgrade biological truth. The "
+                                     "real ChEMBL universe is DATASET_SUPPORTED raw material, but Campaign F rows "
+                                     "need engine scoring, adrenal-cell readout and hERG/CNS/CYP counterscreens "
+                                     "before any non-smoke promotion"),
+        }
     return {
         "candidate_id": r["candidate_id"], "campaign": r["campaign"], "branch": r["branch"],
         "hypothesis": f"GUI software control for {spec.get('label', 'frontier artifact control')} keeps "

@@ -847,6 +847,7 @@ def test_H_generates_gui_control_level0_candidates(runH):
     assert "template manifest" in labels
     assert "frontier_dataset_inputs" in labels
     assert "missing real-input status" in labels
+    assert "real ChEMBL CYP11B2/CYP11B1 selectivity join" in labels
     for r in runH["cand"]:
         for c in REQUIRED_13:
             assert str(r[c]).strip() != "", f"{r['candidate_id']} empty {c}"
@@ -866,11 +867,16 @@ def test_H_score_components_include_i18n_buttons_and_missing_input_status(runH):
     assert "gui:template_manifest_button" in rows
     assert "gui:expected_input_dir_exposure" in rows
     assert "gui:missing_input_status_render" in rows
+    assert "gui:real_chembl_join_render" in rows
     assert "gui:conservative_text_parity" in rows
     for r in rows.values():
         assert "i18n_parity=1.0" in r["why_not_trivial"]
         assert "button_wiring=1.0" in r["why_not_trivial"]
     assert "g_missing_real_inputs=" in rows["gui:missing_input_status_render"]["why_not_trivial"]
+    real = rows["gui:real_chembl_join_render"]["why_not_trivial"]
+    assert "real_join_status=DATASET_SUPPORTED" in real
+    assert "real_f_matched=0/6" in real
+    assert "real_cyp11b2_molecules=1825" in real
 
 
 def test_H_experiment_rows_are_gui_smoke_controls(runH):
@@ -882,6 +888,10 @@ def test_H_experiment_rows_are_gui_smoke_controls(runH):
         assert "CandidateFactoryDiscoveryPanel" in r["assay"]
         assert "REAL_INPUT_MISSING" in r["assay"]
         assert "LEVEL_0" in r["truth_ladder_upgrade"]
+    real_exp = [r for r in runH["exp"] if "ChEMBL CYP11B2/CYP11B1" in r["hypothesis"]]
+    assert real_exp
+    assert "DATASET_SUPPORTED_REAL_CHEMBL" in real_exp[0]["hypothesis"]
+    assert "0/6" in real_exp[0]["negative_control"]
 
 
 def test_H_no_overclaim_text_and_manifest_uses_campaign_metadata(runH):

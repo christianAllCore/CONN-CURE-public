@@ -41,6 +41,9 @@ FRONTIER_REJECTED_CSV = FAC_REPORTS / "frontier_rejected_candidates.csv"
 FRONTIER_TEMPLATE_DIR = FAC_REPORTS / "frontier_dataset_templates"
 FRONTIER_TEMPLATE_MANIFEST = FRONTIER_TEMPLATE_DIR / "frontier_dataset_template_manifest.json"
 FRONTIER_INPUT_DIR = FAC_REPORTS / "frontier_dataset_inputs"
+FRONTIER_REAL_JOIN_JSON = FAC_REPORTS / "real_inputs" / "frontier_G_cycle17_chembl_selectivity_join.json"
+FRONTIER_REAL_JOIN_CSV = FAC_REPORTS / "real_inputs" / "frontier_G_cycle17_chembl_selectivity_join.csv"
+REAL_CHEMBL_TRUTH_LABEL = "DATASET_SUPPORTED_REAL_CHEMBL"
 
 
 def _eng() -> bool:
@@ -96,6 +99,54 @@ def frontier_dataset_artifact_status(reports_dir: Path = FAC_REPORTS) -> dict[st
     return status
 
 
+def frontier_real_chembl_join_status(reports_dir: Path = FAC_REPORTS) -> dict[str, Any]:
+    """Return the real ChEMBL CYP11B2/CYP11B1 join status for GUI rendering.
+
+    This is a visibility layer only: real potency/selectivity is not safety and cannot lift Campaign F rows
+    unless the scoring engine and off-target counterscreens are wired in a later cycle.
+    """
+    real_dir = reports_dir / "real_inputs"
+    manifest_json = real_dir / "frontier_G_cycle17_chembl_selectivity_join.json"
+    join_csv = real_dir / "frontier_G_cycle17_chembl_selectivity_join.csv"
+    status: dict[str, Any] = {
+        "manifest_json": manifest_json,
+        "join_csv": join_csv,
+        "manifest_exists": manifest_json.exists(),
+        "join_csv_exists": join_csv.exists(),
+        "dataset_status": "MISSING",
+        "real_cyp11b2_molecules": 0,
+        "real_counter_target_molecules": 0,
+        "f_candidates_probed": 0,
+        "f_candidates_matched": 0,
+        "f_candidates_unmatched": 0,
+        "negative_control_result": "",
+        "truth_ladder_effect": "",
+        "top_real_selective_molecules": [],
+        "blockers": [],
+    }
+    if not manifest_json.exists():
+        return status
+    try:
+        man = json.loads(manifest_json.read_text(encoding="utf-8"))
+    except Exception:
+        return status
+    counts = man.get("real_universe_counts") or {}
+    summary = man.get("join_summary") or {}
+    status.update({
+        "dataset_status": man.get("status") or "UNKNOWN",
+        "real_cyp11b2_molecules": int(counts.get("real_cyp11b2_molecules") or 0),
+        "real_counter_target_molecules": int(counts.get("real_molecules_with_cyp11b1_counter_target") or 0),
+        "f_candidates_probed": int(summary.get("f_candidates_probed") or 0),
+        "f_candidates_matched": int(summary.get("f_candidates_matched_to_real_cyp11b2") or 0),
+        "f_candidates_unmatched": int(summary.get("f_candidates_unmatched_stay_level0") or 0),
+        "negative_control_result": summary.get("negative_control_result") or "",
+        "truth_ladder_effect": man.get("truth_ladder_effect") or "",
+        "top_real_selective_molecules": list(man.get("top10_real_selective_molecules") or [])[:3],
+        "blockers": list(man.get("blockers") or []),
+    })
+    return status
+
+
 class CandidateFactoryDiscoveryPanel(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg="#07101d")
@@ -148,6 +199,11 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
                  lambda: self._open(FRONTIER_TEMPLATE_MANIFEST), "#475569")
         self._mk(bar4, "cdf_btn_frontier_inputs",
                  lambda: self._open(FRONTIER_INPUT_DIR, reveal_parent=True), "#475569")
+        bar5 = tk.Frame(self, bg="#07101d"); bar5.pack(fill="x", padx=12, pady=(0, 6))
+        self._mk(bar5, "cdf_btn_frontier_real_join",
+                 lambda: self._open(FRONTIER_REAL_JOIN_JSON), "#0f766e")
+        self._mk(bar5, "cdf_btn_frontier_real_join_csv",
+                 lambda: self._open(FRONTIER_REAL_JOIN_CSV), "#0f766e")
 
         body = tk.Frame(self, bg="#07101d"); body.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         tk.Label(body, text=i18n.t("cdf_summary_title"), bg="#07101d", fg="#e0f2fe",
@@ -341,6 +397,30 @@ class CandidateFactoryDiscoveryPanel(tk.Frame):
             f"(files={ds['input_file_count']})",
             "  " + i18n.t("cdf_frontier_dataset_note"),
         ]
+        real = frontier_real_chembl_join_status()
+        lines += ["", i18n.t("cdf_frontier_real_title") + ":"]
+        if not real["manifest_exists"]:
+            lines.append("  " + i18n.t("cdf_frontier_real_missing").format(path=real["manifest_json"]))
+        else:
+            lines += [
+                f"  {i18n.t('cdf_frontier_real_status')}: {real['dataset_status']} "
+                f"({real['manifest_json']})",
+                f"  {i18n.t('cdf_frontier_real_universe')}: "
+                f"CYP11B2={real['real_cyp11b2_molecules']} "
+                f"CYP11B1-counter={real['real_counter_target_molecules']}",
+                f"  {i18n.t('cdf_frontier_real_negative_control')}: "
+                f"{real['f_candidates_matched']}/{real['f_candidates_probed']} matched; "
+                f"{real['f_candidates_unmatched']} stay LEVEL_0. {real['negative_control_result']}",
+                "  " + i18n.t("cdf_frontier_real_top") + ":",
+            ]
+            for mol in real["top_real_selective_molecules"]:
+                lines.append(
+                    f"    {mol.get('molecule_chembl_id')} "
+                    f"sel={mol.get('selectivity_b1_over_b2')} "
+                    f"score={mol.get('selectivity_score')} "
+                    f"{mol.get('truth_level') or REAL_CHEMBL_TRUTH_LABEL}"
+                )
+            lines.append("  " + i18n.t("cdf_frontier_real_note"))
         lines += ["", man.get("honesty_warning", "")]
         self.frontier_summary.insert("end", "\n".join(lines))
 

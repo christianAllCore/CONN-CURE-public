@@ -190,7 +190,10 @@ def test_gui_shows_new_metric_keys() -> None:
               "cdf_btn_view_frontier", "cdf_btn_frontier_rejected", "cdf_btn_frontier_templates",
               "cdf_btn_frontier_template_manifest", "cdf_btn_frontier_inputs", "cdf_frontier_title",
               "cdf_frontier_empty", "cdf_frontier_dataset_title", "cdf_frontier_missing_inputs",
-              "cdf_frontier_dataset_note"):
+              "cdf_frontier_dataset_note", "cdf_btn_frontier_real_join",
+              "cdf_btn_frontier_real_join_csv", "cdf_frontier_real_title",
+              "cdf_frontier_real_status", "cdf_frontier_real_negative_control",
+              "cdf_frontier_real_note", "cdf_frontier_real_missing"):
         assert i18n.ES.get(k) and i18n.EN.get(k)
 
 
@@ -222,7 +225,8 @@ def test_factory_panel_has_real_buttons() -> None:
                      "cdf_btn_neo", "cdf_btn_view_novel", "cdf_btn_view_rejected", "cdf_btn_experiments",
                      "cdf_btn_frontier_cycle", "cdf_btn_view_frontier", "cdf_btn_frontier_rejected",
                      "cdf_btn_frontier_templates", "cdf_btn_frontier_template_manifest",
-                     "cdf_btn_frontier_inputs"):
+                     "cdf_btn_frontier_inputs", "cdf_btn_frontier_real_join",
+                     "cdf_btn_frontier_real_join_csv"):
             assert need in keys
     finally:
         r.destroy()
@@ -251,6 +255,49 @@ def test_frontier_dataset_status_reads_g_missing_inputs(tmp_path) -> None:
     assert status["g_rejected_rows"] == 2
     assert status["missing_real_inputs"] == 1
     assert status["input_dir"].name == "frontier_dataset_inputs"
+
+
+def test_frontier_real_chembl_join_status_reads_negative_control(tmp_path) -> None:
+    from gui.candidate_factory_discovery_panel import frontier_real_chembl_join_status
+
+    real = tmp_path / "real_inputs"
+    real.mkdir()
+    (real / "frontier_G_cycle17_chembl_selectivity_join.csv").write_text(
+        "join_id,f_candidate_id,matched_real_cyp11b2_measurement\n"
+        "J1,FRNT-F-MOL-001,False\n",
+        encoding="utf-8",
+    )
+    (real / "frontier_G_cycle17_chembl_selectivity_join.json").write_text(
+        json.dumps({
+            "status": "DATASET_SUPPORTED",
+            "real_universe_counts": {
+                "real_cyp11b2_molecules": 1825,
+                "real_molecules_with_cyp11b1_counter_target": 1197,
+            },
+            "join_summary": {
+                "f_candidates_probed": 6,
+                "f_candidates_matched_to_real_cyp11b2": 0,
+                "f_candidates_unmatched_stay_level0": 6,
+                "negative_control_result": "0 of 6 matched",
+            },
+            "top10_real_selective_molecules": [{
+                "molecule_chembl_id": "CHEMBL6059664",
+                "selectivity_b1_over_b2": 2900000,
+                "selectivity_score": 14.462,
+                "truth_level": "DATASET_SUPPORTED_REAL_CHEMBL",
+            }],
+        }),
+        encoding="utf-8",
+    )
+
+    status = frontier_real_chembl_join_status(tmp_path)
+    assert status["dataset_status"] == "DATASET_SUPPORTED"
+    assert status["real_cyp11b2_molecules"] == 1825
+    assert status["real_counter_target_molecules"] == 1197
+    assert status["f_candidates_probed"] == 6
+    assert status["f_candidates_matched"] == 0
+    assert status["f_candidates_unmatched"] == 6
+    assert status["top_real_selective_molecules"][0]["molecule_chembl_id"] == "CHEMBL6059664"
 
 
 def test_factory_screen_bilingual_help() -> None:
